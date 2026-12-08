@@ -1,0 +1,886 @@
+openapi: 3.1.0
+info:
+  title: Underwriting Workbench Mock API
+  version: 1.0.0
+  description: >
+    The Data contract of the Spec (section 6), served by the Mock API (json-server 0.17.4).
+    The app's HTTP services and DTO models are generated from this file by ng-openapi into
+    src/app/api/generated/ (AD-08). Query parameters use json-server v0 names.
+servers:
+  - url: /api
+tags:
+  - name: Session
+  - name: WorkQueue
+  - name: PortfolioGoals
+  - name: News
+  - name: Accounts
+  - name: Policies
+  - name: AttentionItems
+  - name: Winnability
+  - name: WinnabilityScores
+  - name: Recommendations
+  - name: Messages
+  - name: Replies
+
+paths:
+  /session:
+    get:
+      tags: [Session]
+      operationId: getSession
+      summary: The signed-in user (singular resource)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+
+  /workQueue:
+    get:
+      tags: [WorkQueue]
+      operationId: listWorkQueueItems
+      summary: Work queue items
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/WorkQueueStatus' }
+        - name: type
+          in: query
+          schema: { type: string }
+        - name: assigneeId
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The matching work queue items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WorkQueueItem' }
+
+  /portfolioGoals:
+    get:
+      tags: [PortfolioGoals]
+      operationId: getPortfolioGoals
+      summary: Portfolio goals (singular resource)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The portfolio goals
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PortfolioGoals' }
+
+  /news:
+    get:
+      tags: [News]
+      operationId: listNewsItems
+      summary: News items
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The news items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/NewsItem' }
+
+  /accounts:
+    get:
+      tags: [Accounts]
+      operationId: listAccounts
+      summary: Accounts, paged with Link and X-Total-Count headers
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+        - $ref: '#/components/parameters/Q'
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: appetite
+          in: query
+          schema: { $ref: '#/components/schemas/Appetite' }
+      responses:
+        '200':
+          description: The matching accounts
+          headers:
+            Link:
+              description: Page links (first, prev, next, last) when `_page` is set
+              schema: { type: string }
+            X-Total-Count:
+              description: The number of matching accounts over all pages
+              schema: { type: integer }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Account' }
+
+  /accounts/{id}:
+    get:
+      tags: [Accounts]
+      operationId: getAccount
+      summary: One account
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '404':
+          description: No such account
+
+  /policies:
+    get:
+      tags: [Policies]
+      operationId: listPolicies
+      summary: Policies
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: accountId
+          in: query
+          schema: { type: integer }
+        - $ref: '#/components/parameters/Q'
+        - name: status
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          description: The matching policies
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Policy' }
+    post:
+      tags: [Policies]
+      operationId: createPolicy
+      summary: Add a policy; the Mock API sets version 1
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicyInput' }
+      responses:
+        '201':
+          description: The created policy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Policy' }
+        '409':
+          description: Another policy has this policy number
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /policies/check-unique:
+    get:
+      tags: [Policies]
+      operationId: checkPolicyNumberUnique
+      summary: Whether no other policy has this policy number
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: policyNo
+          in: query
+          required: true
+          schema: { type: string }
+        - name: excludeId
+          in: query
+          description: A policy to leave out of the check (the policy being edited)
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The check result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UniqueCheck' }
+        '400':
+          description: policyNo is missing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /policies/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Policies]
+      operationId: getPolicy
+      summary: One policy
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The policy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Policy' }
+        '404':
+          description: No such policy
+    put:
+      tags: [Policies]
+      operationId: updatePolicy
+      summary: Replace a policy
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicyInput' }
+      responses:
+        '200':
+          description: The updated policy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Policy' }
+        '404':
+          description: No such policy
+        '409':
+          description: Another policy has this policy number
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    patch:
+      tags: [Policies]
+      operationId: patchPolicy
+      summary: Change some fields of a policy
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicyPatch' }
+      responses:
+        '200':
+          description: The updated policy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Policy' }
+        '404':
+          description: No such policy
+    delete:
+      tags: [Policies]
+      operationId: deletePolicy
+      summary: Remove a policy
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: The policy is removed
+        '404':
+          description: No such policy
+
+  /attentionItems:
+    get:
+      tags: [AttentionItems]
+      operationId: listAttentionItems
+      summary: Attention items
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: accountId
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The matching attention items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AttentionItem' }
+
+  /winnability/{accountId}:
+    get:
+      tags: [Winnability]
+      operationId: getWinnability
+      summary: The winnability of one account (its id is the account id)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The winnability
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Winnability' }
+        '404':
+          description: No such account
+
+  /winnabilityScores:
+    get:
+      tags: [WinnabilityScores]
+      operationId: listWinnabilityScores
+      summary: Winnability scores over time
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: accountId
+          in: query
+          schema: { type: integer }
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          description: The matching scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WinnabilityScore' }
+
+  /recommendations:
+    get:
+      tags: [Recommendations]
+      operationId: listRecommendations
+      summary: Recommendations
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: accountId
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The matching recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Recommendation' }
+
+  /recommendations/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Recommendations]
+      operationId: patchRecommendation
+      summary: Change some fields of a recommendation (Apply sets status to applied)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecommendationPatch' }
+      responses:
+        '200':
+          description: The updated recommendation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recommendation' }
+        '404':
+          description: No such recommendation
+    delete:
+      tags: [Recommendations]
+      operationId: deleteRecommendation
+      summary: Remove a recommendation
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: The recommendation is removed
+        '404':
+          description: No such recommendation
+
+  /messages:
+    get:
+      tags: [Messages]
+      operationId: listMessages
+      summary: Messages
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: accountId
+          in: query
+          schema: { type: integer }
+        - $ref: '#/components/parameters/Q'
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/MessageStatus' }
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          description: The matching messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Message' }
+
+  /messages/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Messages]
+      operationId: patchMessage
+      summary: Change some fields of a message (a reply sets status to responded)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MessagePatch' }
+      responses:
+        '200':
+          description: The updated message
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '404':
+          description: No such message
+    delete:
+      tags: [Messages]
+      operationId: deleteMessage
+      summary: Remove a message
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: The message is removed
+        '404':
+          description: No such message
+
+  /messages/{id}/replies:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Replies]
+      operationId: listReplies
+      summary: The replies to a message
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The replies
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Reply' }
+    post:
+      tags: [Replies]
+      operationId: createReply
+      summary: Reply to a message
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReplyInput' }
+      responses:
+        '201':
+          description: The created reply
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reply' }
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer }
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      description: One UUID per logical request, the same on every retry (AC-DATA-06); the interceptor sends it
+      required: false
+      schema: { type: string, format: uuid }
+    IfMatch:
+      name: If-Match
+      in: header
+      description: The resource's current `version` (AC-DATA-07); the interceptor sends it, the Mock API ignores it (DEC-33)
+      required: false
+      schema: { type: string }
+    Page:
+      name: _page
+      in: query
+      schema: { type: integer, minimum: 1 }
+    Limit:
+      name: _limit
+      in: query
+      schema: { type: integer, minimum: 1 }
+    Sort:
+      name: _sort
+      in: query
+      description: The field to sort by
+      schema: { type: string }
+    Order:
+      name: _order
+      in: query
+      schema: { type: string, enum: [asc, desc] }
+    Q:
+      name: q
+      in: query
+      description: Full-text search
+      schema: { type: string }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
+    UniqueCheck:
+      type: object
+      required: [unique]
+      properties:
+        unique: { type: boolean }
+
+    Session:
+      type: object
+      required: [id, name, initials]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        initials: { type: string }
+
+    WorkQueueStatus:
+      type: string
+      enum: [New, Pending Review, Completed]
+
+    WorkQueueItem:
+      type: object
+      required:
+        [id, type, priority, account, accountId, line, originator, status, created, due, assigneeId]
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        priority: { type: string }
+        account: { type: string }
+        accountId: { type: integer }
+        line: { type: string }
+        originator: { type: string }
+        status: { $ref: '#/components/schemas/WorkQueueStatus' }
+        created: { type: string, format: date }
+        due: { type: string, format: date }
+        assigneeId: { type: integer }
+
+    GoalWithTarget:
+      type: object
+      required: [actual, target]
+      properties:
+        actual: { type: number }
+        target: { type: number }
+
+    RenewalRetentionGoal:
+      type: object
+      required: [actual, targetMin, targetMax]
+      properties:
+        actual: { type: number }
+        targetMin: { type: number }
+        targetMax: { type: number }
+
+    PortfolioGoals:
+      type: object
+      required: [lossRatio, renewalRetention, newBusiness, annualGwp]
+      properties:
+        lossRatio: { $ref: '#/components/schemas/GoalWithTarget' }
+        renewalRetention: { $ref: '#/components/schemas/RenewalRetentionGoal' }
+        newBusiness: { $ref: '#/components/schemas/GoalWithTarget' }
+        annualGwp: { $ref: '#/components/schemas/GoalWithTarget' }
+
+    NewsImpact:
+      type: string
+      enum: [high, medium, low]
+
+    NewsItem:
+      type: object
+      required: [id, title, source, publishedAt, impact]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        source: { type: string }
+        publishedAt: { type: string, format: date-time }
+        impact: { $ref: '#/components/schemas/NewsImpact' }
+
+    Appetite:
+      type: string
+      enum: [High, Medium, Cautious]
+
+    Address:
+      type: object
+      required: [line1, line2]
+      properties:
+        line1: { type: string }
+        line2: { type: string }
+
+    ComplianceItem:
+      type: object
+      required: [id, label, done]
+      properties:
+        id: { type: integer }
+        label: { type: string }
+        done: { type: boolean }
+
+    AccountMetrics:
+      type: object
+      required: [lossRatioTarget, premiumGrowthPct, writtenPremium, premiumTarget]
+      properties:
+        lossRatioTarget: { type: number }
+        premiumGrowthPct: { type: number }
+        writtenPremium: { type: number }
+        premiumTarget: { type: number }
+
+    Account:
+      type: object
+      required:
+        - id
+        - name
+        - segment
+        - status
+        - owner
+        - line
+        - broker
+        - renewalDate
+        - premium
+        - ratedPremium
+        - lossRatio
+        - appetite
+        - triage
+        - winnability
+        - address
+        - accountNumber
+        - underwriter
+        - logoUrl
+        - stage
+        - compliance
+        - metrics
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        segment: { type: string }
+        status: { type: string }
+        owner: { type: integer }
+        line: { type: string }
+        broker: { type: string }
+        renewalDate: { type: string, format: date }
+        premium: { type: number }
+        ratedPremium: { type: number }
+        lossRatio: { type: number }
+        appetite: { $ref: '#/components/schemas/Appetite' }
+        triage: { type: number }
+        winnability: { type: string }
+        address: { $ref: '#/components/schemas/Address' }
+        accountNumber: { type: string }
+        underwriter: { type: string }
+        logoUrl: { type: [string, 'null'] }
+        stage: { type: string }
+        compliance:
+          type: array
+          items: { $ref: '#/components/schemas/ComplianceItem' }
+        metrics: { $ref: '#/components/schemas/AccountMetrics' }
+
+    PolicyFields:
+      type: object
+      required:
+        - accountId
+        - policyNo
+        - lob
+        - status
+        - effective
+        - expiration
+        - premium
+        - expiringPremium
+        - expiringTech
+        - renewalToTech
+        - renewalTech
+        - lossRatio
+      properties:
+        accountId: { type: integer }
+        policyNo: { type: string, pattern: '^[A-Z0-9-]{4,20}$' }
+        lob: { type: string }
+        status: { type: string }
+        effective: { type: [string, 'null'], format: date }
+        expiration: { type: [string, 'null'], format: date }
+        premium: { type: number }
+        expiringPremium: { type: number }
+        expiringTech: { type: number }
+        renewalToTech: { type: number }
+        renewalTech: { type: number }
+        lossRatio: { type: [number, 'null'] }
+
+    PolicyInput:
+      description: The fields a client sends for a policy; `version` is the Mock API's
+      allOf:
+        - $ref: '#/components/schemas/PolicyFields'
+
+    PolicyPatch:
+      type: object
+      properties:
+        accountId: { type: integer }
+        policyNo: { type: string, pattern: '^[A-Z0-9-]{4,20}$' }
+        lob: { type: string }
+        status: { type: string }
+        effective: { type: [string, 'null'], format: date }
+        expiration: { type: [string, 'null'], format: date }
+        premium: { type: number }
+        expiringPremium: { type: number }
+        expiringTech: { type: number }
+        renewalToTech: { type: number }
+        renewalTech: { type: number }
+        lossRatio: { type: [number, 'null'] }
+
+    Policy:
+      allOf:
+        - $ref: '#/components/schemas/PolicyFields'
+        - type: object
+          required: [id, version]
+          properties:
+            id: { type: integer }
+            version: { type: integer }
+
+    AttentionItem:
+      type: object
+      required: [id, accountId, title, detail, linkLabel]
+      properties:
+        id: { type: integer }
+        accountId: { type: integer }
+        title: { type: string }
+        detail: { type: string }
+        linkLabel: { type: string }
+
+    WinnabilityPosition:
+      type: object
+      required: [yourScore, marketAvg, topCompetitor]
+      properties:
+        yourScore: { type: number }
+        marketAvg: { type: number }
+        topCompetitor: { type: number }
+
+    WinnabilityFactor:
+      type: object
+      required: [factor, impact]
+      properties:
+        factor: { type: string }
+        impact: { type: number }
+
+    Winnability:
+      type: object
+      required: [id, score, level, position, increasing, decreasing]
+      properties:
+        id: { type: integer, description: The account id }
+        score: { type: number }
+        level: { type: string }
+        position: { $ref: '#/components/schemas/WinnabilityPosition' }
+        increasing:
+          type: array
+          items: { $ref: '#/components/schemas/WinnabilityFactor' }
+        decreasing:
+          type: array
+          items: { $ref: '#/components/schemas/WinnabilityFactor' }
+
+    WinnabilityScore:
+      type: object
+      required: [id, accountId, date, score]
+      properties:
+        id: { type: integer }
+        accountId: { type: integer }
+        date: { type: string, format: date }
+        score: { type: number }
+
+    RecommendationStatus:
+      type: string
+      enum: [open, applied]
+
+    Recommendation:
+      type: object
+      required: [id, accountId, title, detail, status, version]
+      properties:
+        id: { type: integer }
+        accountId: { type: integer }
+        title: { type: string }
+        detail: { type: string }
+        status: { $ref: '#/components/schemas/RecommendationStatus' }
+        version: { type: integer }
+
+    RecommendationPatch:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/RecommendationStatus' }
+
+    MessageStatus:
+      type: string
+      enum: [new, responded, read]
+
+    Attachment:
+      type: object
+      required: [name, sizeKb]
+      properties:
+        name: { type: string }
+        sizeKb: { type: number }
+
+    Message:
+      type: object
+      required: [id, accountId, subject, sender, sentAt, body, status, attachments, version]
+      properties:
+        id: { type: integer }
+        accountId: { type: integer }
+        subject: { type: string }
+        sender: { type: string }
+        sentAt: { type: string, format: date-time }
+        body: { type: string }
+        status: { $ref: '#/components/schemas/MessageStatus' }
+        attachments:
+          type: array
+          items: { $ref: '#/components/schemas/Attachment' }
+        version: { type: integer }
+
+    MessagePatch:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/MessageStatus' }
+
+    Reply:
+      type: object
+      required: [id, messageId, author, body, sentAt]
+      properties:
+        id: { type: integer }
+        messageId: { type: integer }
+        author: { type: string }
+        body: { type: string }
+        sentAt: { type: string, format: date-time }
+
+    ReplyInput:
+      type: object
+      required: [author, body, sentAt]
+      properties:
+        author: { type: string }
+        body: { type: string }
+        sentAt: { type: string, format: date-time }
