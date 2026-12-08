@@ -70,7 +70,7 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
     this.options().map((option, index) => ({
       id: `${this.listboxId}-option-${String(index)}`,
       option,
-      selected: option.value === this.value(),
+      selected: this.compareWith()(option.value, this.value()),
       disabled: option.disabled === true,
     })),
   );
@@ -83,7 +83,8 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
 
   protected readonly selectedLabel = computed(() => {
     const value = this.value();
-    return this.options().find((option) => option.value === value)?.label ?? '';
+    const same = this.compareWith();
+    return this.options().find((option) => same(option.value, value))?.label ?? '';
   });
 
   private readonly keys = new ListKeyManager<SelectItem<T>>(this.items, inject(Injector));

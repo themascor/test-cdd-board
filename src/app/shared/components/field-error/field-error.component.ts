@@ -31,7 +31,10 @@ let nextId = 0;
   },
 })
 export class FieldErrorComponent {
-  /** The control whose errors are shown. */
+  /**
+   * The control whose errors are shown. It must already belong to its form when it is bound: the
+   * form's submit and reset are read from the control's root at that moment.
+   */
   readonly control = input.required<AbstractControl | null>();
   /** Maps an error key (`required`, `minlength`, …) to the translation key of its message. */
   readonly messages = input.required<Readonly<Record<string, string>>>();
