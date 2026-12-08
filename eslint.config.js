@@ -17,6 +17,8 @@ module.exports = defineConfig([
       'out-tsc/',
       'playwright-report/',
       'test-results/',
+      // Typings for the local plugin's plain JavaScript; no tsconfig includes them.
+      'eslint-rules/**/*.d.ts',
     ],
   },
   {
