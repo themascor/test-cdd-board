@@ -53,6 +53,8 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
   readonly labelledBy = input<string>();
   /** The id of the element that describes the select, such as its `<app-field-error>`. */
   readonly describedBy = input<string>();
+  /** Tells whether an option's value is the written value; `Object.is` unless the values are objects. */
+  readonly compareWith = input<(a: T | null, b: T | null) => boolean>(Object.is);
   /** Marks the select as holding an invalid value (`aria-invalid`). */
   readonly invalid = input(false);
 

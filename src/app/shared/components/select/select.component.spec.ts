@@ -59,6 +59,30 @@ class LabelledHost {
   readonly status = new FormControl<string | null>('all');
 }
 
+interface Plan {
+  readonly id: number;
+  readonly name: string;
+}
+
+@Component({
+  imports: [ReactiveFormsModule, SelectComponent],
+  template: `<app-select
+    [formControl]="plan"
+    [options]="options"
+    [compareWith]="samePlan"
+    label="Plan"
+  />`,
+})
+class ObjectValueHost {
+  readonly options: readonly SelectOption<Plan>[] = [
+    { value: { id: 1, name: 'Basic' }, label: 'Basic' },
+    { value: { id: 2, name: 'Plus' }, label: 'Plus' },
+  ];
+  // A different object than the option's, as a form built from saved data holds.
+  readonly plan = new FormControl<Plan | null>({ id: 2, name: 'Plus' });
+  readonly samePlan = (a: Plan | null, b: Plan | null): boolean => a?.id === b?.id;
+}
+
 const providers = [{ provide: IconFiles, useValue: { load: () => of('<svg></svg>') } }];
 
 describe('SelectComponent in a Reactive Form', () => {
@@ -107,6 +131,14 @@ describe('SelectComponent in a template-driven form', () => {
     await user.click(await screen.findByRole('option', { name: 'All' }));
 
     expect(fixture.componentInstance.status).toBe('all');
+  });
+});
+
+describe('SelectComponent with object values', () => {
+  it('AC-POL-09 matches the written value to an option with compareWith', async () => {
+    await render(ObjectValueHost, { providers });
+
+    expect(screen.getByRole('combobox', { name: 'Plan' }).textContent).toContain('Plus');
   });
 });
 
