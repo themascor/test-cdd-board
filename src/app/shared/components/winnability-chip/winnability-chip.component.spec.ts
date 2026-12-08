@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/angular';
 
-import { WinnabilityChip } from './winnability-chip';
+import { WinnabilityChip } from './winnability-chip.component';
 
 describe('WinnabilityChip', () => {
   it.each(['Very Strong', 'Strong', 'Medium', 'Weak'])(

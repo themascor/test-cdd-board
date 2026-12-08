@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/angular';
 
 import { provideTestTranslations } from '../../../../testing';
-import { LossRatioPill } from './loss-ratio-pill';
+import { LossRatioPill } from './loss-ratio-pill.component';
 
 async function renderPill(value: number | null): Promise<HTMLElement | null> {
   const { container } = await render(LossRatioPill, {

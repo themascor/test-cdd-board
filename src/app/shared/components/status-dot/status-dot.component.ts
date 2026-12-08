@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/** The colour roles a status dot can take: the Spec's colour tokens of the same names. */
-export type StatusDotColor = 'primary' | 'primary-strong' | 'success' | 'warning' | 'danger';
+import { StatusDotColor } from './models/status-dot.model';
 
 /** Utility classes per colour role, written out in full so Tailwind finds them. */
 const COLOR_CLASSES: Record<StatusDotColor, string> = {
@@ -16,12 +15,7 @@ const COLOR_CLASSES: Record<StatusDotColor, string> = {
 @Component({
   selector: 'app-status-dot',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span
-    data-dot
-    aria-hidden="true"
-    class="inline-block size-2.5 shrink-0 rounded-full"
-    [class]="colorClass()"
-  ></span>`,
+  templateUrl: './status-dot.component.html',
 })
 export class StatusDot {
   /** The dot's colour role. */

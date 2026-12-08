@@ -2,9 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Percentage } from '../../pipes/percentage';
-
-/** A loss ratio's colour role (DEC-12). */
-export type LossRatioTone = 'success' | 'warning' | 'danger';
+import { LossRatioTone } from './models/loss-ratio.model';
 
 /** Below this percentage a loss ratio is `success`; from here to `DANGER_FROM` it is `warning` (DEC-12). */
 const WARNING_FROM = 35;
@@ -23,19 +21,7 @@ const TONE_CLASSES: Record<LossRatioTone, string> = {
   selector: 'app-loss-ratio-pill',
   imports: [Percentage, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @let t = tone();
-    @if (t) {
-      <span
-        class="inline-flex h-6 min-w-13 items-center justify-center rounded-pill px-2 text-xs font-semibold"
-        [class]="toneClasses()"
-        [attr.data-tone]="t"
-        >{{ value() | percentage }}</span
-      >
-    } @else {
-      <span>{{ 'common.notAvailable' | translate }}</span>
-    }
-  `,
+  templateUrl: './loss-ratio-pill.component.html',
 })
 export class LossRatioPill {
   /** The loss ratio as a percentage (`32` is 32%), or `null` when the policy has none. */

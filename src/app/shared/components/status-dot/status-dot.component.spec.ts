@@ -1,6 +1,7 @@
 import { render } from '@testing-library/angular';
 
-import { StatusDot, StatusDotColor } from './status-dot';
+import { StatusDotColor } from './models/status-dot.model';
+import { StatusDot } from './status-dot.component';
 
 const EXPECTED_CLASS: Record<StatusDotColor, string> = {
   primary: 'bg-primary',
