@@ -59,12 +59,12 @@ describe('AC-I18N-01 no-raw-template-strings', () => {
       {
         name: 'AC-I18N-01 text beside an interpolation',
         code: `<p>Total {{ count() }}</p>`,
-        errors: [{ messageId: 'rawText', data: { text: 'Total ' } }],
+        errors: [{ messageId: 'rawText', data: { text: 'Total' } }],
       },
       {
         name: 'AC-I18N-01 text after an interpolation',
         code: `<p>{{ count() }} accounts</p>`,
-        errors: [{ messageId: 'rawText', data: { text: ' accounts' } }],
+        errors: [{ messageId: 'rawText', data: { text: 'accounts' } }],
       },
       ...attributes.flatMap((name) => [
         {
@@ -85,7 +85,7 @@ describe('AC-I18N-01 no-raw-template-strings', () => {
         {
           name: `AC-I18N-01 a ${name} with text around an interpolation`,
           code: `<input ${name}="Search {{ label() }}" />`,
-          errors: [{ messageId: 'rawAttribute' as const, data: { name, text: 'Search ' } }],
+          errors: [{ messageId: 'rawAttribute' as const, data: { name, text: 'Search' } }],
         },
         {
           name: `AC-I18N-01 a conditional of strings in [${name}]`,
