@@ -144,7 +144,7 @@ test('AC-UI-07 the message slides and fades in, and fades and collapses out befo
 
 test('AC-UI-06 the option list fades and slides in with the theme easing', async ({ page }) => {
   // Slows the motion down so the test can look at it while it runs.
-  await page.addStyleTag({ content: ':root { --duration-200: 2s; }' });
+  await page.addStyleTag({ content: ':root { --duration-150: 2s; }' });
 
   await combobox(page).click();
 
@@ -159,7 +159,7 @@ test('AC-UI-06 the option list fades and slides in with the theme easing', async
         properties: effect
           .getKeyframes()
           .flatMap((k) => Object.keys(k).filter((key) => !ignored.has(key))),
-        easing: effect.getTiming().easing,
+        easing: effect.getKeyframes()[0]?.easing,
       };
     }),
   );
@@ -168,4 +168,9 @@ test('AC-UI-06 the option list fades and slides in with the theme easing', async
     new Set(['opacity', 'transform']),
   );
   expect(animations[0]?.easing).toBe('cubic-bezier(0.22, 1, 0.36, 1)');
+
+  // Closing fades the list out before it leaves the page.
+  await page.keyboard.press('Escape');
+  await expect(list).toBeAttached();
+  await expect(list).toBeHidden();
 });

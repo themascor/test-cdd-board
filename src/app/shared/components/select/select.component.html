@@ -37,6 +37,8 @@
   <ul
     role="listbox"
     [id]="listboxId"
+    animate.enter="select-list-enter"
+    animate.leave="select-list-leave"
     (mousedown)="$event.preventDefault()"
     class="max-h-60 w-full overflow-auto rounded-toolbar border border-border bg-surface-raised py-1 text-text"
   >
