@@ -2,7 +2,8 @@
   "common": {
     "notBuilt": {
       "title": "Not built yet"
-    }
+    },
+    "notAvailable": "N/A"
   },
   "errors": {},
   "shell": {},
