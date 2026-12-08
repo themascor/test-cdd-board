@@ -1,1 +1,4 @@
-<p>{{ message()?.key | translate }}</p>
+@let current = message();
+@if (current) {
+  <p class="mt-1 text-sm text-danger">{{ current.key | translate: current.params }}</p>
+}
