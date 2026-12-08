@@ -8,6 +8,19 @@ describe('AC-I18N-01 no-raw-template-strings', () => {
   templateRuleTester().run('no-raw-template-strings', rule, {
     valid: [
       {
+        name: 'AC-I18N-01 a translated key inside an interpolation',
+        code: `<p>{{ 'a.b' | translate }}</p>`,
+      },
+      {
+        name: 'AC-I18N-01 a translated conditional of keys',
+        code: `<p>{{ (open() ? 'a.close' : 'a.open') | translate }}</p>`,
+      },
+      {
+        name: 'AC-I18N-01 a translated key in an interpolated attribute',
+        code: `<input placeholder="{{ (open() ? 'a.close' : 'a.open') | translate }}" />`,
+      },
+
+      {
         name: 'AC-I18N-01 text through the translate pipe',
         code: `<h1>{{ 'common.notBuilt.title' | translate }}</h1>`,
       },
@@ -46,6 +59,50 @@ describe('AC-I18N-01 no-raw-template-strings', () => {
       },
     ],
     invalid: [
+      {
+        name: 'AC-I18N-01 a string literal in an interpolation',
+        code: `<p>{{ 'Loading' }}</p>`,
+        errors: [{ messageId: 'rawText', data: { text: 'Loading' } }],
+      },
+      {
+        name: 'AC-I18N-01 a conditional of strings in an interpolation',
+        code: `<p>{{ open() ? 'Close' : 'Open' }}</p>`,
+        errors: [
+          { messageId: 'rawText', data: { text: 'Close' } },
+          { messageId: 'rawText', data: { text: 'Open' } },
+        ],
+      },
+      {
+        name: 'AC-I18N-01 a string fallback in an interpolation',
+        code: `<p>{{ name() ?? 'Unknown' }}</p>`,
+        errors: [{ messageId: 'rawText', data: { text: 'Unknown' } }],
+      },
+      {
+        name: 'AC-I18N-01 a parenthesised conditional of strings in an interpolation',
+        code: `<p>{{ (open() ? 'Close' : 'Open') }}</p>`,
+        errors: [
+          { messageId: 'rawText', data: { text: 'Close' } },
+          { messageId: 'rawText', data: { text: 'Open' } },
+        ],
+      },
+      {
+        name: 'AC-I18N-01 a string through a pipe other than translate',
+        code: `<p>{{ 'Loading' | lowercase }}</p>`,
+        errors: [{ messageId: 'rawText', data: { text: 'Loading' } }],
+      },
+      ...attributes.flatMap((name) => [
+        {
+          name: `AC-I18N-01 a string literal in an interpolated ${name}`,
+          code: `<input ${name}="{{ 'Search' }}" />`,
+          errors: [{ messageId: 'rawAttribute' as const, data: { name, text: 'Search' } }],
+        },
+        {
+          name: `AC-I18N-01 a string through a pipe other than translate in [${name}]`,
+          code: `<input [${name}]="'Search' | lowercase" />`,
+          errors: [{ messageId: 'rawAttribute' as const, data: { name, text: 'Search' } }],
+        },
+      ]),
+
       {
         name: 'AC-I18N-01 a text node',
         code: `<h1>Not built yet</h1>`,
