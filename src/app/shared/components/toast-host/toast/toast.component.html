@@ -6,7 +6,7 @@
 <p class="min-w-0 flex-1 wrap-break-word">{{ toast().messageKey | translate }}</p>
 <button
   type="button"
-  class="-m-1 shrink-0 cursor-pointer rounded-button p-1 leading-none text-text-muted transition-colors hover:text-text"
+  class="-my-0.5 -mr-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-button text-xl leading-none text-text-muted transition-colors hover:text-text"
   [attr.aria-label]="'common.toast.close' | translate"
   (click)="dismissed.emit()"
 >
