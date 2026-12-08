@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { of } from 'rxjs';
+
+import { IconFiles } from '../icon/icon-files.service';
 
 import { SelectComponent } from './select.component';
 import { SelectOption } from './select.model';
@@ -32,7 +33,8 @@ class TemplateDrivenHost {
   status: string | null = 'active';
 }
 
-const providers = [provideHttpClient(), provideHttpClientTesting()];
+// The chevron is an icon; its file is not under test, so it loads as an empty svg.
+const providers = [{ provide: IconFiles, useValue: { load: () => of('<svg></svg>') } }];
 
 describe('SelectComponent in a Reactive Form', () => {
   it('AC-POL-09 shows the label of the value the control holds', async () => {
