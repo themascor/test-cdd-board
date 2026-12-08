@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { Percentage } from '../../pipes/percentage';
+import { Percentage } from '../../pipes/percentage/percentage';
 import { DANGER_FROM, TONE_CLASSES, WARNING_FROM } from './loss-ratio-pill.constants';
 import { LossRatioTone } from './models/loss-ratio.model';
 

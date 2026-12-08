@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-import { isoDateParts } from './iso-date';
+import { isoDateParts } from '../iso-date/iso-date';
 
 /** Formats an ISO date as `M/D/YYYY`, the Account page's date format (DEC-13). */
 @Pipe({ name: 'shortDate' })
