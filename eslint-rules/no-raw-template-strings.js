@@ -2,14 +2,16 @@
 // AD-10: a template shows no raw string. Text nodes with letters, and the placeholder,
 // aria-label, title and alt attributes, must go through the `translate` pipe. A string inside
 // `{{ }}` counts too, unless the `translate` pipe is applied to it. ICU expressions
-// (`{n, plural, ...}`) are not visited: no template uses one.
+// (`{n, plural, ...}`) are not visited: no template uses one. Review items, not reported: a string
+// held in a `@let`, and a text attribute on a component input (`<app-x label="Save">`).
 
 const USER_FACING_ATTRIBUTES = new Set(['placeholder', 'aria-label', 'title', 'alt']);
 const LETTER = /\p{L}/u;
 
 /**
  * The string pieces with letters that an expression shows without `translate`: an interpolation's
- * text, a string literal, and the branches of a conditional or a fallback.
+ * text, a string literal or template literal, and the branches of a conditional, a fallback or a
+ * concatenation.
  * @param {any} ast an Angular expression AST node
  * @returns {string[]}
  */
@@ -29,8 +31,15 @@ function rawStrings(ast) {
       return typeof ast.value === 'string' && LETTER.test(ast.value) ? [ast.value.trim()] : [];
     case 'Conditional':
       return [...rawStrings(ast.trueExp), ...rawStrings(ast.falseExp)];
+    case 'TemplateLiteral':
+      return [
+        .../** @type {{ text: string }[]} */ (ast.elements)
+          .map((element) => element.text.trim())
+          .filter((text) => LETTER.test(text)),
+        .../** @type {any[]} */ (ast.expressions).flatMap(rawStrings),
+      ];
     case 'Binary':
-      return ast.operation === '||' || ast.operation === '??'
+      return ['||', '??', '&&', '+'].includes(ast.operation)
         ? [...rawStrings(ast.left), ...rawStrings(ast.right)]
         : [];
     default:
