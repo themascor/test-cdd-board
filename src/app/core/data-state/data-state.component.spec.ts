@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { provideTestTranslations } from '../../../../testing';
+import { provideTestTranslations } from '../../../testing';
 import { DataStateComponent } from './data-state.component';
 
 interface HostState {

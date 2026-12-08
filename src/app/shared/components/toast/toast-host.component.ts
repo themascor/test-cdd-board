@@ -10,8 +10,9 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ToastService } from '../../../core/toast/toast.service';
-import { ToastComponent } from './components/toast/toast.component';
+import { TOAST_GLIDE_TRANSITION, TOAST_SELECTOR } from './toast.constants';
+import { ToastService } from './toast.service';
+import { ToastComponent } from './toast.component';
 
 /**
  * The toasts on screen, in the top-right corner and filling downward: info and success in one
@@ -62,7 +63,7 @@ export class ToastHostComponent {
 
   private measure(stack: HTMLElement): Map<HTMLElement, number> {
     const positions = new Map<HTMLElement, number>();
-    for (const toast of stack.querySelectorAll<HTMLElement>('[data-toast]')) {
+    for (const toast of stack.querySelectorAll<HTMLElement>(TOAST_SELECTOR)) {
       positions.set(toast, toast.offsetTop);
     }
     return positions;
@@ -82,7 +83,7 @@ export class ToastHostComponent {
     toast.style.transition = 'none';
     toast.style.transform = `translateY(${String(offset)}px)`;
     toast.getBoundingClientRect(); // flush, so the transition below starts from the offset
-    toast.style.transition = 'transform var(--duration-300) var(--ease-soft)';
+    toast.style.transition = TOAST_GLIDE_TRANSITION;
     toast.style.transform = '';
     toast.addEventListener(
       'transitionend',

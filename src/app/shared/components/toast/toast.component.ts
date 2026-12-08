@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import type { Toast, ToastKind } from '../../../../../core/toast/models/toast.model';
+import type { Toast } from './models/toast.model';
+import { TOAST_ACCENT } from './toast.constants';
 
 /** One toast: a coloured dot, the translated message and a close button. */
 @Component({
@@ -21,10 +22,5 @@ export class ToastComponent {
   /** Emits when the person presses the close button. */
   readonly dismissed = output();
 
-  /** The dot colour of each kind, from the tokens. */
-  protected readonly accent: Readonly<Record<ToastKind, string>> = {
-    info: 'bg-primary',
-    success: 'bg-success',
-    error: 'bg-danger',
-  };
+  protected readonly accent = TOAST_ACCENT;
 }

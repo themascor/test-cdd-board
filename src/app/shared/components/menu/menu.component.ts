@@ -2,6 +2,7 @@ import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { MENU_TRIGGER_CLASS } from './menu.constants';
 import type { MenuItem } from './models/menu.model';
 
 /**
@@ -23,9 +24,7 @@ export class MenuComponent {
   /** Translation key of the button's and the menu's accessible name, for an icon-only button. */
   readonly triggerLabelKey = input<string>();
   /** Tailwind classes for the button, replacing the default look. */
-  readonly triggerClass = input(
-    'cursor-pointer rounded-button border border-border bg-surface-raised px-4 py-2 text-sm text-text hover:bg-row-active',
-  );
+  readonly triggerClass = input(MENU_TRIGGER_CLASS);
   /** Emits the item the person chose. */
   readonly chosen = output<MenuItem>();
 }

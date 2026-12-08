@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { ToastService } from './core/toast/toast.service';
+import { ToastService } from './shared/components/toast/toast.service';
 import { provideTestTranslations } from '../testing';
 import { App } from './app';
 
