@@ -1,0 +1,13 @@
+{
+  "common": {
+    "notBuilt": {
+      "title": "Not built yet"
+    }
+  },
+  "errors": {},
+  "shell": {},
+  "comingSoon": {},
+  "dashboard": {},
+  "account": {},
+  "policy": {}
+}

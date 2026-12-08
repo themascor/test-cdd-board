@@ -7,6 +7,7 @@ import {
 } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { provideTestTranslations } from '../testing';
 import { routes } from './app.routes';
 import { NotBuilt } from './shared/not-built/not-built';
 
@@ -31,7 +32,7 @@ describe('app routes', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes, withComponentInputBinding())],
+      providers: [provideRouter(routes, withComponentInputBinding()), provideTestTranslations()],
     });
     harness = await RouterTestingHarness.create();
     router = TestBed.inject(Router);
