@@ -10,9 +10,9 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { TOAST_GLIDE_TRANSITION, TOAST_SELECTOR } from './toast.constants';
-import { ToastService } from './toast.service';
-import { ToastComponent } from './toast.component';
+import { TOAST_GLIDE_TRANSITION, TOAST_SELECTOR } from '../../toast.constants';
+import { ToastService } from '../../toast.service';
+import { ToastComponent } from '../../toast.component';
 
 /**
  * The toasts on screen, in the top-right corner and filling downward: info and success in one
@@ -28,6 +28,8 @@ import { ToastComponent } from './toast.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToastHostComponent {
+  // The e2e (`e2e/toast.spec.ts`) reaches the toasts through this field's name via `window.ng`;
+  // rename it there too.
   private readonly service = inject(ToastService);
   private readonly stack = viewChild.required<ElementRef<HTMLElement>>('stack');
 
@@ -85,12 +87,13 @@ export class ToastHostComponent {
     toast.getBoundingClientRect(); // flush, so the transition below starts from the offset
     toast.style.transition = TOAST_GLIDE_TRANSITION;
     toast.style.transform = '';
-    toast.addEventListener(
-      'transitionend',
-      () => {
-        toast.style.transition = '';
-      },
-      { once: true },
-    );
+    // A transition that never runs (reduced motion) is cancelled, not ended: clear on either.
+    const clear = (): void => {
+      toast.style.transition = '';
+      toast.removeEventListener('transitionend', clear);
+      toast.removeEventListener('transitioncancel', clear);
+    };
+    toast.addEventListener('transitionend', clear);
+    toast.addEventListener('transitioncancel', clear);
   }
 }
