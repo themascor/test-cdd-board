@@ -10,4 +10,6 @@ export interface SelectItem<T = unknown> {
   readonly id: string;
   readonly option: SelectOption<T>;
   readonly selected: boolean;
+  /** Read by the CDK key manager, which skips a disabled item. */
+  readonly disabled: boolean;
 }
