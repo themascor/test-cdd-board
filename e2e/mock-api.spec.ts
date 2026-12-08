@@ -337,3 +337,117 @@ test.describe('Data contract: seed', () => {
     expect(empty.length).toBeGreaterThanOrEqual(1);
   });
 });
+
+test.describe('Data contract: custom endpoints and write rules', () => {
+  test('Data contract: GET /api/policies/check-unique answers 200 { unique } and 400 without policyNo', async ({
+    request,
+  }) => {
+    const taken = await request.get('/api/policies/check-unique?policyNo=17030212');
+    expect(taken.status()).toBe(200);
+    expect(await taken.json()).toEqual({ unique: false });
+
+    expect(await getJson<Row>(request, '/api/policies/check-unique?policyNo=NEW-0001')).toEqual({
+      unique: true,
+    });
+    // The policy being edited doesn't count against its own number.
+    expect(
+      await getJson<Row>(request, '/api/policies/check-unique?policyNo=17030212&excludeId=1'),
+    ).toEqual({ unique: true });
+    expect(
+      await getJson<Row>(request, '/api/policies/check-unique?policyNo=17030212&excludeId=2'),
+    ).toEqual({ unique: false });
+
+    for (const url of ['/api/policies/check-unique', '/api/policies/check-unique?policyNo=']) {
+      const missing = await request.get(url);
+      expect(missing.status(), url).toBe(400);
+      expect(await missing.json()).toEqual({ error: expect.any(String) });
+    }
+  });
+
+  test('Data contract: POST /api/policies answers 409 for a taken policyNo and sets version 1', async ({
+    request,
+  }) => {
+    const body = {
+      accountId: 27,
+      lob: 'Cyber Liability',
+      status: 'Pending',
+      effective: null,
+      expiration: null,
+      premium: 1000,
+      expiringPremium: 0,
+      expiringTech: 0,
+      renewalToTech: 0,
+      renewalTech: 0,
+      lossRatio: null,
+    };
+    const duplicate = await request.post('/api/policies', {
+      data: { ...body, policyNo: '4631092' },
+    });
+    expect(duplicate.status()).toBe(409);
+    expect(await duplicate.json()).toEqual({ error: expect.any(String) });
+
+    const created = await request.post('/api/policies', {
+      data: { ...body, policyNo: 'E2E-POST-01', version: 7 },
+    });
+    expect(created.status()).toBe(201);
+    const policy = (await created.json()) as Row;
+    expect(policy).toMatchObject({ ...body, policyNo: 'E2E-POST-01', version: 1 });
+    // Leave the shared in-memory data as it was.
+    expect((await request.delete(`/api/policies/${String(policy['id'])}`)).status()).toBe(200);
+  });
+
+  test('Data contract: PUT /api/policies/:id answers 409 for another policy’s number and ignores If-Match', async ({
+    request,
+  }) => {
+    const original = await getJson<Row>(request, '/api/policies/2');
+    const duplicate = await request.put('/api/policies/2', {
+      data: { ...original, policyNo: '17030212' },
+      headers: { 'If-Match': String(original['version']) },
+    });
+    expect(duplicate.status()).toBe(409);
+    expect(await duplicate.json()).toEqual({ error: expect.any(String) });
+
+    // If-Match is accepted and ignored (DEC-33): a stale one succeeds, and version keeps its value.
+    const updated = await request.put('/api/policies/2', {
+      data: { ...original, premium: 180000, version: 99 },
+      headers: { 'If-Match': '99' },
+    });
+    expect(updated.status()).toBe(200);
+    expect(await updated.json()).toEqual({ ...original, premium: 180000 });
+
+    const restored = await request.put('/api/policies/2', { data: original });
+    expect(await restored.json()).toEqual(original);
+  });
+
+  test('Data contract: PATCH on messages and recommendations ignores If-Match and keeps version', async ({
+    request,
+  }) => {
+    for (const [url, change] of [
+      ['/api/messages/1', { status: 'responded' }],
+      ['/api/recommendations/1', { status: 'applied' }],
+    ] as const) {
+      const original = await getJson<Row>(request, url);
+      const patched = await request.patch(url, {
+        data: { ...change, version: 42 },
+        headers: { 'If-Match': '42' },
+      });
+      expect(patched.status(), url).toBe(200);
+      expect(await patched.json()).toEqual({ ...original, ...change });
+      await request.patch(url, { data: { status: original['status'] } });
+      expect(await getJson<Row>(request, url)).toEqual(original);
+    }
+  });
+
+  test('Data contract: POST /api/messages/:id/replies adds a reply to that message', async ({
+    request,
+  }) => {
+    const created = await request.post('/api/messages/2/replies', {
+      data: { author: 'Arthur', body: 'Thanks, Sarah.', sentAt: '2025-04-06T09:00:00Z' },
+    });
+    expect(created.status()).toBe(201);
+    const reply = (await created.json()) as Row;
+    expect(reply).toMatchObject({ messageId: 2, author: 'Arthur', body: 'Thanks, Sarah.' });
+    expect(await getJson<Row[]>(request, '/api/messages/2/replies')).toContainEqual(reply);
+    expect((await request.delete(`/api/replies/${String(reply['id'])}`)).status()).toBe(200);
+  });
+});
