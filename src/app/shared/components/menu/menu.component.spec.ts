@@ -1,5 +1,5 @@
 import { TranslateService } from '@ngx-translate/core';
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { provideTestTranslations } from '../../../../testing';
@@ -11,6 +11,15 @@ const ITEMS: readonly MenuItem[] = [
   { id: 'edit', labelKey: 'test.menu.edit' },
   { id: 'archive', labelKey: 'test.menu.archive', disabled: true },
 ];
+
+/**
+ * Presses a key on the focused element. The CDK reads the legacy `keyCode`, which user-event
+ * leaves at 0 in jsdom, so the arrow keys and Escape go through `fireEvent` with it set.
+ */
+function press(key: 'ArrowDown' | 'ArrowUp' | 'Escape'): void {
+  const keyCodes = { ArrowDown: 40, ArrowUp: 38, Escape: 27 };
+  fireEvent.keyDown(document.activeElement ?? document.body, { key, keyCode: keyCodes[key] });
+}
 
 async function renderMenu() {
   const chosen = vi.fn();
@@ -63,10 +72,10 @@ describe('MenuComponent', () => {
     await screen.findByRole('menu');
     expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Open account' }));
 
-    await userEvent.keyboard('{ArrowDown}');
+    press('ArrowDown');
     expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Edit' }));
 
-    await userEvent.keyboard('{ArrowUp}');
+    press('ArrowUp');
     expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Open account' }));
   });
 
@@ -75,7 +84,7 @@ describe('MenuComponent', () => {
     await userEvent.click(trigger);
     await screen.findByRole('menu');
 
-    await userEvent.keyboard('{Escape}');
+    press('Escape');
 
     expect(screen.queryByRole('menu')).toBeNull();
     expect(document.activeElement).toBe(trigger);

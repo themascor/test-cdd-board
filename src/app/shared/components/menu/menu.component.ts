@@ -1,4 +1,6 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import type { MenuItem } from './models/menu.model';
 
@@ -9,8 +11,11 @@ import type { MenuItem } from './models/menu.model';
  */
 @Component({
   selector: 'app-menu',
-  template: '',
+  imports: [CdkMenuTrigger, CdkMenu, CdkMenuItem, TranslatePipe],
+  templateUrl: './menu.component.html',
+  styleUrl: './menu.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'inline-block' },
 })
 export class MenuComponent {
   /** The choices, in the order shown. */
@@ -18,7 +23,9 @@ export class MenuComponent {
   /** Translation key of the button's and the menu's accessible name, for an icon-only button. */
   readonly triggerLabelKey = input<string>();
   /** Tailwind classes for the button, replacing the default look. */
-  readonly triggerClass = input('');
+  readonly triggerClass = input(
+    'cursor-pointer rounded-button border border-border bg-surface-raised px-4 py-2 text-sm text-text transition-colors hover:bg-row-active',
+  );
   /** Emits the item the person chose. */
   readonly chosen = output<MenuItem>();
 }

@@ -1,0 +1,29 @@
+<button
+  type="button"
+  [cdkMenuTriggerFor]="panel"
+  [attr.aria-label]="triggerLabelKey() ? (triggerLabelKey() | translate) : null"
+  [class]="triggerClass()"
+>
+  <ng-content />
+</button>
+
+<ng-template #panel>
+  <div
+    cdkMenu
+    animate.enter="menu-enter"
+    [attr.aria-label]="triggerLabelKey() ? (triggerLabelKey() | translate) : null"
+    class="menu-panel flex min-w-44 flex-col rounded-toolbar border border-border bg-surface-raised p-1.5 shadow-lg"
+  >
+    @for (item of items(); track item.id) {
+      <button
+        type="button"
+        cdkMenuItem
+        [cdkMenuItemDisabled]="item.disabled ?? false"
+        (cdkMenuItemTriggered)="chosen.emit(item)"
+        class="cursor-pointer rounded-button px-3 py-2 text-left text-sm text-text transition-colors hover:bg-row-active focus-visible:bg-row-active aria-disabled:cursor-not-allowed aria-disabled:text-text-subtle aria-disabled:hover:bg-transparent"
+      >
+        {{ item.labelKey | translate }}
+      </button>
+    }
+  </div>
+</ng-template>
