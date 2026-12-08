@@ -1,0 +1,584 @@
+---
+spec: underwriting-workbench
+version: 0.1
+status: in-review
+brief:
+  - path: specs/🧪 Test Assignment Frontend.pdf
+    sha256: 9cb1b47ea3918653e1742b0e7a7342557b756083f5252dfcd07440bdcc637544
+  - path: specs/ACCOUNT GENERAL.svg
+    sha256: 0e8da86599fc386404e379da2f90675e75adf1b9c7a3e80e22d07635831ea5e4
+  - path: specs/DASHBOARD.svg
+    sha256: 13490e06ac446233d24613338cbff32f7fc815b5427d165b2dce2df32c6ce29a
+  - path: specs/note.md
+    sha256: 8ca6c5276c26feeb699d932efcd3ce80cc72fc27882d9a2e33f6c592681ae99f
+approval:
+  approved_by:
+  approved_at:
+  approved_version:
+open_questions: 0
+---
+
+# Spec: Underwriting Workbench
+
+## 1. Summary
+
+An Angular single-page app for commercial insurance underwriters, built from two dark-theme designs: a **Dashboard** (work queue, portfolio goals, quick actions, market news and a filterable My accounts table) and an **Account page** (account header, performance metrics, policies, status and compliance, winnability analysis, communication and a policies table with an add/edit policy form). All data comes from a json-server Mock API described by one OpenAPI file. The audience is the reviewers of a frontend test assignment, who score layout fidelity, Angular practice, data layer, forms, accessibility, tests and CI.
+
+## 2. Scope
+
+**In scope:**
+
+- App shell: header (greeting, search, avatar with mock role switch) and navigation bar.
+- Dashboard at `/dashboard`: Work Queue, Portfolio goals, Quick actions, Market intelligence, My accounts.
+- Account page at `/accounts/:id`: breadcrumb and account header, Needs Attention, Performance Metrics, Policies cards, Account Status, Compliance & Documentation, Account Details (Winnability), Communication, Policies table.
+- Policy form at `/accounts/:id/policies/new` and `/accounts/:id/policies/:policyId/edit`, a routed dialog guarded by role.
+- A shared "Coming soon" page for the nav tabs whose screens aren't designed.
+- The Mock API (json-server `0.17.4`), its seed data and one OpenAPI file, with an Angular client generated from it.
+- Engineering rules from the Brief and `note.md`: architecture, data layer, state, forms, styling, motion, i18n, accessibility, performance, charts, tests and README.
+
+**Out of scope:**
+
+- Screens for Brokers, Submissions, Organizations, Goals & Rules and Admin, an accounts list, new-account creation, quick-action flows and the "View …" detail views: none is designed or described (DEC-05, DEC-06).
+- The Account Details sections other than Winnability (Exposure Review & Suggested Coverage, Portfolio Strategy Alignment, Broker Analytics, Risk Assessment, Documents and Compliance): only Winnability is designed (DEC-21).
+- Real authentication: the Brief asks for a mock role and a mock Authorization header only.
+- Locales other than English: the Brief names none (DEC-25).
+- Mobile layouts below 768 px: the Brief asks for desktop and tablet only.
+- Rules the Pipeline template already enforces for every project, so no AC repeats them: strict TypeScript, ESLint with zero warnings, the npm scripts `start`, `start:api`, `build`, `lint`, `test`, `e2e`, and the CI jobs that run lint, test, build and e2e on every PR.
+- The submission itself (sending links, the optional Loom demo), the AI-tools note, the rubric and the timebox: they describe how the work is judged, not what the app does.
+
+**Flagged for /plan:**
+
+- Hosting: deploy the app publicly with a reachable Mock API, and put the URL in the README (Brief "Hosting (Required)").
+- Icon source: tracing the designs' outlined icons into `public/assets/icons/*.svg`, or picking a matching open icon set.
+- Extracting the account logo (the PNG embedded in `ACCOUNT GENERAL.svg`) into an asset file.
+- The `ng-openapi` generator configuration and the check that the generated client is current.
+- Tailwind CSS setup on top of the template's `tokens.css`, and the ESLint rule (or script) that keeps raw strings out of templates.
+
+## 3. Design references
+
+| Region | File | Crop (x, y, w, h) | Tile | Notes |
+|---|---|---|---|---|
+| `D-DASH.header` | DASHBOARD.svg | 0, 0, 1920, 96 | `specs/.render/D-DASH.header.png` | Greeting, search, avatar. Same header on the Account page. |
+| `D-DASH.nav` | DASHBOARD.svg | 120, 104, 1680, 64 | `specs/.render/D-DASH.nav.png` | Dashboard tab active, filled `color.primary-strong` in the app (DEC-35); repeated Admin tabs and arrows show overflow (DEC-03). |
+| `D-DASH.work-queue` | DASHBOARD.svg | 130, 175, 1050, 562 | `specs/.render/D-DASH.work-queue.png` | Tabs and table. |
+| `D-DASH.portfolio-goals` | DASHBOARD.svg | 1183, 175, 298, 562 | `specs/.render/D-DASH.portfolio-goals.png` | Four goal indicators. |
+| `D-DASH.quick-actions` | DASHBOARD.svg | 1485, 175, 298, 276 | `specs/.render/D-DASH.quick-actions.png` | Four buttons. |
+| `D-DASH.market-intelligence` | DASHBOARD.svg | 1488, 452, 298, 285 | `specs/.render/D-DASH.market-intelligence.png` | News items with impact dots. |
+| `D-DASH.my-accounts` | DASHBOARD.svg | 130, 765, 1671, 409 | `specs/.render/D-DASH.my-accounts.png` | Toolbar and accounts table. |
+| `D-ACCT.nav` | ACCOUNT GENERAL.svg | 120, 104, 1680, 64 | `specs/.render/D-ACCT.nav.png` | Accounts tab active, no overflow. |
+| `D-ACCT.account-header` | ACCOUNT GENERAL.svg | 120, 185, 950, 185 | `specs/.render/D-ACCT.account-header.png` | Breadcrumb, logo, name, address, account number, broker, underwriter. |
+| `D-ACCT.needs-attention` | ACCOUNT GENERAL.svg | 1070, 202, 725, 164 | `specs/.render/D-ACCT.needs-attention.png` | Warning-bordered panel. |
+| `D-ACCT.performance-metrics` | ACCOUNT GENERAL.svg | 120, 385, 1680, 312 | `specs/.render/D-ACCT.performance-metrics.png` | Winnability, Loss Ratio, Premium Growth, Exposure Distribution. |
+| `D-ACCT.policy-cards` | ACCOUNT GENERAL.svg | 110, 755, 1690, 240 | `specs/.render/D-ACCT.policy-cards.png` | "Policies" heading and policy cards. |
+| `D-ACCT.account-status` | ACCOUNT GENERAL.svg | 130, 1015, 975, 225 | `specs/.render/D-ACCT.account-status.png` | Six-step stepper. |
+| `D-ACCT.compliance` | ACCOUNT GENERAL.svg | 1105, 1015, 690, 225 | `specs/.render/D-ACCT.compliance.png` | Checklist and "See history". |
+| `D-ACCT.details-nav` | ACCOUNT GENERAL.svg | 135, 1290, 410, 1138 | `specs/.render/D-ACCT.details-nav.png` | "Account Details" heading and its side navigation. |
+| `D-ACCT.winnability-summary` | ACCOUNT GENERAL.svg | 555, 1395, 1200, 262 | `specs/.render/D-ACCT.winnability-summary.png` | Title, Overall Score, Historical trend, Position. |
+| `D-ACCT.winnability-factors` | ACCOUNT GENERAL.svg | 555, 1660, 1200, 400 | `specs/.render/D-ACCT.winnability-factors.png` | Increasing and Decreasing Winnability. |
+| `D-ACCT.recommendations` | ACCOUNT GENERAL.svg | 555, 2070, 1215, 318 | `specs/.render/D-ACCT.recommendations.png` | AI-Powered Recommendations with Apply. |
+| `D-ACCT.communication` | ACCOUNT GENERAL.svg | 135, 2440, 1660, 818 | `specs/.render/D-ACCT.communication.png` | Toolbar and message cards. |
+| `D-ACCT.policies-table` | ACCOUNT GENERAL.svg | 135, 3270, 1660, 553 | `specs/.render/D-ACCT.policies-table.png` | Toolbar, table and TOTAL row. |
+
+### 3.1 Design tokens
+
+| Token | Value | Source |
+|---|---|---|
+| `color.page` | `#121622` | rect 0, 0, 1920, 1384 (page background, both designs) |
+| `color.glow` | `#5A89D7` | ellipse 187, 932, 1710, 490 at opacity 0.2 (background glow) |
+| `color.shade` | `#07090D` | ellipse 187, 522, 1710, 490 (background shade) |
+| `color.surface` | `#1E2233` | card fill, rect 137.5, 772.5, 1656, 394 |
+| `color.surface-raised` | `#252A3D` | table header path 160, 302, 994, 32; inner cards rect 563, 2077, 1201, 302 |
+| `color.surface-sunken` | `#0C0F17` | inactive nav tab rect 294.5, 112.5, 139, 47; inactive Work Queue tab rect 347, 245, 180, 32 |
+| `color.row-active` | `#232838` | highlighted row path 171, 931, 1599, 60; search field rect 344, 788, 250, 28 |
+| `color.border` | `#313B54` | card stroke, rect 137.5, 772.5, 1656, 394 |
+| `color.divider` | `#293245` | row divider path 171, 930, 1599, 2 |
+| `color.track` | `#313853` | progress-bar track path 1212, 531, 197, 25 |
+| `color.primary` | `#3B82F6` | Quick action button rect 1514, 253, 240, 40 |
+| `color.primary-strong` | `#1E40AF` | active nav tab rect 299, 112, 140, 48 (Account); impact dot rect 1521, 640, 16, 16 |
+| `color.text` | `#E5E7EB` | greeting path 136.38, 35.01, 681.32, 33.15 |
+| `color.text-muted` | `#94A3B8` | column header text path 180.36, 314.18, 70.46, 9 |
+| `color.text-subtle` | `#8A8B98` | secondary text path 592.72, 2186.77, 836.64, 42.82 |
+| `color.text-tab` | `#C5CAD3` | inactive nav tab label path 344.32, 130.48, 72.06, 11.76 |
+| `color.text-on-primary` | `#FFFFFF` | active nav tab label path 188.12, 130.48, 80.7, 11.76 |
+| `color.text-on-success` | `#1D2125` | Apply button label path 1608.86, 2186.27, 46.79, 17.55 |
+| `color.placeholder` | `#596275` | header search placeholder path 1266.58, 43.25, 52.22, 11.99 |
+| `color.success` | `#3BB979` | gauge segment path 1212, 305, 91, 25; Apply button rect 1544, 2164, 177, 58 |
+| `color.warning` | `#FDD261` | gauge segment path 1366, 433, 84, 25; Needs Attention stroke rect 1077.5, 209.5, 710, 149 |
+| `color.danger` | `#B93B3B` | loss-ratio pill rect 1146, 1063, 52, 24 |
+| `color.gauge-danger` | `#CC0101` | gauge segment path 1212, 433, 42, 25 |
+| `color.accent-violet` | `#6A3BF6` | Workers Comp icon circle 176, 3599, 24, 24 |
+| `radius.card` | 24 | rect rx 23.5 with 1 px stroke, 137.5, 772.5, 1656, 394 |
+| `radius.nav-tab` | 24 | rect rx 24, 137, 112, 149, 48 |
+| `radius.inner-card` | 30 | rect rx 30, 563, 1494, 359, 151 |
+| `radius.button` | 20 | Quick action rect rx 20, 1514, 253, 240, 40 |
+| `radius.button-large` | 29 | Apply rect rx 29, 1544, 2164, 177, 58 |
+| `radius.wq-tab` | 16 | Work Queue tab rect rx 16, 160, 245, 179, 32 |
+| `radius.toolbar` | 14 | toolbar button rect rx 13.5 with 1 px stroke, 608.5, 788.5, 99, 27; search rect rx 14, 344, 788, 250, 28 |
+| `radius.pill` | 12 | loss-ratio pill rect rx 12, 1146, 883, 52, 24; triage pill rx 11.5 with 1 px stroke |
+| `radius.side-nav` | 12 | Account Details nav rect rx 12, 165, 1401, 346, 301 |
+| `layout.content-width` | 1657 | card rect 137.5, 772.5, 1656, 394 with 1 px stroke (outer 137 → 1794) |
+| `layout.content-x` | 137 | outer left edge of the same card |
+| `layout.nav-tab-height` | 48 | rect 137, 112, 149, 48 |
+| `font.family` | `Manrope` | glyphs are outlined in both designs, so the family isn't in the SVG; DEC-32 |
+
+## 4. Domain terms
+
+- **Account**: an insured client organisation an underwriter manages (Maritime Logistics Corp).
+- **Policy**: one insurance contract of an account for one **Line** (Marine Cargo, policy number 17030212).
+- **Line** (line of business, `lob`): the kind of cover: Marine Cargo, General Liability, Workers Comp, Property, Umbrella, D&O Liability, Cyber Liability, Medical Malpractice, Environmental Liability, Product Liability.
+- **Work queue item**: a task for an underwriter about a client account (an Underwriter Referral for NAMEX Tech Solutions).
+- **Open task**: a work queue item assigned to the current user whose status isn't Completed. The greeting counts these.
+- **Premium**: the renewal premium of a policy or an account, in US dollars. **Rated premium** is the account's technically rated premium; **expiring premium** is what the policy cost in the term now ending.
+- **Tech** (expiring tech, renewal tech, renewal to tech): the technical (model) price of a policy for that term.
+- **Rate change**: (premium − expiring premium) ÷ expiring premium, as a percentage (3.3%).
+- **Loss ratio**: incurred losses ÷ premium, as a percentage (22%).
+- **Appetite**: how willing the carrier is to write the account: High, Medium or Cautious.
+- **Triage score**: a number ranking an account's priority (180).
+- **Winnability**: how likely the underwriter is to win or keep the account; a **score** (82%) and a **level** (Very Strong, Strong, Medium, Weak).
+- **Winnability factor**: one driver that raises or lowers winnability, with its impact in percent (Brokers relationship +28%).
+- **Stage**: where the account is in the cycle Submitted → Review → Quote → Bind → Issue → Renew.
+- **Attention item**: a pending check on the account shown in Needs Attention (Marine Survey Required).
+- **Recommendation**: a suggested action on the account that the underwriter can Apply.
+- **Message**: a communication about the account from a broker or colleague, with attachments and replies.
+- **Role**: the mock user role, `underwriter` (may add and edit policies) or `viewer` (read-only).
+
+## 5. Requirements and acceptance criteria
+
+Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and each PR lists the ACs it implements (`Implements: AC-DASH-04`).
+
+### 5.1 App shell (`SHELL`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-SHELL-01 | The header shall read "Hi <name>, welcome! You have <N> open tasks.", with the name from `GET /session` and N the number of open tasks (Domain terms). | unit, visual | PDF §1; D-DASH.header |
+| AC-SHELL-02 | Pressing Enter in the header search field shall navigate to `/dashboard` with query param `q` set to the trimmed term, which searches My accounts. | e2e | D-DASH.header; DEC-07 |
+| AC-SHELL-03 | The avatar button shall show the session's initials, have an accessible name containing them ("AR, account menu"), and open a menu to switch the role between Underwriter and Viewer; the role persists in `localStorage` and defaults to `underwriter`. | unit, e2e | PDF §A Routing (guard); D-DASH.header; DEC-08 |
+| AC-SHELL-04 | The navigation bar shall show links with icons for Dashboard, Accounts, Brokers, Submissions, Organizations, Goals & Rules and Admin, and mark the current one with `aria-current="page"` and the active fill `color.primary-strong` (DEC-35): Dashboard on `/dashboard`, Accounts on `/accounts/:id`. | e2e, visual | PDF §1 Navigation bar; D-DASH.nav; D-ACCT.nav; DEC-03 |
+| AC-SHELL-05 | The Accounts tab and the breadcrumb's "Accounts" shall navigate to `/dashboard` and scroll My accounts into view. | e2e | DEC-06 |
+| AC-SHELL-06 | Brokers, Submissions, Organizations, Goals & Rules and Admin shall route to `/brokers`, `/submissions`, `/organizations`, `/goals-rules` and `/admin`, each showing a shared "Coming soon" page that names the section, with its tab active. | e2e | D-DASH.nav; DEC-05 |
+| AC-SHELL-07 | When the tab row overflows its container, "Scroll tabs left" and "Scroll tabs right" arrow buttons shall appear and scroll it; without overflow they shall be hidden. | e2e | D-DASH.nav; D-ACCT.nav; DEC-03 |
+| AC-SHELL-08 | `''` shall redirect to `/dashboard`, and an unknown path shall redirect to `/dashboard`. | unit | PDF §A Routing |
+
+### 5.2 Dashboard (`DASH`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-DASH-01 | Work Queue shall show three tabs, "Assigned to me (N)", "Pending Review (N)" and "Referrals (N)", with counts computed from `GET /workQueue` as DEC-14 defines them. | unit, visual | PDF §1 Work Queue; D-DASH.work-queue; DEC-14 |
+| AC-DASH-02 | Selecting a Work Queue tab shall show only its rows and mark it selected; the tab shall be in query param `wq` (`assigned`, `pending`, `referrals`; default `assigned`) and restored on reload. | unit, e2e | PDF §1 Work Queue; PDF §A Query params |
+| AC-DASH-03 | Each Work Queue row shall show the originator's initials avatar and name, the client name with its line below, the type, the status with a dot (New `color.primary`, Pending Review `color.warning`, Completed `color.success`), the created date as `MM/DD/YYYY`, and an actions button. | unit, visual | D-DASH.work-queue; DEC-17 |
+| AC-DASH-04 | A Work Queue row's actions button, named "Actions for <client>", shall open a menu whose "Open account" item navigates to `/accounts/<accountId>`. | e2e | D-DASH.work-queue; DEC-20 |
+| AC-DASH-05 | Work Queue rows shall scroll inside the card's fixed height under a sticky column header. | e2e, visual | PDF §E Tables; D-DASH.work-queue |
+| AC-DASH-06 | Portfolio goals shall show, from `GET /portfolioGoals`: the loss-ratio bar with its target marker ("TG:55%"), the actual value and the delta from target ("-6.8% (GOOD)", GOOD when at or below target, otherwise "(OVER)"); the renewal-retention bar with its target band ("TG:85-90%"), the value and "ON TARGET", "BELOW TARGET" or "ABOVE TARGET"; and new-business and annual-GWP progress bars with actual, target and the percentage `round(actual ÷ target × 100)`. | unit, visual | PDF §1 Portfolio Goals; D-DASH.portfolio-goals |
+| AC-DASH-07 | Each Portfolio goals indicator shall be a `role="meter"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and an accessible name. | unit | PDF §E; D-DASH.portfolio-goals |
+| AC-DASH-08 | Quick actions shall show the buttons New Submission, Quote Builder, Risk Models and Documents Upload; each shall show the info toast "Not available in this demo". | e2e, visual | PDF §1 Quick Actions; D-DASH.quick-actions; DEC-05 |
+| AC-DASH-09 | Market intelligence shall list the three newest news items (`GET /news?_sort=publishedAt&_order=desc&_limit=3`), each title with a dot coloured by impact: high `color.danger`, medium `color.warning`, low `color.primary-strong`. | unit, visual | PDF §1 Market Intelligence; D-DASH.market-intelligence; DEC-16 |
+| AC-DASH-10 | My accounts shall show `GET /accounts` 10 rows per page, with the columns Account name/type, Line, Broker, Renewal date, Premium, Rated premium, Loss ratio, Appetite, Status, Triage, Winnability and an actions button. | unit, visual | PDF §1 My Accounts; D-DASH.my-accounts |
+| AC-DASH-11 | My accounts cells shall format as DEC-12 and DEC-13 state: name with segment below; compact currency (`$2.3M`, `$875K`) with Premium in `color.primary`; loss-ratio pill coloured by DEC-12; appetite as an upper-case chip; status dot (Active `color.success`, Under review `color.primary-strong`); triage in an outlined pill; winnability as an outlined chip with four dots and the level name (DEC-15). | unit, visual | PDF §1 "triage, statuses, and colors"; D-DASH.my-accounts |
+| AC-DASH-12 | Typing in the My accounts search field shall refetch with `q`, debounced 300 ms, rendering only the latest response. | unit, e2e | PDF §B switchMap; note §8 debouncing; D-DASH.my-accounts |
+| AC-DASH-13 | The Filter button shall open a panel with Status (All, Active, Under review) and Appetite (All, High, Medium, Cautious) selects; a choice shall refetch with `status=` and `appetite=`. | e2e | PDF §1 "filters"; D-DASH.my-accounts; DEC-18 |
+| AC-DASH-14 | The Sort button shall open a menu of Account name, Renewal date, Premium, Loss ratio and Triage, each ascending or descending; a choice shall refetch with `_sort` and `_order`, and the sorted column header shall carry `aria-sort`. | unit, e2e | PDF Acceptance "sorting"; D-DASH.my-accounts; DEC-18 |
+| AC-DASH-15 | The Group button shall offer None, Status and Appetite; with a grouping, the page's rows shall appear under group header rows showing the group's label and row count. | unit | D-DASH.my-accounts; DEC-18 |
+| AC-DASH-16 | Below the My accounts table a paginator shall show "Page X of Y" (Y from `X-Total-Count`) with Previous and Next buttons, disabled at the first and last page. | unit, e2e | PDF §A "pagination"; DEC-19 |
+| AC-DASH-17 | The My accounts state shall live in query params `q`, `status`, `appetite`, `sort`, `order`, `group` and `page`, be restored from them on reload, and any filter, search or sort change shall reset `page` to 1. | e2e | PDF §A Query params |
+| AC-DASH-18 | An account's name shall link to `/accounts/:id`; its actions menu shall offer "Open account"; a hovered or focused row shall have the background `color.row-active`. | e2e, token | PDF §E "highlight active rows"; D-DASH.my-accounts; DEC-20 |
+| AC-DASH-19 | The My accounts "+ New" button shall show the info toast "Not available in this demo". | e2e | D-DASH.my-accounts; DEC-05 |
+| AC-DASH-20 | When no account matches, My accounts shall show "No accounts match your filters" with a "Clear filters" button that resets search, filters and page. | unit | PDF §B empty states |
+| AC-DASH-21 | At 1920 px wide the Dashboard shall match D-DASH.header, D-DASH.nav, D-DASH.work-queue, D-DASH.portfolio-goals, D-DASH.quick-actions, D-DASH.market-intelligence and D-DASH.my-accounts. | visual | PDF Acceptance "match the screenshots" |
+
+### 5.3 Account page (`ACCT`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-ACCT-01 | A resolver shall load `GET /accounts/:id` before `/accounts/:id` activates; on 404 the app shall navigate to `/dashboard` and show the error toast "Account not found". | unit, e2e | PDF §A Route Resolver |
+| AC-ACCT-02 | The breadcrumb shall read "Dashboard // Accounts // <account name>", the first two as links (Accounts as AC-SHELL-05) and the last with `aria-current="page"`. | e2e, visual | D-ACCT.account-header |
+| AC-ACCT-03 | The account header shall show the logo (or the name's initials when `logoUrl` is null), the account name as the page's `h1`, the two address lines, the Existing account number, the Broker and the Underwriter. | unit, visual | PDF §2 Header; D-ACCT.account-header |
+| AC-ACCT-04 | Needs Attention shall list `GET /attentionItems?accountId=` items, each with title, detail line and link; the links show the info toast "Not available in this demo". | unit, visual | D-ACCT.needs-attention; DEC-05 |
+| AC-ACCT-05 | The Winnability metric card shall show the account's level with its dots; its "See all factors" link shall scroll to and focus the Winnability panel. | unit, e2e | PDF §2 Performance Metrics; D-ACCT.performance-metrics; DEC-05 |
+| AC-ACCT-06 | The Loss Ratio card shall show "<lossRatio>%" and "vs <target>% target"; the Premium Growth card shall show "<growth>%", "YoY increase" and "<written> vs <target> Target" in compact currency; their "View history" and "View trend" links show the info toast. | unit, visual | D-ACCT.performance-metrics; DEC-05 |
+| AC-ACCT-07 | Exposure Distribution shall chart the three lines with the largest share of the account's total policy premium, computed in the client from `GET /policies?accountId=`, each labelled "<Line>: <share>%" with at most one decimal (71.4%, 20%). | unit, visual | PDF §F Charts; D-ACCT.performance-metrics; DEC-22 |
+| AC-ACCT-08 | Policies shall show one card per policy of the account, with the line's icon and name, "Premium: <amount>" and "Eff.Date: <M/D/YYYY>" ("---" when there's no effective date); the row of cards scrolls horizontally when it overflows. | unit, visual | PDF §2 Policies; D-ACCT.policy-cards; DEC-13 |
+| AC-ACCT-09 | Account Status shall show the steps Submitted, Review, Quote, Bind, Issue and Renew; the steps up to and including the account's `stage` shall show a check in `color.success`, later steps a dashed circle, and the step after `stage` shall carry `aria-current="step"`. | unit, visual | PDF §2 Account Status & Compliance; D-ACCT.account-status; DEC-23 |
+| AC-ACCT-10 | Compliance & Documentation shall list the account's `compliance` items, done items with a `color.success` check and others with a dashed circle; "See history" shows the info toast. | unit, visual | PDF §2 Account Status & Compliance; D-ACCT.compliance |
+| AC-ACCT-11 | Account Details shall show a side navigation: DECISION SUPPORT (4) expanded with Winnability (selected), Exposure Review & Suggested Coverage, Portfolio Strategy Alignment and Broker Analytics; then RISK ASSESSMENT (6) and DOCUMENTS AND COMPLIANCE (2). Every item but Winnability shows the info toast. | e2e, visual | D-ACCT.details-nav; DEC-21 |
+| AC-ACCT-12 | The Winnability panel shall show the Overall Score ("82%" and the level chip), a Historical trend line chart with one point per month (the mean of that month's `GET /winnabilityScores?accountId=` scores, the current month labelled "Now"), and Position bars for your score, market average and top competitor. | unit, visual | PDF §2 Winnability (graphs); PDF §F; D-ACCT.winnability-summary |
+| AC-ACCT-13 | Increasing and Decreasing Winnability shall list the factors from `GET /winnability/:accountId`, numbered, each with a bar whose length is proportional to its impact and a signed label ("+28%", "-24%"). | unit, visual | PDF §2 Winnability; D-ACCT.winnability-factors |
+| AC-ACCT-14 | AI-Powered Recommendations shall list `GET /recommendations?accountId=` with title, detail and an Apply button; Apply shall at once show the item as "Applied" (button disabled), send `PATCH /recommendations/:id`, and on failure revert it and show an error toast. | unit | PDF §2 Winnability (recommendations); PDF §D optimistic update; D-ACCT.recommendations |
+| AC-ACCT-15 | Communication shall list `GET /messages?accountId=&_sort=sentAt&_order=desc` as cards with a "NEW" or "Responded" tag, subject, "<sender> // <date>", body, an "N attachments" chip when there are attachments, and a Reply button; new messages have a 2 px `color.primary-strong` border (`color.primary` when hovered or focused) and show up to four body lines, others one line with an ellipsis. | unit, visual | PDF §2 Communication; D-ACCT.communication; DEC-24 |
+| AC-ACCT-16 | The Communication search shall filter with `q` (debounced 300 ms), Filter shall offer status All, New or Responded, and Group shall offer None or Status. | unit, e2e | D-ACCT.communication; DEC-18 |
+| AC-ACCT-17 | The attachments chip shall toggle a list of the attachment file names, with `aria-expanded`. | unit | PDF §2 Communication (attachments); DEC-24 |
+| AC-ACCT-18 | Reply shall open an inline reply form under the message (message text required, at most 2000 characters); Send shall `POST /messages/:id/replies` and `PATCH` the message to `responded`, showing the reply and the "Responded" tag at once and reverting both with an error toast on failure; Send is disabled while the form is invalid or sending. | unit, e2e | PDF §2 Communication (replies); PDF §D; DEC-24 |
+| AC-ACCT-19 | The Policies table shall show the columns Line (icon, name, policy number), Eff. date and Exp. date (each "Pending" when empty), Status, Expiring tech, Expiring premium, Renewal to tech, Renewal tech, Renewal premium, Rate change, Loss ratio and actions, with a sticky header. | unit, visual | PDF §2 Policies Table; PDF §E Tables; D-ACCT.policies-table |
+| AC-ACCT-20 | Rate change shall be computed in the client with one decimal, "N/A" when expiring premium is 0, and in `color.danger` when 5% or more; loss ratio shows "N/A" when null, else a pill coloured by DEC-12. | unit | D-ACCT.policies-table; DEC-12; DEC-13 |
+| AC-ACCT-21 | The "TOTAL (N)" row shall show the sums of the money columns, the total rate change over policies with an expiring premium, and the premium-weighted loss ratio, all as computed signals that follow optimistic changes. | unit | PDF §C derived state; D-ACCT.policies-table; DEC-13 |
+| AC-ACCT-22 | The Policies toolbar search shall filter with `q` (debounced 300 ms), Filter shall offer status All, Active or Pending, and Group shall offer None, Status or Line. | unit | D-ACCT.policies-table; DEC-18 |
+| AC-ACCT-23 | At 1920 px wide the Account page shall match D-ACCT.nav, D-ACCT.account-header, D-ACCT.needs-attention, D-ACCT.performance-metrics, D-ACCT.policy-cards, D-ACCT.account-status, D-ACCT.compliance, D-ACCT.details-nav, D-ACCT.winnability-summary, D-ACCT.winnability-factors, D-ACCT.recommendations, D-ACCT.communication and D-ACCT.policies-table. | visual | PDF Acceptance "match the screenshots" |
+
+### 5.4 Policy form (`POL`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-POL-01 | An underwriter shall see a "+ New" button on the Policies toolbar and an "Edit" item in each row's actions menu; a viewer shall see neither. | unit, e2e | PDF §D; DEC-09; DEC-10 |
+| AC-POL-02 | `/accounts/:id/policies/new` and `/accounts/:id/policies/:policyId/edit` shall open the policy form in a CDK dialog over the Account page, labelled by its title ("New policy", "Edit policy"), with focus trapped inside and restored on close; Cancel, Escape and the backdrop close it and return to `/accounts/:id`. | e2e | PDF §D; PDF §E; DEC-10 |
+| AC-POL-03 | A `CanActivate` guard on both form routes shall let an underwriter in and send a viewer to `/accounts/:id` with the toast "Only underwriters can edit policies". | unit, e2e | PDF §A Guard; DEC-09 |
+| AC-POL-04 | The form shall be a Reactive Form with these sync validators: policy number required and matching `^[A-Z0-9-]{4,20}$`; line required; status required (Active or Pending); renewal premium required and ≥ 0; expiring premium, expiring tech, renewal to tech and renewal tech optional and ≥ 0; loss ratio optional, 0 to 100; effective and expiration dates optional, with expiration after effective (group validator). | unit | PDF §D Sync validators; DEC-11 |
+| AC-POL-05 | The policy number shall have an async validator calling `GET /policies/check-unique?policyNo=&excludeId=` after a 300 ms debounce, showing "Checking…" while pending and "This policy number is already in use" when not unique. | unit | PDF §D async validator; PDF Mock API |
+| AC-POL-06 | Each invalid field, once touched or after a submit attempt, shall show an inline message linked by `aria-describedby`, with `aria-invalid="true"` on the control. | unit | PDF §D inline messages; note §7 |
+| AC-POL-07 | Save shall be disabled while the form is invalid or pending; on Save the table and its totals shall show the change at once, Save shows a loading state until the response, the dialog closes on success, and on failure the table reverts, the dialog stays open and an error message shows. | unit, e2e | PDF §D submit-loading, optimistic update + rollback |
+| AC-POL-08 | Create shall `POST /policies`; edit shall `PUT /policies/:id` with `If-Match` set to the policy's `version`; a 412 response rolls back with the toast "This policy was changed elsewhere. Reload to see the latest.", and a 409 rolls back with the policy number marked "This policy number is already in use". | unit | note §4 concurrency; DEC-33 |
+| AC-POL-09 | Every custom form control (the select used in the policy form and the filter panels included) shall implement `ControlValueAccessor` (`writeValue`, `registerOnChange`, `registerOnTouched`, `setDisabledState`), register through `NG_VALUE_ACCESSOR`, and work in both Reactive and template-driven forms. | unit | note §5 ControlValueAccessor |
+
+### 5.5 Data layer (`DATA`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-DATA-01 | Every record the app shows shall come from the Mock API over HTTP; no component, service or store shall hold hard-coded data arrays (navigation and menu configuration excepted). | review | PDF §B "no hardcoded arrays"; DEC-02 |
+| AC-DATA-02 | One OpenAPI file, `openapi.yaml`, shall describe every endpoint and schema of the Data contract, and the app's HTTP services and DTO models shall be generated from it by `ng-openapi` into `src/app/api/generated/`, with no hand-written HTTP client or DTO interface. | review | note §4 OpenAPI, ng-openapi |
+| AC-DATA-03 | Files under `src/app/api/generated/` shall never be edited by hand: an npm script `generate:api` regenerates them, and CI fails when regenerating changes them. | ci | note §4 Generated output |
+| AC-DATA-04 | An interceptor shall add `Authorization: Bearer mock-token-<role>` to every `/api` request. | unit | PDF §B Interceptor |
+| AC-DATA-05 | A central error interceptor shall turn a failed request (after retries) into one error toast: status 0 "Can't reach the server. Check your connection."; 404 "We couldn't find that."; 409 and 412 "This item was changed elsewhere. Reload to see the latest."; 5xx "Something went wrong. Try again."; others "The request failed." Requests that handle their own errors (AC-ACCT-01, AC-POL-08) opt out. | unit | PDF §B centralized error handling |
+| AC-DATA-06 | An interceptor shall send `X-Correlation-ID`, a `crypto.randomUUID()` per logical request, the same on every retry of it. | unit | note §4 Correlation ID |
+| AC-DATA-07 | Every `PUT`, `PATCH` and `DELETE` shall send `If-Match` with the resource's current `version`. | unit | note §4 Concurrency ID |
+| AC-DATA-08 | A retry interceptor shall retry at most 3 times, only on status 0, 408, 429 or ≥ 500, never a `POST`, waiting `min(maxDelay, baseDelay × 2^attempt) × Math.random()` between tries; 400, 401, 403, 404, 409 and 412 are never retried. | unit | note §4 Retry |
+| AC-DATA-09 | Session, news, portfolio goals and work queue data shall be fetched once and shared through `shareReplay`, so concurrent and later readers don't refetch. | unit | PDF §B shareReplay |
+| AC-DATA-10 | Every query driven by user input (search, filter, sort, page, tab) shall go through `switchMap`, cancelling the previous request. | unit | PDF §B "last request wins" |
+| AC-DATA-11 | Each data block shall show a skeleton of its final size while loading, an error state with a Retry button on failure, and an empty state when there's nothing to show. | unit, e2e | PDF §B Error, loading, empty |
+| AC-DATA-12 | Component subscriptions shall end with `takeUntilDestroyed()` or be replaced by `toSignal`/`rxResource`; no subscription outlives its component. | review | PDF §B takeUntilDestroyed |
+
+### 5.6 State (`STATE`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-STATE-01 | UI state (tabs, search, filters, sort, grouping, page, open panels) shall be held in signals in stores scoped to their feature, provided on the feature's route or component, not `providedIn: 'root'`. | unit, review | PDF §C Signals, scoped state |
+| AC-STATE-02 | Derived values (open tasks, tab counts, goal percentages, totals, rate changes, exposure shares, monthly trend) shall be `computed()` signals or pure pipes, never written by hand. | unit, review | PDF §C derived state; DEC-02 |
+
+### 5.7 Architecture (`ARCH`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-ARCH-01 | All components, directives and pipes shall be standalone with no `NgModule`, and templates shall use `@if`, `@for` and `@switch`, never `*ngIf`, `*ngFor` or `ngSwitch`. | lint, review | PDF §A |
+| AC-ARCH-02 | Code shall live in `src/app/core/` (app-wide services, interceptors, shell), `src/app/shared/` (reusable UI) and `src/app/features/<feature>/` (`dashboard`, `account`, `coming-soon`), each feature holding its own components, services, models and state. | review | PDF §A folder structure; note §3 |
+| AC-ARCH-03 | Every component shall sit in its own folder as `components/<name>/<name>.component.ts` with its template and spec beside it. | review | note §3 Component Encapsulation; DEC-27 |
+| AC-ARCH-04 | `interface` and `type` declarations shall live only in `models/<domain>.model.ts` or `types/<domain>.types.ts` files, never in `.component.ts` or `.service.ts` files. | lint, review | note §3 Dedicated Models |
+| AC-ARCH-05 | SVG icons shall be files in `public/assets/icons/`, referenced from templates, not inline SVG markup. | review | note §3 SVG Assets |
+| AC-ARCH-06 | `/dashboard`, `/accounts/:id` and the Coming soon routes shall be lazy-loaded with `loadComponent` or `loadChildren`. | unit, review | PDF §A lazy routes; note §8 |
+| AC-ARCH-07 | The app shall use zoneless change detection, and every component shall use `ChangeDetectionStrategy.OnPush`. | lint, review | note §8 Zoneless |
+
+### 5.8 Styling and motion (`UI`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-UI-01 | Layout, spacing and styling shall use Tailwind CSS utilities, with the Tailwind theme mapped to the token custom properties; component CSS appears only for animations or pseudo-elements. | review | note §1 Tailwind |
+| AC-UI-02 | Overlays, menus, dialogs, focus traps and keyboard navigation shall use `@angular/cdk` styled with Tailwind; Angular Material components shall not be used. | review | note §1 CDK & Material; PDF §E; DEC-26 |
+| AC-UI-03 | Every scrollable container shall use theme scrollbars (`scrollbar-color` and `::-webkit-scrollbar` from tokens), and no page shall scroll horizontally at 1920, 1280, 1024 or 768 px wide. | e2e, review | note §1 Custom Scrollbars |
+| AC-UI-04 | Every select and dropdown shall be a custom control styled with tokens (surface, border, focus ring, option list), never an OS-default `<select>` look. | visual, review | note §1 Select & Dropdown |
+| AC-UI-05 | From 768 to 1279 px wide the Dashboard's top cards shall stack (Work Queue full width, then Portfolio goals, Quick actions and Market intelligence side by side), the Account page's card rows shall wrap, and wide tables shall scroll horizontally inside their card. | e2e | PDF §E Responsive; DEC-28 |
+| AC-UI-06 | Visual state changes (route changes, `@if`/`@switch` content, menus, dialogs, tab switches, hover and focus) shall transition in 150–300 ms with `cubic-bezier(0.22, 1, 0.36, 1)`, animating only `transform` and `opacity`. | review | note §2 Soft State Transitions; note §2 GPU-Composited |
+| AC-UI-07 | Validation messages shall slide down and fade in on enter and fade and collapse on leave, using `animate.enter` and `animate.leave`. | unit, review | note §2 Form Validation Errors; DEC-29 |
+| AC-UI-08 | Toasts shall slide and fade in, auto-dismiss after 5 s or close by button, fade out before removal, and let the remaining toasts move smoothly into place. | e2e, review | note §2 Toast Notifications |
+| AC-UI-09 | With `prefers-reduced-motion: reduce` the app shall run no transitions or animations. | e2e | note §2 Reduced Motion |
+| AC-UI-10 | Text shall use the font family `font.family` (Manrope). | token | D-DASH.header; DEC-32 |
+
+### 5.9 Internationalisation (`I18N`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-I18N-01 | Every user-facing string, including placeholders, `aria-label`, `title` and error and toast text, shall come from `@ngx-translate/core` via `TranslatePipe` or `TranslateService`, never a raw string in a template or TypeScript file. | lint, review | note §6 ngx-translate Enforcement |
+| AC-I18N-02 | Translations shall be set up with `provideTranslateService`, English default, in `public/assets/i18n/en.json` with feature-namespaced keys (`dashboard.workQueue.title`). | unit, review | note §6 Translation Usage & Keys; DEC-25 |
+
+### 5.10 Accessibility (`A11Y`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-A11Y-01 | Each page shall have `header`, `nav` and `main` landmarks and exactly one `h1` (the greeting on the Dashboard, the account name on the Account page, the section name on Coming soon), with section titles as `h2` and card titles as `h3`. | e2e | note §7 Semantic HTML |
+| AC-A11Y-02 | Every interactive element shall be reachable by Tab in visual order and show a visible focus ring. | e2e | PDF §E Keyboard navigation |
+| AC-A11Y-03 | Icon-only buttons shall have a translated `aria-label`, and decorative SVG icons `aria-hidden="true"` and `focusable="false"`. | unit, e2e (axe) | PDF §E aria-labels; note §7 Decorative Assets |
+| AC-A11Y-04 | Every form control, custom ones included, shall have a label (`<label for>`, `aria-label` or `aria-labelledby`). | unit | note §7 Accessible Names |
+| AC-A11Y-05 | Custom dropdowns shall expose `role="combobox"`, `role="listbox"`, `role="option"`, `aria-expanded`, `aria-selected`, `aria-haspopup` and `aria-controls`, and work with ArrowUp, ArrowDown, Enter, Escape and Tab. | unit, e2e | note §7 Custom Dropdowns |
+| AC-A11Y-06 | Menus shall use `role="menu"` and `menuitem` with arrow-key navigation and Escape to close, returning focus to their trigger. | unit | PDF §E; note §7 |
+| AC-A11Y-07 | The Work Queue tabs and the Account Details navigation shall use `role="tablist"`, `tab` and `tabpanel` with arrow-key navigation and a roving `tabindex`. | unit | PDF §E tab focus management |
+| AC-A11Y-08 | Toasts shall be announced, info and success through `aria-live="polite"` and errors through `role="alert"`; loading blocks carry `aria-busy="true"`; form submit results are announced. | unit | note §7 Live Regions |
+| AC-A11Y-09 | Tables shall use `th scope="col"` headers and an accessible name. | unit | PDF §E Tables |
+| AC-A11Y-10 | An axe scan of `/dashboard`, `/accounts/:id` and the open policy dialog, with the `color-contrast` rule disabled, shall find no serious or critical violation. | e2e (axe) | PDF Acceptance "A11y basics"; DEC-34 |
+| AC-A11Y-11 | Every element whose accessible name is set shall contain its visible text in that name. | e2e (axe) | PDF §E aria-labels |
+
+### 5.11 Performance (`PERF`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-PERF-01 | The Account page's Account Details, Communication and Policies table shall be in `@defer (on viewport; prefetch on idle)` blocks whose `@placeholder` has the block's final height. | unit, review | note §8 Deferrable Views |
+| AC-PERF-02 | The Work Queue rows shall render through `cdk-virtual-scroll-viewport` with a fixed `itemSize`; the other lists are bounded by server pagination or by one account's records. | review | note §8 Virtual Scrolling; DEC-30 |
+| AC-PERF-03 | Every `@for` shall track by the item's `id` (and `cdkVirtualForTrackBy` likewise), and templates shall call no component methods, using `computed()` signals or pure pipes. | lint, review | note §8 Stable Tracking; PDF §E trackBy |
+| AC-PERF-04 | Sorting, filtering and paging of lists shall be done by the Mock API through query params, not in the client. | unit, review | note §8 Off-Main-Thread; DEC-30 |
+| AC-PERF-05 | The account logo shall use `NgOptimizedImage` with `width`, `height` and `priority`. | review | note §8 Image Optimization |
+
+### 5.12 Charts (`CHART`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-CHART-01 | Charts (Portfolio goals bars, Exposure Distribution, Historical trend, Position, factor bars) shall be drawn with SVG or HTML by the app's own components from API data, with aggregations done in the client. | unit, review | PDF §F Charts; DEC-31 |
+| AC-CHART-02 | Each chart shall have a text alternative listing its values (an accessible name or a visually hidden table). | unit | PDF §E; note §7 |
+
+### 5.13 Tests (`TEST`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-TEST-01 | A Playwright happy path shall open the Dashboard, filter My accounts by status, reload and keep the filter, open an account, add a policy as an underwriter, and see it in the Policies table with the updated TOTAL row. | e2e | PDF §G e2e happy-path |
+| AC-TEST-02 | The suite shall hold at least 10 unit tests covering components, services and pipes, all passing. | ci | PDF §G 6–10 unit tests |
+
+### 5.14 README (`DOC`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-DOC-01 | `README.md` shall have, in this order: a one-sentence overview, the tech stack with the Angular version, the hosted app URL, quick start commands (`npm install`, `npm run start:api`, `npm start`, `npm run generate:api`, `npm test`, `npm run e2e`), a folder map and the traceability table. | review | PDF What to Submit; note §9 Predictable Section Layout |
+| AC-DOC-02 | `README.md` shall state the state-management choice (signals) and why, the data fetching, caching and error strategy, the AI tools used and where, and what's done, not done, the trade-offs and next steps. | review | PDF What to Submit; PDF §C "explain the choice in README"; PDF Deadline "note trade-offs" |
+| AC-DOC-03 | The traceability table shall map each Brief requirement to one implementation example as a `file:line` link, kept current. | review | note §9 Traceability |
+| AC-DOC-04 | `README.md` shall use short bullets, command blocks and tables rather than long prose. | review | note §9 Concise & Scannable |
+
+## 6. Data contract
+
+Paths are served under `/api`. Query parameters use json-server v0 names.
+
+| Resource | Endpoint | Query support | Used by |
+|---|---|---|---|
+| session | `GET /session` → `{ id, name, initials }` (singular resource) | none | AC-SHELL-01, AC-SHELL-03 |
+| workQueue | `GET /workQueue` → `[{ id, type, priority, account, accountId, line, originator, status, created, due, assigneeId }]` | `_sort`, `_order`, `status`, `type`, `assigneeId` | AC-SHELL-01, AC-DASH-01 – AC-DASH-05 |
+| portfolioGoals | `GET /portfolioGoals` → `{ lossRatio: { actual, target }, renewalRetention: { actual, targetMin, targetMax }, newBusiness: { actual, target }, annualGwp: { actual, target } }` (singular resource) | none | AC-DASH-06, AC-DASH-07 |
+| news | `GET /news` → `[{ id, title, source, publishedAt, impact }]` | `_sort`, `_order`, `_limit` | AC-DASH-09 |
+| accounts | `GET /accounts`, `GET /accounts/:id` → `{ id, name, segment, status, owner, line, broker, renewalDate, premium, ratedPremium, lossRatio, appetite, triage, winnability, address: { line1, line2 }, accountNumber, underwriter, logoUrl, stage, compliance: [{ id, label, done }], metrics: { lossRatioTarget, premiumGrowthPct, writtenPremium, premiumTarget } }`; 404 when absent | `_page`, `_limit` (with `Link`, `X-Total-Count`), `_sort`, `_order`, `q`, `status`, `appetite` | AC-DASH-10 – AC-DASH-20, AC-ACCT-01 – AC-ACCT-06, AC-ACCT-09, AC-ACCT-10 |
+| policies | `GET /policies`, `GET /policies/:id`, `POST /policies`, `PUT /policies/:id` → `{ id, accountId, policyNo, lob, status, effective, expiration, premium, expiringPremium, expiringTech, renewalToTech, renewalTech, lossRatio, version }` | `accountId`, `q`, `status`, `_sort`, `_order` | AC-ACCT-07, AC-ACCT-08, AC-ACCT-19 – AC-ACCT-22, AC-POL-* |
+| policies (check) | `GET /policies/check-unique?policyNo=&excludeId=` → 200 `{ "unique": boolean }`; 400 `{ "error": string }` when `policyNo` is missing. Registered before the router. | `policyNo`, `excludeId` | AC-POL-05 |
+| policies (write rules) | `POST /policies` and `PUT /policies/:id` with a `policyNo` another policy has → 409 `{ "error": string }`; `POST` sets `version: 1` | none | AC-POL-07, AC-POL-08 |
+| concurrency | `PUT`/`PATCH`/`DELETE` on `/policies/:id`, `/messages/:id`, `/recommendations/:id` accept an `If-Match` header and ignore it; `version` keeps its seeded value (DEC-33) | none | AC-DATA-07, AC-POL-08 |
+| attentionItems | `GET /attentionItems` → `[{ id, accountId, title, detail, linkLabel }]` | `accountId` | AC-ACCT-04 |
+| winnability | `GET /winnability/:accountId` → `{ id, score, level, position: { yourScore, marketAvg, topCompetitor }, increasing: [{ factor, impact }], decreasing: [{ factor, impact }] }` (`id` is the account id) | none | AC-ACCT-05, AC-ACCT-12, AC-ACCT-13 |
+| winnabilityScores | `GET /winnabilityScores` → `[{ id, accountId, date, score }]` | `accountId`, `_sort`, `_order` | AC-ACCT-12 |
+| recommendations | `GET /recommendations`, `PATCH /recommendations/:id` → `{ id, accountId, title, detail, status, version }` (`status`: `open`, `applied`) | `accountId` | AC-ACCT-14 |
+| messages | `GET /messages`, `PATCH /messages/:id` → `{ id, accountId, subject, sender, sentAt, body, status, attachments: [{ name, sizeKb }], version }` (`status`: `new`, `responded`, `read`) | `accountId`, `q`, `status`, `_sort`, `_order` | AC-ACCT-15 – AC-ACCT-18 |
+| replies | `GET /messages/:id/replies`, `POST /messages/:id/replies` → `{ id, messageId, author, body, sentAt }` | none | AC-ACCT-18 |
+
+## 7. Open questions
+
+### Q-01: What the role guard protects · `resolved` → DEC-09
+
+> "Guard (CanActivate) for a mock role (e.g., underwriter vs viewer)" (PDF §A Routing). No design shows a role.
+
+- **A. (Recommended)** Guard the policy form routes; role from a mock session, switched in the avatar menu.
+- **B.** Guard the whole Account page.
+- **Defer:** build with A.
+
+**Answer:** Guard the policy form (Recommended)
+
+### Q-02: Where the policy form lives · `resolved` → DEC-10
+
+> "Reactive Forms for editable blocks (e.g., in Account: add/edit Policy)" (PDF §D). D-ACCT.policies-table shows no form or add button.
+
+- **A. (Recommended)** A routed CDK dialog opened by "+ New" and row "Edit".
+- **B.** A separate page.
+- **C.** Inline row editing.
+
+**Answer:** Routed dialog (Recommended)
+
+### Q-03: Controls whose destination isn't designed · `resolved` → DEC-05
+
+> D-DASH.nav, D-DASH.quick-actions, D-DASH.my-accounts and the Account page show nav tabs, buttons and "View …" links leading to screens the Brief neither designs nor describes.
+
+- **A. (Recommended)** Nav tabs open a shared "Coming soon" page; other controls show an info toast.
+- **B.** All show a toast.
+- **C.** Render them disabled.
+
+**Answer:** Placeholder page (Recommended)
+
+### Q-04: What the Accounts tab opens · `resolved` → DEC-06
+
+> D-ACCT.nav marks Accounts active and the breadcrumb reads "Dashboard // Accounts // Maritime Logistics Corp", but no accounts list is designed.
+
+- **A. (Recommended)** An accounts list page reusing the My accounts table.
+- **B.** The Dashboard's My accounts.
+- **C.** A Coming soon page.
+
+**Answer:** Dashboard's My accounts
+
+### Q-05: Font family · `resolved` → DEC-32
+
+> Every glyph in DASHBOARD.svg and ACCOUNT GENERAL.svg (D-DASH.header and all regions) is outlined, so the font family can't be read from the designs, and the Brief names none.
+
+- **A. (Recommended)** Manrope, whose wide, geometric shapes (single-storey "g", round "o", slanted "t") match the outlined glyphs most closely.
+- **B.** Inter.
+- **C.** The system UI font stack.
+- **Defer:** build with Manrope.
+
+**Answer:** Manrope (Recommended)
+
+### Q-06: Optimistic concurrency on the Mock API · `resolved` → DEC-33
+
+> "For state-mutating requests (PUT, PATCH, DELETE), include the resource's current version token/ETag in the If-Match … header to enforce optimistic concurrency control and prevent lost updates (409 Conflict / 412 Precondition Failed)" (note §4). json-server ignores `If-Match` unless the Mock API checks it.
+
+- **A. (Recommended)** The Mock API enforces it: policies, messages and recommendations carry an integer `version`; a write without `If-Match` gets 428, one whose `If-Match` differs from the current version gets 412 `{ "error", "version" }`, and a successful write increments `version`.
+- **B.** The client sends `If-Match`, and the Mock API ignores it.
+- **Defer:** build with A.
+
+**Answer:** Client-only header
+
+### Q-07: Colour contrast of the designs' own colours · `resolved` → DEC-34
+
+> "A11y basics" (PDF Acceptance) and AC-A11Y-10's axe scan. These design pairs are under WCAG AA's 4.5:1 for normal text: `#3E4557` on `#232838` 1.53:1 (My accounts search placeholder, D-DASH.my-accounts); `#E5E7EB` on `#3BB979` 2.02:1 ("88%", D-DASH.portfolio-goals); `#FFFFFF` on `#3BB979` 2.50:1 (green loss-ratio pills, D-DASH.my-accounts, D-ACCT.policies-table); `#596275` on `#1E2233` 2.57:1 (header search placeholder, D-DASH.header); `#596376` on `#1E2233` 2.61:1 (goal target labels "TG:55%", D-DASH.portfolio-goals); `#B93B3B` on `#232838` 2.62:1 (rate change "6.1%", D-ACCT.policies-table); `#F5F7FA` on `#3B82F6` 3.43:1 (selected Work Queue tab); `#FFFFFF` on `#3B82F6` 3.68:1 (active Dashboard tab, Quick actions, "+ New", Reply); `#3B82F6` on `#252A3D` 3.87:1 (selected "Winnability" item, D-ACCT.details-nav); `#3B82F6` on `#232838` 3.99:1 and on `#1E2233` 4.29:1 (premium values, "See all factors" and other links); `#8A8B98` on `#252A3D` 4.22:1 (secondary text in inner cards).
+
+- **A. (Recommended)** Keep the designs' colours; AC-A11Y-10 requires AA contrast only for colours the app adds (focus rings, toasts, dialog, form errors, paginator), and the README notes the gap.
+- **B.** Fix them: add AA-passing variants where text fails (dark text on green pills, a darker blue behind white text, lighter placeholders and secondary text) and require AA contrast everywhere.
+- **C.** Keep the designs' colours and drop contrast from the AC entirely.
+- **Defer:** build with A.
+
+**Answer:** Drop contrast from the AC
+
+### Q-08: Active nav tab colour · `resolved` → DEC-35
+
+> D-DASH.nav fills the active Dashboard tab with `#3B82F6` (white text 3.68:1); D-ACCT.nav fills the active Accounts tab with `#1E40AF` (white text 8.72:1). One nav component can't match both without a rule.
+
+- **A. (Recommended)** `color.primary-strong` (`#1E40AF`) on every page, as on the Account page.
+- **B.** `color.primary` (`#3B82F6`) on every page, as on the Dashboard.
+- **C.** Each page as designed: `#3B82F6` on the Dashboard, `#1E40AF` elsewhere.
+- **Defer:** build with A.
+
+**Answer:** #1E40AF everywhere (Recommended)
+
+## 8. Decisions
+
+- **DEC-01** (agent: typos and leaked entities in design text): the app shows "Property" (design "Prorerty"), "Medium" ("Meduim"), "DECISION SUPPORT" ("DESICION SUPPORT"), "Risk Models" ("Risks Models"), "Assigned to me (12)" ("Assigned to me(12)"), "Review details" ("Review details link"), "client's" ("client&#39;s"), and month-first dates ("3/13/2026", "3/13/2027") for the design's day-first "13/03/2026" and "13/03/2027".
+- **DEC-02** (agent: non-English Brief text is translated and becomes normative): "no hardcoded arrays в компонентах" → no hard-coded data arrays in components; "без ручных пересчётов" → derived values without manual recalculation; "UX ошибок" → error UX; "без готовых admin-тем" → no ready-made admin themes; "Данные — из API (агрегации на клиенте)" → chart data from the API, aggregated in the client; "Angular Testing Library приветствуется" → Angular Testing Library is welcome.
+- **DEC-03** (agent: the Dashboard's repeated "Admin" tabs and arrows are filler showing overflow): the nav has seven tabs (Dashboard, Accounts, Brokers, Submissions, Organizations, Goals & Rules, Admin), as D-ACCT.nav shows; the arrow buttons appear only when the row overflows.
+- **DEC-04** (agent: the Brief's "Angular 17+" and "Signals or NgRx"): the house rules' Angular 22 satisfies "17+", and UI state uses signals, not NgRx.
+- **DEC-05** (from Q-03 (answered)): Brokers, Submissions, Organizations, Goals & Rules and Admin route to a shared "Coming soon" page with their tab active. Quick actions, My accounts "+ New", the Needs Attention links, "View history", "View trend", "See history" and the Account Details items other than Winnability show the info toast "Not available in this demo". "See all factors" has its target on the page, so it scrolls to the Winnability panel.
+- **DEC-06** (from Q-04 (answered)): the Accounts tab and the breadcrumb's "Accounts" navigate to `/dashboard` and scroll My accounts into view; the Accounts tab is active only on `/accounts/:id`. There is no `/accounts` list route.
+- **DEC-07** (agent: the header search has no described behaviour, and My accounts is the only account search): Enter in the header search navigates to `/dashboard?q=<term>`.
+- **DEC-08** (agent: the session fields the header needs): `GET /session` returns `{ id: 1, name: "Arthur", initials: "AR" }`; the role isn't part of the session, it's chosen in the avatar menu (DEC-09).
+- **DEC-09** (from Q-01 (answered)): the role is `underwriter` or `viewer`, switched in the avatar menu, kept in `localStorage`, default `underwriter`, and sent as `Authorization: Bearer mock-token-<role>`. A `CanActivate` guard protects the policy form routes; a viewer sees no add or edit controls and a direct URL sends them to the Account page with a toast.
+- **DEC-10** (from Q-02 (answered)): the policy form is a CDK dialog opened by child routes `policies/new` and `policies/:policyId/edit` of `/accounts/:id`, reached from a "+ New" button on the Policies toolbar (styled like the Dashboard's "+ New") and an "Edit" item in each row's actions menu. Save updates the table and totals optimistically and rolls back on failure.
+- **DEC-11** (agent: the design's policy numbers are 8 digits while the Brief's seed uses "PL-2025-0001"): the policy-number pattern `^[A-Z0-9-]{4,20}$` accepts both.
+- **DEC-12** (agent: thresholds read from the designs' pills, 22/25/32% green, 38/55/58.3% amber, 67/78% red): a loss-ratio pill is `color.success` below 35%, `color.warning` from 35% to below 60%, `color.danger` from 60%.
+- **DEC-13** (agent: formats and formulas read from the designs): Dashboard dates `MM/DD/YYYY`, Account page dates `M/D/YYYY`; Dashboard money compact (`$2.3M`, `$875K`), Account page money in whole dollars with thousands separators, cents only when not whole (`$64,829.83`). Rate change = (premium − expiringPremium) ÷ expiringPremium, shown in `color.danger` from 5%. The TOTAL row's rate change uses the sums over policies with an expiring premium above 0; its loss ratio is the premium-weighted mean of the policies that have one. The designs' sample totals ("6.9%", "58.3%") don't follow from their rows and aren't reproduced.
+- **DEC-14** (agent: tab and greeting counts the design leaves undefined): "Assigned to me" counts items whose `assigneeId` is the session's `id`; "Pending Review" items whose status is Pending Review; "Referrals" items whose type is Underwriter Referral. Open tasks (greeting) are assigned items whose status isn't Completed.
+- **DEC-15** (agent: the designs draw four filled dots for every level, Very Strong, Strong and Medium alike): the four dots are decoration (`aria-hidden`), drawn as designed; the level name carries the meaning.
+- **DEC-16** (agent: the news dots' colours need a field the Brief's seed lacks): news items gain `impact` (`high`, `medium`, `low`); the title is shown, as in the design, and `source` and `publishedAt` drive ordering only.
+- **DEC-17** (agent: seed fields the designs show): beyond the Brief's seed, `accounts` gain `line`, `broker`, `renewalDate`, `premium`, `ratedPremium`, `lossRatio`, `appetite`, `triage`, `winnability`, `address`, `accountNumber`, `underwriter`, `logoUrl`, `stage`, `compliance`, `metrics`; `policies` gain `expiringPremium`, `expiringTech`, `renewalToTech`, `renewalTech`, `lossRatio`, `version` (`premium` is the renewal premium; `effective` and `expiration` may be null); `workQueue` gains `accountId`, `line`, `originator`, `status` (New, Pending Review, Completed), `created`, `assigneeId`; and the resources `session`, `portfolioGoals`, `attentionItems`, `winnability`, `winnabilityScores`, `recommendations`, `messages` and `replies` are added, as the Data contract lists. Seed values follow the designs' sample data.
+- **DEC-18** (agent: the Filter, Sort and Group buttons have no designed menus): Filter opens a CDK panel of custom selects, Sort a CDK menu, Group a CDK menu, with the options the ACs list; grouping happens in the client over the rows shown.
+- **DEC-19** (agent: the Brief asks for pagination in query params, the design shows four rows and no paginator): My accounts pages 10 rows at a time with a paginator styled from the tokens below the table.
+- **DEC-20** (agent: row actions menus have no designed content): row actions menus hold "Open account" (Work Queue, My accounts) or "Edit" (Policies, underwriters only).
+- **DEC-21** (agent: only the Winnability panel of Account Details is designed): the side navigation is shown as designed with fixed section counts (4, 6, 2), Winnability is the only panel, and the other items show the info toast.
+- **DEC-22** (agent: the design's exposure shares, 71.4/20/8.6%, are the Marine Cargo, General Liability and Workers Comp premiums over their sum): Exposure Distribution shows each line's share of the summed premium of the account's policies, the top three by share.
+- **DEC-23** (agent: the stepper's reading): `stage` names the last completed step; in the design `stage` is Issue, so Renew is the next step.
+- **DEC-24** (agent: replies and attachments have no designed interaction, and the two NEW cards in D-ACCT.communication differ only in border colour, `#1E40AF` and `#3B82F6`, read as resting and hovered): Reply opens an inline form under the message; a sent reply appears beneath it and sets the message to Responded; the attachments chip toggles a list of file names, with no download.
+- **DEC-25** (agent: note §6 requires ngx-translate but names no locales): English is the only locale.
+- **DEC-26** (agent: note §1 prefers CDK, and the Brief forbids ready-made admin themes): no Angular Material components are used.
+- **DEC-27** (agent: note §3's file naming wins over the Angular 20+ style guide's suffix-less names): components are named `<name>.component.ts`; the template's own scaffold files keep their names.
+- **DEC-28** (agent: no tablet design exists): the tablet layout (768–1279 px) is the one AC-UI-05 describes; 1280 px and wider follows the designs.
+- **DEC-29** (agent: `@angular/animations` is deprecated in Angular 22, and note §2 allows the native primitives): enter and leave animations use `animate.enter` and `animate.leave` with CSS transitions; `@angular/animations` isn't used.
+- **DEC-30** (agent: note §8's Web Workers apply to large client-side datasets, and this app has none): lists are sorted, filtered and paged by the Mock API, the Work Queue is virtualised, and client-side aggregation over one account's records stays on the main thread.
+- **DEC-31** (agent: the Brief allows "any lightweight lib or Canvas/SVG"): charts are hand-built SVG/HTML components, with no chart library.
+- **DEC-32** (from Q-05 (answered)): the app's font family is Manrope (`font.family`).
+- **DEC-33** (from Q-06 (answered)): the client sends `If-Match` with the resource's `version` on every `PUT`, `PATCH` and `DELETE`, and the Mock API ignores it: no 412 or 428 from the Mock API, and `version` keeps its seeded value. The client's 412 handling (AC-POL-08) is tested with mocked responses; a duplicate policy number (409) is the Mock API's real failure path.
+- **DEC-34** (from Q-07 (answered)): the axe scan in AC-A11Y-10 runs without the `color-contrast` rule; the designs' colours are kept, and no AC requires a contrast level.
+- **DEC-35** (from Q-08 (answered)): the active nav tab is filled with `color.primary-strong` (`#1E40AF`) on every page, the Dashboard included, as D-ACCT.nav shows.
+
+## 9. Brief coverage
+
+| Brief item | Covered by |
+|---|---|
+| PDF Goal · Implement dashboard and account screen from screenshots | AC-DASH-21, AC-ACCT-23 |
+| PDF Goal · All code, comments, commits, PR/README in English | Out of scope: enforced for every project by the Pipeline template (CLAUDE.md) |
+| PDF §1 · Navigation bar (active tab Dashboard) | AC-SHELL-04, AC-SHELL-05, AC-SHELL-06, AC-SHELL-07 |
+| PDF §1 · Work Queue with tabs + table | AC-DASH-01, AC-DASH-02, AC-DASH-03, AC-DASH-04, AC-DASH-05 |
+| PDF §1 · Portfolio Goals with progress indicators | AC-DASH-06, AC-DASH-07 |
+| PDF §1 · Quick Actions with buttons | AC-DASH-08 |
+| PDF §1 · Market Intelligence with news items | AC-DASH-09 |
+| PDF §1 · My Accounts table with filters, triage, statuses, and colors | AC-DASH-10 – AC-DASH-20 |
+| PDF §2 · Header with account name + general info | AC-ACCT-01, AC-ACCT-02, AC-ACCT-03, AC-ACCT-04 |
+| PDF §2 · Performance Metrics | AC-ACCT-05, AC-ACCT-06, AC-ACCT-07 |
+| PDF §2 · Policies | AC-ACCT-08 |
+| PDF §2 · Account Status & Compliance | AC-ACCT-09, AC-ACCT-10 |
+| PDF §2 · Winnability (graphs + recommendations) | AC-ACCT-11, AC-ACCT-12, AC-ACCT-13, AC-ACCT-14 |
+| PDF §2 · Communication (messages, attachments, replies) | AC-ACCT-15, AC-ACCT-16, AC-ACCT-17, AC-ACCT-18 |
+| PDF §2 · Policies Table (bottom section) | AC-ACCT-19, AC-ACCT-20, AC-ACCT-21, AC-ACCT-22 |
+| PDF §A · Angular 17+, standalone components, new control flow | AC-ARCH-01, DEC-04 |
+| PDF §A · Strict TypeScript + ESLint | Out of scope: enforced for every project by the Pipeline template |
+| PDF §A · Folder structure core/, shared/, features/ | AC-ARCH-02 |
+| PDF §A · Lazy-loaded feature routes for Dashboard and Account | AC-ARCH-06, AC-SHELL-08 |
+| PDF §A · Query params reflect filters/sort/pagination; state restored on reload | AC-DASH-02, AC-DASH-17 |
+| PDF §A · Route Resolver for Account detail | AC-ACCT-01 |
+| PDF §A · Guard (CanActivate) for a mock role | AC-POL-03, AC-POL-01, AC-SHELL-03 |
+| PDF §B · Data from a mock API, no hardcoded arrays | AC-DATA-01 |
+| PDF §B · Interceptor for mock Authorization header | AC-DATA-04 |
+| PDF §B · Centralized error handling mapped to toasts | AC-DATA-05 |
+| PDF §B · switchMap "last request wins", shareReplay caching | AC-DATA-09, AC-DATA-10, AC-DASH-12 |
+| PDF §B · Error, loading, empty UI states | AC-DATA-11, AC-DASH-20 |
+| PDF §B · takeUntilDestroyed() | AC-DATA-12 |
+| PDF §C · Signals or NgRx, explain in README | AC-STATE-01, AC-DOC-02, DEC-04 |
+| PDF §C · Derived/computed state | AC-STATE-02, AC-ACCT-21 |
+| PDF §C · State scoped per feature | AC-STATE-01 |
+| PDF §D · Reactive Forms for editable blocks (add/edit Policy) | AC-POL-01, AC-POL-02, AC-POL-04 |
+| PDF §D · Sync validators + one async validator with debounce | AC-POL-04, AC-POL-05 |
+| PDF §D · Inline messages, disabled states, submit-loading, optimistic update + rollback | AC-POL-06, AC-POL-07, AC-ACCT-14, AC-ACCT-18 |
+| PDF §E · Responsive (desktop/tablet) | AC-UI-05, AC-UI-03 |
+| PDF §E · Keyboard navigation, aria-labels | AC-A11Y-02, AC-A11Y-03, AC-A11Y-05, AC-A11Y-06, AC-A11Y-07 |
+| PDF §E · Angular Material/CDK selectively, no admin themes | AC-UI-02, DEC-26 |
+| PDF §E · Tables: trackBy, sticky headers, active rows, tab focus | AC-PERF-03, AC-DASH-05, AC-ACCT-19, AC-DASH-18, AC-A11Y-07, AC-A11Y-09 |
+| PDF §F · Simple charts for Performance/Winnability from API data | AC-CHART-01, AC-CHART-02, AC-ACCT-07, AC-ACCT-12 |
+| PDF §G · 6–10 unit tests | AC-TEST-02 |
+| PDF §G · At least 1 e2e happy-path | AC-TEST-01 |
+| PDF §G · Test scripts in package.json, passing | Out of scope: enforced for every project by the Pipeline template |
+| PDF §H · NPM scripts start, start:api, build, lint, test, e2e | Out of scope: enforced for every project by the Pipeline template |
+| PDF §H · GitHub Actions running lint, test, build on PR | Out of scope: enforced for every project by the Pipeline template |
+| PDF Mock API · json-server seed (accounts, policies, workQueue, news) | Data contract; DEC-17 |
+| PDF Mock API · Endpoints for filters/sort/pagination | AC-DASH-13, AC-DASH-14, AC-DASH-16, AC-PERF-04 |
+| PDF Mock API · GET /policies/check-unique for the async validator | AC-POL-05 |
+| PDF Hosting · Host publicly, URL in README | Flagged for /plan: Hosting; AC-DOC-01 |
+| PDF AI Tools · AI tools allowed, hand-made architecture reviewed | Out of scope: informs how work is judged |
+| PDF What to Submit · Links to deployed app and GitHub repo | Out of scope: the submission itself |
+| PDF What to Submit · README contents | AC-DOC-01, AC-DOC-02 |
+| PDF What to Submit · Optional Loom demo | Out of scope: optional, the human's |
+| PDF Acceptance Criteria & Scorecard · all items | AC-DASH-21, AC-ACCT-23, AC-ARCH-01, AC-STATE-01, AC-DATA-10, AC-POL-05, AC-A11Y-10, AC-TEST-01 |
+| PDF Rubric (100 pts) | Out of scope: informs how work is judged |
+| PDF Deadline · Timebox, note trade-offs in README | AC-DOC-02 |
+| note §1 · Tailwind CSS | AC-UI-01 |
+| note §1 · Angular CDK & Material boundaries | AC-UI-02, DEC-26 |
+| note §1 · Custom scrollbars, no horizontal scrollbars | AC-UI-03 |
+| note §1 · Select & dropdown styling | AC-UI-04 |
+| note §2 · Soft state transitions | AC-UI-06 |
+| note §2 · Animated validation feedback | AC-UI-07 |
+| note §2 · Animated toasts | AC-UI-08 |
+| note §2 · Angular animations & native enter/leave | AC-UI-07, DEC-29 |
+| note §2 · GPU-composited properties & reduced motion | AC-UI-06, AC-UI-09 |
+| note §3 · Feature-based architecture | AC-ARCH-02 |
+| note §3 · Component encapsulation | AC-ARCH-03, DEC-27 |
+| note §3 · Dedicated models & types | AC-ARCH-04 |
+| note §3 · SVG assets organization | AC-ARCH-05 |
+| note §4 · OpenAPI single source of truth | AC-DATA-02 |
+| note §4 · Client generation via ng-openapi | AC-DATA-02 |
+| note §4 · Generated output directory, read-only | AC-DATA-03 |
+| note §4 · Correlation ID & concurrency headers | AC-DATA-06, AC-DATA-07, AC-POL-08 |
+| note §4 · Retry with exponential backoff & jitter | AC-DATA-08 |
+| note §5 · ControlValueAccessor compliance | AC-POL-09, AC-A11Y-04, AC-A11Y-05 |
+| note §6 · ngx-translate enforcement | AC-I18N-01 |
+| note §6 · Translation usage & keys | AC-I18N-02 |
+| note §7 · Semantic HTML & landmarks | AC-A11Y-01 |
+| note §7 · Accessible names & form associations | AC-A11Y-04, AC-POL-06 |
+| note §7 · Custom dropdowns & widgets ARIA | AC-A11Y-05, AC-A11Y-06, AC-POL-02 |
+| note §7 · Live regions | AC-A11Y-08 |
+| note §7 · Decorative assets & visually hidden text | AC-A11Y-03 |
+| note §8 · Route-level code splitting | AC-ARCH-06 |
+| note §8 · Deferrable views | AC-PERF-01 |
+| note §8 · Zoneless & signal-driven | AC-ARCH-07 |
+| note §8 · Virtual scrolling | AC-PERF-02, DEC-30 |
+| note §8 · Stable tracking & lightweight rows | AC-PERF-03 |
+| note §8 · Off-main-thread processing & input debouncing | AC-PERF-04, AC-DASH-12, DEC-30 |
+| note §8 · Critical asset & image optimization | AC-PERF-05 |
+| note §9 · Concise & scannable README | AC-DOC-04 |
+| note §9 · Predictable section layout | AC-DOC-01 |
+| note §9 · Requirements traceability table | AC-DOC-03 |
+| Designs · DASHBOARD.svg | D-DASH.header, D-DASH.nav, D-DASH.work-queue, D-DASH.portfolio-goals, D-DASH.quick-actions, D-DASH.market-intelligence, D-DASH.my-accounts; AC-DASH-21 |
+| Designs · ACCOUNT GENERAL.svg | D-ACCT.* regions; AC-ACCT-23 |
+
+## 10. Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-08 | First write-up from the Brief. |
