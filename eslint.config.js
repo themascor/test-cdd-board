@@ -6,6 +6,7 @@ const { defineConfig } = require('eslint/config');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 const comments = require('@eslint-community/eslint-plugin-eslint-comments/configs');
+const local = require('./eslint-rules');
 
 module.exports = defineConfig([
   {
@@ -49,11 +50,50 @@ module.exports = defineConfig([
         'error',
         { type: 'element', prefix: 'app', style: 'kebab-case' },
       ],
+      // AC-ARCH-01: no NgModule, every component standalone.
+      '@angular-eslint/prefer-standalone': 'error',
+      // AC-ARCH-07: every component is OnPush.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'error',
+    },
+  },
+  {
+    // AC-ARCH-04: models and types live in `models/<domain>.model.ts` or `types/<domain>.types.ts`.
+    files: ['**/*.component.ts', '**/*.service.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'TSInterfaceDeclaration',
+          message:
+            'Declare interfaces in models/<domain>.model.ts or types/<domain>.types.ts, not in a component or service file.',
+        },
+        {
+          selector: 'TSTypeAliasDeclaration',
+          message:
+            'Declare types in models/<domain>.model.ts or types/<domain>.types.ts, not in a component or service file.',
+        },
+      ],
     },
   },
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
+    rules: {
+      // AC-ARCH-01: `@if`, `@for` and `@switch`, never `*ngIf`, `*ngFor` or `ngSwitch`.
+      '@angular-eslint/template/prefer-control-flow': 'error',
+    },
+  },
+  {
+    // `src/index.html` is the host page, not an Angular template: its <title> is static.
+    files: ['**/*.html'],
+    ignores: ['src/index.html'],
+    plugins: { local },
+    rules: {
+      // AC-I18N-01 (AD-10): no raw string in a template.
+      'local/no-raw-template-strings': 'error',
+      // AC-PERF-03: every `@for` tracks by the item's id.
+      'local/track-by-id': 'error',
+    },
   },
   {
     files: ['**/*.ts', '**/*.html'],
