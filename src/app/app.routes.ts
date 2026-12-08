@@ -1,7 +1,16 @@
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
 
-const loadComingSoon = () =>
-  import('./features/coming-soon/coming-soon.routes').then((m) => m.routes);
+/**
+ * A nav section without a designed screen (DEC-05): it lazy-loads the coming-soon feature,
+ * and `data.section` names the section for that page.
+ */
+function comingSoon(path: string, section: string): Route {
+  return {
+    path,
+    loadChildren: () => import('./features/coming-soon/coming-soon.routes').then((m) => m.routes),
+    data: { section },
+  };
+}
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -13,10 +22,10 @@ export const routes: Routes = [
     path: 'accounts/:id',
     loadChildren: () => import('./features/account/account.routes').then((m) => m.routes),
   },
-  { path: 'brokers', loadChildren: loadComingSoon },
-  { path: 'submissions', loadChildren: loadComingSoon },
-  { path: 'organizations', loadChildren: loadComingSoon },
-  { path: 'goals-rules', loadChildren: loadComingSoon },
-  { path: 'admin', loadChildren: loadComingSoon },
+  comingSoon('brokers', 'brokers'),
+  comingSoon('submissions', 'submissions'),
+  comingSoon('organizations', 'organizations'),
+  comingSoon('goals-rules', 'goalsRules'),
+  comingSoon('admin', 'admin'),
   { path: '**', redirectTo: 'dashboard' },
 ];
