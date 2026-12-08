@@ -73,15 +73,15 @@ describe('ToastHostComponent', () => {
   });
 
   it('AC-UI-08 the toast leaves the page after the 5 s the service waits', async () => {
+    const { toasts, fixture } = await renderHost();
     vi.useFakeTimers();
     try {
-      const { toasts, fixture } = await renderHost();
       toasts.show('common.toast.notAvailable', 'info');
-      await fixture.whenStable();
+      fixture.detectChanges();
       expect(screen.getByText('Not available in this demo')).toBeTruthy();
 
       vi.advanceTimersByTime(5000);
-      await fixture.whenStable();
+      fixture.detectChanges();
 
       expect(screen.queryByText('Not available in this demo')).toBeNull();
     } finally {

@@ -2,6 +2,16 @@
   "common": {
     "notBuilt": {
       "title": "Not built yet"
+    },
+    "toast": {
+      "region": "Notifications",
+      "close": "Close notification",
+      "notAvailable": "Not available in this demo"
+    },
+    "dataState": {
+      "loading": "Loading",
+      "error": "Something went wrong. Try again.",
+      "retry": "Retry"
     }
   },
   "errors": {},
