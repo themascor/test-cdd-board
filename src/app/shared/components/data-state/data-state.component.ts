@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /**
  * The loading, error and empty states every data block shares (AC-DATA-11). While `loading`,
@@ -7,7 +8,9 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
  */
 @Component({
   selector: 'app-data-state',
-  template: '',
+  imports: [TranslatePipe],
+  templateUrl: './data-state.component.html',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DataStateComponent {
