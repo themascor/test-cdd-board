@@ -1,0 +1,21 @@
+# Render Blueprint (AD-01): one web service on the free plan, deployed from main.
+# The service is the Node process in hosting/server.mjs, which serves the build and the
+# Mock API from one origin. The free instance sleeps when idle, and the Mock API resets on
+# every start. Node comes from .nvmrc; Render supplies PORT.
+services:
+  - type: web
+    name: test-cdd-board
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npm ci && npm run build
+    startCommand: node hosting/server.mjs
+    healthCheckPath: /
+    envVars:
+      # The build needs the dev dependencies (the Angular builder) even if NODE_ENV is production.
+      - key: NPM_CONFIG_INCLUDE
+        value: dev
+      # The prepare script runs husky, which has no hooks to install on Render.
+      - key: HUSKY
+        value: '0'
