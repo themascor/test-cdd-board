@@ -1,13 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { ToastService } from './core/toast/toast.service';
+import { provideTestTranslations } from '../testing';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), provideTestTranslations()],
     }).compileComponents();
   });
 
@@ -16,5 +18,17 @@ describe('App', () => {
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('router-outlet')).not.toBeNull();
+  });
+
+  it('AC-UI-08 AC-A11Y-08 shows the toasts any page asks for, in the polite region', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+
+    TestBed.inject(ToastService).show('common.toast.notAvailable');
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const region = host.querySelector('[aria-live="polite"]');
+    expect(region?.textContent).toContain('Not available in this demo');
   });
 });
