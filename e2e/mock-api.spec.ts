@@ -1,0 +1,453 @@
+// The Mock API against the Spec's Data contract (specs/spec.md § 6), through the dev
+// server's `/api` proxy. These tests cover the contract and T-01's seed rules, not an AC
+// of their own, so their names start with "Data contract".
+
+import { expect, test, type APIRequestContext } from '@playwright/test';
+
+type Row = Record<string, unknown>;
+
+async function getJson<T>(request: APIRequestContext, url: string): Promise<T> {
+  const res = await request.get(url);
+  expect(res.status(), `GET ${url}`).toBe(200);
+  return (await res.json()) as T;
+}
+
+/** Every row has exactly these keys. */
+function expectKeys(rows: readonly Row[], keys: readonly string[]): void {
+  expect(rows.length).toBeGreaterThan(0);
+  for (const row of rows) expect(Object.keys(row).sort()).toEqual([...keys].sort());
+}
+
+/** Every value in `values` appears at least once in `rows[field]`. */
+function expectCovers(rows: readonly Row[], field: string, values: readonly unknown[]): void {
+  const seen = new Set(rows.map((row) => row[field]));
+  for (const value of values) expect(seen, `${field} = ${String(value)}`).toContain(value);
+}
+
+const LINES = [
+  'Marine Cargo',
+  'General Liability',
+  'Workers Comp',
+  'Property',
+  'Umbrella',
+  'D&O Liability',
+  'Cyber Liability',
+  'Medical Malpractice',
+  'Environmental Liability',
+  'Product Liability',
+];
+
+const MARITIME = 'Maritime Logistics Corp';
+
+test.describe('Data contract: seed', () => {
+  test('Data contract: GET /api/session is the session of DEC-08', async ({ request }) => {
+    expect(await getJson<Row>(request, '/api/session')).toEqual({
+      id: 1,
+      name: 'Arthur',
+      initials: 'AR',
+    });
+  });
+
+  test('Data contract: GET /api/portfolioGoals has the four goals', async ({ request }) => {
+    const goals = await getJson<Row>(request, '/api/portfolioGoals');
+    expect(goals).toEqual({
+      lossRatio: { actual: expect.any(Number), target: expect.any(Number) },
+      renewalRetention: {
+        actual: expect.any(Number),
+        targetMin: expect.any(Number),
+        targetMax: expect.any(Number),
+      },
+      newBusiness: { actual: expect.any(Number), target: expect.any(Number) },
+      annualGwp: { actual: expect.any(Number), target: expect.any(Number) },
+    });
+  });
+
+  test('Data contract: GET /api/accounts pages 10 rows with X-Total-Count of at least 25', async ({
+    request,
+  }) => {
+    const res = await request.get('/api/accounts?_page=1&_limit=10');
+    expect(res.status()).toBe(200);
+    expect(((await res.json()) as Row[]).length).toBe(10);
+    expect(Number(res.headers()['x-total-count'])).toBeGreaterThanOrEqual(25);
+    expect(res.headers()['link']).toContain('rel="next"');
+  });
+
+  test('Data contract: accounts have the contract fields and every named value', async ({
+    request,
+  }) => {
+    const accounts = await getJson<Row[]>(request, '/api/accounts');
+    expect(accounts.length).toBeGreaterThanOrEqual(25);
+    expectKeys(accounts, [
+      'id',
+      'name',
+      'segment',
+      'status',
+      'owner',
+      'line',
+      'broker',
+      'renewalDate',
+      'premium',
+      'ratedPremium',
+      'lossRatio',
+      'appetite',
+      'triage',
+      'winnability',
+      'address',
+      'accountNumber',
+      'underwriter',
+      'logoUrl',
+      'stage',
+      'compliance',
+      'metrics',
+    ]);
+    for (const account of accounts) {
+      expect(Object.keys(account['address'] as Row).sort()).toEqual(['line1', 'line2']);
+      expect(Object.keys(account['metrics'] as Row).sort()).toEqual([
+        'lossRatioTarget',
+        'premiumGrowthPct',
+        'premiumTarget',
+        'writtenPremium',
+      ]);
+      expectKeys(account['compliance'] as Row[], ['id', 'label', 'done']);
+    }
+    expectCovers(accounts, 'status', ['Active', 'Under review']);
+    expectCovers(accounts, 'appetite', ['High', 'Medium', 'Cautious']);
+    expectCovers(accounts, 'winnability', ['Very Strong', 'Strong', 'Medium', 'Weak']);
+    expectCovers(accounts, 'stage', ['Submitted', 'Review', 'Quote', 'Bind', 'Issue', 'Renew']);
+    expectCovers(accounts, 'line', LINES);
+  });
+
+  test('Data contract: only Maritime Logistics Corp has a logo', async ({ request }) => {
+    const accounts = await getJson<Row[]>(request, '/api/accounts');
+    for (const account of accounts) {
+      expect(account['logoUrl'], String(account['name'])).toBe(
+        account['name'] === MARITIME ? '/assets/images/maritime-logistics-logo.png' : null,
+      );
+    }
+    const logo = await request.get('/assets/images/maritime-logistics-logo.png');
+    expect(logo.status()).toBe(200);
+    expect(logo.headers()['content-type']).toBe('image/png');
+  });
+
+  test('Data contract: GET /api/accounts filters by q, status and appetite', async ({
+    request,
+  }) => {
+    const byName = await getJson<Row[]>(request, '/api/accounts?q=Maritime');
+    expect(byName.map((a) => a['name'])).toEqual([MARITIME]);
+    const filtered = await getJson<Row[]>(request, '/api/accounts?status=Active&appetite=High');
+    expect(filtered.length).toBeGreaterThan(0);
+    for (const a of filtered) expect([a['status'], a['appetite']]).toEqual(['Active', 'High']);
+    const sorted = await getJson<Row[]>(request, '/api/accounts?_sort=premium&_order=desc');
+    const premiums = sorted.map((a) => a['premium'] as number);
+    expect(premiums).toEqual([...premiums].sort((a, b) => b - a));
+  });
+
+  test('Data contract: GET /api/accounts/:id returns 404 when absent', async ({ request }) => {
+    expect((await request.get('/api/accounts/99999')).status()).toBe(404);
+  });
+
+  test('Data contract: policies have the contract fields, every line and status, and the edge cases', async ({
+    request,
+  }) => {
+    const policies = await getJson<Row[]>(request, '/api/policies');
+    expectKeys(policies, [
+      'id',
+      'accountId',
+      'policyNo',
+      'lob',
+      'status',
+      'effective',
+      'expiration',
+      'premium',
+      'expiringPremium',
+      'expiringTech',
+      'renewalToTech',
+      'renewalTech',
+      'lossRatio',
+      'version',
+    ]);
+    expectCovers(policies, 'lob', LINES);
+    expectCovers(policies, 'status', ['Active', 'Pending']);
+    expect(policies.some((p) => p['effective'] === null && p['expiration'] === null)).toBe(true);
+    expect(policies.some((p) => p['expiringPremium'] === 0)).toBe(true);
+    expect(policies.some((p) => p['lossRatio'] === null)).toBe(true);
+    for (const p of policies) {
+      expect(p['policyNo']).toMatch(/^[A-Z0-9-]{4,20}$/);
+      expect(typeof p['version']).toBe('number');
+    }
+    expect(new Set(policies.map((p) => p['policyNo'])).size).toBe(policies.length);
+  });
+
+  test('Data contract: the work queue has 30 items, 12 for the session user, and every status and type', async ({
+    request,
+  }) => {
+    const items = await getJson<Row[]>(request, '/api/workQueue');
+    expect(items.length).toBeGreaterThanOrEqual(30);
+    expectKeys(items, [
+      'id',
+      'type',
+      'priority',
+      'account',
+      'accountId',
+      'line',
+      'originator',
+      'status',
+      'created',
+      'due',
+      'assigneeId',
+    ]);
+    expect(items.filter((i) => i['assigneeId'] === 1).length).toBeGreaterThanOrEqual(12);
+    expectCovers(items, 'status', ['New', 'Pending Review', 'Completed']);
+    expectCovers(items, 'type', ['Underwriter Referral', 'Loss Control Request', 'Email']);
+    const mine = await getJson<Row[]>(request, '/api/workQueue?assigneeId=1');
+    expect(mine.length).toBe(items.filter((i) => i['assigneeId'] === 1).length);
+  });
+
+  test('Data contract: news has every impact, and the newest three come sorted', async ({
+    request,
+  }) => {
+    const news = await getJson<Row[]>(request, '/api/news');
+    expectKeys(news, ['id', 'title', 'source', 'publishedAt', 'impact']);
+    expectCovers(news, 'impact', ['high', 'medium', 'low']);
+    const newest = await getJson<Row[]>(
+      request,
+      '/api/news?_sort=publishedAt&_order=desc&_limit=3',
+    );
+    expect(newest.length).toBe(3);
+    const dates = newest.map((n) => String(n['publishedAt']));
+    expect(dates).toEqual([...dates].sort().reverse());
+  });
+
+  test('Data contract: messages, replies and recommendations have their shapes and values', async ({
+    request,
+  }) => {
+    const messages = await getJson<Row[]>(request, '/api/messages');
+    expectKeys(messages, [
+      'id',
+      'accountId',
+      'subject',
+      'sender',
+      'sentAt',
+      'body',
+      'status',
+      'attachments',
+      'version',
+    ]);
+    expectCovers(messages, 'status', ['new', 'responded', 'read']);
+    expectKeys(
+      messages.flatMap((m) => m['attachments'] as Row[]),
+      ['name', 'sizeKb'],
+    );
+
+    const replies = await getJson<Row[]>(request, '/api/replies');
+    expectKeys(replies, ['id', 'messageId', 'author', 'body', 'sentAt']);
+    const first = replies[0];
+    const nested = await getJson<Row[]>(
+      request,
+      `/api/messages/${String(first?.['messageId'])}/replies`,
+    );
+    expect(nested).toContainEqual(first);
+
+    const recommendations = await getJson<Row[]>(request, '/api/recommendations');
+    expectKeys(recommendations, ['id', 'accountId', 'title', 'detail', 'status', 'version']);
+    expectCovers(recommendations, 'status', ['open', 'applied']);
+
+    const attention = await getJson<Row[]>(request, '/api/attentionItems');
+    expectKeys(attention, ['id', 'accountId', 'title', 'detail', 'linkLabel']);
+  });
+
+  test('Data contract: GET /api/winnability/:accountId and its monthly scores', async ({
+    request,
+  }) => {
+    const accounts = await getJson<Row[]>(request, '/api/accounts');
+    for (const account of accounts) {
+      const w = await getJson<Row>(request, `/api/winnability/${String(account['id'])}`);
+      expect(w).toEqual({
+        id: account['id'],
+        score: expect.any(Number),
+        level: account['winnability'],
+        position: {
+          yourScore: w['score'],
+          marketAvg: expect.any(Number),
+          topCompetitor: expect.any(Number),
+        },
+        increasing: expect.any(Array),
+        decreasing: expect.any(Array),
+      });
+      expectKeys(
+        [...(w['increasing'] as Row[]), ...(w['decreasing'] as Row[])],
+        ['factor', 'impact'],
+      );
+    }
+    const scores = await getJson<Row[]>(request, '/api/winnabilityScores');
+    expectKeys(scores, ['id', 'accountId', 'date', 'score']);
+  });
+
+  test('Data contract: Maritime Logistics Corp has sample data in every resource', async ({
+    request,
+  }) => {
+    const [maritime] = await getJson<Row[]>(
+      request,
+      `/api/accounts?name=${encodeURIComponent(MARITIME)}`,
+    );
+    expect(maritime).toBeDefined();
+    const id = String(maritime?.['id']);
+    expect(maritime?.['stage']).toBe('Issue');
+
+    const policies = await getJson<Row[]>(request, `/api/policies?accountId=${id}`);
+    expect(policies.map((p) => p['policyNo'])).toEqual(
+      expect.arrayContaining(['17030212', '4631092', '9182371', '5274936']),
+    );
+    expect((await getJson<Row[]>(request, `/api/attentionItems?accountId=${id}`)).length).toBe(3);
+    expect((await getJson<Row[]>(request, `/api/recommendations?accountId=${id}`)).length).toBe(2);
+
+    const messages = await getJson<Row[]>(
+      request,
+      `/api/messages?accountId=${id}&_sort=sentAt&_order=desc`,
+    );
+    expect(messages.length).toBeGreaterThanOrEqual(4);
+    expect(messages.some((m) => (m['attachments'] as Row[]).length > 0)).toBe(true);
+    const replied = await Promise.all(
+      messages.map((m) => getJson<Row[]>(request, `/api/messages/${String(m['id'])}/replies`)),
+    );
+    expect(replied.some((r) => r.length > 0)).toBe(true);
+
+    const winnability = await getJson<Row>(request, `/api/winnability/${id}`);
+    expect([winnability['score'], winnability['level']]).toEqual([82, 'Very Strong']);
+
+    const scores = await getJson<Row[]>(request, `/api/winnabilityScores?accountId=${id}`);
+    const months = new Set(scores.map((s) => String(s['date']).slice(0, 7)));
+    expect(months.size).toBeGreaterThanOrEqual(6);
+  });
+
+  test('Data contract: one account has no policies, attention items, recommendations or messages', async ({
+    request,
+  }) => {
+    const accounts = await getJson<Row[]>(request, '/api/accounts');
+    const empty = [];
+    for (const account of accounts) {
+      const q = `accountId=${String(account['id'])}`;
+      const counts = await Promise.all(
+        ['policies', 'attentionItems', 'recommendations', 'messages'].map(
+          async (r) => (await getJson<Row[]>(request, `/api/${r}?${q}`)).length,
+        ),
+      );
+      if (counts.every((n) => n === 0)) empty.push(account['name']);
+    }
+    expect(empty.length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+test.describe('Data contract: custom endpoints and write rules', () => {
+  test('Data contract: GET /api/policies/check-unique answers 200 { unique } and 400 without policyNo', async ({
+    request,
+  }) => {
+    const taken = await request.get('/api/policies/check-unique?policyNo=17030212');
+    expect(taken.status()).toBe(200);
+    expect(await taken.json()).toEqual({ unique: false });
+
+    expect(await getJson<Row>(request, '/api/policies/check-unique?policyNo=NEW-0001')).toEqual({
+      unique: true,
+    });
+    // The policy being edited doesn't count against its own number.
+    expect(
+      await getJson<Row>(request, '/api/policies/check-unique?policyNo=17030212&excludeId=1'),
+    ).toEqual({ unique: true });
+    expect(
+      await getJson<Row>(request, '/api/policies/check-unique?policyNo=17030212&excludeId=2'),
+    ).toEqual({ unique: false });
+
+    for (const url of ['/api/policies/check-unique', '/api/policies/check-unique?policyNo=']) {
+      const missing = await request.get(url);
+      expect(missing.status(), url).toBe(400);
+      expect(await missing.json()).toEqual({ error: expect.any(String) });
+    }
+  });
+
+  test('Data contract: POST /api/policies answers 409 for a taken policyNo and sets version 1', async ({
+    request,
+  }) => {
+    const body = {
+      accountId: 27,
+      lob: 'Cyber Liability',
+      status: 'Pending',
+      effective: null,
+      expiration: null,
+      premium: 1000,
+      expiringPremium: 0,
+      expiringTech: 0,
+      renewalToTech: 0,
+      renewalTech: 0,
+      lossRatio: null,
+    };
+    const duplicate = await request.post('/api/policies', {
+      data: { ...body, policyNo: '4631092' },
+    });
+    expect(duplicate.status()).toBe(409);
+    expect(await duplicate.json()).toEqual({ error: expect.any(String) });
+
+    const created = await request.post('/api/policies', {
+      data: { ...body, policyNo: 'E2E-POST-01', version: 7 },
+    });
+    expect(created.status()).toBe(201);
+    const policy = (await created.json()) as Row;
+    expect(policy).toMatchObject({ ...body, policyNo: 'E2E-POST-01', version: 1 });
+    // Leave the shared in-memory data as it was.
+    expect((await request.delete(`/api/policies/${String(policy['id'])}`)).status()).toBe(200);
+  });
+
+  test('Data contract: PUT /api/policies/:id answers 409 for another policy’s number and ignores If-Match', async ({
+    request,
+  }) => {
+    const original = await getJson<Row>(request, '/api/policies/2');
+    const duplicate = await request.put('/api/policies/2', {
+      data: { ...original, policyNo: '17030212' },
+      headers: { 'If-Match': String(original['version']) },
+    });
+    expect(duplicate.status()).toBe(409);
+    expect(await duplicate.json()).toEqual({ error: expect.any(String) });
+
+    // If-Match is accepted and ignored (DEC-33): a stale one succeeds, and version keeps its value.
+    const updated = await request.put('/api/policies/2', {
+      data: { ...original, premium: 180000, version: 99 },
+      headers: { 'If-Match': '99' },
+    });
+    expect(updated.status()).toBe(200);
+    expect(await updated.json()).toEqual({ ...original, premium: 180000 });
+
+    const restored = await request.put('/api/policies/2', { data: original });
+    expect(await restored.json()).toEqual(original);
+  });
+
+  test('Data contract: PATCH on messages and recommendations ignores If-Match and keeps version', async ({
+    request,
+  }) => {
+    for (const [url, change] of [
+      ['/api/messages/1', { status: 'responded' }],
+      ['/api/recommendations/1', { status: 'applied' }],
+    ] as const) {
+      const original = await getJson<Row>(request, url);
+      const patched = await request.patch(url, {
+        data: { ...change, version: 42 },
+        headers: { 'If-Match': '42' },
+      });
+      expect(patched.status(), url).toBe(200);
+      expect(await patched.json()).toEqual({ ...original, ...change });
+      await request.patch(url, { data: { status: original['status'] } });
+      expect(await getJson<Row>(request, url)).toEqual(original);
+    }
+  });
+
+  test('Data contract: POST /api/messages/:id/replies adds a reply to that message', async ({
+    request,
+  }) => {
+    const created = await request.post('/api/messages/2/replies', {
+      data: { author: 'Arthur', body: 'Thanks, Sarah.', sentAt: '2025-04-06T09:00:00Z' },
+    });
+    expect(created.status()).toBe(201);
+    const reply = (await created.json()) as Row;
+    expect(reply).toMatchObject({ messageId: 2, author: 'Arthur', body: 'Thanks, Sarah.' });
+    expect(await getJson<Row[]>(request, '/api/messages/2/replies')).toContainEqual(reply);
+    expect((await request.delete(`/api/replies/${String(reply['id'])}`)).status()).toBe(200);
+  });
+});

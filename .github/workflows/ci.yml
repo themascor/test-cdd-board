@@ -1,0 +1,175 @@
+# CI for every Ticket PR (drafts included) and for main.
+# Job names are fixed: the Pipeline reads lint, test, build, e2e, ac-trace and pr-title.
+# actions/* only, no third-party actions.
+name: ci
+# An `edited` run (a PR title or body change) is named so ci-mirror never mirrors one.
+# Quoted: the format string's ": " would otherwise break the YAML (probed on awt-probe #19).
+run-name: "${{ github.event.action == 'edited' && format('PR text edited: {0}', github.event.pull_request.title) || github.event.pull_request.title || github.event.head_commit.message }}"
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read # ci-mirror reads the code run's jobs
+  pull-requests: read # ac-trace reads the PR's current body
+
+# An `edited` run (a PR title or body change) checks ac-trace and pr-title again but doesn't
+# test the code again: each code job reports the same job's result in the latest code run
+# on the same head commit (.claude/pipeline/lib/ci-mirror.mjs), waiting while it runs. It
+# has its own group, so it never cancels a run that tests code.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'edited' && 'meta' || 'code' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  HUSKY: '0'
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Report lint from the code run on this head
+        if: github.event.action == 'edited'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .claude/pipeline/lib/ci-mirror.mjs lint
+      - uses: actions/setup-node@v7
+        if: github.event.action != 'edited'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+        if: github.event.action != 'edited'
+      - run: npx prettier --check .
+        if: github.event.action != 'edited'
+      - run: npx eslint . --max-warnings 0
+        if: github.event.action != 'edited'
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Report test from the code run on this head
+        if: github.event.action == 'edited'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .claude/pipeline/lib/ci-mirror.mjs test
+      - uses: actions/setup-node@v7
+        if: github.event.action != 'edited'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+        if: github.event.action != 'edited'
+      - run: npm test -- --coverage
+        if: github.event.action != 'edited'
+      - uses: actions/upload-artifact@v7
+        if: ${{ github.event.action != 'edited' && !cancelled() }}
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Report build from the code run on this head
+        if: github.event.action == 'edited'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .claude/pipeline/lib/ci-mirror.mjs build
+      - uses: actions/setup-node@v7
+        if: github.event.action != 'edited'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+        if: github.event.action != 'edited'
+      - run: npm run build
+        if: github.event.action != 'edited'
+
+  e2e:
+    runs-on: ubuntu-latest
+    # The image tag must equal the exact @playwright/test version in package.json.
+    # An `edited` run only reports the code run's e2e, so it needs no image.
+    container:
+      image: ${{ github.event.action != 'edited' && 'mcr.microsoft.com/playwright:v1.65.2-noble' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Report e2e from the code run on this head
+        if: github.event.action == 'edited'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .claude/pipeline/lib/ci-mirror.mjs e2e
+      - uses: actions/setup-node@v7
+        if: github.event.action != 'edited'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+        if: github.event.action != 'edited'
+      - name: Check the image matches @playwright/test
+        if: github.event.action != 'edited'
+        run: |
+          want="$(node -p "require('@playwright/test/package.json').version")"
+          if ! grep -q "mcr.microsoft.com/playwright:v$want-" .github/workflows/ci.yml; then
+            echo "::error::ci.yml's Playwright image tag doesn't match @playwright/test $want"
+            exit 1
+          fi
+          echo "@playwright/test $want matches the image"
+      - run: npm run e2e
+        if: github.event.action != 'edited'
+      - uses: actions/upload-artifact@v7
+        if: ${{ github.event.action != 'edited' && failure() }}
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
+  ac-trace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # Every AC the PR implements whose Verify includes unit, e2e, visual or token must be
+      # cited by a test name. On a push to main it succeeds without checking.
+      # It reads the PR's current body through the API, never the event payload, so a
+      # re-run picks up a body completed after the push.
+      - run: node .claude/pipeline/ac-trace.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the PR title
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref }}
+        shell: node {0}
+        run: |
+          const { TITLE: title = '', BRANCH: branch = '' } = process.env;
+          const fail = (m) => { console.log(`::error::${m}`); process.exit(1); };
+          const types = 'build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test';
+          const t = new RegExp(`^(?:${types})(?:\\([a-z0-9][a-z0-9./-]*\\))?!?: \\S.* \\((T-\\d{2,})\\)$`).exec(title);
+          if (!t) fail(`PR title "${title}" isn't "<type>(<scope>): <description> (T-NN)", with type one of ${types.replaceAll('|', ', ')}`);
+          const b = /^ticket\/(T-\d{2,})-/.exec(branch);
+          if (!b) fail(`branch "${branch}" doesn't start with ticket/T-NN-`);
+          if (t[1] !== b[1]) fail(`PR title names ${t[1]} but the branch is ${b[1]}'s`);
+          console.log(`PR title OK: ${title}`);

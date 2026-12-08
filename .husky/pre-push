@@ -1,0 +1,4 @@
+# Type-check the app and the unit tests (and the e2e suite). No tests run here.
+npx --no-install tsc --noEmit -p tsconfig.app.json
+npx --no-install tsc --noEmit -p tsconfig.spec.json
+npx --no-install tsc --noEmit -p e2e/tsconfig.json

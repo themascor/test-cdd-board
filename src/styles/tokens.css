@@ -1,0 +1,46 @@
+/*
+  Design tokens: one custom property per row of the Spec's Design tokens table
+  (specs/spec.md § 3.1), named from the token (color.surface → --color-surface), with
+  the value exactly as the table gives it. This is the only place a token value is written.
+*/
+/* Prettier would lowercase the hex values; the next comment keeps the Spec's own case. */
+/* prettier-ignore */
+:root {
+  --color-page: #121622;
+  --color-glow: #5A89D7;
+  --color-shade: #07090D;
+  --color-surface: #1E2233;
+  --color-surface-raised: #252A3D;
+  --color-surface-sunken: #0C0F17;
+  --color-row-active: #232838;
+  --color-border: #313B54;
+  --color-divider: #293245;
+  --color-track: #313853;
+  --color-primary: #3B82F6;
+  --color-primary-strong: #1E40AF;
+  --color-text: #E5E7EB;
+  --color-text-muted: #94A3B8;
+  --color-text-subtle: #8A8B98;
+  --color-text-tab: #C5CAD3;
+  --color-text-on-primary: #FFFFFF;
+  --color-text-on-success: #1D2125;
+  --color-placeholder: #596275;
+  --color-success: #3BB979;
+  --color-warning: #FDD261;
+  --color-danger: #B93B3B;
+  --color-gauge-danger: #CC0101;
+  --color-accent-violet: #6A3BF6;
+  --radius-card: 24px;
+  --radius-nav-tab: 24px;
+  --radius-inner-card: 30px;
+  --radius-button: 20px;
+  --radius-button-large: 29px;
+  --radius-wq-tab: 16px;
+  --radius-toolbar: 14px;
+  --radius-pill: 12px;
+  --radius-side-nav: 12px;
+  --layout-content-width: 1657px;
+  --layout-content-x: 137px;
+  --layout-nav-tab-height: 48px;
+  --font-family: Manrope;
+}
