@@ -22,6 +22,7 @@ let nextId = 0;
   exportAs: 'appFieldError',
   imports: [TranslatePipe],
   templateUrl: './field-error.component.html',
+  styleUrl: './field-error.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[id]': 'id',

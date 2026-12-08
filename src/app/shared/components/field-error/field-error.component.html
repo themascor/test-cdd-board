@@ -1,4 +1,6 @@
 @let current = message();
 @if (current) {
-  <p class="mt-1 text-sm text-danger">{{ current.key | translate: current.params }}</p>
+  <div class="field-error" animate.enter="field-error-enter" animate.leave="field-error-leave">
+    <p class="pt-1 text-sm text-danger">{{ current.key | translate: current.params }}</p>
+  </div>
 }

@@ -123,25 +123,19 @@ test('AC-UI-07 the message slides and fades in, and fades and collapses out befo
   // Slows the motion down so the test can look at it while it runs.
   await page.addStyleTag({ content: ':root { --duration-200: 2s; }' });
   const message = page.getByText('Choose a status.');
+  const animations = () =>
+    message.evaluate((el) =>
+      (el.parentElement ?? el).getAnimations().map((a) => (a as CSSAnimation).animationName),
+    );
 
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(message).toBeVisible();
-  const entering = await message.evaluate((el) =>
-    (el.closest('app-field-error')?.querySelector('div') ?? el)
-      .getAnimations()
-      .map((a) => (a as CSSAnimation).animationName),
-  );
-  expect(entering.join(' ')).toContain('field-error-in');
+  expect((await animations()).join(' ')).toContain('field-error-in');
 
   await combobox(page).click();
   await page.getByRole('option', { name: 'Closed' }).click();
-  // The element is still there while its leave animation runs.
+  // The element stays on the page while its leave animation runs, and goes when it ends.
+  await expect.poll(async () => (await animations()).join(' ')).toContain('field-error-out');
   await expect(message).toBeAttached();
-  const leaving = await message.evaluate((el) =>
-    (el.closest('app-field-error')?.querySelector('div') ?? el)
-      .getAnimations()
-      .map((a) => (a as CSSAnimation).animationName),
-  );
-  expect(leaving.join(' ')).toContain('field-error-out');
   await expect(message).toBeHidden();
 });
