@@ -379,6 +379,26 @@ paths:
   /recommendations/{id}:
     parameters:
       - $ref: '#/components/parameters/Id'
+    put:
+      tags: [Recommendations]
+      operationId: updateRecommendation
+      summary: Replace a recommendation
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecommendationInput' }
+      responses:
+        '200':
+          description: The updated recommendation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recommendation' }
+        '404':
+          description: No such recommendation
     patch:
       tags: [Recommendations]
       operationId: patchRecommendation
@@ -440,6 +460,26 @@ paths:
   /messages/{id}:
     parameters:
       - $ref: '#/components/parameters/Id'
+    put:
+      tags: [Messages]
+      operationId: updateMessage
+      summary: Replace a message
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MessageInput' }
+      responses:
+        '200':
+          description: The updated message
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '404':
+          description: No such message
     patch:
       tags: [Messages]
       operationId: patchMessage
@@ -830,6 +870,16 @@ components:
         status: { $ref: '#/components/schemas/RecommendationStatus' }
         version: { type: integer }
 
+    RecommendationInput:
+      description: The fields a client sends for a recommendation; `version` is the Mock API's
+      type: object
+      required: [accountId, title, detail, status]
+      properties:
+        accountId: { type: integer }
+        title: { type: string }
+        detail: { type: string }
+        status: { $ref: '#/components/schemas/RecommendationStatus' }
+
     RecommendationPatch:
       type: object
       properties:
@@ -861,6 +911,21 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Attachment' }
         version: { type: integer }
+
+    MessageInput:
+      description: The fields a client sends for a message; `version` is the Mock API's
+      type: object
+      required: [accountId, subject, sender, sentAt, body, status, attachments]
+      properties:
+        accountId: { type: integer }
+        subject: { type: string }
+        sender: { type: string }
+        sentAt: { type: string, format: date-time }
+        body: { type: string }
+        status: { $ref: '#/components/schemas/MessageStatus' }
+        attachments:
+          type: array
+          items: { $ref: '#/components/schemas/Attachment' }
 
     MessagePatch:
       type: object

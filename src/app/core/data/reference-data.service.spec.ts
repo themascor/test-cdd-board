@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import type { Observable } from 'rxjs';
 
-import { provideDefaultClient } from '../../api/generated';
+import { BASE_PATH_DEFAULT } from '../../api/generated';
 import type { NewsItem, PortfolioGoals, Session, WorkQueueItem } from '../../api/generated';
 import { ReferenceDataService } from './reference-data.service';
 
@@ -39,14 +39,12 @@ const queue: WorkQueueItem[] = [
   },
 ];
 
-interface Resource {
-  readonly name: string;
-  readonly url: string;
-  readonly body: object;
-  readonly read: (data: ReferenceDataService) => Observable<unknown>;
-}
-
-const resources: Resource[] = [
+const resources: readonly {
+  name: string;
+  url: string;
+  body: object;
+  read: (data: ReferenceDataService) => Observable<unknown>;
+}[] = [
   { name: 'session', url: '/api/session', body: session, read: (d) => d.session$ },
   {
     name: 'the three newest news items',
@@ -72,7 +70,7 @@ describe('ReferenceDataService', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideDefaultClient({ basePath: '/api' }),
+        { provide: BASE_PATH_DEFAULT, useValue: '/api' },
       ],
     });
     data = TestBed.inject(ReferenceDataService);

@@ -20,7 +20,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { BASE_PATH_DEFAULT, CLIENT_CONTEXT_TOKEN_DEFAULT } from '../tokens';
 import { HttpParamsBuilder } from '../utils/http-params-builder';
-import { MessageStatus, RequestOptions, Message, MessagePatch } from '../models';
+import { MessageStatus, RequestOptions, Message, MessageInput, MessagePatch } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class MessagesService {
@@ -103,6 +103,57 @@ export class MessagesService {
       observe,
       headers,
       params,
+      reportProgress: options?.reportProgress,
+      withCredentials: options?.withCredentials,
+      context: this.createContextWithClientId(options?.context),
+    });
+  }
+
+  updateMessage(
+    id: number,
+    messageInput: MessageInput,
+    observe?: 'body',
+    options?: RequestOptions<'json'>,
+  ): Observable<Message>;
+  updateMessage(
+    id: number,
+    messageInput: MessageInput,
+    observe?: 'response',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpResponse<Message>>;
+  updateMessage(
+    id: number,
+    messageInput: MessageInput,
+    observe?: 'events',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpEvent<Message>>;
+  updateMessage(
+    id: number,
+    messageInput: MessageInput,
+    observe?: 'body' | 'events' | 'response',
+    options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>,
+  ): Observable<any> {
+    const url = `${this.basePath}/messages/${id}`;
+
+    let headers: HttpHeaders;
+    if (options?.headers instanceof HttpHeaders) {
+      headers = options.headers;
+    } else {
+      headers = new HttpHeaders(options?.headers);
+    }
+    // Advertise the response content type declared in the spec
+    if (!headers.has('Accept')) {
+      headers = headers.set('Accept', 'application/json');
+    }
+    // Set Content-Type for JSON requests if not already set
+    if (!headers.has('Content-Type')) {
+      headers = headers.set('Content-Type', 'application/json');
+    }
+
+    return this.httpClient.request('put', url, {
+      body: messageInput,
+      observe,
+      headers,
       reportProgress: options?.reportProgress,
       withCredentials: options?.withCredentials,
       context: this.createContextWithClientId(options?.context),

@@ -211,6 +211,14 @@ export interface Recommendation {
   version: number;
 }
 
+/** The fields a client sends for a recommendation; `version` is the Mock API's */
+export interface RecommendationInput {
+  accountId: number;
+  title: string;
+  detail: string;
+  status: RecommendationStatus;
+}
+
 export interface RecommendationPatch {
   status?: RecommendationStatus;
 }
@@ -237,6 +245,17 @@ export interface Message {
   status: MessageStatus;
   attachments: Array<Attachment>;
   version: number;
+}
+
+/** The fields a client sends for a message; `version` is the Mock API's */
+export interface MessageInput {
+  accountId: number;
+  subject: string;
+  sender: string;
+  sentAt: string;
+  body: string;
+  status: MessageStatus;
+  attachments: Array<Attachment>;
 }
 
 export interface MessagePatch {
