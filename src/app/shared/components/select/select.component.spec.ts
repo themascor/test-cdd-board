@@ -34,6 +34,31 @@ class TemplateDrivenHost {
 }
 
 // The chevron is an icon; its file is not under test, so it loads as an empty svg.
+@Component({
+  imports: [ReactiveFormsModule, SelectComponent],
+  template: `
+    <span id="status-label">{{ caption }}</span>
+    <app-select
+      [formControl]="status"
+      [options]="options"
+      labelledBy="status-label"
+      describedBy="status-error"
+    />
+    <button type="button">{{ nextButton }}</button>
+  `,
+})
+class LabelledHost {
+  readonly caption = 'Status filter';
+  readonly nextButton = 'After';
+  readonly options: readonly SelectOption<string>[] = [
+    { value: 'all', label: 'All' },
+    { value: 'active', label: 'Active', disabled: true },
+    { value: 'review', label: 'Under review' },
+    { value: 'closed', label: 'Closed' },
+  ];
+  readonly status = new FormControl<string | null>('all');
+}
+
 const providers = [{ provide: IconFiles, useValue: { load: () => of('<svg></svg>') } }];
 
 describe('SelectComponent in a Reactive Form', () => {
@@ -82,5 +107,100 @@ describe('SelectComponent in a template-driven form', () => {
     await user.click(await screen.findByRole('option', { name: 'All' }));
 
     expect(fixture.componentInstance.status).toBe('all');
+  });
+});
+
+describe('SelectComponent accessibility', () => {
+  async function renderLabelled() {
+    const view = await render(LabelledHost, { providers });
+    const user = userEvent.setup();
+    const combobox = screen.getByRole<HTMLButtonElement>('combobox', { name: 'Status filter' });
+    return { ...view, user, combobox };
+  }
+
+  it('AC-A11Y-04 takes its accessible name from the element labelledBy points at', async () => {
+    const { combobox } = await renderLabelled();
+
+    expect(combobox.getAttribute('aria-labelledby')).toBe('status-label');
+    expect(combobox.getAttribute('aria-describedby')).toBe('status-error');
+  });
+
+  it('AC-A11Y-05 exposes combobox, listbox and option roles with their states', async () => {
+    const { combobox, user } = await renderLabelled();
+    expect(combobox.getAttribute('aria-haspopup')).toBe('listbox');
+    expect(combobox.getAttribute('aria-expanded')).toBe('false');
+
+    await user.click(combobox);
+
+    const listbox = await screen.findByRole('listbox');
+    expect(combobox.getAttribute('aria-expanded')).toBe('true');
+    expect(combobox.getAttribute('aria-controls')).toBe(listbox.id);
+    const options = screen.getAllByRole('option');
+    expect(options.map((o) => o.getAttribute('aria-selected'))).toEqual([
+      'true',
+      'false',
+      'false',
+      'false',
+    ]);
+  });
+
+  it('AC-A11Y-05 ArrowDown opens the list on the selected option, then ArrowDown and ArrowUp move the active option past disabled ones', async () => {
+    const { combobox, user } = await renderLabelled();
+    combobox.focus();
+
+    await user.keyboard('{ArrowDown}');
+    const options = await screen.findAllByRole('option');
+    expect(combobox.getAttribute('aria-expanded')).toBe('true');
+    expect(combobox.getAttribute('aria-activedescendant')).toBe(options[0]?.id);
+
+    await user.keyboard('{ArrowDown}');
+    expect(combobox.getAttribute('aria-activedescendant')).toBe(options[2]?.id);
+
+    await user.keyboard('{ArrowDown}{ArrowUp}');
+    expect(combobox.getAttribute('aria-activedescendant')).toBe(options[2]?.id);
+  });
+
+  it('AC-A11Y-05 Enter picks the active option and closes the list', async () => {
+    const { combobox, user, fixture } = await renderLabelled();
+    combobox.focus();
+
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+
+    expect(fixture.componentInstance.status.value).toBe('review');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(combobox.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(combobox);
+  });
+
+  it('AC-A11Y-05 Escape closes the list, keeps the value and keeps focus on the combobox', async () => {
+    const { combobox, user, fixture } = await renderLabelled();
+    combobox.focus();
+
+    await user.keyboard('{ArrowDown}{ArrowDown}{Escape}');
+
+    expect(fixture.componentInstance.status.value).toBe('all');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.activeElement).toBe(combobox);
+  });
+
+  it('AC-A11Y-05 Tab picks the active option, closes the list and moves focus on', async () => {
+    const { combobox, user, fixture } = await renderLabelled();
+    combobox.focus();
+
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    await user.tab();
+
+    expect(fixture.componentInstance.status.value).toBe('review');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'After' }));
+  });
+
+  it('AC-A11Y-05 keeps focus on the combobox when an option is clicked', async () => {
+    const { combobox, user } = await renderLabelled();
+
+    await user.click(combobox);
+    await user.click(await screen.findByRole('option', { name: 'Closed' }));
+
+    expect(document.activeElement).toBe(combobox);
   });
 });

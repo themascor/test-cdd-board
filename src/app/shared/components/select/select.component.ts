@@ -44,6 +44,9 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
   /** The id of the element that labels the select (AC-A11Y-04). */
   readonly labelledBy = input<string>();
 
+  /** The id of the element that describes the select, such as its `<app-field-error>`. */
+  readonly describedBy = input<string>();
+
   protected readonly listboxId = `app-select-${String(nextId++)}-listbox`;
   protected readonly value = signal<T | null>(null);
   protected readonly disabled = signal(false);
