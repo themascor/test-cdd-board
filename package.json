@@ -6,6 +6,8 @@
     "start": "node env-ports.mjs ng serve",
     "start:api": "node mock-api/server.mjs",
     "build": "ng build",
+    "generate:api": "node scripts/generate-api.mjs",
+    "check:api": "node scripts/generate-api.mjs --check",
     "watch": "ng build --watch --configuration development",
     "lint": "prettier --check . && eslint . --max-warnings 0",
     "test": "ng test --watch=false",

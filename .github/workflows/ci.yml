@@ -95,6 +95,9 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
         if: github.event.action != 'edited'
+      # AC-DATA-03 (AD-08): the committed client must equal what openapi.yaml generates.
+      - run: npm run check:api
+        if: github.event.action != 'edited'
       - run: npm run build
         if: github.event.action != 'edited'
 
