@@ -17,9 +17,10 @@ test.describe('theme and global styles', () => {
     expect(family.split(',')[0]?.trim().replace(/["']/g, '')).toBe('Manrope');
     const loaded = await page.evaluate(async () => {
       await document.fonts.load('400 16px Manrope');
-      return document.fonts.check('400 16px Manrope');
+      await document.fonts.ready;
+      return [...document.fonts].some((f) => f.family === 'Manrope' && f.status === 'loaded');
     });
-    expect(loaded, 'Manrope is available to the page').toBe(true);
+    expect(loaded, 'a Manrope @font-face is loaded').toBe(true);
   });
 
   test('AC-UI-01 the motion values of the theme are defined', async ({ page }) => {
@@ -28,6 +29,28 @@ test.describe('theme and global styles', () => {
     await expectCssVariable(page, '--duration-150', '150ms');
     await expectCssVariable(page, '--duration-200', '200ms');
     await expectCssVariable(page, '--duration-300', '300ms');
+  });
+
+  test('AC-UI-01 the layout tokens are Tailwind utilities', async ({ page }) => {
+    await page.goto('/dashboard');
+    await addToBody(
+      page,
+      '<div id="layout" class="h-nav-tab ml-content-x w-content" style="position:absolute"></div>',
+    );
+    const layout = page.locator('#layout');
+    await expect(layout).toHaveCSS('width', '1657px');
+    await expect(layout).toHaveCSS('margin-left', '137px');
+    await expect(layout).toHaveCSS('height', '48px');
+  });
+
+  test('AC-UI-06 a bare transition utility uses the soft easing and a theme duration', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard');
+    await addToBody(page, '<div id="fade" class="transition-opacity">x</div>');
+    const fade = page.locator('#fade');
+    await expect(fade).toHaveCSS('transition-timing-function', 'cubic-bezier(0.22, 1, 0.36, 1)');
+    await expect(fade).toHaveCSS('transition-duration', '0.2s');
   });
 
   test('AC-UI-01 the page background is the page colour with the glow and the shade', async ({
@@ -65,7 +88,13 @@ test.describe('theme and global styles', () => {
 
   test('AC-A11Y-02 a keyboard-focused button shows a visible focus ring', async ({ page }) => {
     await page.goto('/dashboard');
-    await addToBody(page, '<button id="probe" type="button">Probe</button>');
+    // First in the body, so one Tab reaches it whatever the page itself holds.
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML(
+        'afterbegin',
+        '<button id="probe" type="button">Probe</button>',
+      );
+    });
     await page.keyboard.press('Tab');
     const probe = page.locator('#probe');
     await expect(probe).toBeFocused();

@@ -2,7 +2,7 @@
 // page doesn't scroll horizontally at the widths of AC-UI-03.
 
 import AxeBuilder from '@axe-core/playwright';
-import { type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 
 /** The viewport widths at which no page may scroll horizontally (AC-UI-03). */
 export const CHECKED_WIDTHS = [1920, 1280, 1024, 768] as const;
@@ -16,12 +16,20 @@ const FAILING_IMPACTS = new Set(['serious', 'critical']);
  * Opens `path`, fails on a serious or critical axe violation (AC-A11Y-10, AC-A11Y-11), then
  * fails when the page scrolls horizontally at any of CHECKED_WIDTHS (AC-UI-03).
  *
+ * `options.ready` is the element that shows the page has rendered (default: its first h1);
+ * the scan starts once it is visible.
+ *
  * `color-contrast` is off (DEC-34: the designs' own colours are kept) and
  * `label-content-name-mismatch` is on (AC-A11Y-11: an accessible name contains the visible text).
  */
-export async function checkPage(page: Page, path: string): Promise<void> {
+export async function checkPage(
+  page: Page,
+  path: string,
+  options: { ready?: Locator } = {},
+): Promise<void> {
   await page.goto(path);
-  await page.waitForLoadState('networkidle');
+  // Every page has one h1 (AC-A11Y-01); a page whose data loads later passes its own `ready`.
+  await (options.ready ?? page.locator('h1').first()).waitFor();
   await scanForViolations(page, path);
   await checkNoHorizontalScroll(page, path);
 }
