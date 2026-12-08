@@ -1,8 +1,8 @@
 app-icon {
   display: inline-flex;
   flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--icon-size, 1.5rem);
+  height: var(--icon-size, 1.5rem);
   line-height: 0;
 }
 

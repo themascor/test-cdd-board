@@ -1,15 +1,30 @@
 /// <reference types="node" />
 import { readdirSync } from 'node:fs';
 
-import { LINE_ICONS, LINES_OF_BUSINESS } from './line-icons';
+import { LINE_ICONS } from './line-icons';
 
+// The Spec's Domain terms, § 4.
+const LINES_OF_BUSINESS = [
+  'Marine Cargo',
+  'General Liability',
+  'Workers Comp',
+  'Property',
+  'Umbrella',
+  'D&O Liability',
+  'Cyber Liability',
+  'Medical Malpractice',
+  'Environmental Liability',
+  'Product Liability',
+];
+
+const lineIcons: Readonly<Record<string, string>> = LINE_ICONS;
 const iconFiles = readdirSync('public/assets/icons').map((file) => file.replace(/\.svg$/, ''));
 
 describe('LINE_ICONS', () => {
   it('AC-ARCH-05 names an existing icon file for each of the ten lines of business', () => {
     expect(LINES_OF_BUSINESS).toHaveLength(10);
     for (const line of LINES_OF_BUSINESS) {
-      expect(iconFiles, `icon for ${line}`).toContain(LINE_ICONS[line]);
+      expect(iconFiles, `icon for ${line}`).toContain(lineIcons[line]);
     }
   });
 
