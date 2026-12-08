@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { render, screen } from '@testing-library/angular';
 
 import en from '../../public/assets/i18n/en.json';
 import { provideTestTranslations } from './translations';
@@ -33,9 +34,7 @@ describe('test translations', () => {
   });
 
   it('AC-I18N-01 a template pipe renders the English text of its key', async () => {
-    TestBed.configureTestingModule({ imports: [Probe], providers: [provideTestTranslations()] });
-    const fixture = TestBed.createComponent(Probe);
-    await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).textContent).toBe('Not built yet');
+    await render(Probe, { providers: [provideTestTranslations()] });
+    expect(screen.getByText('Not built yet')).toBeTruthy();
   });
 });

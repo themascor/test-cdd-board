@@ -1,6 +1,8 @@
 // @ts-check
 // AD-10: a template shows no raw string. Text nodes with letters, and the placeholder,
-// aria-label, title and alt attributes, must go through the `translate` pipe.
+// aria-label, title and alt attributes, must go through the `translate` pipe. A string inside
+// `{{ }}` counts too, unless the `translate` pipe is applied to it. ICU expressions
+// (`{n, plural, ...}`) are not visited: no template uses one.
 
 const USER_FACING_ATTRIBUTES = new Set(['placeholder', 'aria-label', 'title', 'alt']);
 const LETTER = /\p{L}/u;
@@ -14,9 +16,15 @@ const LETTER = /\p{L}/u;
 function rawStrings(ast) {
   switch (ast?.type) {
     case 'Interpolation':
-      return /** @type {string[]} */ (ast.strings)
-        .map((s) => s.trim())
-        .filter((s) => LETTER.test(s));
+      return [
+        .../** @type {string[]} */ (ast.strings).map((s) => s.trim()).filter((s) => LETTER.test(s)),
+        .../** @type {any[]} */ (ast.expressions).flatMap(rawStrings),
+      ];
+    case 'BindingPipe':
+      // A value through `translate` is the compliant form; any other pipe still shows the string.
+      return ast.name === 'translate' ? [] : rawStrings(ast.exp);
+    case 'ParenthesizedExpression':
+      return rawStrings(ast.expression);
     case 'LiteralPrimitive':
       return typeof ast.value === 'string' && LETTER.test(ast.value) ? [ast.value.trim()] : [];
     case 'Conditional':
