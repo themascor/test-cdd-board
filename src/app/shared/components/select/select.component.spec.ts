@@ -203,4 +203,19 @@ describe('SelectComponent accessibility', () => {
 
     expect(document.activeElement).toBe(combobox);
   });
+
+  it('AC-A11Y-05 Escape closes the list without reaching a dialog or panel around the select', async () => {
+    const { combobox, user } = await renderLabelled();
+    const outer = vi.fn();
+    document.body.addEventListener('keydown', outer);
+    combobox.focus();
+
+    await user.keyboard('{ArrowDown}');
+    outer.mockClear();
+    await user.keyboard('{Escape}');
+    document.body.removeEventListener('keydown', outer);
+
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(outer).not.toHaveBeenCalled();
+  });
 });

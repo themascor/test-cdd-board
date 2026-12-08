@@ -174,7 +174,9 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
         break;
       }
       case 'Escape': {
+        // Closes the list only, not the dialog or panel the select sits in.
         event.preventDefault();
+        event.stopPropagation();
         this.close();
         break;
       }
