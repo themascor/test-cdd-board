@@ -8,6 +8,18 @@ describe('AC-I18N-01 no-raw-template-strings', () => {
   templateRuleTester().run('no-raw-template-strings', rule, {
     valid: [
       {
+        name: 'AC-I18N-01 a translated key built by concatenation',
+        code: `<p>{{ ('a.' + key()) | translate }}</p>`,
+      },
+      {
+        name: 'AC-I18N-01 a translated key built by a template literal',
+        code: '<p>{{ `a.${key()}` | translate }}</p>',
+      },
+      {
+        name: 'AC-I18N-01 arithmetic without a string',
+        code: `<p>{{ count() + 1 }}</p>`,
+      },
+      {
         name: 'AC-I18N-01 a translated key inside an interpolation',
         code: `<p>{{ 'a.b' | translate }}</p>`,
       },
@@ -60,6 +72,26 @@ describe('AC-I18N-01 no-raw-template-strings', () => {
     ],
     invalid: [
       {
+        name: 'AC-I18N-01 a string concatenated in an interpolation',
+        code: `<p>{{ 'Total: ' + count() }}</p>`,
+        errors: [{ messageId: 'rawText', data: { text: 'Total:' } }],
+      },
+      {
+        name: 'AC-I18N-01 a string after && in an interpolation',
+        code: `<p>{{ ready() && 'Ready' }}</p>`,
+        errors: [{ messageId: 'rawText', data: { text: 'Ready' } }],
+      },
+      {
+        name: 'AC-I18N-01 a template literal in an interpolation',
+        code: '<p>{{ `Hello` }}</p>',
+        errors: [{ messageId: 'rawText', data: { text: 'Hello' } }],
+      },
+      {
+        name: 'AC-I18N-01 a template literal with a substitution in an interpolation',
+        code: '<p>{{ `Hello ${name()}` }}</p>',
+        errors: [{ messageId: 'rawText', data: { text: 'Hello' } }],
+      },
+      {
         name: 'AC-I18N-01 a string literal in an interpolation',
         code: `<p>{{ 'Loading' }}</p>`,
         errors: [{ messageId: 'rawText', data: { text: 'Loading' } }],
@@ -91,6 +123,26 @@ describe('AC-I18N-01 no-raw-template-strings', () => {
         errors: [{ messageId: 'rawText', data: { text: 'Loading' } }],
       },
       ...attributes.flatMap((name) => [
+        {
+          name: `AC-I18N-01 a concatenation in [${name}]`,
+          code: `<input [${name}]="'Search ' + name()" />`,
+          errors: [{ messageId: 'rawAttribute' as const, data: { name, text: 'Search' } }],
+        },
+        {
+          name: `AC-I18N-01 a concatenation in an interpolated ${name}`,
+          code: `<input ${name}="{{ 'Search ' + name() }}" />`,
+          errors: [{ messageId: 'rawAttribute' as const, data: { name, text: 'Search' } }],
+        },
+        {
+          name: `AC-I18N-01 a template literal in [${name}]`,
+          code: '<input [' + name + ']="`Search ${name()}`" />',
+          errors: [{ messageId: 'rawAttribute' as const, data: { name, text: 'Search' } }],
+        },
+        {
+          name: `AC-I18N-01 a template literal in an interpolated ${name}`,
+          code: '<input ' + name + '="{{ `Search ${name()}` }}" />',
+          errors: [{ messageId: 'rawAttribute' as const, data: { name, text: 'Search' } }],
+        },
         {
           name: `AC-I18N-01 a string literal in an interpolated ${name}`,
           code: `<input ${name}="{{ 'Search' }}" />`,
