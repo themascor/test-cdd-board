@@ -56,7 +56,11 @@
   }
 }
 
-/* Reduced motion (AC-UI-09): no transition or animation runs. */
+/*
+  Reduced motion (AC-UI-09): no transition or animation runs. This rule is unlayered and
+  important; an important utility such as `transition-all!` sits in a layer and would win over
+  it (layered important beats unlayered important), so don't use important motion utilities.
+*/
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

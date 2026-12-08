@@ -49,6 +49,14 @@
   --radius-pill: var(--radius-pill);
   --radius-side-nav: var(--radius-side-nav);
 
+  /*
+    The layout tokens, under Tailwind's namespaces: `w-content` and `max-w-content` (the content
+    width), `ml-content-x` and `px-content-x` (its left offset), `h-nav-tab` (the nav tab height).
+  */
+  --container-content: var(--layout-content-width);
+  --spacing-content-x: var(--layout-content-x);
+  --spacing-nav-tab: var(--layout-nav-tab-height);
+
   --font-sans: var(--font-family), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -61,4 +69,8 @@
   --duration-150: 150ms;
   --duration-200: 200ms;
   --duration-300: 300ms;
+
+  /* So a bare `transition-opacity` or `transition-transform` follows AC-UI-06 by default. */
+  --default-transition-timing-function: var(--ease-soft);
+  --default-transition-duration: var(--duration-200);
 }
