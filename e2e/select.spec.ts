@@ -92,6 +92,8 @@ test('AC-A11Y-05 the keys open the list, move over the options, pick one and clo
   await page.keyboard.press('End');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('listbox')).toBeHidden();
+  await expect(trigger).toContainText('Closed');
+  await expect(page.getByRole('button', { name: 'Save' })).toBeFocused();
 });
 
 test('AC-UI-04 the select is a token-styled button and list, not the OS-default select', async ({
@@ -138,4 +140,32 @@ test('AC-UI-07 the message slides and fades in, and fades and collapses out befo
   await expect.poll(async () => (await animations()).join(' ')).toContain('field-error-out');
   await expect(message).toBeAttached();
   await expect(message).toBeHidden();
+});
+
+test('AC-UI-06 the option list fades and slides in with the theme easing', async ({ page }) => {
+  // Slows the motion down so the test can look at it while it runs.
+  await page.addStyleTag({ content: ':root { --duration-200: 2s; }' });
+
+  await combobox(page).click();
+
+  const list = page.getByRole('listbox');
+  await expect(list).toBeVisible();
+  const animations = await list.evaluate((el) =>
+    el.getAnimations().map((animation) => {
+      const effect = animation.effect as KeyframeEffect;
+      const ignored = new Set(['offset', 'easing', 'composite', 'computedOffset']);
+      return {
+        name: (animation as CSSAnimation).animationName,
+        properties: effect
+          .getKeyframes()
+          .flatMap((k) => Object.keys(k).filter((key) => !ignored.has(key))),
+        easing: effect.getTiming().easing,
+      };
+    }),
+  );
+  expect(animations.map((a) => a.name).join(' ')).toContain('select-list-in');
+  expect(new Set(animations.flatMap((a) => a.properties))).toEqual(
+    new Set(['opacity', 'transform']),
+  );
+  expect(animations[0]?.easing).toBe('cubic-bezier(0.22, 1, 0.36, 1)');
 });
