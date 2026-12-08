@@ -12,7 +12,8 @@ export class Percentage implements PipeTransform {
     if (value == null) {
       return '';
     }
-    const rounded = Math.round(value * 10) / 10;
+    // Round the magnitude, so a half goes away from zero for negative values too.
+    const rounded = (Math.sign(value) * Math.round(Math.abs(value) * 10)) / 10;
     // `+ 0` turns a rounded -0 into 0.
     return `${oneDecimal.format(rounded + 0)}%`;
   }
