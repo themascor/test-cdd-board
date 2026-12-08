@@ -1,43 +1,16 @@
-import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
-  Injectable,
   input,
   ViewEncapsulation,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
-import { catchError, type Observable, shareReplay, throwError } from 'rxjs';
 
-const ICON_FOLDER = '/assets/icons';
-/** A plain file name: nothing that could climb out of the icon folder or add a query. */
-const ICON_NAME = /^[a-z0-9-]+$/;
-
-/** Fetches each icon file once per name and shares the markup with every icon that shows it. */
-@Injectable({ providedIn: 'root' })
-class IconFiles {
-  private readonly http = inject(HttpClient);
-  private readonly files = new Map<string, Observable<string>>();
-
-  load(name: string): Observable<string> {
-    let file = this.files.get(name);
-    if (!file) {
-      file = this.http.get(`${ICON_FOLDER}/${name}.svg`, { responseType: 'text' }).pipe(
-        // A failed file is forgotten, so the next icon with that name tries again.
-        catchError((error: unknown) => {
-          this.files.delete(name);
-          return throwError(() => error);
-        }),
-        shareReplay(1),
-      );
-      this.files.set(name, file);
-    }
-    return file;
-  }
-}
+import { IconFiles } from './icon-files.service';
+import { ICON_NAME } from './icon.constants';
 
 /**
  * An SVG icon from `/assets/icons/<name>.svg`, inlined so it inherits `currentColor` (AD-11).
