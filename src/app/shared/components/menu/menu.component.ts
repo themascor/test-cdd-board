@@ -24,7 +24,7 @@ export class MenuComponent {
   readonly triggerLabelKey = input<string>();
   /** Tailwind classes for the button, replacing the default look. */
   readonly triggerClass = input(
-    'cursor-pointer rounded-button border border-border bg-surface-raised px-4 py-2 text-sm text-text transition-colors hover:bg-row-active',
+    'cursor-pointer rounded-button border border-border bg-surface-raised px-4 py-2 text-sm text-text hover:bg-row-active',
   );
   /** Emits the item the person chose. */
   readonly chosen = output<MenuItem>();

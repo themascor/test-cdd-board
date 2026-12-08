@@ -11,12 +11,13 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ToastService } from '../../../core/toast/toast.service';
-import { ToastComponent } from './toast/toast.component';
+import { ToastComponent } from './components/toast/toast.component';
 
 /**
- * The toasts on screen, bottom-up: info and success in one `aria-live="polite"` region, errors
- * as `role="alert"` (AC-A11Y-08). Toasts slide and fade in and out (`animate.enter` and
- * `animate.leave`); when one leaves, the toasts below it glide into the freed space (AC-UI-08).
+ * The toasts on screen, in the top-right corner and filling downward: info and success in one
+ * `aria-live="polite"` region, errors below them as `role="alert"` (AC-A11Y-08). Toasts slide
+ * and fade in and out (`animate.enter` and `animate.leave`); when one leaves, the toasts under it
+ * glide up into the freed space (AC-UI-08).
  */
 @Component({
   selector: 'app-toast-host',

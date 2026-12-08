@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import type { Toast, ToastKind } from '../../../../core/toast/models/toast.model';
+import type { Toast, ToastKind } from '../../../../../core/toast/models/toast.model';
 
 /** One toast: a coloured dot, the translated message and a close button. */
 @Component({

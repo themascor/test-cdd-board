@@ -157,6 +157,9 @@ test('AC-UI-08 AC-UI-09 with reduced motion a toast still appears and still leav
   await showToast(page, 'common.toast.notAvailable');
   const toast = page.locator('app-toast', { hasText: NOT_AVAILABLE });
   await expect(toast).toBeVisible();
+  // No enter animation runs, so the toast is fully opaque and in place at once.
+  await expect(toast).toHaveCSS('animation-name', 'none');
+  await expect(toast).toHaveCSS('opacity', '1');
 
   await toast.getByRole('button', { name: 'Close notification' }).click();
 
