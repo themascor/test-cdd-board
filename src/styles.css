@@ -1,1 +1,72 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+  Global styles: Tailwind, the theme, the page background, scrollbars, the focus ring and
+  reduced motion. Every value comes from tokens.css; none is written here.
+*/
+@import 'tailwindcss';
+@import './styles/theme.css';
+
+/* Manrope (DEC-32), latin subset. The designs' glyphs are outlined, so the weights are the usual four. */
+@import '@fontsource/manrope/latin-400.css';
+@import '@fontsource/manrope/latin-500.css';
+@import '@fontsource/manrope/latin-600.css';
+@import '@fontsource/manrope/latin-700.css';
+
+@layer base {
+  body {
+    @apply min-h-screen bg-page font-sans text-text antialiased;
+    /*
+      The design's background: a shade ellipse (centre 1042, 767) over a glow ellipse
+      (centre 1042, 1177), both blurred. Positions are in design pixels from the top of the page.
+    */
+    background-image:
+      radial-gradient(
+        ellipse 1100px 480px at 54.3% 767px,
+        var(--color-shade),
+        color-mix(in srgb, var(--color-shade) 0%, transparent)
+      ),
+      radial-gradient(
+        ellipse 1100px 480px at 54.3% 1177px,
+        color-mix(in srgb, var(--color-glow) 20%, transparent),
+        color-mix(in srgb, var(--color-glow) 0%, transparent)
+      );
+    background-repeat: no-repeat;
+  }
+
+  /* Theme scrollbars for every scrollable element (AC-UI-03). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) var(--color-surface-sunken);
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background-color: var(--color-surface-sunken);
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: var(--radius-pill);
+  }
+
+  /* A visible focus ring on every interactive element reached by keyboard (AC-A11Y-02). */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/*
+  Reduced motion (AC-UI-09): no transition or animation runs. This rule is unlayered and
+  important; an important utility such as `transition-all!` sits in a layer and would win over
+  it (layered important beats unlayered important), so don't use important motion utilities.
+*/
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
