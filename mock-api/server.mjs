@@ -28,11 +28,61 @@ if (delayMs > 0) server.use((_req, _res, next) => setTimeout(next, delayMs));
 
 // ── Custom endpoints: registered before the router. T-01 fills this block in from the ──
 // ── Spec's Data Contract (every non-CRUD endpoint, with its response shape and codes). ──
-// Example:
-// server.get('/api/policies/check-unique', (req, res) => {
-//   const policyNo = String(req.query.policyNo ?? '');
-//   res.json({ unique: !db.get('policies').some({ policyNo }).value() });
-// });
+
+/** Another policy (not `exceptId`) already has this policy number. */
+const policyNoTaken = (policyNo, exceptId) =>
+  db
+    .get('policies')
+    .some((p) => p.policyNo === policyNo && String(p.id) !== String(exceptId))
+    .value();
+
+// GET /policies/check-unique?policyNo=&excludeId= → 200 { unique }; 400 { error } without policyNo.
+server.get('/api/policies/check-unique', (req, res) => {
+  const policyNo = typeof req.query.policyNo === 'string' ? req.query.policyNo.trim() : '';
+  if (!policyNo) {
+    res.status(400).json({ error: 'policyNo is required' });
+    return;
+  }
+  res.json({ unique: !policyNoTaken(policyNo, req.query.excludeId) });
+});
+
+// POST /policies: 409 { error } when another policy has the policyNo; otherwise version 1.
+server.post('/api/policies', (req, res, next) => {
+  if (policyNoTaken(req.body.policyNo)) {
+    res.status(409).json({ error: `Policy number ${req.body.policyNo} is already in use` });
+    return;
+  }
+  req.body.version = 1;
+  next();
+});
+
+// PUT /policies/:id: 409 { error } when another policy has the policyNo.
+server.put('/api/policies/:id', (req, res, next) => {
+  if (policyNoTaken(req.body.policyNo, req.params.id)) {
+    res.status(409).json({ error: `Policy number ${req.body.policyNo} is already in use` });
+    return;
+  }
+  next();
+});
+
+// PUT/PATCH on policies, messages and recommendations: If-Match is accepted and ignored,
+// and version keeps its stored value whatever the body says (DEC-33).
+server.use('/api/:resource(policies|messages|recommendations)/:id', (req, _res, next) => {
+  if (req.method === 'PUT' || req.method === 'PATCH') {
+    const stored = db.get(req.params.resource).getById(req.params.id).value();
+    if (stored) req.body.version = stored.version;
+  }
+  next();
+});
+
+// POST /messages/:id/replies: messageId is the message's numeric id, as in the seed.
+// json-server's own nested route would store it as a string, so this posts to /replies.
+server.post('/api/messages/:id/replies', (req, _res, next) => {
+  req.body.messageId = Number(req.params.id);
+  req.url = '/api/replies';
+  next();
+});
+
 // ── End of custom endpoints. ──
 
 server.use('/api', router);
