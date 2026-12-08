@@ -1,0 +1,13 @@
+# Pipeline documents: the approval blocks must never be reformatted, by the project's
+# Prettier or by an editor's Prettier extension on save.
+specs/
+# Template-owned files: the Pipeline keeps their format.
+.claude/
+CLAUDE.md
+PIPELINE.md
+.mcp.json
+init
+.github/pull_request_template.md
+.vscode/settings.json
+# Generated.
+package-lock.json

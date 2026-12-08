@@ -1,0 +1,9 @@
+.claude/worktrees/
+specs/.render/
+.env
+.env.ports
+.claude/settings.local.json
+node_modules/
+.playwright-mcp/
+.scaffold-tmp/
+.DS_Store

@@ -1,0 +1,7 @@
+{
+  "stack": "angular",
+  "testGlobs": ["src/**/*.spec.ts", "e2e/**/*.spec.ts"],
+  "format": ["node_modules/.bin/prettier", "--write", "--ignore-unknown"],
+  "ports": { "app": 4200, "api": 3001 },
+  "node": "^22.22.3 || ^24.15.0"
+}

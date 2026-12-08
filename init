@@ -1,0 +1,396 @@
+#!/usr/bin/env bash
+# init: check the prerequisites and set up this repo for the Pipeline.
+# Safe to re-run; `./init --check` changes nothing. Bash, not Node, because it checks for Node.
+# Runs on macOS and Linux (Windows: inside WSL). Written for bash 3.2, the bash macOS ships.
+# template-spec R-INIT-01..07, R-CORE-07, R-GIT-03, §6.10.
+
+set -u
+set -o pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: ./init [--check]
+
+Checks the prerequisites, then sets up this repo for the Pipeline:
+  - GitHub: squash-only merging with the PR title as the squash commit's title,
+    head branches deleted on merge, the pipeline:ticket, pipeline:halted,
+    pipeline:rework and pipeline:person-action labels, and the `main` ruleset
+    (if GitHub refuses the ruleset, a warning, and init carries on);
+  - local git: lock wait times, a 150 MB HTTP post buffer (the first Spec commit
+    carries the Brief), and origin/HEAD pointing at origin/main.
+
+  --check   Change nothing: report what passes and what init would change.
+
+Exit status: 0 when everything passes (with --check: and nothing would change),
+1 when a check fails (with --check: or something would change), 2 on bad usage.
+EOF
+}
+
+CHECK=0
+for arg in "$@"; do
+  case "$arg" in
+    --check) CHECK=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) printf 'init: unknown option %s\n\n' "$arg" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+ROOT=$(cd "$(dirname "$0")" && pwd -P) || exit 1
+cd "$ROOT" || exit 1
+
+# ---------- output ----------
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  C_OK=$'\033[32m'; C_FAIL=$'\033[31m'; C_WARN=$'\033[33m'; C_DIM=$'\033[2m'; C_B=$'\033[1m'; C_0=$'\033[0m'
+else
+  C_OK=; C_FAIL=; C_WARN=; C_DIM=; C_B=; C_0=
+fi
+
+FAILS=0; WARNS=0; CHANGES=0
+
+section() { printf '\n%s%s%s\n' "$C_B" "$1" "$C_0"; }
+ok()      { printf '  %sok%s    %s\n' "$C_OK" "$C_0" "$1"; }
+fail()    { FAILS=$((FAILS + 1)); printf '  %sFAIL%s  %s\n' "$C_FAIL" "$C_0" "$1"; [ -n "${2:-}" ] && printf '        %sfix:%s %s\n' "$C_B" "$C_0" "$2"; return 0; }
+warn()    { WARNS=$((WARNS + 1)); printf '  %swarn%s  %s\n' "$C_WARN" "$C_0" "$1"; [ -n "${2:-}" ] && printf '        %s\n' "$2"; return 0; }
+note()    { printf '        %s%s%s\n' "$C_DIM" "$1" "$C_0"; }
+# A setting init changes: under --check, only reported.
+would()   { CHANGES=$((CHANGES + 1)); printf '  %swould%s %s\n' "$C_WARN" "$C_0" "$1"; }
+did()     { CHANGES=$((CHANGES + 1)); printf '  %sset%s   %s\n' "$C_OK" "$C_0" "$1"; }
+
+# "1.2.3" >= "1.2.0"? Numeric, part by part; missing parts count as 0.
+version_ge() {
+  local IFS=.
+  # shellcheck disable=SC2206
+  local a=($1) b=($2) i
+  for i in 0 1 2; do
+    local x=${a[$i]:-0} y=${b[$i]:-0}
+    [ "$x" -gt "$y" ] && return 0
+    [ "$x" -lt "$y" ] && return 1
+  done
+  return 0
+}
+
+# Is node version $1 (x.y.z) in range $2? Supports alternatives joined by `||`,
+# each `^X.Y.Z` (X > 0), `>=X.Y.Z` or an exact `X.Y.Z`. Exit 2 for a range it can't read.
+in_range() {
+  local version=$1 rest=$2 alt
+  while [ -n "$rest" ]; do
+    case "$rest" in
+      *'||'*) alt=${rest%%||*}; rest=${rest#*||} ;;
+      *) alt=$rest; rest= ;;
+    esac
+    alt=$(printf '%s' "$alt" | tr -d '[:space:]')
+    case "$alt" in
+      ^[1-9]*.*.*)
+        local base=${alt#^}
+        [ "${version%%.*}" = "${base%%.*}" ] && version_ge "$version" "$base" && return 0 ;;
+      '>='[0-9]*.*.*)
+        version_ge "$version" "${alt#>=}" && return 0 ;;
+      [0-9]*.*.*)
+        [ "$version" = "$alt" ] && return 0 ;;
+      *) return 2 ;;
+    esac
+  done
+  return 1
+}
+
+# The fix to install a tool, by platform.
+install_hint() {
+  case "$1" in
+    gh) if [ "$OS" = Darwin ]; then echo 'brew install gh (or brew upgrade gh); see https://cli.github.com'; else echo 'install or upgrade it from https://cli.github.com'; fi ;;
+    node) echo "install a Node version in $NODE_RANGE, for example: nvm install 24 && nvm use 24" ;;
+    chrome) echo 'install Google Chrome from https://www.google.com/chrome/, or export CHROME_PATH=<its binary> in your shell profile' ;;
+  esac
+}
+
+OS=$(uname -s)
+
+printf '%sinit%s%s\n' "$C_B" "$C_0" "$([ "$CHECK" = 1 ] && printf ' --check: nothing will be changed')"
+
+# ---------- 1. prerequisites (R-INIT-02, in order) ----------
+
+section 'Prerequisites'
+
+case "$OS" in
+  Darwin|Linux) ;;
+  *) fail "unsupported platform: $OS" 'run ./init inside WSL (Windows is supported only through WSL)'
+     printf '\n%s check failed. Fix it and run ./init again.\n' "$FAILS"; exit 1 ;;
+esac
+
+REPO=; ORIGIN_URL=; PUSH_URL=
+if ! git rev-parse --git-dir >/dev/null 2>&1; then
+  fail 'not inside a git repo' 'clone the repo you made from the template (git clone <url>), then run ./init in the clone'
+else
+  GIT_DIR_ABS=$(cd "$(git rev-parse --git-dir)" && pwd -P)
+  GIT_COMMON_ABS=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
+  BRANCH=$(git symbolic-ref --short -q HEAD || echo '(detached HEAD)')
+  if [ "$GIT_DIR_ABS" != "$GIT_COMMON_ABS" ]; then
+    fail 'this is a worktree, not the main checkout' "cd $(dirname "$GIT_COMMON_ABS") && ./init"
+  elif [ "$BRANCH" != main ]; then
+    fail "the main checkout is on $BRANCH, not main" 'git switch main'
+  else
+    ok 'git repo, main checkout on main'
+  fi
+
+  # The URL as configured names the repo; the one git uses (after any insteadOf) decides the helper.
+  ORIGIN_URL=$(git config --get remote.origin.url 2>/dev/null || true)
+  PUSH_URL=$(git remote get-url --push origin 2>/dev/null || true)
+  case "$ORIGIN_URL" in
+    https://github.com/*|git@github.com:*|ssh://git@github.com/*)
+      REPO=${ORIGIN_URL#https://github.com/}; REPO=${REPO#git@github.com:}; REPO=${REPO#ssh://git@github.com/}
+      REPO=${REPO%.git}; REPO=${REPO%/}
+      ok "origin is github.com/$REPO" ;;
+    '') fail 'no origin remote' 'git remote add origin https://github.com/<owner>/<repo>.git' ;;
+    *) fail "origin isn't on github.com: $ORIGIN_URL" 'git remote set-url origin https://github.com/<owner>/<repo>.git' ;;
+  esac
+fi
+
+if ! command -v gh >/dev/null 2>&1; then
+  fail 'gh (GitHub CLI) not found' "$(install_hint gh)"
+else
+  GH_VERSION=$(gh --version 2>/dev/null | sed -n '1s/^gh version \([0-9][0-9.]*\).*/\1/p')
+  if [ -z "$GH_VERSION" ] || ! version_ge "$GH_VERSION" 2.99.0; then
+    fail "gh ${GH_VERSION:-(version unknown)} is older than 2.99" "$(install_hint gh)"
+  else
+    AUTH=$(gh auth status --hostname github.com --active 2>&1)
+    if [ $? -ne 0 ]; then
+      fail "gh $GH_VERSION is not logged in to github.com" 'gh auth login --hostname github.com --scopes workflow'
+    else
+      LOGIN=$(printf '%s\n' "$AUTH" | sed -n 's/.*Logged in to github.com account \([^ ]*\).*/\1/p' | head -1)
+      ok "gh $GH_VERSION, logged in to github.com${LOGIN:+ as $LOGIN}"
+      SCOPES=$(printf '%s\n' "$AUTH" | sed -n 's/.*Token scopes: *//p' | head -1)
+      if [ -z "$SCOPES" ]; then
+        warn "can't read the token's scopes (a fine-grained token, or GH_TOKEN?)" 'make sure it may push workflow files: T-01 pushes .github/workflows/ci.yml'
+      elif printf '%s' "$SCOPES" | grep -q "'workflow'"; then
+        ok 'gh token has the workflow scope'
+      else
+        fail "gh token lacks the workflow scope (T-01 pushes ci.yml); it has $SCOPES" 'gh auth refresh --hostname github.com --scopes workflow'
+      fi
+    fi
+  fi
+  # git pushes over HTTPS need gh as git's credential helper. Over SSH they don't use it.
+  case "$PUSH_URL" in
+    git@*|ssh://*) ok 'origin uses SSH, so git needs no gh credential helper' ;;
+    *) if git config --get-regexp '^credential\..*helper$' 2>/dev/null | grep -q 'auth git-credential'; then
+         ok 'gh auth setup-git done (git uses gh for github.com)'
+       else
+         fail "gh auth setup-git hasn't been run, so git pushes can't use your gh login" 'gh auth setup-git'
+       fi ;;
+  esac
+fi
+
+# The Node range lives in the stack's stack.json (R-STACK-04). There is one stack folder.
+NODE_RANGE=
+STACK_JSON=
+for f in .claude/stack/*/stack.json; do
+  [ -f "$f" ] && { STACK_JSON=$f; break; }
+done
+if [ -n "$STACK_JSON" ]; then
+  NODE_RANGE=$(tr -d '\n' < "$STACK_JSON" | sed -n 's/.*"node"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+fi
+if [ -z "$NODE_RANGE" ]; then
+  fail 'no Node range: .claude/stack/<stack>/stack.json is missing or has no "node" key' 'restore .claude/stack/ from the template'
+elif ! command -v node >/dev/null 2>&1; then
+  fail 'node not found' "$(install_hint node)"
+else
+  NODE_VERSION=$(node --version 2>/dev/null | sed 's/^v//')
+  in_range "$NODE_VERSION" "$NODE_RANGE"
+  case $? in
+    0) ok "node $NODE_VERSION (needs $NODE_RANGE)" ;;
+    2) fail "init can't read the Node range \"$NODE_RANGE\" in $STACK_JSON" 'use ^X.Y.Z alternatives joined by ||' ;;
+    *) fail "node $NODE_VERSION is outside $NODE_RANGE" "$(install_hint node)" ;;
+  esac
+fi
+
+# The same places visual-check's render-tiles.mjs looks (findChrome).
+CHROME=
+for c in "${CHROME_PATH:-}" '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' "$HOME/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; do
+  [ -n "$c" ] && [ -e "$c" ] && { CHROME=$c; break; }
+done
+[ -z "$CHROME" ] && CHROME=$(command -v google-chrome 2>/dev/null || command -v google-chrome-stable 2>/dev/null || true)
+if [ -n "$CHROME" ]; then ok "Google Chrome: $CHROME"; else fail 'Google Chrome not found (visual-check renders the Brief with it)' "$(install_hint chrome)"; fi
+
+# R-INIT-07: secrets live in the gitignored .env, never in git.
+if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+  warn '.env is tracked by git, but it is where project secrets go' 'git rm --cached .env, and move any secret it held out of the history'
+fi
+
+if [ "$FAILS" -gt 0 ]; then
+  printf '\n%s%s check(s) failed.%s Fix them, then run ./init again. Nothing was changed.\n' "$C_FAIL" "$FAILS" "$C_0"
+  exit 1
+fi
+
+# ---------- 2. GitHub settings (R-INIT-03, R-INIT-04, R-GIT-03) ----------
+
+section "GitHub: $REPO"
+
+# Pull "key":value out of gh's flat JSON output (no jq needed).
+json_bool() { printf '%s' "$1" | tr -d ' \n' | sed -n "s/.*\"$2\":\([a-z]*\).*/\1/p" | head -1; }
+json_str()  { printf '%s' "$1" | tr -d '\n' | sed -n "s/.*\"$2\":[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -1; }
+
+VIEW=$(gh repo view "$REPO" --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed,deleteBranchOnMerge,defaultBranchRef,viewerPermission 2>&1)
+if [ $? -ne 0 ]; then
+  fail "can't read $REPO with gh: $VIEW" 'check that the repo exists and your gh login can see it'
+else
+  PERM=$(json_str "$VIEW" viewerPermission)
+  DEFAULT=$(printf '%s' "$VIEW" | tr -d ' \n' | sed -n 's/.*"defaultBranchRef":{"name":"\([^"]*\)".*/\1/p')
+  [ "$DEFAULT" != main ] && warn "the repo's default branch is ${DEFAULT:-unknown}, not main" "the Pipeline works on main: set main as the default branch in the repo's settings"
+  # The squash commit's title and body (B-44): gh repo view doesn't expose them. PR_TITLE BLANK
+  # makes every squash commit take the PR title the pr-title CI job checked, even for a
+  # one-commit PR, where GitHub's default takes the commit's own subject.
+  SQUASH=$(gh api "repos/$REPO" --jq '.squash_merge_commit_title + " " + .squash_merge_commit_message' 2>/dev/null | tr -d '\n')
+  if [ "$(json_bool "$VIEW" squashMergeAllowed)" = true ] && [ "$(json_bool "$VIEW" mergeCommitAllowed)" = false ] \
+     && [ "$(json_bool "$VIEW" rebaseMergeAllowed)" = false ] && [ "$(json_bool "$VIEW" deleteBranchOnMerge)" = true ] \
+     && [ "$SQUASH" = 'PR_TITLE BLANK' ]; then
+    ok 'merging: squash only, the PR title as the commit, head branches deleted on merge'
+  elif [ "$PERM" != ADMIN ]; then
+    fail "merge settings need changing, and you are not an admin of $REPO (${PERM:-unknown})" 'ask an admin to run ./init, or to grant you admin'
+  elif [ "$CHECK" = 1 ]; then
+    would 'set merging to squash only, the PR title as the commit, with head branches deleted on merge'
+  elif OUT=$(gh repo edit "$REPO" --enable-squash-merge --squash-merge-commit-message pr-title --enable-merge-commit=false --enable-rebase-merge=false --delete-branch-on-merge 2>&1); then
+    did 'merging: squash only, the PR title as the commit, head branches deleted on merge'
+  else
+    fail "gh repo edit failed: $OUT"
+  fi
+fi
+
+LABELS=$(gh label list -R "$REPO" --json name --limit 1000 2>&1)
+if [ $? -ne 0 ]; then
+  fail "can't list labels: $LABELS"
+else
+  for spec in 'pipeline:ticket|0E8A16|A Pipeline Ticket, synced from specs/plan.md' \
+              'pipeline:halted|B60205|A halted Pipeline Ticket: read its pipeline-halt comment' \
+              'pipeline:rework|D93F0B|Send this ready PR back to its builder; or comment /rework with what to change' \
+              'pipeline:person-action|FBCA04|Something only the person can do outside the code: see the Issue'; do
+    name=${spec%%|*}; rest=${spec#*|}; color=${rest%%|*}; desc=${rest#*|}
+    if printf '%s' "$LABELS" | tr -d ' \n' | grep -q "\"name\":\"$name\""; then
+      ok "label $name exists"
+    elif [ "$CHECK" = 1 ]; then
+      would "create the label $name"
+    elif OUT=$(gh label create "$name" -R "$REPO" --color "$color" --description "$desc" 2>&1); then
+      did "label $name created"
+    else
+      fail "can't create the label $name: $OUT"
+    fi
+  done
+fi
+
+# The `main` ruleset (§6.10). GitHub enforces rulesets only on public repos, or private repos on
+# Pro, Team or Enterprise, and refuses the API otherwise: then warn and carry on (R-INIT-04).
+RULESET_NAME='main (Pipeline)'
+ruleset_refused() {
+  warn "GitHub refused the main ruleset: ${1:-no reason given}" "main is protected by the local hooks only. The Pipeline doesn't depend on the ruleset: ticket-mark ready and pipeline-status check CI and pipeline/reviewer themselves."
+}
+# Repository admin is the built-in role id 5. No pull request is required, so /spec and /plan
+# can push documents; the admin bypass lets those pushes past the required checks.
+ruleset_json() {
+  cat <<JSON
+{
+  "name": "$RULESET_NAME",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["refs/heads/main"], "exclude": [] } },
+  "bypass_actors": [ { "actor_type": "RepositoryRole", "actor_id": 5, "bypass_mode": "always" } ],
+  "rules": [
+    { "type": "non_fast_forward" },
+    { "type": "deletion" },
+    { "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [
+          { "context": "lint" }, { "context": "test" }, { "context": "build" }, { "context": "e2e" },
+          { "context": "ac-trace" }, { "context": "pr-title" }, { "context": "pipeline/reviewer" }
+        ]
+      } }
+  ]
+}
+JSON
+}
+# GitHub's reason from a failed `gh api`: the body's "message", else gh's last line.
+api_reason() {
+  local m
+  m=$(printf '%s' "$1" | tr -d '\n' | sed -n 's/.*"message":[[:space:]]*"\([^"]*\)".*/\1/p')
+  [ -n "$m" ] && printf '%s' "$m" || printf '%s' "$1" | tail -1
+}
+
+create_ruleset() {
+  if OUT=$(ruleset_json | gh api -X POST "repos/$REPO/rulesets" --input - 2>&1); then
+    did "ruleset \"$RULESET_NAME\" created on main"
+  else
+    ruleset_refused "$(api_reason "$OUT")"
+  fi
+}
+
+if ! RULESETS=$(gh api "repos/$REPO/rulesets?includes_parents=false" 2>&1); then
+  # Can't even list them (a private repo on the Free plan says 403). Still try, as R-INIT-04 says.
+  if [ "$CHECK" = 1 ]; then ruleset_refused "$(api_reason "$RULESETS")"; else create_ruleset; fi
+elif printf '%s' "$RULESETS" | tr -d '\n' | grep -q "\"name\":[[:space:]]*\"$RULESET_NAME\""; then
+  ok "ruleset \"$RULESET_NAME\" exists (left as it is)"
+elif [ "$CHECK" = 1 ]; then
+  would "create the ruleset \"$RULESET_NAME\" on main"
+else
+  create_ruleset
+fi
+
+# ---------- 3. local git settings (R-INIT-05; origin/HEAD for security-review, fact A-02) ----------
+
+section 'Local git'
+
+set_config() {
+  local key=$1 want=$2 have
+  have=$(git config --local --get "$key" 2>/dev/null || true)
+  if [ "$have" = "$want" ]; then ok "$key=$want"
+  elif [ "$CHECK" = 1 ]; then would "set $key=$want${have:+ (now $have)}"
+  elif git config --local "$key" "$want"; then did "$key=$want"
+  else fail "can't set $key"; fi
+}
+set_config core.filesRefLockTimeout 2000
+set_config core.packedRefsTimeout 5000
+# The first Spec commit carries the Brief; over HTTPS, git's default buffer failed that push
+# with HTTP 400 in Acceptance Run 2 (B-57).
+set_config http.postBuffer 157286400
+
+# The reviewer's security-review diffs against origin/HEAD. `git clone` sets it; a repo made
+# with `git remote add` doesn't.
+HEAD_REF=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null || true)
+if [ "$HEAD_REF" = origin/main ]; then
+  ok 'origin/HEAD points at origin/main'
+elif [ "$CHECK" = 1 ]; then
+  would "point origin/HEAD at origin/main (now ${HEAD_REF:-unset})"
+else
+  git rev-parse -q --verify refs/remotes/origin/main >/dev/null || git fetch -q origin main 2>/dev/null
+  if git rev-parse -q --verify refs/remotes/origin/main >/dev/null && git remote set-head origin main >/dev/null; then
+    did "origin/HEAD points at origin/main (was ${HEAD_REF:-unset})"
+  else
+    fail "can't point origin/HEAD at origin/main: origin has no main branch yet" 'git push -u origin main, then run ./init again'
+  fi
+fi
+
+# ---------- 4. summary and the next step (R-INIT-06) ----------
+
+printf '\n'
+if [ "$FAILS" -gt 0 ]; then
+  printf '%s%s step(s) failed.%s Fix them, then run ./init again.\n' "$C_FAIL" "$FAILS" "$C_0"
+  exit 1
+fi
+if [ "$CHECK" = 1 ]; then
+  if [ "$CHANGES" -gt 0 ]; then
+    printf '%s setting(s) to change. Run ./init to apply them.\n' "$CHANGES"
+    exit 1
+  fi
+  printf 'Ready: nothing to change%s.\n' "$([ "$WARNS" -gt 0 ] && printf ' (%s warning(s) above)' "$WARNS")"
+  exit 0
+fi
+
+printf '%sSet up%s%s. Next:\n' "$C_B" "$C_0" "$([ "$WARNS" -gt 0 ] && printf ' with %s warning(s) above' "$WARNS")"
+cat <<'EOF'
+  1. Drop the Brief (designs, notes, anything else the app is built from) into specs/.
+  2. Open this folder in VS Code and open the Claude Code panel. When it asks whether
+     you trust this folder, accept: without trust, the agents' hooks and their
+     Playwright MCP don't run.
+  3. Run /skills once.
+  4. Run /next. It tells you which Stage is due and runs it.
+
+Secrets: GitHub access is your gh login, and CI uses only its own GITHUB_TOKEN.
+If the app needs a secret, put it in .env (gitignored); each Ticket worktree gets a copy.
+EOF
