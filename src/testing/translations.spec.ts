@@ -35,6 +35,6 @@ describe('test translations', () => {
 
   it('AC-I18N-01 a template pipe renders the English text of its key', async () => {
     await render(Probe, { providers: [provideTestTranslations()] });
-    expect(screen.getByText('Not built yet')).toBeTruthy();
+    screen.getByText('Not built yet');
   });
 });

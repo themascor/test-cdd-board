@@ -10,8 +10,8 @@ describe('NotBuilt', () => {
       inputs: { feature: 'Dashboard' },
       providers: [provideTestTranslations()],
     });
-    expect(screen.getByRole('heading', { level: 1, name: 'Not built yet' })).toBeTruthy();
-    expect(screen.getByText('Dashboard')).toBeTruthy();
+    screen.getByRole('heading', { level: 1, name: 'Not built yet' });
+    screen.getByText('Dashboard');
   });
 
   it('AC-I18N-01 the heading follows the translation service, not a literal', async () => {
@@ -19,6 +19,6 @@ describe('NotBuilt', () => {
     fixture.debugElement.injector
       .get(TranslateService)
       .set('common.notBuilt.title', 'Coming later');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Coming later' })).toBeTruthy();
+    await screen.findByRole('heading', { level: 1, name: 'Coming later' });
   });
 });
