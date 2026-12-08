@@ -139,6 +139,10 @@ describe('SelectComponent with object values', () => {
     await render(ObjectValueHost, { providers });
 
     expect(screen.getByRole('combobox', { name: 'Plan' }).textContent).toContain('Plus');
+
+    await userEvent.setup().click(screen.getByRole('combobox', { name: 'Plan' }));
+    const options = await screen.findAllByRole('option');
+    expect(options.map((o) => o.getAttribute('aria-selected'))).toEqual(['false', 'true']);
   });
 });
 
