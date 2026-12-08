@@ -1,0 +1,64 @@
+/*
+  Tailwind theme (AD-09). tokens.css is the only place a token value is written; this file
+  only tells Tailwind which tokens exist, so `bg-surface`, `text-text-muted` or `rounded-card`
+  become utilities that read the token's custom property.
+
+  Each token is mapped to itself: the theme's custom property has the token's own name, and its
+  value is `var(--that-name)`. tokens.css is loaded outside any cascade layer and Tailwind emits
+  its theme inside `@layer theme`, so the token's real value always wins over the
+  self-reference. The e2e token tests (e2e/app.spec.ts) fail if that ever stops being true.
+  `inline` makes the utilities use `var(--token)` directly instead of an indirection.
+*/
+@theme inline {
+  /* Drop Tailwind's default palette and radii: only the Spec's tokens are utilities. */
+  --color-*: initial;
+  --radius-*: initial;
+
+  --color-page: var(--color-page);
+  --color-glow: var(--color-glow);
+  --color-shade: var(--color-shade);
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-row-active: var(--color-row-active);
+  --color-border: var(--color-border);
+  --color-divider: var(--color-divider);
+  --color-track: var(--color-track);
+  --color-primary: var(--color-primary);
+  --color-primary-strong: var(--color-primary-strong);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-subtle: var(--color-text-subtle);
+  --color-text-tab: var(--color-text-tab);
+  --color-text-on-primary: var(--color-text-on-primary);
+  --color-text-on-success: var(--color-text-on-success);
+  --color-placeholder: var(--color-placeholder);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --color-gauge-danger: var(--color-gauge-danger);
+  --color-accent-violet: var(--color-accent-violet);
+
+  --radius-card: var(--radius-card);
+  --radius-nav-tab: var(--radius-nav-tab);
+  --radius-inner-card: var(--radius-inner-card);
+  --radius-button: var(--radius-button);
+  --radius-button-large: var(--radius-button-large);
+  --radius-wq-tab: var(--radius-wq-tab);
+  --radius-toolbar: var(--radius-toolbar);
+  --radius-pill: var(--radius-pill);
+  --radius-side-nav: var(--radius-side-nav);
+
+  --font-sans: var(--font-family), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+  Motion values (AC-UI-06): one easing curve and three durations. `static` always emits them
+  as custom properties, so component CSS for animations and pseudo-elements can use them.
+*/
+@theme static {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-150: 150ms;
+  --duration-200: 200ms;
+  --duration-300: 300ms;
+}

@@ -38,8 +38,8 @@ test.describe('theme and global styles', () => {
     await expect(body).toHaveCSS('background-color', hexToCss('#121622'));
     const image = await body.evaluate((el) => getComputedStyle(el).backgroundImage);
     expect(image.match(/radial-gradient/g) ?? [], 'a glow and a shade').toHaveLength(2);
-    // color-mix(in srgb, #5A89D7 20%, transparent) is reported as a colour with alpha 0.2.
-    expect(image).toContain('rgba(90, 137, 215, 0.2)');
+    // color-mix(in srgb, #5A89D7 20%, transparent) is reported in the color() form (90/255, 137/255, 215/255).
+    expect(image).toContain('color(srgb 0.352941 0.537255 0.843137 / 0.2)');
     expect(image).toContain('rgb(7, 9, 13)');
   });
 
@@ -53,11 +53,10 @@ test.describe('theme and global styles', () => {
     const colors = `${hexToCss('#313B54')} ${hexToCss('#0C0F17')}`;
     await expect(scroller).toHaveCSS('scrollbar-color', colors);
     await expect(page.locator('html')).toHaveCSS('scrollbar-color', colors);
-    const thumb = await scroller.evaluate((el) => {
-      const style = getComputedStyle(el, '::-webkit-scrollbar-thumb');
-      return { background: style.backgroundColor, radius: style.borderTopLeftRadius };
-    });
-    expect(thumb.background).toBe(hexToCss('#313B54'));
+    const thumb = await scroller.evaluate(
+      (el) => getComputedStyle(el, '::-webkit-scrollbar-thumb').backgroundColor,
+    );
+    expect(thumb).toBe(hexToCss('#313B54'));
     const track = await scroller.evaluate(
       (el) => getComputedStyle(el, '::-webkit-scrollbar-track').backgroundColor,
     );
