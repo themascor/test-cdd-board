@@ -27,6 +27,11 @@ describe('Percentage', () => {
     expect(pipe.transform(-0.04)).toBe('0%');
   });
 
+  it('DEC-13 rounds a half away from zero for negative values too', () => {
+    expect(pipe.transform(5.75)).toBe('5.8%');
+    expect(pipe.transform(-5.75)).toBe('-5.8%');
+  });
+
   it('DEC-13 returns an empty string for a missing value', () => {
     expect(pipe.transform(null)).toBe('');
     expect(pipe.transform(undefined)).toBe('');
