@@ -16,8 +16,25 @@
     }
   },
   "errors": {},
-  "shell": {},
-  "comingSoon": {},
+  "shell": {
+    "nav": {
+      "label": "Main navigation",
+      "scrollLeft": "Scroll tabs left",
+      "scrollRight": "Scroll tabs right",
+      "tabs": {
+        "dashboard": "Dashboard",
+        "accounts": "Accounts",
+        "brokers": "Brokers",
+        "submissions": "Submissions",
+        "organizations": "Organizations",
+        "goalsRules": "Goals & Rules",
+        "admin": "Admin"
+      }
+    }
+  },
+  "comingSoon": {
+    "message": "Coming soon"
+  },
   "dashboard": {},
   "account": {},
   "policy": {}
