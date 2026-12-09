@@ -1,0 +1,108 @@
+@let v = view();
+<div
+  role="meter"
+  class="relative"
+  [class]="heightClasses[v.kind]"
+  [attr.aria-valuenow]="v.valueNow"
+  [attr.aria-valuemin]="v.valueMin"
+  [attr.aria-valuemax]="v.valueMax"
+  [attr.aria-label]="v.nameKey | translate: nameParams()"
+>
+  <p class="absolute top-0 text-xs leading-4 font-medium text-text-muted uppercase">
+    {{ label() }}
+  </p>
+
+  @if (v.kind === 'progress') {
+    <div class="absolute top-[18px] flex w-full items-center gap-[6px]">
+      <div class="relative h-[25px] min-w-0 flex-1 rounded-full bg-track">
+        <div
+          data-fill
+          class="absolute inset-y-0 left-0 flex items-center justify-end rounded-full bg-linear-to-r from-track to-primary pr-[9px]"
+          [style.width.%]="v.fillWidth"
+        >
+          <span class="text-xs font-semibold whitespace-nowrap text-text-on-primary">{{
+            v.actualText
+          }}</span>
+          <span
+            class="absolute top-full right-2.5 mt-[0.5px] text-[10px] leading-3 text-text-muted/50"
+            >{{ v.percentText }}</span
+          >
+        </div>
+      </div>
+      <span class="shrink-0 text-sm font-semibold whitespace-nowrap text-text">{{
+        v.targetText
+      }}</span>
+    </div>
+  } @else {
+    @switch (v.kind) {
+      @case ('marker') {
+        <span
+          data-target-marker
+          class="absolute top-[19.5px] -translate-x-1/2 text-[10px] leading-3 whitespace-nowrap text-text-muted/50"
+          [style.left.%]="v.targetPosition"
+          >{{ 'dashboard.portfolioGoals.targetMarker' | translate: { target: v.targetText } }}</span
+        >
+        <app-icon
+          name="marker-down"
+          class="absolute top-[27.5px] -translate-x-1/2 text-primary [--icon-size:22px]"
+          [style.left.%]="v.targetPosition"
+        />
+      }
+      @case ('band') {
+        <span
+          data-target-marker
+          class="absolute top-[27px] -translate-x-1/2 text-[10px] leading-3 whitespace-nowrap text-text-muted/50"
+          [style.left.%]="v.targetPosition"
+          >{{
+            'dashboard.portfolioGoals.targetBand'
+              | translate: { min: v.targetMinText, max: v.targetMaxText }
+          }}</span
+        >
+      }
+    }
+
+    <div class="absolute top-12 flex h-[25px] w-full overflow-hidden rounded-full">
+      @for (segment of v.segments; track segment.id) {
+        <span
+          class="h-full"
+          [class]="segmentClasses[segment.tone]"
+          [attr.data-segment]="segment.tone"
+          [style.width.%]="segment.width"
+        ></span>
+      }
+    </div>
+    <span
+      data-value-label
+      class="absolute top-12 flex h-[25px] -translate-x-1/2 items-center text-xs font-semibold whitespace-nowrap"
+      [class]="v.valueLabelClass"
+      [style.left.%]="labelPosition()"
+      >{{ v.actualText }}</span
+    >
+
+    <app-icon
+      data-value-marker
+      name="marker-up"
+      class="absolute top-[67.5px] -translate-x-1/2 [--icon-size:22px]"
+      [class]="toneClasses[v.tone]"
+      [style.left.%]="v.valuePosition"
+    />
+    @switch (v.kind) {
+      @case ('marker') {
+        <span
+          class="absolute top-[85px] -translate-x-1/2 text-[10px] leading-3 font-medium whitespace-nowrap"
+          [class]="toneClasses[v.tone]"
+          [style.left.%]="labelPosition()"
+          >{{ v.deltaText }} ({{ v.statusKey | translate }})</span
+        >
+      }
+      @case ('band') {
+        <span
+          class="absolute top-[85px] -translate-x-1/2 text-[10px] leading-3 font-medium whitespace-nowrap"
+          [class]="toneClasses[v.tone]"
+          [style.left.%]="labelPosition()"
+          >{{ v.statusKey | translate }}</span
+        >
+      }
+    }
+  }
+</div>

@@ -33,7 +33,10 @@ async function renderPage(workQueue$: Observable<readonly WorkQueueItem[]> = NEV
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: BASE_PATH_DEFAULT, useValue: '/api' },
-      { provide: ReferenceDataService, useValue: { latestNews$: NEVER, workQueue$ } },
+      {
+        provide: ReferenceDataService,
+        useValue: { latestNews$: NEVER, portfolioGoals$: NEVER, workQueue$ },
+      },
       { provide: ToastService, useValue: { show: vi.fn() } },
     ],
   });
@@ -71,10 +74,17 @@ describe('DashboardPage', () => {
     expect(within(slot as HTMLElement).getByRole('status', { name: 'Loading' })).toBeTruthy();
   });
 
-  it('AC-DASH-08 AC-DASH-09 leaves one slot each for work-queue, portfolio-goals and my-accounts (AD-05)', async () => {
+  it('AC-DASH-06 shows the Portfolio goals card where the portfolio-goals slot was (AD-05)', async () => {
     const { container } = await renderPage();
 
-    expect(slotNames(container)).toEqual(['work-queue', 'portfolio-goals', 'my-accounts']);
+    expect(container.querySelector('app-portfolio-goals')).not.toBeNull();
+    expect(slotNames(container)).not.toContain('portfolio-goals');
+  });
+
+  it('AC-DASH-08 AC-DASH-09 leaves one slot each for work-queue and my-accounts (AD-05)', async () => {
+    const { container } = await renderPage();
+
+    expect(slotNames(container)).toEqual(['work-queue', 'my-accounts']);
   });
 
   it('AC-DASH-08 AC-DASH-09 the My accounts slot has id my-accounts and is the my-accounts placeholder (AD-16)', async () => {
