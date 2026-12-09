@@ -10,7 +10,7 @@
           [routerLink]="tab.link"
           [fragment]="tab.fragment"
           [attr.aria-current]="tab.id === currentTabId() ? 'page' : null"
-          class="group flex h-nav-tab items-center gap-3 rounded-nav-tab border border-border bg-surface-sunken px-4 text-base font-semibold whitespace-nowrap text-text-tab hover:border-primary aria-[current=page]:border-primary-strong aria-[current=page]:bg-primary-strong aria-[current=page]:text-text-on-primary"
+          class="group flex h-nav-tab items-center gap-2.5 rounded-nav-tab border border-border bg-surface-sunken px-4 text-base font-medium whitespace-nowrap text-text-tab hover:border-primary aria-[current=page]:border-primary-strong aria-[current=page]:bg-primary-strong aria-[current=page]:text-text-on-primary"
         >
           <span class="flex text-primary group-aria-[current=page]:text-text-on-primary">
             <app-icon [name]="tab.icon" />
