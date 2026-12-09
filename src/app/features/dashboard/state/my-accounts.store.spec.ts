@@ -7,7 +7,7 @@ import { BASE_PATH_DEFAULT } from '../../../api/generated';
 import type { Account } from '../../../api/generated';
 import { MyAccountsStore } from './my-accounts.store';
 
-function account(id: number, name: string): Account {
+function account(id: number, name: string, overrides: Partial<Account> = {}): Account {
   return {
     id,
     name,
@@ -30,6 +30,7 @@ function account(id: number, name: string): Account {
     stage: 'Review',
     compliance: [],
     metrics: { lossRatioTarget: 55, premiumGrowthPct: 9.4, writtenPremium: 1, premiumTarget: 2 },
+    ...overrides,
   };
 }
 
@@ -355,5 +356,93 @@ describe('MyAccountsStore paging', () => {
     request.flush([account(21, 'Last')], pageOf(23));
     await settle();
     expect(store.accounts()).toHaveLength(1);
+  });
+});
+
+describe('MyAccountsStore grouping', () => {
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  const rows = [
+    account(1, 'One', { status: 'Under review', appetite: 'Cautious' }),
+    account(2, 'Two', { status: 'Active', appetite: 'High' }),
+    account(3, 'Three', { status: 'Under review', appetite: 'High' }),
+    account(4, 'Four', { status: 'Active', appetite: 'Cautious' }),
+  ];
+
+  async function loaded(accounts: readonly Account[] = rows) {
+    const view = setup();
+    TestBed.tick();
+    expectAnyList(view.http).flush([...accounts], pageOf(accounts.length));
+    await settle();
+    return view;
+  }
+
+  /** The groups as `value: names`, to compare in one line. */
+  function shape(store: ReturnType<typeof setup>['store']) {
+    return store.groups().map((group) => [group.value, group.accounts.map((a) => a.name)]);
+  }
+
+  it('AC-DASH-15 without a grouping the rows are one group without a value, in the order they came', async () => {
+    const { store } = await loaded();
+
+    expect(store.query().group).toBe('none');
+    expect(shape(store)).toEqual([[null, ['One', 'Two', 'Three', 'Four']]]);
+  });
+
+  it('AC-DASH-15 there are no groups while there are no rows', async () => {
+    const { store } = await loaded([]);
+
+    expect(store.groups()).toEqual([]);
+  });
+
+  it('AC-DASH-15 grouping by status puts each status under its own group, Active first', async () => {
+    const { store } = await loaded();
+
+    store.setGroup('status');
+
+    expect(shape(store)).toEqual([
+      ['Active', ['Two', 'Four']],
+      ['Under review', ['One', 'Three']],
+    ]);
+  });
+
+  it('AC-DASH-15 grouping by appetite orders the groups High, Medium, Cautious and leaves out the empty ones', async () => {
+    const { store } = await loaded();
+
+    store.setGroup('appetite');
+
+    expect(shape(store)).toEqual([
+      ['High', ['Two', 'Three']],
+      ['Cautious', ['One', 'Four']],
+    ]);
+  });
+
+  it('AC-DASH-15 grouping works over the rows shown, so it asks the Mock API for nothing and keeps the page', async () => {
+    const { store, http } = await loaded();
+    store.setPage(1);
+
+    store.setGroup('status');
+    TestBed.tick();
+    store.setGroup('none');
+    TestBed.tick();
+
+    expect(http.match((r) => r.url === '/api/accounts')).toHaveLength(0);
+    expect(store.query().page).toBe(1);
+  });
+
+  it('AC-DASH-15 a status the data adds beyond the filters still gets a group, after the known ones', async () => {
+    const { store } = await loaded([
+      account(1, 'One', { status: 'Dormant' }),
+      account(2, 'Two', { status: 'Active' }),
+    ]);
+
+    store.setGroup('status');
+
+    expect(shape(store)).toEqual([
+      ['Active', ['Two']],
+      ['Dormant', ['One']],
+    ]);
   });
 });

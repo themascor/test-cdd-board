@@ -6,6 +6,8 @@ import { AccountsService } from '../../../api/generated';
 import type { Account, Appetite } from '../../../api/generated';
 import {
   EMPTY_QUERY,
+  type AccountGroup,
+  type GroupBy,
   type AccountSortField,
   type MyAccountsQuery,
   type SortOrder,
@@ -151,6 +153,19 @@ export class MyAccountsStore {
     const wanted = Math.max(FIRST_PAGE, Math.trunc(page));
     this.queryState.update((query) => (query.page === wanted ? query : { ...query, page: wanted }));
   }
+
+  /** Groups the page's rows by status or appetite, or not at all (AC-DASH-15). */
+  setGroup(_group: GroupBy): void {
+    throw new Error('not implemented');
+  }
+
+  /**
+   * The page's rows in groups, each with the status or appetite its rows share; ungrouped rows
+   * are one group without a value (AC-DASH-15).
+   */
+  readonly groups: Signal<readonly AccountGroup[]> = computed(() => {
+    throw new Error('not implemented');
+  });
 
   /** Fetches the page again, after a failure. */
   reload(): void {
