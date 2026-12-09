@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 import { NEVER, of } from 'rxjs';
 
 import type { Session, WorkQueueItem, WorkQueueStatus } from '../../../../api/generated';
@@ -116,5 +118,33 @@ describe('AppHeaderComponent', () => {
     expect(screen.queryAllByRole('heading')).toHaveLength(0);
     await navigate('/dashboard');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  describe('search', () => {
+    it('AC-SHELL-02 AC-A11Y-04 is a text field named Search', async () => {
+      await renderHeader('/dashboard');
+      const field = screen.getByRole('searchbox', { name: 'Search' });
+      expect(field.getAttribute('placeholder')).toBe('Search');
+    });
+
+    it('AC-SHELL-02 DEC-07 Enter goes to /dashboard with the trimmed term as q', async () => {
+      const { fixture } = await renderHeader('/accounts/1');
+      await userEvent.type(screen.getByRole('searchbox'), '  NAMEX Tech  {Enter}');
+      await fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/dashboard?q=NAMEX%20Tech');
+    });
+
+    it('AC-SHELL-02 does not navigate before Enter is pressed', async () => {
+      await renderHeader('/accounts/1');
+      await userEvent.type(screen.getByRole('searchbox'), 'NAMEX');
+      expect(TestBed.inject(Router).url).toBe('/accounts/1');
+    });
+
+    it('AC-SHELL-02 an empty term goes to /dashboard with no q', async () => {
+      const { fixture } = await renderHeader('/dashboard?q=old');
+      await userEvent.type(screen.getByRole('searchbox'), '   {Enter}');
+      await fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/dashboard');
+    });
   });
 });
