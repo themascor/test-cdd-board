@@ -1,0 +1,41 @@
+<app-data-state
+  [loading]="loading()"
+  [error]="failed()"
+  [empty]="empty()"
+  [skeletonHeight]="cardHeight"
+  (retry)="retry()"
+>
+  <section
+    aria-labelledby="market-intelligence-title"
+    class="h-[273px] rounded-card border border-border bg-surface py-[26px] pr-[19px] pl-[26px]"
+  >
+    <h2 id="market-intelligence-title" class="text-2xl leading-8 font-medium text-text">
+      {{ 'dashboard.marketIntelligence.title' | translate }}
+    </h2>
+    <ul class="mt-[10px]">
+      @for (item of items(); track item.id) {
+        <li
+          class="flex h-[58px] gap-2 border-b-2 border-divider pt-[6px] text-lg leading-[22px] text-text"
+        >
+          <span
+            data-impact-dot
+            aria-hidden="true"
+            class="mt-[1px] size-4 shrink-0 rounded-full"
+            [class]="dotClasses[item.impact]"
+          ></span>
+          {{ item.title }}
+        </li>
+      }
+    </ul>
+  </section>
+  <section
+    empty-state
+    aria-labelledby="market-intelligence-empty-title"
+    class="h-[273px] rounded-card border border-border bg-surface py-[26px] pr-[19px] pl-[26px]"
+  >
+    <h2 id="market-intelligence-empty-title" class="text-2xl leading-8 font-medium text-text">
+      {{ 'dashboard.marketIntelligence.title' | translate }}
+    </h2>
+    <p class="mt-4 text-text-muted">{{ 'dashboard.marketIntelligence.empty' | translate }}</p>
+  </section>
+</app-data-state>

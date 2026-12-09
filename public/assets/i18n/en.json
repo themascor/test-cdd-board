@@ -25,6 +25,10 @@
       "quoteBuilder": "Quote Builder",
       "riskModels": "Risk Models",
       "documentsUpload": "Documents Upload"
+    },
+    "marketIntelligence": {
+      "title": "Market intelligence",
+      "empty": "No market news right now."
     }
   },
   "account": {},
