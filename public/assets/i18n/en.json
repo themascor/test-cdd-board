@@ -13,6 +13,16 @@
       "loading": "Loading",
       "error": "Something went wrong. Try again.",
       "retry": "Retry"
+    },
+    "listToolbar": {
+      "search": "Search",
+      "filter": "Filter",
+      "filters": "Filters",
+      "sort": "Sort",
+      "group": "Group",
+      "new": "+ New",
+      "ascending": "Ascending",
+      "descending": "Descending"
     }
   },
   "errors": {
@@ -130,6 +140,33 @@
         "triage": "Triage",
         "winnability": "Winnability",
         "actions": "Actions"
+      },
+      "search": "Search my accounts",
+      "filters": {
+        "status": "Status",
+        "appetite": "Appetite",
+        "all": "All",
+        "statuses": {
+          "active": "Active",
+          "underReview": "Under review"
+        },
+        "appetites": {
+          "high": "High",
+          "medium": "Medium",
+          "cautious": "Cautious"
+        }
+      },
+      "sort": {
+        "name": "Account name",
+        "renewalDate": "Renewal date",
+        "premium": "Premium",
+        "lossRatio": "Loss ratio",
+        "triage": "Triage"
+      },
+      "group": {
+        "none": "None",
+        "status": "Status",
+        "appetite": "Appetite"
       }
     }
   },
