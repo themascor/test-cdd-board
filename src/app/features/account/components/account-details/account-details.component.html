@@ -29,7 +29,7 @@
           [class]="
             section.expanded
               ? 'rounded-side-nav bg-surface-raised pt-[9.5px] pb-[11px]'
-              : 'mt-[38px] first:mt-0'
+              : 'mt-8 first:mt-0'
           "
         >
           <button
@@ -43,9 +43,9 @@
             (focus)="onFocus(section.tab)"
             (keydown)="keys.onKeydown($event)"
             (click)="choose(section.tab)"
-            class="flex w-full cursor-pointer items-center justify-between gap-4 px-[30px] text-left text-[22px] leading-[33px] font-medium text-text"
+            class="flex w-full cursor-pointer items-center justify-between gap-4 px-[30px] text-left text-2xl leading-[33px] font-medium text-text"
           >
-            <span>{{ section.tab.labelKey | translate }} </span>
+            <span class="pt-[3px]">{{ section.tab.labelKey | translate }} </span>
             <span
               class="inline-flex h-10 w-[34px] shrink-0 items-center justify-center rounded-[9px] border bg-surface-raised"
               [class]="section.expanded ? 'border-text' : 'border-transparent'"
