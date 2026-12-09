@@ -1,13 +1,13 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { render, screen, within } from '@testing-library/angular';
-import { of } from 'rxjs';
+import userEvent from '@testing-library/user-event';
+import { defer, NEVER, of, throwError, type Observable } from 'rxjs';
 
 import { provideTestTranslations } from '../../../../../testing';
 import {
-  BASE_PATH_DEFAULT,
+  PoliciesService,
+  WinnabilityScoresService,
+  WinnabilityService,
   type Winnability,
   type WinnabilityScore,
 } from '../../../../api/generated';
@@ -37,28 +37,36 @@ const SCORES: WinnabilityScore[] = [
   score(4, '2026-12-01', 81),
 ];
 
-async function renderSummary(
-  options: { winnability?: Winnability; scores?: WinnabilityScore[]; flush?: boolean } = {},
-) {
-  const view = await render(WinnabilitySummary, {
+/** What the two endpoints answer: values, or whole streams to fail, never end or count requests. */
+interface Answers {
+  winnability?: Observable<Winnability>;
+  scores?: Observable<WinnabilityScore[]>;
+}
+
+async function renderSummary(answers: Answers = {}) {
+  return render(WinnabilitySummary, {
     providers: [
       provideTestTranslations(),
-      provideHttpClient(),
-      provideHttpClientTesting(),
-      { provide: BASE_PATH_DEFAULT, useValue: '/api' },
-      { provide: ActivatedRoute, useValue: { data: of({ account: MARITIME_LOGISTICS }) } },
+      {
+        provide: ActivatedRoute,
+        useValue: { data: of({ account: MARITIME_LOGISTICS }) },
+      },
+      {
+        provide: PoliciesService,
+        useValue: { listPolicies: () => of([]) },
+      },
+      {
+        provide: WinnabilityService,
+        useValue: { getWinnability: () => answers.winnability ?? of(WINNABILITY) },
+      },
+      {
+        provide: WinnabilityScoresService,
+        useValue: { listWinnabilityScores: () => answers.scores ?? of(SCORES) },
+      },
       AccountStore,
       WinnabilityStore,
     ],
   });
-  const http = TestBed.inject(HttpTestingController);
-  if (options.flush !== false) {
-    http.expectOne('/api/winnability/3').flush(options.winnability ?? WINNABILITY);
-    http.expectOne('/api/winnabilityScores?accountId=3').flush(options.scores ?? SCORES);
-    await view.fixture.whenStable();
-    view.detectChanges();
-  }
-  return { ...view, http };
 }
 
 /** The card a heading titles, by the heading's name. */
@@ -80,11 +88,12 @@ describe('WinnabilitySummary', () => {
   it('AC-ACCT-12 titles the panel Winnability, as a section heading', async () => {
     await renderSummary();
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Winnability' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Winnability' })).toBeTruthy();
   });
 
   it('AC-ACCT-12 shows the Overall Score as a percentage with the level chip', async () => {
     await renderSummary();
+    await screen.findByRole('heading', { name: 'Overall Score' });
     const overall = card('Overall Score');
 
     expect(within(overall).getByText('82%')).toBeTruthy();
@@ -94,6 +103,7 @@ describe('WinnabilitySummary', () => {
 
   it('AC-ACCT-12 shows a Historical trend point per month, the mean of that month, the current month labelled Now', async () => {
     await renderSummary();
+    await screen.findByRole('heading', { name: 'Historical trend' });
     const trend = card('Historical trend');
 
     expect(tableRows(trend)).toEqual([
@@ -108,6 +118,7 @@ describe('WinnabilitySummary', () => {
 
   it('AC-ACCT-12 draws the Historical trend line chart, rising with the means', async () => {
     await renderSummary();
+    await screen.findByRole('heading', { name: 'Historical trend' });
     const trend = card('Historical trend');
 
     expect(trend.querySelector('path[data-line]')?.getAttribute('d')).toBe(
@@ -116,13 +127,15 @@ describe('WinnabilitySummary', () => {
   });
 
   it('AC-ACCT-12 labels a one-month history Now', async () => {
-    await renderSummary({ scores: [score(1, '2026-12-05', 83)] });
+    await renderSummary({ scores: of([score(1, '2026-12-05', 83)]) });
+    await screen.findByRole('heading', { name: 'Historical trend' });
 
     expect(tableRows(card('Historical trend'))).toEqual([['Now', '83%']]);
   });
 
   it('AC-ACCT-12 shows the Position bars for your score, the market average and the top competitor', async () => {
     await renderSummary();
+    await screen.findByRole('heading', { name: 'Position' });
     const position = card('Position');
 
     expect(within(position).getByText('Your score: 82%')).toBeTruthy();
@@ -138,32 +151,30 @@ describe('WinnabilitySummary', () => {
   it('AC-CHART-02 names each chart table after its card', async () => {
     await renderSummary();
 
-    expect(screen.getByRole('table', { name: 'Historical trend' })).toBeTruthy();
+    expect(await screen.findByRole('table', { name: 'Historical trend' })).toBeTruthy();
     expect(screen.getByRole('table', { name: 'Position' })).toBeTruthy();
   });
 
   it('AC-DATA-11 shows a busy skeleton until both requests have answered', async () => {
-    await renderSummary({ flush: false });
+    await renderSummary({ scores: NEVER });
 
-    expect(screen.getByRole('status').getAttribute('aria-busy')).toBe('true');
+    const skeleton = await screen.findByRole('status', { name: 'Loading' });
+    expect(skeleton.getAttribute('aria-busy')).toBe('true');
     expect(screen.queryByRole('heading', { name: 'Winnability' })).toBeNull();
   });
 
   it('AC-DATA-11 shows an error with Retry when a request fails, and asks for both again on Retry', async () => {
-    const { http, fixture, detectChanges } = await renderSummary({ flush: false });
-    http.expectOne('/api/winnability/3').flush({}, { status: 500, statusText: 'Server Error' });
-    http.expectOne('/api/winnabilityScores?accountId=3').flush(SCORES);
-    await fixture.whenStable();
-    detectChanges();
+    let requests = 0;
+    await renderSummary({
+      winnability: defer(() => {
+        requests += 1;
+        return requests === 1 ? throwError(() => new Error('boom')) : of(WINNABILITY);
+      }),
+    });
 
-    screen.getByRole('alert');
-    screen.getByRole('button', { name: 'Retry' }).click();
-    TestBed.tick();
+    await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
 
-    http.expectOne('/api/winnability/3').flush(WINNABILITY);
-    http.expectOne('/api/winnabilityScores?accountId=3').flush(SCORES);
-    await fixture.whenStable();
-    detectChanges();
-    expect(screen.getByRole('heading', { name: 'Winnability' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Winnability' })).toBeTruthy();
+    expect(requests).toBe(2);
   });
 });

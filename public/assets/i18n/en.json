@@ -122,6 +122,20 @@
       "existingAccount": "Existing account",
       "broker": "Broker",
       "underwriter": "Underwriter"
+    },
+    "winnabilitySummary": {
+      "title": "Winnability",
+      "overallScore": "Overall Score",
+      "historicalTrend": "Historical trend",
+      "position": "Position",
+      "yourScore": "Your score",
+      "marketAvg": "Market Avg",
+      "topCompetitor": "Top competitor",
+      "now": "Now",
+      "month": "Month",
+      "meanScore": "Mean score",
+      "measure": "Measure",
+      "score": "Score"
     }
   },
   "policy": {
