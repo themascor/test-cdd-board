@@ -15,8 +15,8 @@ brief:
     sha256: 2206248606f46c684bcb03f23f6b70a060561d51d0aab6dac66027ddab073a77
 approval:
   approved_by: themascor
-  approved_at: 2026-12-09
-  approved_version: 0.3
+  approved_at: 2026-12-10
+  approved_version: 0.4
 open_questions: 0
 ---
 
