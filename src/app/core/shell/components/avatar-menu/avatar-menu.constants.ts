@@ -9,4 +9,4 @@ export const AVATAR_MENU_ITEMS: readonly MenuItem[] = ROLES.map((role) => ({
 
 /** The avatar button: a 48 px circle filled with the design's gradient, the initials in white. */
 export const AVATAR_TRIGGER_CLASS =
-  'flex size-12 cursor-pointer items-center justify-center rounded-full bg-linear-to-bl from-primary-strong to-primary-strong/30 text-base font-medium text-text-on-primary';
+  'flex size-12 cursor-pointer items-center justify-center rounded-full bg-linear-to-bl from-primary-strong to-primary-strong/30 text-lg font-medium text-text-on-primary';

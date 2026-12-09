@@ -6,11 +6,11 @@
     @let open = openTaskCount();
     @if (who !== null && open !== null) {
       @if (isDashboard()) {
-        <h1 class="min-w-0 flex-1 text-[32px] leading-10 font-medium text-text">
+        <h1 class="min-w-0 flex-1 text-[34px] leading-10 font-medium text-text">
           {{ 'shell.header.greeting' | translate: { name: who, count: open } }}
         </h1>
       } @else {
-        <p class="min-w-0 flex-1 text-[32px] leading-10 font-medium text-text">
+        <p class="min-w-0 flex-1 text-[34px] leading-10 font-medium text-text">
           {{ 'shell.header.greeting' | translate: { name: who, count: open } }}
         </p>
       }
