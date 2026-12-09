@@ -5,7 +5,9 @@ import { catchError, map, of, scan, startWith, switchMap, type Observable } from
 import { AccountsService } from '../../../api/generated';
 import type { Account, Appetite } from '../../../api/generated';
 import {
+  APPETITE_FILTERS,
   EMPTY_QUERY,
+  STATUS_FILTERS,
   type AccountGroup,
   type GroupBy,
   type AccountSortField,
@@ -50,6 +52,30 @@ function sameRequest(a: Request & { attempt: number }, b: Request & { attempt: n
     a.page === b.page &&
     a.attempt === b.attempt
   );
+}
+
+/** The values a grouping has, in the order its groups show: the filters' order. */
+const GROUP_ORDERS: Readonly<Record<Exclude<GroupBy, 'none'>, readonly string[]>> = {
+  status: STATUS_FILTERS,
+  appetite: APPETITE_FILTERS,
+};
+
+/**
+ * Puts the rows under their status or appetite, keeping their order within a group. The groups
+ * come in the filters' order, with a value the filters don't know after them; empty groups are
+ * left out (AC-DASH-15).
+ */
+function groupAccounts(accounts: readonly Account[], by: GroupBy): readonly AccountGroup[] {
+  if (accounts.length === 0) return [];
+  if (by === 'none') return [{ value: null, accounts }];
+  const byValue = new Map<string, Account[]>(GROUP_ORDERS[by].map((value) => [value, []]));
+  for (const account of accounts) {
+    const value = account[by];
+    byValue.set(value, [...(byValue.get(value) ?? []), account]);
+  }
+  return [...byValue]
+    .filter(([, members]) => members.length > 0)
+    .map(([value, members]) => ({ value, accounts: members }));
 }
 
 /** The header that carries the number of accounts the query matches in all (AC-DASH-16). */
@@ -155,17 +181,17 @@ export class MyAccountsStore {
   }
 
   /** Groups the page's rows by status or appetite, or not at all (AC-DASH-15). */
-  setGroup(_group: GroupBy): void {
-    throw new Error('not implemented');
+  setGroup(group: GroupBy): void {
+    this.queryState.update((query) => (query.group === group ? query : { ...query, group }));
   }
 
   /**
    * The page's rows in groups, each with the status or appetite its rows share; ungrouped rows
    * are one group without a value (AC-DASH-15).
    */
-  readonly groups: Signal<readonly AccountGroup[]> = computed(() => {
-    throw new Error('not implemented');
-  });
+  readonly groups: Signal<readonly AccountGroup[]> = computed(() =>
+    groupAccounts(this.accounts(), this.queryState().group),
+  );
 
   /** Fetches the page again, after a failure. */
   reload(): void {
