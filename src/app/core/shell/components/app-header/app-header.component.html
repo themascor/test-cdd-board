@@ -23,5 +23,9 @@
       (keydown.enter)="search(term.value)"
       class="ml-auto h-12 w-40 min-w-0 shrink-0 rounded-nav-tab border-0 bg-surface px-4 text-base text-text placeholder:text-placeholder sm:w-72 xl:w-[479px]"
     />
+    @let initialsText = initials();
+    @if (initialsText !== null) {
+      <app-avatar-menu [initials]="initialsText" />
+    }
   </div>
 </header>

@@ -1,0 +1,3 @@
+<app-menu [items]="items" [triggerClass]="triggerClass" (chosen)="choose($event)">
+  {{ initials() }}<span class="sr-only">{{ 'shell.header.avatarMenu' | translate }}</span>
+</app-menu>

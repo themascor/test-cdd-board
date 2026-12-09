@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
 
 import { WorkQueueStatus } from '../../../../api/generated';
+import { AvatarMenuComponent } from '../avatar-menu/avatar-menu.component';
 import { ReferenceDataService } from '../../../data/reference-data.service';
 import { DASHBOARD_PATH } from './app-header.constants';
 
@@ -19,7 +20,7 @@ function pathOf(url: string): string {
  */
 @Component({
   selector: 'app-app-header',
-  imports: [TranslatePipe],
+  imports: [AvatarMenuComponent, TranslatePipe],
   templateUrl: './app-header.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -42,6 +43,11 @@ export class AppHeaderComponent {
   /** The signed-in user's first name, once the session has loaded. */
   protected readonly name = computed(() =>
     this.session.hasValue() ? this.session.value().name : null,
+  );
+
+  /** The signed-in user's initials, once the session has loaded. */
+  protected readonly initials = computed(() =>
+    this.session.hasValue() ? this.session.value().initials : null,
   );
 
   /**

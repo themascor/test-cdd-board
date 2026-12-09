@@ -25,7 +25,12 @@
   "shell": {
     "header": {
       "greeting": "Hi {{name}}, welcome! You have {{count}} open tasks.",
-      "search": "Search"
+      "search": "Search",
+      "avatarMenu": ", account menu",
+      "roles": {
+        "underwriter": "Underwriter",
+        "viewer": "Viewer"
+      }
     },
     "nav": {
       "label": "Main navigation",
