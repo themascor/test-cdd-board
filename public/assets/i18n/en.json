@@ -15,9 +15,39 @@
       "retry": "Retry"
     }
   },
-  "errors": {},
-  "shell": {},
-  "comingSoon": {},
+  "errors": {
+    "network": "Can't reach the server. Check your connection.",
+    "notFound": "We couldn't find that.",
+    "conflict": "This item was changed elsewhere. Reload to see the latest.",
+    "server": "Something went wrong. Try again.",
+    "other": "The request failed."
+  },
+  "shell": {
+    "nav": {
+      "label": "Main navigation",
+      "scrollLeft": "Scroll tabs left",
+      "scrollRight": "Scroll tabs right",
+      "tabs": {
+        "dashboard": "Dashboard",
+        "accounts": "Accounts",
+        "brokers": "Brokers",
+        "submissions": "Submissions",
+        "organizations": "Organizations",
+        "goalsRules": "Goals & Rules",
+        "admin": "Admin"
+      }
+    }
+  },
+  "comingSoon": {
+    "message": "Coming soon",
+    "sections": {
+      "brokers": "Brokers",
+      "submissions": "Submissions",
+      "organizations": "Organizations",
+      "goalsRules": "Goals & Rules",
+      "admin": "Admin"
+    }
+  },
   "dashboard": {
     "quickActions": {
       "title": "Quick actions",
@@ -53,8 +83,52 @@
         "bandAbove": "{{label}}: {{actual}}, target {{target}}, above target",
         "progress": "{{label}}: {{actual}} of {{target}}, {{percent}}"
       }
+    },
+    "workQueue": {
+      "title": "Work Queue",
+      "columns": {
+        "originator": "Originator",
+        "client": "Client/Line",
+        "type": "Type",
+        "status": "Status",
+        "created": "Created",
+        "actions": "Actions"
+      },
+      "openAccount": "Open account",
+      "actionsFor": "Actions for {{client}}",
+      "tableLabel": "Work Queue items"
     }
   },
   "account": {},
-  "policy": {}
+  "policy": {
+    "form": {
+      "policyNo": "Policy number",
+      "lob": "Line",
+      "status": "Status",
+      "effective": "Effective date",
+      "expiration": "Expiration date",
+      "premium": "Renewal premium",
+      "expiringPremium": "Expiring premium",
+      "expiringTech": "Expiring tech",
+      "renewalToTech": "Renewal to tech",
+      "renewalTech": "Renewal tech",
+      "lossRatio": "Loss ratio (%)",
+      "linePlaceholder": "Select a line",
+      "statusPlaceholder": "Select a status",
+      "checking": "Checking…",
+      "save": "Save",
+      "cancel": "Cancel",
+      "errors": {
+        "policyNoRequired": "Enter a policy number.",
+        "policyNoPattern": "Use 4 to 20 capital letters, digits or hyphens.",
+        "policyNoTaken": "This policy number is already in use",
+        "lobRequired": "Choose a line.",
+        "statusRequired": "Choose a status.",
+        "premiumRequired": "Enter the renewal premium.",
+        "min": "Enter {{min}} or more.",
+        "max": "Enter {{max}} or less.",
+        "dateRange": "Expiration must be after the effective date."
+      }
+    }
+  }
 }

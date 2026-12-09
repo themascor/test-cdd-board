@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 
 import { provideTranslateService } from '@ngx-translate/core';
@@ -7,6 +7,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { BASE_PATH_DEFAULT } from './api/generated';
 import { routes } from './app.routes';
+import { API_INTERCEPTORS } from './core/http/api-interceptors';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -17,7 +18,8 @@ export const appConfig: ApplicationConfig = {
       // AD-16: `/dashboard#my-accounts` and in-page targets scroll into view.
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
     ),
-    provideHttpClient(),
+    // AD-12: the five interceptors, in the order the list gives; they act on `/api` only.
+    provideHttpClient(withInterceptors([...API_INTERCEPTORS])),
     // AD-08: the generated client's base path (the token alone, so no unused DI interceptor is registered); the dev server and Render proxy `/api` to the Mock API.
     { provide: BASE_PATH_DEFAULT, useValue: '/api' },
     // AC-I18N-02: English is the only locale (DEC-25); `public/assets/i18n/en.json` is served at

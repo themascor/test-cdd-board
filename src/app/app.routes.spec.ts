@@ -12,6 +12,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTestTranslations } from '../testing';
 import { BASE_PATH_DEFAULT } from './api/generated';
 import { routes } from './app.routes';
+import { ComingSoonComponent } from './features/coming-soon/components/coming-soon/coming-soon.component';
 import { DashboardPage } from './features/dashboard/components/dashboard-page/dashboard-page.component';
 import { NotBuilt } from './shared/not-built/not-built';
 
@@ -75,10 +76,8 @@ describe('app routes', () => {
   it.each(comingSoon)(
     'AC-ARCH-06 /%s loads the coming-soon feature with data.section %s',
     async (path, section) => {
-      await harness.navigateByUrl(`/${path}`, NotBuilt);
-      const route = deepestRoute(router);
-      expect(route.data['feature']).toBe('Coming soon');
-      expect(route.data['section']).toBe(section);
+      await harness.navigateByUrl(`/${path}`, ComingSoonComponent);
+      expect(deepestRoute(router).data['section']).toBe(section);
     },
   );
 
