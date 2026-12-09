@@ -1,0 +1,31 @@
+<header class="flex h-24 items-center border-b border-border pt-[3px]">
+  <div
+    class="mx-auto flex w-full max-w-content items-center gap-[11px] px-6 min-[1920px]:ml-content-x min-[1920px]:px-0 min-[1920px]:pr-1.5"
+  >
+    @let who = name();
+    @let open = openTaskCount();
+    @if (who !== null && open !== null) {
+      @if (isDashboard()) {
+        <h1 class="min-w-0 flex-1 text-[34px] leading-10 font-medium text-text">
+          {{ 'shell.header.greeting' | translate: { name: who, count: open } }}
+        </h1>
+      } @else {
+        <p class="min-w-0 flex-1 text-[34px] leading-10 font-medium text-text">
+          {{ 'shell.header.greeting' | translate: { name: who, count: open } }}
+        </p>
+      }
+    }
+    <input
+      #term
+      type="search"
+      [attr.aria-label]="'shell.header.search' | translate"
+      [placeholder]="'shell.header.search' | translate"
+      (keydown.enter)="search(term.value)"
+      class="ml-auto h-12 w-40 min-w-0 shrink-0 rounded-nav-tab border-0 bg-surface px-4 text-base text-text placeholder:text-placeholder sm:w-72 xl:w-[479px]"
+    />
+    @let initialsText = initials();
+    @if (initialsText !== null) {
+      <app-avatar-menu [initials]="initialsText" />
+    }
+  </div>
+</header>

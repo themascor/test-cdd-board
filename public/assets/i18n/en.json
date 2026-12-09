@@ -23,6 +23,15 @@
     "other": "The request failed."
   },
   "shell": {
+    "header": {
+      "greeting": "Hi {{name}}, welcome! You have {{count}} open tasks.",
+      "search": "Search",
+      "avatarMenu": "{{initials}}, account menu",
+      "roles": {
+        "underwriter": "Underwriter",
+        "viewer": "Viewer"
+      }
+    },
     "nav": {
       "label": "Main navigation",
       "scrollLeft": "Scroll tabs left",
