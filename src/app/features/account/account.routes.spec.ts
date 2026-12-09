@@ -11,6 +11,7 @@ import { provideTestTranslations } from '@testing/index';
 
 import { routes } from './account.routes';
 import { MARINE_CARGO_POLICY, MARITIME_LOGISTICS } from './data/account.fixture';
+import { PoliciesTableStore } from './policies-table/state/policies-table.store';
 import { AccountStore } from './state/account.store';
 
 @Component({ template: '' })
@@ -52,6 +53,10 @@ async function visit(
 describe('account routes', () => {
   it('AC-ARCH-09 AD-20 provide the account store, so the page injects none and its sections share one', () => {
     expect(routes[0]?.providers).toContain(AccountStore);
+  });
+
+  it('AC-POL-07 AD-20 provide the policies-table store, so the table and the policy dialog save through one instance', () => {
+    expect(routes[0]?.providers).toContain(PoliciesTableStore);
   });
 
   it('AC-ARCH-09 AC-ACCT-01 the sections read the resolved account and its policies from the store the route provides', async () => {
