@@ -1,10 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { provideRouter, Router } from '@angular/router';
 import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { BASE_PATH_DEFAULT, type Policy } from '../../../../api/generated';
+import type { Role } from '../../../../core/auth/models/role.model';
+import { RoleStore } from '../../../../core/auth/role.store';
 import { provideTestTranslations } from '../../../../../testing';
 import { DESIGN_POLICIES, MARITIME_LOGISTICS } from '../../data/account.fixture';
 import { AccountStore } from '../../state/account.store';
@@ -12,9 +15,17 @@ import { PoliciesTable } from './policies-table.component';
 
 const POLICIES_URL = '/api/policies?accountId=3';
 
-async function renderTable() {
+@Component({ template: '' })
+class Stub {}
+
+async function renderTable(role: Role = 'underwriter') {
   const view = await render(PoliciesTable, {
     providers: [
+      provideRouter([
+        { path: 'policies/new', component: Stub },
+        { path: 'policies/:policyId/edit', component: Stub },
+      ]),
+      { provide: RoleStore, useValue: { role: signal(role) } },
       provideTestTranslations(),
       provideHttpClient(),
       provideHttpClientTesting(),
@@ -26,8 +37,11 @@ async function renderTable() {
 }
 
 /** Renders the table and answers its request with the design's four policies. */
-async function renderLoaded(policies: readonly Policy[] = DESIGN_POLICIES) {
-  const view = await renderTable();
+async function renderLoaded(
+  policies: readonly Policy[] = DESIGN_POLICIES,
+  role: Role = 'underwriter',
+) {
+  const view = await renderTable(role);
   view.http.expectOne(POLICIES_URL).flush(policies);
   await screen.findByRole('table', { name: 'Policies' });
   return view;
@@ -201,14 +215,55 @@ describe('PoliciesTable', () => {
     expect(screen.getByRole('searchbox', { name: 'Search policies' })).toBeTruthy();
   });
 
-  it('AC-ACCT-22 offers Search, Filter and Group, without "+ New" or Sort', async () => {
+  it('AC-ACCT-22 offers Search, Filter and Group, without Sort', async () => {
     await renderLoaded();
 
     expect(screen.getByRole('searchbox', { name: 'Search policies' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Filter' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Group' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: '+ New' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Sort' })).toBeNull();
+  });
+
+  describe('by role', () => {
+    it('AC-POL-01 shows an underwriter "+ New" and an actions button on each row', async () => {
+      await renderLoaded();
+
+      expect(screen.getByRole('button', { name: '+ New' })).toBeTruthy();
+      expect(screen.getAllByRole('button', { name: /^Actions for policy / })).toHaveLength(4);
+    });
+
+    it('AC-POL-01 shows a viewer neither "+ New" nor a row actions menu', async () => {
+      await renderLoaded(DESIGN_POLICIES, 'viewer');
+
+      expect(screen.queryByRole('button', { name: '+ New' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /^Actions for policy / })).toBeNull();
+    });
+
+    it('AC-POL-01 AC-POL-02 "+ New" opens policies/new', async () => {
+      const { fixture } = await renderLoaded();
+
+      await userEvent.setup().click(screen.getByRole('button', { name: '+ New' }));
+
+      await waitFor(() => {
+        expect(fixture.debugElement.injector.get(Router).url).toBe('/policies/new');
+      });
+    });
+
+    it('AC-POL-01 AC-POL-02 the row menu offers "Edit", which opens that policy at policies/:policyId/edit', async () => {
+      const { fixture } = await renderLoaded();
+      const user = userEvent.setup();
+
+      await user.click(
+        screen.getByRole('button', { name: `Actions for policy ${policy(1).policyNo}` }),
+      );
+      await user.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+
+      await waitFor(() => {
+        expect(fixture.debugElement.injector.get(Router).url).toBe(
+          `/policies/${String(policy(1).id)}/edit`,
+        );
+      });
+    });
   });
 
   it('AC-ACCT-22 typing in the search field refetches with q, 300 ms after the last keystroke', async () => {
