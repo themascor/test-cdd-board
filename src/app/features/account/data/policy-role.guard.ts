@@ -8,7 +8,7 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 const UNDERWRITERS_ONLY_KEY = 'policy.dialog.underwritersOnly';
 
 /** The `:id` of the account the route sits under. */
-function accountIdOf(route: ActivatedRouteSnapshot): string {
+export function accountIdOf(route: ActivatedRouteSnapshot): string {
   for (const segment of [...route.pathFromRoot].reverse()) {
     const id = segment.paramMap.get('id');
     if (id !== null) return id;

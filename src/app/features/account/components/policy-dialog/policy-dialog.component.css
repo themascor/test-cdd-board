@@ -1,0 +1,2 @@
+/* The CDK overlay's structural styles: the container, the pane and the backdrop. */
+@import '@angular/cdk/overlay-prebuilt.css';

@@ -43,7 +43,8 @@ test.describe('the policy dialog', () => {
     const dialog = page.getByRole('dialog', { name: 'New policy' });
     await expect(dialog).toBeVisible();
     await expect(page).toHaveURL(/\/accounts\/3\/policies\/new$/);
-    await expect(page.getByRole('heading', { level: 1, name: ACCOUNT_NAME })).toBeVisible();
+    // The dialog hides the page from assistive technology, so the heading is found by its tag.
+    await expect(page.locator('h1', { hasText: ACCOUNT_NAME })).toBeVisible();
     await expect(dialog.getByLabel('Policy number')).toBeVisible();
   });
 
