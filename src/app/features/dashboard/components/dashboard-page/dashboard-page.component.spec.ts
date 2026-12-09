@@ -27,7 +27,14 @@ async function renderPage(workQueue$: Observable<readonly WorkQueueItem[]> = NEV
   return render(DashboardPage, {
     providers: [
       provideTestTranslations(),
-      { provide: ReferenceDataService, useValue: { latestNews$: NEVER, workQueue$ } },
+      {
+        provide: ReferenceDataService,
+        useValue: {
+          latestNews$: NEVER,
+          workQueue$,
+          session$: of({ id: 1, name: 'Arthur', initials: 'AR' }),
+        },
+      },
       { provide: ToastService, useValue: { show: vi.fn() } },
     ],
   });
@@ -47,7 +54,7 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('heading', { name: 'Quick actions' })).toBeTruthy();
   });
 
-  it('AC-DASH-03 the work-queue slot holds the Work Queue card, with the table of every work queue item', async () => {
+  it('AC-DASH-03 the work-queue slot holds the Work Queue card, with its tabs and the table of the selected tab', async () => {
     const { container } = await renderPage(of(ITEMS));
 
     const slot = container.querySelector('[data-slot="work-queue"]');

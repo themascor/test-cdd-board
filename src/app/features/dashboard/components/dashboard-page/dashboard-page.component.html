@@ -10,19 +10,7 @@
     class="grid max-w-[1640px] grid-cols-3 gap-x-4 gap-y-[13px] xl:grid-cols-[minmax(0,1036fr)_minmax(0,286fr)_minmax(0,286fr)]"
   >
     <div data-slot="work-queue" class="col-span-3 h-[551px] min-w-0 xl:col-span-1 xl:row-span-2">
-      <!--
-        The Work Queue card for now: T-16 puts the tabs in the gap above the table and moves the
-        card into its own component.
-      -->
-      <section
-        aria-labelledby="work-queue-title"
-        class="flex h-full flex-col rounded-card border border-border bg-surface pt-[18px] pr-[19px] pb-[36px] pl-[22px]"
-      >
-        <h2 id="work-queue-title" class="text-2xl leading-8 font-medium text-text">
-          {{ 'dashboard.workQueue.title' | translate }}
-        </h2>
-        <app-work-queue-table class="mt-[71px] min-h-0 flex-1" [rows]="workQueueItems()" />
-      </section>
+      <app-work-queue class="h-full" />
     </div>
     <div
       data-slot="portfolio-goals"
