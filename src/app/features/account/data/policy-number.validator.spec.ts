@@ -18,6 +18,12 @@ function fakeCheck() {
   return { check, calls };
 }
 
+/** Answers as an HTTP request does: one value, then complete. */
+function reply(call: { answer: Subject<UniqueCheck> } | undefined, result: UniqueCheck): void {
+  call?.answer.next(result);
+  call?.answer.complete();
+}
+
 function controlWith(check: PolicyNumberCheck, excludeId?: number) {
   return new FormControl('', {
     nonNullable: true,
@@ -81,7 +87,7 @@ describe('policyNumberUniqueValidator', () => {
     vi.advanceTimersByTime(300);
     expect(control.pending).toBe(true);
 
-    calls[0]?.answer.next({ unique: false });
+    reply(calls[0], { unique: false });
     expect(control.pending).toBe(false);
     expect(control.errors).toEqual({ notUnique: true });
   });
@@ -92,7 +98,7 @@ describe('policyNumberUniqueValidator', () => {
 
     control.setValue('PL-2025-0001');
     vi.advanceTimersByTime(300);
-    calls[0]?.answer.next({ unique: true });
+    reply(calls[0], { unique: true });
 
     expect(control.valid).toBe(true);
   });
