@@ -131,4 +131,72 @@ describe('MyAccountsTable', () => {
     expect(cells[2]?.textContent.trim()).toBe('Aon Risk');
     expect(cells[3]?.textContent.trim()).toBe('06/30/2025');
   });
+
+  it('AC-DASH-11 shows premium and rated premium as compact currency, premium in the primary colour', async () => {
+    await renderTable([namex, maritime]);
+
+    const first = within(rowAt(1)).getAllByRole('cell');
+    const second = within(rowAt(2)).getAllByRole('cell');
+    expect(first[4]?.textContent.trim()).toBe('$2.3M');
+    expect(first[5]?.textContent.trim()).toBe('$2.8M');
+    expect(second[4]?.textContent.trim()).toBe('$875K');
+    expect(second[5]?.textContent.trim()).toBe('$920K');
+    expect(first[4]?.classList.contains('text-primary')).toBe(true);
+    expect(first[5]?.classList.contains('text-primary')).toBe(false);
+  });
+
+  it('AC-DASH-11 DEC-12 shows the loss ratio in a pill coloured green below 35%, amber to 60% and red from there', async () => {
+    await renderTable([namex, alliance, greenfield]);
+
+    const pill = (row: number) =>
+      within(rowAt(row)).getAllByRole('cell')[6]?.querySelector<HTMLElement>('[data-tone]');
+    expect(pill(1)?.textContent.trim()).toBe('32%');
+    expect(pill(1)?.dataset['tone']).toBe('success');
+    expect(pill(2)?.textContent.trim()).toBe('38%');
+    expect(pill(2)?.dataset['tone']).toBe('warning');
+    expect(pill(3)?.textContent.trim()).toBe('67%');
+    expect(pill(3)?.dataset['tone']).toBe('danger');
+  });
+
+  it('AC-DASH-11 shows the appetite as an upper-case chip', async () => {
+    await renderTable([namex, alliance, greenfield]);
+
+    const appetites = [1, 2, 3].map((row) =>
+      within(rowAt(row)).getAllByRole('cell')[7]?.textContent.trim(),
+    );
+    expect(appetites).toEqual(['HIGH', 'MEDIUM', 'CAUTIOUS']);
+    expect(within(rowAt(1)).getAllByRole('cell')[7]?.querySelector('span')?.className).toContain(
+      'bg-primary-strong/30',
+    );
+  });
+
+  it('AC-DASH-11 shows the status with a dot: Active in the success colour, Under review in the strong primary', async () => {
+    await renderTable([namex, alliance]);
+
+    const status = (row: number) => within(rowAt(row)).getAllByRole('cell')[8];
+    expect(status(1)?.textContent.trim()).toBe('Active');
+    expect(status(1)?.querySelector('[data-dot]')?.classList.contains('bg-success')).toBe(true);
+    expect(status(2)?.textContent.trim()).toBe('Under review');
+    expect(status(2)?.querySelector('[data-dot]')?.classList.contains('bg-primary-strong')).toBe(
+      true,
+    );
+  });
+
+  it('AC-DASH-11 shows the triage in an outlined pill', async () => {
+    await renderTable([namex]);
+
+    const triage = within(rowAt(1)).getAllByRole('cell')[9]?.querySelector('span');
+    expect(triage?.textContent.trim()).toBe('180');
+    expect(triage?.classList.contains('border-primary')).toBe(true);
+  });
+
+  it('AC-DASH-11 DEC-15 shows the winnability as an outlined chip with four decorative dots and the level name', async () => {
+    await renderTable([alliance]);
+
+    const cell = within(rowAt(1)).getAllByRole('cell')[10];
+    expect(cell?.textContent.trim()).toBe('Strong');
+    const dots = cell?.querySelectorAll('[data-dot]');
+    expect(dots).toHaveLength(4);
+    expect([...(dots ?? [])].every((dot) => dot.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
 });
