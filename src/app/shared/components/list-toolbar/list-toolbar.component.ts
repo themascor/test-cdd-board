@@ -2,6 +2,7 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
 import {
   booleanAttribute,
+  computed,
   ChangeDetectionStrategy,
   Component,
   input,
@@ -13,7 +14,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, map, Subject } from 'rxjs';
 
-import { BUTTON_CLASS, SEARCH_DEBOUNCE_MS, SEARCH_FIELD_CLASS } from './list-toolbar.constants';
+import { MenuComponent } from '../menu/menu.component';
+import type { MenuItem } from '../menu/models/menu.model';
+import {
+  BUTTON_CLASS,
+  SEARCH_DEBOUNCE_MS,
+  SEARCH_FIELD_CLASS,
+  SORT_ORDERS,
+  sortItemId,
+} from './list-toolbar.constants';
 import type { ToolbarOption, ToolbarSortChoice } from './list-toolbar.model';
 
 /**
@@ -25,7 +34,7 @@ import type { ToolbarOption, ToolbarSortChoice } from './list-toolbar.model';
  */
 @Component({
   selector: 'app-list-toolbar',
-  imports: [CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus, TranslatePipe],
+  imports: [CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus, MenuComponent, TranslatePipe],
   templateUrl: './list-toolbar.component.html',
   styleUrl: './list-toolbar.component.css',
   host: { class: 'flex items-center gap-2' },
@@ -57,6 +66,24 @@ export class ListToolbar {
   protected readonly searchFieldClass = SEARCH_FIELD_CLASS;
   protected readonly buttonClass = BUTTON_CLASS;
   protected readonly filtersOpen = signal(false);
+
+  /** The Sort menu's entries: each option once ascending and once descending. */
+  private readonly sortEntries = computed(() =>
+    this.sortOptions().flatMap((option) =>
+      SORT_ORDERS.map(({ order, suffixKey }) => ({
+        item: {
+          id: sortItemId(option.id, order),
+          labelKey: option.labelKey,
+          suffixKey,
+        } satisfies MenuItem,
+        choice: { field: option.id, order } satisfies ToolbarSortChoice,
+      })),
+    ),
+  );
+  protected readonly sortItems = computed<readonly MenuItem[]>(() =>
+    this.sortEntries().map((entry) => entry.item),
+  );
+  protected readonly groupItems = computed<readonly MenuItem[]>(() => this.groupOptions());
 
   private readonly typed = new Subject<string>();
 
@@ -95,5 +122,10 @@ export class ListToolbar {
       event.preventDefault();
       this.closeFilters();
     }
+  }
+
+  protected onSortChosen(item: MenuItem): void {
+    const entry = this.sortEntries().find((candidate) => candidate.item.id === item.id);
+    if (entry) this.sortChosen.emit(entry.choice);
   }
 }
