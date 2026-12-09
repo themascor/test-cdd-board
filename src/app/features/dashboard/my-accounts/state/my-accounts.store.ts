@@ -198,8 +198,16 @@ export class MyAccountsStore {
    * are still the previous query's, and a failure empties them.
    */
   readonly accounts: Signal<readonly Account[]> = this.current.asReadonly();
-  /** The page is waiting for its accounts. */
-  readonly loading = computed(() => this.page().progress === 'loading');
+  /**
+   * A delete has taken the last row off a page the server still shows rows for: the page is
+   * empty only until the delete fails (the row comes back) or the previous page arrives, so it
+   * isn't a page without matches (AC-MANAGE-13).
+   */
+  readonly emptiedByDelete = computed(
+    () => this.current().length === 0 && this.page().rows.length > 0,
+  );
+  /** The page is waiting for its accounts, or for the page that replaces an emptied one. */
+  readonly loading = computed(() => this.page().progress === 'loading' || this.emptiedByDelete());
   /** The first response, a failure included, has arrived. */
   readonly hasLoaded = computed(() => this.page().loaded);
   /** The accounts failed to load. */

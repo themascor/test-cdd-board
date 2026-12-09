@@ -81,9 +81,16 @@ export class MyAccounts {
   /** Until the first response has arrived there are no rows to keep on screen: a skeleton shows. */
   protected readonly firstLoad = computed(() => this.store.loading() && !this.store.hasLoaded());
 
-  /** No account matches: the first response is in, it is not a failure, and it holds no rows. */
+  /**
+   * No account matches: the first response is in, it is not a failure, and it holds no rows; a
+   * page that a delete has just emptied is not that (AC-MANAGE-13).
+   */
   protected readonly noMatch = computed(
-    () => this.store.hasLoaded() && !this.store.failed() && this.store.accounts().length === 0,
+    () =>
+      this.store.hasLoaded() &&
+      !this.store.failed() &&
+      this.store.accounts().length === 0 &&
+      !this.store.emptiedByDelete(),
   );
 
   protected onSort(choice: ToolbarSortChoice): void {
@@ -121,7 +128,11 @@ export class MyAccounts {
           DialogRef<DeleteAccountDialogResult, DeleteAccountDialog>
         >(),
         DELETE_ACCOUNT_DIALOG_OPTIONS,
-        { data: { accountName: row.name } },
+        {
+          data: { accountName: row.name },
+          // The menu item that opened the dialog is gone: the focus goes back to the row's actions button.
+          restoreFocus: `[data-account-actions="${String(row.id)}"] button`,
+        },
       ),
     );
     ref.closed.subscribe((confirmed) => {

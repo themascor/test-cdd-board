@@ -160,10 +160,13 @@ test.describe('deleting an account', () => {
     await chooseDelete(page, NAME);
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toHaveCount(0);
+    // The focus goes back to the row's actions button, not to the page.
+    await expect(page.getByRole('button', { name: `Actions for ${NAME}` })).toBeFocused();
 
     await chooseDelete(page, NAME);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('button', { name: `Actions for ${NAME}` })).toBeFocused();
 
     // The backdrop doesn't close it (DEC-49).
     await chooseDelete(page, NAME);
@@ -183,7 +186,13 @@ test.describe('deleting an account', () => {
     const table = await openMyAccountsFor(page, NAME);
 
     await chooseDelete(page, NAME);
+    const deleteRequest = page.waitForRequest(
+      (request) =>
+        request.method() === 'DELETE' &&
+        request.url().endsWith(`/api/accounts/${String(account.id)}`),
+    );
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+    expect((await deleteRequest).headers()['if-match']).toBe(String(account.version));
 
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await expect(table.getByRole('link', { name: NAME })).toHaveCount(0);
