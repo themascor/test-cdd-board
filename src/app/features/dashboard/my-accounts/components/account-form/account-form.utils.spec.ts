@@ -1,4 +1,5 @@
 import { FormControl } from '@angular/forms';
+import { of } from 'rxjs';
 
 import type { AccountFormControls } from './models/account-form.model';
 import {
@@ -10,7 +11,7 @@ import {
   wholeNumberValidator,
 } from './account-form.utils';
 
-const noAsyncRule = () => Promise.resolve(null);
+const noAsyncRule = () => of(null);
 
 function errorsOf(validator: ReturnType<typeof trimmedLengthValidator>, value: unknown) {
   return validator(new FormControl(value));
