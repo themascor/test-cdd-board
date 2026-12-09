@@ -1,6 +1,6 @@
 ---
 spec: underwriting-workbench
-version: 0.2
+version: 0.3
 status: in-review
 brief:
   - path: specs/🧪 Test Assignment Frontend.pdf
@@ -12,7 +12,7 @@ brief:
   - path: specs/note.md
     sha256: 8ca6c5276c26feeb699d932efcd3ce80cc72fc27882d9a2e33f6c592681ae99f
   - path: specs/notes.md
-    sha256: 1620483b2e77e6a04280f3e859de031b17e5c6d872523f666d13501eab01741b
+    sha256: df0de20a15495017f8dddd74d9cb1a694f7816c009f3769f4fc78ffee99fe3ea
 approval:
   approved_by: themascor
   approved_at: 2026-12-09
@@ -38,6 +38,7 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - A shared "Coming soon" page for the nav tabs whose screens aren't designed.
 - The Mock API (json-server `0.17.4`), its seed data and one OpenAPI file, with an Angular client generated from it.
 - Engineering rules from the Brief, `note.md` and `notes.md`: architecture, code organisation by page section, path aliases, data layer, state, forms, styling, motion, i18n, accessibility, performance, charts, tests and README.
+- From `notes.md`: layout fixes on the Account page (Exposure Distribution, badge icons) with shared e2e checks that guard them, a centred content column above 1920 px, animated route transitions, and readable-code rules with their lint limits.
 
 **Out of scope:**
 
@@ -58,6 +59,8 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - Tailwind CSS setup on top of the template's `tokens.css`, and the ESLint rule (or script) that keeps raw strings out of templates.
 - Moving the code already on `main` to the section layout and the path aliases (AC-ARCH-08 – AC-ARCH-17): one Ticket of moves, renames and import updates only, with every test passing before and after; Tickets still to come follow the layout from the start, and the README Ticket comes after the move so its file links point at the final paths (`notes.md` code organisation §4).
 - How the path aliases reach the unit-test and e2e runners, and how the lint rule against `../../../` imports is written.
+- Bringing the code already on `main` within the readable-code rules (AC-CODE-01 – AC-CODE-09): one Ticket with no behaviour change, whose existing tests pass unchanged, placed before the README Ticket (`notes.md` readable code, "The code already merged").
+- How the shared page checks find cards and badges (AC-TEST-05, AC-TEST-06), how the member-order rule is written (DEC-54), and where the reduced-motion and unsupported-browser fallbacks of the route transition live.
 
 ## 3. Design references
 
@@ -148,6 +151,10 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - **Role**: the mock user role, `underwriter` (may add and edit policies, and add, edit and delete accounts) or `viewer` (read-only).
 - **Section**: a block of a page with its own title or slot in the design, and its own folder in the code (My accounts on the Dashboard, Communication on the Account page).
 - **Account options**: the values the account form's open-ended selects offer (segments, lines, brokers, underwriters, stages), served by the Mock API.
+- **Card**: a bordered surface that holds one section or one block of a section (the Work Queue card, the Exposure Distribution card). The layout checks measure text and icons against the card's border.
+- **Badge**: a round or square shape that holds one icon (the 24 px line-of-business circle in the Policies table).
+- **Content column**: the strip, at most 1920 px wide and centred in the window, that holds the header's content, the navigation bar's content and the page content.
+- **Page transition**: the animation that runs when navigation changes which page is shown (Dashboard, Account page, a Coming soon page). Query-param changes and routed dialogs don't change the page.
 
 ## 5. Requirements and acceptance criteria
 
@@ -219,6 +226,7 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-ACCT-21 | The "TOTAL (N)" row shall show the sums of the money columns, the total rate change over policies with an expiring premium, and the premium-weighted loss ratio, all as computed signals that follow optimistic changes. | unit | PDF §C derived state; D-ACCT.policies-table; DEC-13 |
 | AC-ACCT-22 | The Policies toolbar search shall filter with `q` (debounced 300 ms), Filter shall offer status All, Active or Pending, and Group shall offer None, Status or Line. | unit | D-ACCT.policies-table; DEC-18 |
 | AC-ACCT-23 | At 1920 px wide the Account page shall match D-ACCT.nav, D-ACCT.account-header, D-ACCT.needs-attention, D-ACCT.performance-metrics, D-ACCT.policy-cards, D-ACCT.account-status, D-ACCT.compliance, D-ACCT.details-nav, D-ACCT.winnability-summary, D-ACCT.winnability-factors, D-ACCT.recommendations, D-ACCT.communication and D-ACCT.policies-table. | visual | PDF Acceptance "match the screenshots" |
+| AC-ACCT-24 | In Exposure Distribution each bar's track shall take the width left beside its label (at least 80 px) instead of a fixed width, each label shall stay on one line and end with an ellipsis when it can't fit, the chart's text alternative shall hold the full labels (AC-CHART-02), and the card's height shall fit its content; no label or bar shall extend past the card's border at 768, 1280 or 1920 px. | unit, e2e, visual | notes.md layout defects, Exposure Distribution; D-ACCT.performance-metrics; DEC-53 |
 
 ### 5.4 Policy form (`POL`)
 
@@ -265,7 +273,7 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-ARCH-01 | All components, directives and pipes shall be standalone with no `NgModule`, and templates shall use `@if`, `@for` and `@switch`, never `*ngIf`, `*ngFor` or `ngSwitch`. | lint, review | PDF §A |
 | ~~AC-ARCH-02~~ | ~~Code shall live in `src/app/core/` (app-wide services, interceptors, shell), `src/app/shared/` (reusable UI) and `src/app/features/<feature>/` (`dashboard`, `account`, `coming-soon`), each feature holding its own components, services, models and state.~~ superseded by AC-ARCH-08 | review | PDF §A folder structure; note §3 |
 | ~~AC-ARCH-03~~ | ~~Every component shall sit in its own folder as `components/<name>/<name>.component.ts` with its template and spec beside it.~~ superseded by AC-ARCH-12 | review | note §3 Component Encapsulation; DEC-27 |
-| AC-ARCH-04 | `interface` and `type` declarations shall live only in `models/<domain>.model.ts` or `types/<domain>.types.ts` files, never in `.component.ts` or `.service.ts` files. | lint, review | note §3 Dedicated Models |
+| ~~AC-ARCH-04~~ | ~~`interface` and `type` declarations shall live only in `models/<domain>.model.ts` or `types/<domain>.types.ts` files, never in `.component.ts` or `.service.ts` files.~~ superseded by AC-CODE-05 | lint, review | note §3 Dedicated Models; DEC-59 |
 | AC-ARCH-05 | SVG icons shall be files in `public/assets/icons/`, referenced from templates, not inline SVG markup. | review | note §3 SVG Assets |
 | AC-ARCH-06 | `/dashboard`, `/accounts/:id` and the Coming soon routes shall be lazy-loaded with `loadComponent` or `loadChildren`. | unit, review | PDF §A lazy routes; note §8 |
 | AC-ARCH-07 | The app shall use zoneless change detection, and every component shall use `ChangeDetectionStrategy.OnPush`. | lint, review | note §8 Zoneless |
@@ -274,7 +282,7 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-ARCH-10 | A section shall hold, inside its own folder, everything only it uses (child components, `models/<section>.model.ts`, `state/<section>.store.ts`, constants and helpers); what two or more sections of one feature use shall live in the feature's `models/`, `state/` or `data/` (resolvers, guards, validators, fixtures), and what two or more features use in `shared/` (UI, pipes, models) or `core/` (app-wide services and stores). | review | notes.md code organisation §2 rules 2–3 |
 | AC-ARCH-11 | No section shall import from another section's folder. | review | notes.md code organisation §2 rule 4 |
 | AC-ARCH-12 | Every component shall sit in its own folder named after it, with its template and spec beside it: a section's main component at the root of the section folder (`my-accounts/my-accounts.component.ts`), the page component in `page/`, and every other component in `components/<name>/` inside the folder of whatever uses it. | review | notes.md code organisation §1, §2 rule 5; DEC-27 |
-| AC-ARCH-13 | A `.component.ts` file shall hold only its component; its constants shall be in `<name>.constants.ts` and its helper functions in `<name>.utils.ts` beside it. | review | notes.md code organisation §2 rule 6 |
+| ~~AC-ARCH-13~~ | ~~A `.component.ts` file shall hold only its component; its constants shall be in `<name>.constants.ts` and its helper functions in `<name>.utils.ts` beside it.~~ superseded by AC-CODE-05 | review | notes.md code organisation §2 rule 6; DEC-59 |
 | AC-ARCH-14 | `src/app/core/` shall hold only app-wide code created once (`auth/`, `http/<interceptor>/`, `data/`, and `shell/` with its own `components/<name>/`) and no reusable UI; reusable UI, the block states component (`data-state`) included, shall live in `shared/components/<name>/`, with pipes in `shared/pipes/<name>/` and shared types in `shared/models/`. | review | notes.md code organisation §1, §2 rule 7 |
 | AC-ARCH-15 | `tsconfig.json` `paths` shall define `@core/*` → `src/app/core/*`, `@shared/*` → `src/app/shared/*`, `@features/*` → `src/app/features/*`, `@api/*` → `src/app/api/generated/*`, `@testing/*` → `src/testing/*` (and `@env/*` → `src/environments/*` if that folder exists), and the build, the unit tests and the e2e tests shall resolve them. | ci, review | notes.md code organisation §3 rule 1 |
 | AC-ARCH-16 | An import from another top-level area (`core`, `shared`, `features`, `api`) or another feature shall use that area's alias, never `../`; a relative import is allowed only inside one section or from a section to its own feature's `models/`, `state/` or `data/`, and climbs at most two levels. | lint, review | notes.md code organisation §3 rules 2–3; DEC-48 |
@@ -294,6 +302,11 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-UI-08 | Toasts shall slide and fade in, auto-dismiss after 5 s or close by button, fade out before removal, and let the remaining toasts move smoothly into place. | e2e, review | note §2 Toast Notifications |
 | AC-UI-09 | With `prefers-reduced-motion: reduce` the app shall run no transitions or animations. | e2e | note §2 Reduced Motion |
 | AC-UI-10 | Text shall use the font family `font.family` (Manrope). | token | D-DASH.header; DEC-32 |
+| AC-UI-11 | Every icon inside a round or square badge shall be centred in it horizontally and vertically, its centre within 1 px of the badge's centre, at every size the badge is used (the Policies table's line icons included). | e2e, visual | notes.md layout defects, Policies table; D-ACCT.policies-table; DEC-61 |
+| AC-UI-12 | Above 1920 px wide, the header's content, the navigation bar's content and the page content shall sit in one content column at most 1920 px wide, centred in the window, while the header's background and divider span the full width; at 2560 px the content's left and right margins shall be equal; at 1920 px and below the layout shall not change. | e2e | notes.md wide screens; D-DASH.header; D-DASH.nav; DEC-60 |
+| AC-UI-13 | The router shall be provided with view transitions (`withViewTransitions()`), and a page transition shall fade the outgoing and incoming page content with a short upward slide, animating only `opacity` and `transform`, in 150–300 ms with `cubic-bezier(0.22, 1, 0.36, 1)`. | unit, review | notes.md route transitions; AC-UI-06 |
+| AC-UI-14 | The header and navigation bar shall not animate during a page transition; opening or closing a routed dialog (policy form, account form) and query-param-only navigation shall not run the page transition, and routed dialogs keep their own dialog animation. | e2e, review | notes.md route transitions; DEC-58 |
+| AC-UI-15 | With `prefers-reduced-motion: reduce` the page transition shall be skipped and pages switch at once, and in a browser without View Transitions pages shall switch with no error; navigating Dashboard → Account page → Dashboard shall work with reduced motion on and off. | e2e | notes.md route transitions; AC-UI-09 |
 
 ### 5.9 Internationalisation (`I18N`)
 
@@ -343,6 +356,8 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-TEST-02 | The suite shall hold at least 10 unit tests covering components, services and pipes, all passing. | ci | PDF §G 6–10 unit tests |
 | AC-TEST-03 | A Playwright test as an underwriter shall add an account, find it with the My accounts search, edit its premium and see the new premium in its row, then delete it and see it gone. | e2e | notes.md account management §5 |
 | AC-TEST-04 | A Playwright test as a viewer shall find no "+ New" on My accounts and no "Edit" or "Delete" in a row's actions menu, and opening `/dashboard/accounts/new` by URL shall land on `/dashboard` with the toast "Only underwriters can edit accounts". | e2e | notes.md account management §5 |
+| AC-TEST-05 | The shared page checks (`checkPage`) shall fail when any visible text or icon on `/dashboard` or `/accounts/:id` extends outside the border of the card that contains it, at 768, 1280 and 1920 px wide. | e2e | notes.md layout defects, "A check that catches this class of defect"; DEC-52 |
+| AC-TEST-06 | The shared page checks shall fail when a badge icon's centre on `/dashboard` or `/accounts/:id` is more than 1 px from its badge's centre, at 768, 1280 and 1920 px wide. | e2e | notes.md layout defects, "A check that catches this class of defect"; DEC-61 |
 
 ### 5.14 README (`DOC`)
 
@@ -375,6 +390,22 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-MANAGE-16 | A null rated premium or loss ratio shall show "N/A" in My accounts and on the Account page's Loss Ratio card. | unit | DEC-47 |
 | AC-MANAGE-17 | The account form and the delete dialog shall live in `features/dashboard/my-accounts/components/account-form/` and `features/dashboard/my-accounts/components/delete-account-dialog/`. | review | notes.md account management §5; DEC-42 |
 | AC-MANAGE-18 | The Mock API shall serve the account endpoints of the Data contract: `GET /accountOptions`, `GET /accounts/check-unique`, and `POST`, `PUT` and `DELETE` on `/accounts` with their validation, conflict, default-field, winnability-record and cascade rules. | e2e | notes.md account management §4; DEC-51 |
+
+### 5.16 Readable code (`CODE`)
+
+These rules hold for every TypeScript file the lint run covers except `*.spec.ts` files and generated code (DEC-56). The reviewer applies them as DEC-57 says.
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-CODE-01 | `npm run lint` shall fail on a file over 250 lines (`max-lines`), a function over 40 lines (`max-lines-per-function`), complexity over 10 (`complexity`), nesting deeper than 3 (`max-depth`) or more than 4 parameters (`max-params`). | lint | notes.md readable code, Lint limits; DEC-56 |
+| AC-CODE-02 | `npm run lint` shall fail on a nested ternary (`no-nested-ternary`) and on an exported function or public method without an explicit return type. | lint | notes.md readable code, Lint limits |
+| AC-CODE-03 | Class members shall be ordered injected dependencies, then state, then computed values, then public methods, then private methods, and `npm run lint` shall fail on another order. | lint | notes.md readable code, Lint limits; DEC-54 |
+| AC-CODE-04 | `npm run lint` shall enforce camelCase for functions and variables, PascalCase for types and classes, and UPPER_CASE for module-level constants (`@typescript-eslint/naming-convention`). | lint | notes.md readable code, Lint limits; DEC-55 |
+| AC-CODE-05 | A component, service or store file shall hold only its class: pure helper functions in `<name>.utils.ts`, constants in `<name>.constants.ts` and `interface` and `type` declarations in `models/`; in any file, nothing shall be declared between functions. | lint, review | notes.md readable code, Structure; note §3 Dedicated Models; DEC-59 |
+| AC-CODE-06 | A store that would break AC-CODE-01 shall be split by concern (for example query state, the loading pipeline, mutations) into parts that each meet it. | review | notes.md readable code, Structure |
+| AC-CODE-07 | Each flow shall keep its state in signals; RxJS shall appear only for HTTP and time-based operators, inside one clearly named pipeline per flow. | review | notes.md readable code, Structure |
+| AC-CODE-08 | Names shall say what a thing is or does, with no abbreviations other than common ones (`id`, `url`, `api`). | review | notes.md readable code, Structure |
+| AC-CODE-09 | Comments shall explain why, not what; AC IDs shall appear in test names only, never in code comments. | review | notes.md readable code, Structure |
 
 ## 6. Data contract
 
@@ -551,6 +582,16 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 - **DEC-49** (agent: the notes name only Cancel for the delete dialog, and an alert dialog shouldn't close on a stray click): Cancel and Escape close the delete dialog; the backdrop doesn't.
 - **DEC-50** (agent: notes.md allows the fixed lists in the form's configuration): the status, appetite and winnability option lists count as menu configuration under AC-DATA-01.
 - **DEC-51** (from Q-09 (answered)): `POST /accounts` creates the account's `winnability` record with id = the account id, the chosen `level`, a score by level (Very Strong 82, Strong 70, Medium 54, Weak 36) and empty `increasing` and `decreasing` lists. Its `position.yourScore` is that score; `marketAvg` and `topCompetitor` are the rounded mean and the highest of the other accounts' scores. A `PUT /accounts/:id` that changes `winnability` updates the record's `level`, `score` and `position.yourScore`, and keeps its factors and `winnabilityScores`.
+- **DEC-52** (agent: notes.md checks "visible" text and icons against "the card that contains it"): the layout check (AC-TEST-05) measures each text or icon by its visible box: content clipped by a scroll container inside the card (Work Queue rows, the policy cards row, tables that scroll at tablet widths) or truncated with an ellipsis counts only by the part shown. Text and icons outside any card (page headings, the breadcrumb) and overlays (menus, dialogs, toasts) aren't checked.
+- **DEC-53** (agent: notes.md asks for "a sensible minimum" without a number): the Exposure Distribution track is at least 80 px wide; at 1920 px the card has room for the design's proportions, which AC-ACCT-23 judges.
+- **DEC-54** (agent: `@typescript-eslint/member-ordering` can't tell `inject()`, signal and `computed()` fields apart): `@typescript-eslint/member-ordering` orders fields, then the constructor, then public methods, then private methods, with protected methods (used by templates) counted as public; a local rule in `eslint-rules/` orders the fields: `inject()` fields first, then state (signals, inputs, outputs, queries and other fields), then `computed()` values.
+- **DEC-55** (agent: a guard, interceptor, resolver or validator held in a module-level `const` is a function): function-valued module-level constants use camelCase (`authorizationInterceptor`, `accountResolver`); every other module-level constant uses UPPER_CASE (`routes` → `DASHBOARD_ROUTES`, `appConfig` → `APP_CONFIG`). Constants inside functions stay camelCase.
+- **DEC-56** (agent: the lint limits target the app's code, and the Mock API stays as T-01 left it): AC-CODE-01 – AC-CODE-04 apply to every TypeScript file the lint run covers (`src/`, `e2e/` support files, TypeScript config files) except `*.spec.ts` files and `src/app/api/generated/`. Templates, `mock-api/*.mjs`, `eslint-rules/`, `hosting/` and `scripts/` are outside them.
+- **DEC-57** (agent: the review rule says how the reviewer applies the code rules, not what the app does): the reviewer treats a break of AC-CODE-01 – AC-CODE-09 in a PR's own changes as blocking, and one in code the PR doesn't touch as a non-blocking note.
+- **DEC-58** (agent: `withViewTransitions()` starts a transition on every navigation, query-param ones and routed dialogs included): the page transition runs only when navigation changes the page component; navigation that changes only query params (My accounts state, the Work Queue tab) or opens or closes a routed dialog skips it. AC-UI-06's "route changes" means this page transition.
+- **DEC-59** (agent: notes.md readable code puts types in `models/` and extends the one-class rule to services and stores): AC-ARCH-04 and AC-ARCH-13 are superseded by AC-CODE-05; the `types/` folder AC-ARCH-04 allowed isn't used (none exists in the code).
+- **DEC-60** (agent: in D-DASH.header the header has a full-width divider, and in D-DASH.nav the navigation bar has no fill of its own): above 1920 px the header's background and divider span the window, the navigation bar's content moves into the content column, and the page background (`color.page` with its glow) fills the window.
+- **DEC-61** (agent: notes.md gives the badge check's tolerance but not its pages or widths): the badge check runs on `/dashboard` and `/accounts/:id` at 768, 1280 and 1920 px, as the overflow check does. Initials avatars hold text, not an icon, so they aren't badges.
 
 ## 9. Brief coverage
 
@@ -622,7 +663,7 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 | note §2 · GPU-composited properties & reduced motion | AC-UI-06, AC-UI-09 |
 | note §3 · Feature-based architecture | AC-ARCH-02 |
 | note §3 · Component encapsulation | AC-ARCH-03, DEC-27 |
-| note §3 · Dedicated models & types | AC-ARCH-04 |
+| note §3 · Dedicated models & types | AC-CODE-05 |
 | note §3 · SVG assets organization | AC-ARCH-05 |
 | note §4 · OpenAPI single source of truth | AC-DATA-02 |
 | note §4 · Client generation via ng-openapi | AC-DATA-02 |
@@ -652,7 +693,7 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 | notes.md code organisation §2 rules 2–3 · Section owns what only it uses; shared code moves up | AC-ARCH-10 |
 | notes.md code organisation §2 rule 4 · No imports across sections | AC-ARCH-11 |
 | notes.md code organisation §2 rule 5 · One folder per component | AC-ARCH-12 |
-| notes.md code organisation §2 rule 6 · Constants and helpers beside the component | AC-ARCH-13, AC-ARCH-04 |
+| notes.md code organisation §2 rule 6 · Constants and helpers beside the component | AC-CODE-05 |
 | notes.md code organisation §2 rule 7 · Reusable UI in shared, core keeps only the shell | AC-ARCH-14 |
 | notes.md code organisation §3 · Path aliases in tsconfig, used across areas | AC-ARCH-15, AC-ARCH-16, DEC-48 |
 | notes.md code organisation §3 rule 4 · Lint fails on `../../../` | AC-ARCH-17 |
@@ -672,6 +713,27 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 | notes.md account management §5 · Unit tests | AC-MANAGE-05, AC-MANAGE-07, AC-MANAGE-09, AC-MANAGE-11, AC-MANAGE-13, AC-MANAGE-01 |
 | notes.md account management §5 · e2e as underwriter and as viewer | AC-TEST-03, AC-TEST-04 |
 | notes.md account management §5 · File placement | AC-MANAGE-17, DEC-42 |
+| notes.md layout defects · Exposure Distribution: flexible track, one-line ellipsis label, full text in the chart table, card fits content | AC-ACCT-24, AC-CHART-02, AC-ACCT-23, DEC-53 |
+| notes.md layout defects · Policies table and every badge: icon centred in its badge | AC-UI-11, DEC-61 |
+| notes.md layout defects · e2e check: no text or icon outside its card at 768, 1280, 1920 px | AC-TEST-05, DEC-52 |
+| notes.md layout defects · e2e check: badge icon centre within 1 px | AC-TEST-06 |
+| notes.md layout defects · Both checks in the shared page checks | AC-TEST-05, AC-TEST-06 |
+| notes.md wide screens · Content column at most 1920 px, centred; header and nav bars full width; 2560 px e2e | AC-UI-12, DEC-60 |
+| notes.md route transitions · View Transitions fade and upward slide, 150–300 ms | AC-UI-13, AC-UI-06 |
+| notes.md route transitions · Header and nav don't animate; routed dialogs keep their own animation | AC-UI-14, DEC-58 |
+| notes.md route transitions · Reduced motion skips; no View Transitions support switches without error | AC-UI-15, AC-UI-09 |
+| notes.md route transitions · Unit and e2e tests | AC-UI-13, AC-UI-15 |
+| notes.md readable code · Lint limits (max-lines, max-lines-per-function, complexity, max-depth, max-params) | AC-CODE-01, DEC-56 |
+| notes.md readable code · no-nested-ternary, explicit return types | AC-CODE-02 |
+| notes.md readable code · member-ordering | AC-CODE-03, DEC-54 |
+| notes.md readable code · naming-convention | AC-CODE-04, DEC-55 |
+| notes.md readable code · One class per file; utils, constants, models; nothing between functions | AC-CODE-05, DEC-59 |
+| notes.md readable code · Split large stores by concern | AC-CODE-06 |
+| notes.md readable code · One reactive style per flow | AC-CODE-07 |
+| notes.md readable code · Names without abbreviations | AC-CODE-08 |
+| notes.md readable code · Comments explain why; AC IDs in test names only | AC-CODE-09 |
+| notes.md readable code · Review: blocking in the PR's own changes, a note elsewhere | AC-CODE-01 – AC-CODE-09, DEC-57 |
+| notes.md readable code · Cleanup Ticket for merged code, before the README Ticket | Flagged for /plan: bringing the merged code within the readable-code rules |
 | Designs · DASHBOARD.svg | D-DASH.header, D-DASH.nav, D-DASH.work-queue, D-DASH.portfolio-goals, D-DASH.quick-actions, D-DASH.market-intelligence, D-DASH.my-accounts; AC-DASH-21 |
 | Designs · ACCOUNT GENERAL.svg | D-ACCT.* regions; AC-ACCT-23 |
 
@@ -681,3 +743,4 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 |---|---|---|
 | 0.1 | 2026-12-08 | First write-up from the Brief. |
 | 0.2 | 2026-12-09 | Amended for the new Brief file `notes.md`. Code organisation: AC-ARCH-02 superseded by AC-ARCH-08, AC-ARCH-03 superseded by AC-ARCH-12; added AC-ARCH-09 – AC-ARCH-17, DEC-39, DEC-48. Account management: AC-DASH-19 superseded by AC-MANAGE-01; added AC-MANAGE-01 – AC-MANAGE-18, AC-TEST-03, AC-TEST-04; DEC-05 superseded by DEC-36, DEC-20 superseded by DEC-37; added DEC-38, DEC-40 – DEC-47, DEC-49, DEC-50, DEC-51 (from Q-09). Data contract: `accounts` gain `POST`, `PUT`, `DELETE` and `version`, and `ratedPremium` and `lossRatio` may be null; added `accounts (check)`, `accounts (write rules)`, `accounts (delete)` and `accountOptions`; `concurrency` covers `/accounts/:id`. Scope: new-account creation moved in scope; two Flagged for /plan lines. Domain terms: Role, Section, Account options. |
+| 0.3 | 2026-12-09 | Amended for the new sections of `notes.md`. Layout defects: added AC-ACCT-24, AC-UI-11, AC-TEST-05, AC-TEST-06, DEC-52, DEC-53, DEC-61. Wide screens: added AC-UI-12, DEC-60. Route transitions: added AC-UI-13 – AC-UI-15, DEC-58 (AC-UI-06 unchanged, made concrete by them). Readable code: new area `CODE` with AC-CODE-01 – AC-CODE-09; AC-ARCH-04 and AC-ARCH-13 superseded by AC-CODE-05; added DEC-54 – DEC-57, DEC-59. Scope: one In scope line, two Flagged for /plan lines. Domain terms: Card, Badge, Content column, Page transition. |

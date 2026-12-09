@@ -176,3 +176,56 @@ An underwriter can add, edit and delete accounts from the Dashboard's My account
   - delete it and see it gone.
 - e2e, as a viewer: no "+ New", Edit or Delete, and the form URL redirects with the toast.
 - Place the files under `features/dashboard/my-accounts/` as the code-organisation notes say: `account-form/` and `delete-account-dialog/`, each with its own component folder.
+
+# Notes: layout defects on the Account page
+
+## Exposure Distribution: text runs outside the card
+- Today each bar has a fixed 234 px track and a label that never wraps (`Environmental Liability: 71.4%`), inside a card with a fixed 178 px height. A long line name, or a narrower card, pushes the label past the card's right border.
+- Fix: the track takes the space left over (flexible, with a sensible minimum) instead of a fixed width. The label stays on one line and truncates with an ellipsis when it can't fit, with the full text still in the accessible chart table. The card grows to fit its content instead of a fixed height. At 1920 px it still matches D-ACCT.performance-metrics.
+
+## Policies table: icons not centred in their circles
+- The line-of-business icon in each row sits in a 24 px round badge, but the icon isn't centred in it: it sits slightly off, because its wrapper is laid out as text rather than centred.
+- Fix: the icon is centred horizontally and vertically in its badge, at every size the badge is used. The same applies to every icon placed inside a round or square badge anywhere in the app.
+
+## A check that catches this class of defect
+- An e2e check on `/dashboard` and `/accounts/:id`, at 768, 1280 and 1920 px: no visible text or icon extends outside the border of the card that contains it.
+- An e2e check that a badge icon's centre is within 1 px of its badge's centre.
+- Both run as part of the shared page checks, so later Tickets keep them green.
+
+# Notes: wide screens
+
+Above 1920 px wide, the app's content stays at most 1920 px wide and is centred in the window, not aligned to the left. The header and navigation bars keep their background across the full width, with their content centred in the same 1920 px column. At 1920 px and below nothing changes, so the design comparisons (AC-DASH-21, AC-ACCT-23) still hold. An e2e test at 2560 px checks that the left and right margins of the content are equal.
+
+# Notes: animated route transitions
+
+AC-UI-06 says route changes transition, but no route change is animated today. Make it concrete:
+
+- Every navigation between routes (Dashboard, Account page, Coming soon pages) animates the outgoing and incoming page content with the router's View Transitions support (`withViewTransitions()`), as a fade with a short upward slide (opacity and transform only), 150–300 ms with `cubic-bezier(0.22, 1, 0.36, 1)`, as AC-UI-06 says.
+- The header and navigation bar don't animate: only the page content below them changes.
+- Routed dialogs (the policy and account dialogs) keep their own dialog animation, and opening or closing one doesn't run the page transition.
+- With `prefers-reduced-motion: reduce`, the transition is skipped and pages switch instantly (as AC-UI-09).
+- A browser without View Transitions support simply switches pages, with no error.
+- Tests: a unit test that the router is provided with view transitions; an e2e test that navigating Dashboard → Account page → Dashboard works with reduced motion on and off.
+
+# Notes: readable code
+
+The code works, but it's hard to read. These rules apply from now on, and one cleanup Ticket brings the merged code in line.
+
+## Lint limits (eslint.config.js; spec files and generated code excepted)
+- `max-lines`: 250 per file; `max-lines-per-function`: 40; `complexity`: 10; `max-depth`: 3; `max-params`: 4.
+- `no-nested-ternary`; `@typescript-eslint/explicit-function-return-type` on exported functions and public methods.
+- `@typescript-eslint/member-ordering`: injected dependencies, then state, then computed values, then public methods, then private methods.
+- `@typescript-eslint/naming-convention`: camelCase for functions and variables, PascalCase for types and classes, UPPER_CASE for module-level constants.
+
+## Structure
+- A component, service or store file holds only its class. Pure helper functions go in `<name>.utils.ts`, constants in `<name>.constants.ts`, types in `models/`. Nothing is declared between functions.
+- A store over the limit is split by concern (for example: query state, the loading pipeline, mutations), each part small enough to read on one screen.
+- One reactive style per flow: signals for state. RxJS only for HTTP and time-based operators, inside one clearly named pipeline.
+- Names say what a thing is or does. No abbreviations other than common ones (`id`, `url`, `api`).
+- Comments explain why, not what. AC IDs belong in test names, not in code comments.
+
+## Review
+- The reviewer treats a break of these rules in the PR's own changes as blocking, and a break in untouched code as a non-blocking note.
+
+## The code already merged
+- One Ticket with no behaviour change brings all merged code within these rules, before the README Ticket. The existing tests pass unchanged.
