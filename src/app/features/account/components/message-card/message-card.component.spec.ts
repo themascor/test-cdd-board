@@ -177,7 +177,9 @@ describe('MessageCard reply', () => {
 
     const field = screen.getByRole('textbox', { name: 'Your reply' });
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(button.getAttribute('aria-controls')).toBe(field.closest('form')?.parentElement?.id);
+    expect(
+      document.getElementById(button.getAttribute('aria-controls') ?? '')?.contains(field),
+    ).toBe(true);
     await vi.waitFor(() => {
       expect(document.activeElement).toBe(field);
     });

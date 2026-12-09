@@ -13,3 +13,6 @@ export const NEW_BODY_CLASS = 'line-clamp-4';
 
 /** Any other message shows one body line, ended with an ellipsis (AC-ACCT-15). */
 export const OTHER_BODY_CLASS = 'line-clamp-1';
+
+/** The translation key of the announcement that a reply has been sent (AC-A11Y-08). */
+export const REPLY_SENT_KEY = 'account.communication.replySent';

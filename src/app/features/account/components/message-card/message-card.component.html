@@ -47,15 +47,52 @@
     }
   }
 
+  @if (replies().length > 0) {
+    <ul
+      class="mt-3 flex flex-col gap-3 border-t border-border pt-3"
+      [attr.aria-label]="'account.communication.replies' | translate"
+    >
+      @for (reply of replies(); track reply.id) {
+        <li>
+          <p class="text-base leading-6 text-text-subtle">
+            {{ reply.author }} // {{ reply.sentAt | shortDate }}
+          </p>
+          <p class="mt-1 text-lg leading-[25px] whitespace-pre-line text-text">{{ reply.body }}</p>
+        </li>
+      }
+    </ul>
+  }
+
   <div>
     <button
+      #replyButton
       type="button"
       class="mt-2 h-10 w-[121px] cursor-pointer rounded-button bg-primary text-base font-medium text-text-on-primary transition-opacity hover:opacity-90"
       [attr.aria-label]="
         'account.communication.replyLabel' | translate: { subject: message().subject }
       "
+      [attr.aria-expanded]="replyOpen()"
+      [attr.aria-controls]="replyOpen() ? replyFormId() : null"
+      (click)="toggleReply()"
     >
       {{ 'account.communication.reply' | translate }}
     </button>
   </div>
+
+  @if (replyOpen()) {
+    <div [id]="replyFormId()">
+      <app-reply-form
+        [messageId]="message().id"
+        (sent)="closeReply(true)"
+        (cancelled)="closeReply(false)"
+      />
+    </div>
+  }
+
+  <!-- Always in the page, so that the text that appears in it is read out (AC-A11Y-08). -->
+  <p class="sr-only" role="status">
+    @if (announcementKey(); as key) {
+      {{ key | translate }}
+    }
+  </p>
 </article>
