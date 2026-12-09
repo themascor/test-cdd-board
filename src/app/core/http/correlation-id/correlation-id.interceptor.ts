@@ -1,7 +1,7 @@
 import type { HttpInterceptorFn } from '@angular/common/http';
 
-import { isApiUrl } from './api-url';
-import { CORRELATION_ID_HEADER } from './http.constants';
+import { isApiUrl } from '../api-url';
+import { CORRELATION_ID_HEADER } from './correlation-id.constants';
 
 /**
  * Sends `X-Correlation-ID`, a new UUID per logical request (AC-DATA-06). It is the outermost

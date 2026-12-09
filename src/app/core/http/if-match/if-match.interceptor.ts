@@ -1,8 +1,8 @@
 import type { HttpInterceptorFn } from '@angular/common/http';
 
-import { isApiUrl } from './api-url';
-import { IF_MATCH_HEADER, IF_MATCH_METHODS } from './http.constants';
-import { RESOURCE_VERSION } from './http.tokens';
+import { isApiUrl } from '../api-url';
+import { IF_MATCH_HEADER, IF_MATCH_METHODS } from './if-match.constants';
+import { RESOURCE_VERSION } from './if-match.tokens';
 
 /**
  * Sends `If-Match` with the resource's version on every `PUT`, `PATCH` and `DELETE` (AC-DATA-07).

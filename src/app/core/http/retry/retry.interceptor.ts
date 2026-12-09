@@ -2,9 +2,10 @@ import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http'
 import { inject } from '@angular/core';
 import { retry, throwError, timer } from 'rxjs';
 
-import { isApiUrl } from './api-url';
-import { MAX_RETRIES, RETRYABLE_STATUSES, SERVER_ERROR_STATUS } from './http.constants';
-import { RETRY_DELAYS } from './http.tokens';
+import { isApiUrl } from '../api-url';
+import { SERVER_ERROR_STATUS } from '../http.constants';
+import { MAX_RETRIES, RETRYABLE_STATUSES } from './retry.constants';
+import { RETRY_DELAYS } from './retry.tokens';
 
 /** Whether another try can help: no answer, a timeout, a rate limit or a server failure. */
 function isRetryable(error: unknown): boolean {

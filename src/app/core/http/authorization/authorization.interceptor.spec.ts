@@ -2,8 +2,8 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { ROLE_STORAGE } from '../auth/auth.tokens';
-import { RoleStore } from '../auth/role.store';
+import { ROLE_STORAGE } from '../../auth/auth.tokens';
+import { RoleStore } from '../../auth/role.store';
 import { authorizationInterceptor } from './authorization.interceptor';
 
 describe('authorizationInterceptor', () => {

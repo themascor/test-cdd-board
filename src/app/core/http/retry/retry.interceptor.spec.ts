@@ -7,7 +7,7 @@ import {
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { RETRY_DELAYS } from './http.tokens';
+import { RETRY_DELAYS } from './retry.tokens';
 import { retryInterceptor } from './retry.interceptor';
 
 describe('retryInterceptor', () => {

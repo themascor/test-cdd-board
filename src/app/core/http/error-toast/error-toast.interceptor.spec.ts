@@ -9,10 +9,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 
-import { provideTestTranslations } from '../../../testing';
-import { ToastService } from '../../shared/components/toast/toast.service';
+import { provideTestTranslations } from '../../../../testing';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 import { errorToastInterceptor } from './error-toast.interceptor';
-import { SKIP_ERROR_TOAST } from './http.tokens';
+import { SKIP_ERROR_TOAST } from './error-toast.tokens';
 
 describe('errorToastInterceptor', () => {
   let http: HttpClient;

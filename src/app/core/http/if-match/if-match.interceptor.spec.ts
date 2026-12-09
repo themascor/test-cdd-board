@@ -2,7 +2,7 @@ import { HttpClient, HttpContext, provideHttpClient, withInterceptors } from '@a
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { RESOURCE_VERSION } from './http.tokens';
+import { RESOURCE_VERSION } from './if-match.tokens';
 import { ifMatchInterceptor } from './if-match.interceptor';
 
 describe('ifMatchInterceptor', () => {

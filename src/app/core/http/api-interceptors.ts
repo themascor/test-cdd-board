@@ -1,10 +1,10 @@
 import type { HttpInterceptorFn } from '@angular/common/http';
 
-import { authorizationInterceptor } from './authorization.interceptor';
-import { correlationIdInterceptor } from './correlation-id.interceptor';
-import { errorToastInterceptor } from './error-toast.interceptor';
-import { ifMatchInterceptor } from './if-match.interceptor';
-import { retryInterceptor } from './retry.interceptor';
+import { authorizationInterceptor } from './authorization/authorization.interceptor';
+import { correlationIdInterceptor } from './correlation-id/correlation-id.interceptor';
+import { errorToastInterceptor } from './error-toast/error-toast.interceptor';
+import { ifMatchInterceptor } from './if-match/if-match.interceptor';
+import { retryInterceptor } from './retry/retry.interceptor';
 
 /**
  * The five interceptors, outermost first (AD-12): correlation ID, error toast, retry,

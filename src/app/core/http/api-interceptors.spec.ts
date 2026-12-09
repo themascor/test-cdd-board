@@ -13,7 +13,9 @@ import { appConfig } from '../../app.config';
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { ROLE_STORAGE } from '../auth/auth.tokens';
 import { API_INTERCEPTORS } from './api-interceptors';
-import { RETRY_DELAYS, RESOURCE_VERSION, SKIP_ERROR_TOAST } from './http.tokens';
+import { SKIP_ERROR_TOAST } from './error-toast/error-toast.tokens';
+import { RESOURCE_VERSION } from './if-match/if-match.tokens';
+import { RETRY_DELAYS } from './retry/retry.tokens';
 
 describe('the interceptors together', () => {
   let http: HttpClient;
