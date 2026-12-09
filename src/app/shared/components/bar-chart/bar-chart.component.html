@@ -1,0 +1,40 @@
+<div data-bars aria-hidden="true" class="flex flex-col gap-[5px]">
+  @for (view of views(); track view.id) {
+    <div data-bar class="flex items-center gap-[13px]">
+      <svg
+        focusable="false"
+        class="block shrink-0"
+        [attr.width]="trackWidth"
+        [attr.height]="barHeight"
+        [attr.viewBox]="'0 0 ' + trackWidth + ' ' + barHeight"
+      >
+        <defs>
+          <!-- The fill fades in from its left end to its right, as designed. -->
+          <linearGradient [attr.id]="'bar-chart-' + chartId + '-' + view.id" x1="0" x2="1">
+            <stop offset="0" class="[stop-color:var(--color-primary)]" stop-opacity="0" />
+            <stop offset="1" class="[stop-color:var(--color-primary)]" />
+          </linearGradient>
+        </defs>
+        <path data-track class="fill-track" [attr.d]="trackPath" />
+        @if (view.fillPath) {
+          <path
+            data-fill
+            [attr.d]="view.fillPath"
+            [attr.fill]="'url(#bar-chart-' + chartId + '-' + view.id + ')'"
+          />
+        }
+      </svg>
+      <span
+        class="text-lg leading-5 whitespace-nowrap"
+        [class]="view.highlighted ? 'text-text' : 'text-text-subtle'"
+        >{{ view.text }}</span
+      >
+    </div>
+  }
+</div>
+<app-chart-table
+  [caption]="caption()"
+  [labelHeader]="labelHeader()"
+  [valueHeader]="valueHeader()"
+  [rows]="rows()"
+/>

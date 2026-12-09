@@ -1,0 +1,21 @@
+<table>
+  <caption>
+    {{
+      caption()
+    }}
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">{{ labelHeader() }}</th>
+      <th scope="col">{{ valueHeader() }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track row.id) {
+      <tr>
+        <th scope="row">{{ row.label }}</th>
+        <td>{{ row.valueText }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

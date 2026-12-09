@@ -148,6 +148,35 @@
       "broker": "Broker",
       "underwriter": "Underwriter"
     },
+    "details": {
+      "title": "Account Details",
+      "navLabel": "Account Details sections",
+      "sections": {
+        "decisionSupport": "DECISION SUPPORT",
+        "riskAssessment": "RISK ASSESSMENT",
+        "documentsCompliance": "DOCUMENTS AND COMPLIANCE"
+      },
+      "items": {
+        "winnability": "Winnability",
+        "exposureReview": "Exposure Review & Suggested Coverage",
+        "portfolioStrategy": "Portfolio Strategy Alignment",
+        "brokerAnalytics": "Broker Analytics"
+      }
+    },
+    "winnabilitySummary": {
+      "title": "Winnability",
+      "overallScore": "Overall Score",
+      "historicalTrend": "Historical trend",
+      "position": "Position",
+      "yourScore": "Your score",
+      "marketAvg": "Market Avg",
+      "topCompetitor": "Top competitor",
+      "now": "Now",
+      "month": "Month",
+      "meanScore": "Mean score",
+      "measure": "Measure",
+      "score": "Score"
+    },
     "needsAttention": {
       "title": "Needs Attention",
       "empty": "Nothing needs attention right now."
