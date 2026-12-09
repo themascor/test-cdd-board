@@ -16,9 +16,9 @@ import { ToastComponent } from '../../toast.component';
 
 /**
  * The toasts on screen, in the top-right corner and filling downward: info and success in one
- * `aria-live="polite"` region, errors below them as `role="alert"` (AC-A11Y-08). Toasts slide
+ * `aria-live="polite"` region, errors below them as `role="alert"`. Toasts slide
  * and fade in and out (`animate.enter` and `animate.leave`); when one leaves, the toasts under it
- * glide up into the freed space (AC-UI-08).
+ * glide up into the freed space.
  */
 @Component({
   selector: 'app-toast-host',
@@ -33,15 +33,15 @@ export class ToastHostComponent {
   private readonly service = inject(ToastService);
   private readonly stack = viewChild.required<ElementRef<HTMLElement>>('stack');
 
+  /** Where each toast sat after the last change to the stack, in pixels from the stack's top. */
+  private positions = new Map<HTMLElement, number>();
+
   protected readonly polite = computed(() =>
     this.service.toasts().filter((toast) => toast.kind !== 'error'),
   );
   protected readonly alerts = computed(() =>
     this.service.toasts().filter((toast) => toast.kind === 'error'),
   );
-
-  /** Where each toast sat after the last change to the stack, in pixels from the stack's top. */
-  private positions = new Map<HTMLElement, number>();
 
   constructor() {
     const destroyRef = inject(DestroyRef);

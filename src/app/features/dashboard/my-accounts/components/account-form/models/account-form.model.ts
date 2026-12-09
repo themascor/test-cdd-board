@@ -38,7 +38,7 @@ export type AccountNumberCheck = (
   excludeId?: number,
 ) => Observable<UniqueCheck>;
 
-/** The translation keys of the messages a field can show, by validator error (AC-MANAGE-08). */
+/** The translation keys of the messages a field can show, by validator error. */
 export type AccountFieldMessages = Readonly<Record<string, string>>;
 
 /** A select of the form: its options are a list of `GET /accountOptions` or a fixed list. */

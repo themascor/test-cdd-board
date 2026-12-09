@@ -29,17 +29,16 @@ import {
   STATUS_CHOICES,
   TABLE_AREA_HEIGHT_PX,
   TOTAL_LABEL_SPAN,
-  labelsOf,
 } from './policies-table.constants';
-import { toGroupViews } from './policies-table.utils';
+import { labelsOf, toGroupViews } from './policies-table.utils';
 import { PoliciesTableStore } from './state/policies-table.store';
 
 /**
  * The Account page's Policies section: a toolbar over a table of the account's policies, with
- * the TOTAL row at its foot (AC-ACCT-19 to AC-ACCT-22). Search, the status filter and grouping go
+ * the TOTAL row at its foot. Search, the status filter and grouping go
  * to the store. The table's header stays in view while the rows scroll, and the whole table
- * scrolls sideways inside its card where the card is narrower (AC-UI-05). An underwriter also
- * has "+ New" and each row's menu with "Edit", which open the policy dialog by route (AC-POL-01).
+ * scrolls sideways inside its card where the card is narrower. An underwriter also
+ * has "+ New" and each row's menu with "Edit", which open the policy dialog by route.
  */
 @Component({
   selector: 'app-policies-table',
@@ -76,13 +75,13 @@ export class PoliciesTable {
   protected readonly rowItems = ROW_ITEMS;
   protected readonly actionsButtonClass = ACTIONS_BUTTON_CLASS;
 
-  /** Only an underwriter sees "+ New" and the row menu's "Edit" (AC-POL-01, DEC-09). */
-  protected readonly canEdit = computed(() => this.role() === 'underwriter');
-
   /** The Status select's labels by translation key, which follow the active language. */
   private readonly labels = toSignal(labelsOf(inject(TranslateService)), {
     initialValue: NO_LABELS,
   });
+
+  /** Only an underwriter sees "+ New" and the row menu's "Edit" (DEC-09). */
+  protected readonly canEdit = computed(() => this.role() === 'underwriter');
 
   protected readonly statusOptions = computed<readonly SelectOption<PolicyStatusFilter | null>[]>(
     () => {
@@ -104,7 +103,7 @@ export class PoliciesTable {
     () => this.store.hasLoaded() && this.store.rows().length === 0,
   );
 
-  /** Opens the dialog for a new policy over the Account page (AC-POL-02, DEC-10). */
+  /** Opens the dialog for a new policy over the Account page (DEC-10). */
   protected openNew(): void {
     void this.router.navigate(['policies', 'new'], { relativeTo: this.route });
   }

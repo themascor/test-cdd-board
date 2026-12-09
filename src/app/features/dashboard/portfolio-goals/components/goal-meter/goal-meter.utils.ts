@@ -4,16 +4,19 @@ import {
 } from '@shared/components/loss-ratio-pill/loss-ratio-pill.constants';
 
 import {
+  BAND_NAME_KEYS,
   BAND_RED_BELOW,
   BAND_SCALE_ABOVE,
   BAND_SCALE_BELOW,
+  BAND_STATUS_KEYS,
+  BAND_TONES,
   BAND_VALUE_MAX,
   MARKER_SCALE_MAX,
   MONEY,
   PERCENT,
   VALUE_LABEL_CLASSES,
 } from './goal-meter.constants';
-import { BandGoal, Goal, MarkerGoal, MeterTone, ProgressGoal } from './models/goal.model';
+import { BandGoal, Goal, MarkerGoal, ProgressGoal } from './models/goal.model';
 import {
   BandStatus,
   BandView,
@@ -77,11 +80,11 @@ function markerView(goal: MarkerGoal): MarkerView {
   };
 }
 
-const BAND_TONES: Record<BandStatus, MeterTone> = {
-  on: 'success',
-  below: 'danger',
-  above: 'warning',
-};
+/** Where the actual value stands against the target range. */
+function bandStatusOf({ actual, targetMin, targetMax }: BandGoal): BandStatus {
+  if (actual < targetMin) return 'below';
+  return actual > targetMax ? 'above' : 'on';
+}
 
 function bandView(goal: BandGoal): BandView {
   const { actual, targetMin, targetMax } = goal;
@@ -91,7 +94,7 @@ function bandView(goal: BandGoal): BandView {
   const share = (from: number, to: number) => ((to - from) / span) * 100;
   const position = (value: number) => clamp(share(scaleMin, value), 0, 100);
 
-  const status: BandStatus = actual < targetMin ? 'below' : actual > targetMax ? 'above' : 'on';
+  const status = bandStatusOf(goal);
   const segments: BarSegment[] = [
     { id: 'red', tone: 'danger', width: share(scaleMin, targetMin - BAND_RED_BELOW) },
     { id: 'amber-low', tone: 'warning', width: share(targetMin - BAND_RED_BELOW, targetMin) },
@@ -116,16 +119,8 @@ function bandView(goal: BandGoal): BandView {
     targetMinText,
     targetMaxText,
     targetText,
-    statusKey: {
-      on: 'dashboard.portfolioGoals.status.onTarget',
-      below: 'dashboard.portfolioGoals.status.belowTarget',
-      above: 'dashboard.portfolioGoals.status.aboveTarget',
-    }[status],
-    nameKey: {
-      on: 'dashboard.portfolioGoals.name.bandOn',
-      below: 'dashboard.portfolioGoals.name.bandBelow',
-      above: 'dashboard.portfolioGoals.name.bandAbove',
-    }[status],
+    statusKey: BAND_STATUS_KEYS[status],
+    nameKey: BAND_NAME_KEYS[status],
     nameValues: { actual: actualText, target: targetText },
     tone: BAND_TONES[status],
   };

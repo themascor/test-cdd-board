@@ -10,14 +10,14 @@ import { ACCOUNT_DATA_KEY } from '@features/account/state/account.constants';
 import { AccountStore } from '@features/account/state/account.store';
 
 /**
- * `/accounts/:id`: the resolver loads the account before the page activates (AC-ACCT-01). The
+ * `/accounts/:id`: the resolver loads the account before the page activates. The
  * child routes `policies/new` and `policies/:policyId/edit` show no component: they open the
- * policy dialog over the page (DEC-10, AD-21), for an underwriter only
- * (AC-POL-03). The account store is provided here, so every section of the page reads the same
+ * policy dialog over the page (DEC-10, AD-21), for an underwriter only.
+ * The account store is provided here, so every section of the page reads the same
  * instance, and so is the policies-table store, which the table reads and the policy dialog
  * saves through (AD-20).
  */
-export const routes: Routes = [
+export const ACCOUNT_ROUTES: Routes = [
   {
     path: '',
     component: AccountPage,

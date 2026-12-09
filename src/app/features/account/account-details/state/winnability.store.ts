@@ -4,9 +4,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { WinnabilityScoresService, WinnabilityService, type Winnability } from '@api/index';
 
 import { AccountStore } from '../../state/account.store';
-
-/** The length of the `YYYY-MM` prefix of an ISO date: the month a score belongs to. */
-const MONTH_LENGTH = 7;
+import { MONTH_LENGTH } from './winnability.constants';
 
 /**
  * The account's winnability and its score history, for the Winnability panel (AD-06). Provided by

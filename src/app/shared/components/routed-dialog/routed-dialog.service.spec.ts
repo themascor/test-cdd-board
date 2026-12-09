@@ -10,7 +10,7 @@ import userEvent from '@testing-library/user-event';
 import { Subject, of, throwError, type Observable } from 'rxjs';
 
 import type { RoutedDialogContext, RoutedDialogTarget } from './models/routed-dialog.model';
-import { provideRoutedDialog } from './routed-dialog.service';
+import { provideRoutedDialog } from './routed-dialog.providers';
 
 interface Note {
   readonly text: string;

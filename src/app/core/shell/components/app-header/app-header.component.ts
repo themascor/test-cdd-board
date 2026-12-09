@@ -13,7 +13,7 @@ import { pathOf } from './app-header.utils';
 
 /**
  * The page's `header` landmark, 96 px tall as in the designs: the greeting with the number of
- * open tasks (AC-SHELL-01), then the search and the avatar menu. The shell places it.
+ * open tasks, then the search and the avatar menu. The shell places it.
  */
 @Component({
   selector: 'app-app-header',
@@ -25,7 +25,7 @@ export class AppHeaderComponent {
   private readonly data = inject(ReferenceDataService);
   private readonly router = inject(Router);
 
-  // The session and the work queue are cached and shared with the rest of the app (AC-DATA-09).
+  // The session and the work queue are cached and shared with the rest of the app.
   private readonly session = rxResource({ stream: () => this.data.session$ });
   private readonly workQueue = rxResource({ stream: () => this.data.workQueue$ });
 
@@ -36,6 +36,9 @@ export class AppHeaderComponent {
     ),
     { initialValue: pathOf(this.router.url) },
   );
+
+  /** The greeting is the page's `h1` on the Dashboard only (AD-17). */
+  protected readonly isDashboard = computed(() => this.path() === DASHBOARD_PATH);
 
   /** The signed-in user's first name, once the session has loaded. */
   protected readonly name = computed(() =>
@@ -64,7 +67,4 @@ export class AppHeaderComponent {
   protected search(term: string): void {
     void this.router.navigate([DASHBOARD_PATH], { queryParams: { q: term.trim() || null } });
   }
-
-  /** The greeting is the page's `h1` on the Dashboard only (AD-17). */
-  protected readonly isDashboard = computed(() => this.path() === DASHBOARD_PATH);
 }

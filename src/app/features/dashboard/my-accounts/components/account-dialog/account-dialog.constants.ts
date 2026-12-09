@@ -1,10 +1,10 @@
-/** The key of an account form route's `data`: its value is `new` or `edit` (AC-MANAGE-02). */
+/** The key of an account form route's `data`: its value is `new` or `edit`. */
 export const ACCOUNT_DIALOG_DATA_KEY = 'accountDialog';
 
-/** The DOM id of the dialog's title, which labels the dialog (AC-MANAGE-02). */
+/** The DOM id of the dialog's title, which labels the dialog. */
 export const ACCOUNT_DIALOG_TITLE_ID = 'app-account-dialog-title';
 
-/** The translation keys of the dialog's title: a new account, or one being edited (AC-MANAGE-02). */
+/** The translation keys of the dialog's title: a new account, or one being edited. */
 export const ACCOUNT_DIALOG_TITLE_KEYS = {
   new: 'dashboard.myAccounts.accountDialog.newTitle',
   edit: 'dashboard.myAccounts.accountDialog.editTitle',
@@ -17,17 +17,17 @@ export const DASHBOARD_URL = '/dashboard';
 export const HTTP_NOT_FOUND = 404;
 export const HTTP_NO_ANSWER = 0;
 
-/** The translation keys of the toasts of a failed account load (AC-MANAGE-04, DEC-43). */
+/** The translation keys of the toasts of a failed account load (DEC-43). */
 export const ACCOUNT_LOAD_ERROR_KEYS = {
   notFound: 'dashboard.myAccounts.accountDialog.notFound',
   network: 'errors.network',
   server: 'errors.server',
 } as const;
 
-/** The translation key of the toast a viewer sees (AC-MANAGE-03). */
+/** The translation key of the toast a viewer sees. */
 export const UNDERWRITERS_ONLY_KEY = 'dashboard.myAccounts.accountDialog.underwritersOnly';
 
-/** The translation keys of the messages a failed save leaves in the dialog (AC-MANAGE-09). */
+/** The translation keys of the messages a failed save leaves in the dialog. */
 export const SAVE_ERROR_KEYS = {
   changedElsewhere: 'dashboard.myAccounts.accountForm.saveErrors.changedElsewhere',
   invalid: 'dashboard.myAccounts.accountForm.saveErrors.invalid',

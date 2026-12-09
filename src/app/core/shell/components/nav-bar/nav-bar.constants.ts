@@ -10,8 +10,8 @@ export const ROW_BLEED_PX = 4;
 export const SCROLL_TOLERANCE_PX = 1;
 
 /**
- * The navigation bar's tabs, in order (DEC-03). This is navigation configuration, not data
- * (AC-DATA-01). Accounts links to My accounts on the Dashboard (DEC-06, AD-16) but is active
+ * The navigation bar's tabs, in order (DEC-03). This is navigation configuration, not data.
+ * Accounts links to My accounts on the Dashboard (DEC-06, AD-16) but is active
  * only on an account's own page.
  */
 export const NAV_TABS: readonly NavTab[] = [

@@ -11,8 +11,8 @@ import type { ExposureBar } from './models/exposure-bar.model';
 
 /**
  * The Exposure Distribution card: the three lines with the largest share of the account's total
- * policy premium, computed in the client from the account store's policies (AC-ACCT-07, DEC-22).
- * It renders `<app-chart-table>`, the text alternative that lists its values (AC-CHART-02).
+ * policy premium, computed in the client from the account store's policies (DEC-22).
+ * It renders `<app-chart-table>`, the text alternative that lists its values.
  */
 @Component({
   selector: 'app-exposure-chart',

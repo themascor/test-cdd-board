@@ -1,5 +1,5 @@
-// T-20: the Dashboard against its design (AC-DASH-21, AD-13), its tablet layout (AC-UI-05, DEC-28)
-// and the Tab order across the whole page (AC-A11Y-02).
+// T-20: the Dashboard against its design (AD-13), its tablet layout (DEC-28)
+// and the Tab order across the whole page.
 //
 // The design rectangles below are the containers' outer edges as `extract-tokens.mjs --region
 // D-DASH.<name>` reports them (a stroke is centred on the shape edge, so the outer box is half a
@@ -24,7 +24,7 @@ const QUICK_ACTIONS: DesignRect = { x: 1491, y: 180, w: 286, h: 265 };
 // app keeps one column with a shared left edge, so its x is checked to 3 px, not AD-13's 2 px.
 const MARKET_INTELLIGENCE: DesignRect = { x: 1494, y: 458, w: 286, h: 273 };
 const MARKET_INTELLIGENCE_X_TOLERANCE_PX = 3;
-/** The design shows four rows; the app pages ten (AC-DASH-10), so its height is checked as a minimum. */
+/** The design shows four rows; the app pages ten, so its height is checked as a minimum. */
 const MY_ACCOUNTS: DesignRect = { x: 137, y: 772, w: 1657, h: 395 };
 const HEADER: DesignRect = { x: 0, y: 0, w: 1920, h: 96 };
 const HEADER_SEARCH: DesignRect = { x: 1250, y: 25, w: 479, h: 48 };

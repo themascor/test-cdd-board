@@ -10,7 +10,7 @@ import {
 import { MyAccountsStore } from '@features/dashboard/my-accounts/state/my-accounts.store';
 import { DashboardPage } from '@features/dashboard/page/dashboard-page.component';
 
-/** Lets an underwriter into the account form routes and sends a viewer to `/dashboard` (AC-MANAGE-03). */
+/** Lets an underwriter into the account form routes and sends a viewer to `/dashboard`. */
 const accountRoleGuard = underwriterGuard({
   redirectTo: () => DASHBOARD_URL,
   toastKey: UNDERWRITERS_ONLY_KEY,
@@ -18,11 +18,11 @@ const accountRoleGuard = underwriterGuard({
 
 /**
  * `/dashboard`: the child routes `accounts/new` and `accounts/:id/edit` show no component: they
- * open the account dialog over the page (AC-MANAGE-02, AD-21), for an underwriter only
- * (AC-MANAGE-03). The My accounts store is provided here, so the card reads the same instance
+ * open the account dialog over the page (AD-21), for an underwriter only.
+ * The My accounts store is provided here, so the card reads the same instance
  * that the account dialog saves through (AD-20).
  */
-export const routes: Routes = [
+export const DASHBOARD_ROUTES: Routes = [
   {
     path: '',
     component: DashboardPage,

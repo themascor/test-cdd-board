@@ -20,8 +20,8 @@ import {
   SEARCH_DEBOUNCE_MS,
   SEARCH_FIELD_CLASS,
   SORT_ORDERS,
-  sortItemId,
 } from './list-toolbar.constants';
+import { sortItemId } from './list-toolbar.utils';
 import type { ToolbarOption, ToolbarSortChoice } from './models/list-toolbar.model';
 
 /**
@@ -67,6 +67,7 @@ export class ListToolbar {
   protected readonly searchFieldClass = SEARCH_FIELD_CLASS;
   protected readonly buttonClass = BUTTON_CLASS;
   protected readonly filtersOpen = signal(false);
+  private readonly typed = new Subject<string>();
 
   /** The Sort menu's entries: each option once ascending and once descending. */
   private readonly sortEntries = computed(() =>
@@ -85,8 +86,6 @@ export class ListToolbar {
     this.sortEntries().map((entry) => entry.item),
   );
   protected readonly groupItems = computed<readonly MenuItem[]>(() => this.groupOptions());
-
-  private readonly typed = new Subject<string>();
 
   constructor() {
     this.typed

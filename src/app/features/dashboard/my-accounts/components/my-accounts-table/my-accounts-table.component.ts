@@ -34,9 +34,9 @@ import {
 import { toRow } from './my-accounts-table.utils';
 
 /**
- * The Dashboard's My accounts table: its accounts as input, one row each (AC-DASH-10), under
- * `th scope="col"` headers (AC-A11Y-09). Where the card is narrower than the table, the whole
- * table scrolls sideways inside the card (AC-UI-05).
+ * The Dashboard's My accounts table: its accounts as input, one row each, under
+ * `th scope="col"` headers. Where the card is narrower than the table, the whole
+ * table scrolls sideways inside the card.
  */
 @Component({
   selector: 'app-my-accounts-table',
@@ -62,15 +62,20 @@ export class MyAccountsTable {
 
   /**
    * The accounts to show, in order, in groups. A group with a value has a header row with its
-   * label and row count above its rows; rows that are not grouped are one group without a value
-   * (AC-DASH-15).
+   * label and row count above its rows; rows that are not grouped are one group without a value.
    */
   readonly groups = input.required<readonly AccountGroup[]>();
-  /** The sort the rows are in, which the sorted column's header announces (AC-DASH-14). */
+  /** The sort the rows are in, which the sorted column's header announces. */
   readonly sort = input<AccountSort | null>(null);
 
-  /** Emits the row whose "Delete" was chosen; the card confirms it (AC-MANAGE-12). */
+  /** Emits the row whose "Delete" was chosen; the card confirms it. */
   readonly deleteRequested = output<MyAccountRow>();
+
+  protected readonly columns = COLUMNS;
+  /** The columns and the actions column: what a group header row spans. */
+  protected readonly columnCount = COLUMNS.length + 1;
+  protected readonly actionsWidthClass = ACTIONS_WIDTH_CLASS;
+  protected readonly actionsButtonClass = ACTIONS_BUTTON_CLASS;
 
   protected readonly viewGroups = computed<readonly MyAccountRowGroup[]>(() =>
     this.groups().map((group) => ({
@@ -81,20 +86,15 @@ export class MyAccountsTable {
     })),
   );
 
-  protected readonly columns = COLUMNS;
-  /** The columns and the actions column: what a group header row spans. */
-  protected readonly columnCount = COLUMNS.length + 1;
-  protected readonly actionsWidthClass = ACTIONS_WIDTH_CLASS;
-  /** An underwriter can open, edit and delete; a viewer can only open (AC-MANAGE-01, DEC-37). */
+  /** An underwriter can open, edit and delete; a viewer can only open (DEC-37). */
   protected readonly menuItems = computed(() =>
     this.role() === 'underwriter' ? UNDERWRITER_MENU_ITEMS : VIEWER_MENU_ITEMS,
   );
-  protected readonly actionsButtonClass = ACTIONS_BUTTON_CLASS;
 
   /**
    * Acts on the menu item chosen for a row: "Open account" opens that account, "Edit" opens the
    * account dialog over My accounts with the query params it has, and "Delete" asks the card to
-   * confirm (AC-MANAGE-01, AC-MANAGE-12, DEC-37).
+   * confirm (DEC-37).
    */
   protected onChosen(item: MenuItem, row: MyAccountRow): void {
     switch (item.id) {

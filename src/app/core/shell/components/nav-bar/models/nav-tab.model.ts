@@ -1,4 +1,4 @@
-/** One tab of the navigation bar. `labelKey` is a translation key, never display text (AC-I18N-01). */
+/** One tab of the navigation bar. `labelKey` is a translation key, never display text. */
 export interface NavTab {
   readonly id: string;
   readonly labelKey: string;

@@ -21,7 +21,7 @@ import { REPLY_FIELD_MESSAGES, REPLY_MAX_LENGTH } from './reply-form.constants';
 import { notBlank } from './reply-form.utils';
 
 /**
- * The inline reply form under a message (AC-ACCT-18): a Reactive Form with the reply's text
+ * The inline reply form under a message: a Reactive Form with the reply's text
  * (required, at most 2000 characters). It knows nothing of where the reply goes: `draftChange`
  * reports the text as it is typed, `submitted` hands it over when Send is pressed on a valid form,
  * and `cancelled` fires on Cancel. Send is disabled while the form is invalid or `sending`.
@@ -68,7 +68,7 @@ export class ReplyForm {
 
   constructor() {
     this.form.events.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.revision.update((n) => n + 1);
+      this.revision.update((count) => count + 1);
     });
     this.form.controls.body.valueChanges.pipe(takeUntilDestroyed()).subscribe((text) => {
       this.draftChange.emit(text);
@@ -79,7 +79,7 @@ export class ReplyForm {
       untracked(() => {
         if (this.form.controls.body.value !== draft) {
           this.form.controls.body.setValue(draft, { emitEvent: false });
-          this.revision.update((n) => n + 1);
+          this.revision.update((count) => count + 1);
         }
       });
     });

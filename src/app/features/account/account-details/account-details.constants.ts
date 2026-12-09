@@ -3,7 +3,7 @@ import type { DetailsNavConfig } from './models/details-nav.model';
 
 /**
  * The side navigation as designed: three sections with fixed counts, the first expanded over its
- * four items (DEC-21). Navigation configuration, AC-DATA-01's exception. Only Winnability opens
+ * four items (DEC-21). This is navigation configuration, not data from the Mock API. Only Winnability opens
  * a panel; every other entry shows the info toast.
  */
 export const DETAILS_NAV: readonly DetailsNavConfig[] = [

@@ -7,48 +7,43 @@ import type {
   AccountSelectField,
 } from './models/account-form.model';
 
-/** The wait after the last keystroke before the account number is checked (AC-MANAGE-07). */
+/** The wait after the last keystroke before the account number is checked. */
 export const ACCOUNT_NUMBER_DEBOUNCE_MS = 300;
 
-/** The statuses an account can be saved with (AC-MANAGE-05, DEC-50). */
+/** The statuses an account can be saved with (DEC-50). */
 export const ACCOUNT_STATUSES = ['Active', 'Under review'] as const;
 
-/** The appetite levels (AC-MANAGE-05, DEC-50). */
+/** The appetite levels (DEC-50). */
 export const ACCOUNT_APPETITES: readonly Appetite[] = ['High', 'Medium', 'Cautious'];
 
-/** The winnability levels (AC-MANAGE-05, DEC-50). */
+/** The winnability levels (DEC-50). */
 export const ACCOUNT_WINNABILITIES = ['Very Strong', 'Strong', 'Medium', 'Weak'] as const;
 
-/** The stage a new account starts in (AC-MANAGE-06). */
+/** The stage a new account starts in. */
 export const DEFAULT_ACCOUNT_STAGE = 'Submitted';
 
-/** The most a premium can be, in dollars (AC-MANAGE-05). */
+/** The most a premium can be, in dollars. */
 export const MAX_PREMIUM = 10_000_000_000;
 
-/** The longest an account name or an address line can be (AC-MANAGE-05). */
+/** The longest an account name or an address line can be. */
 export const MAX_TEXT_LENGTH = 100;
 
-/** The fewest characters an account name needs (AC-MANAGE-05). */
+/** The fewest characters an account name needs. */
 export const MIN_NAME_LENGTH = 2;
 
-/** The greatest triage score (AC-MANAGE-05). */
+/** The greatest triage score. */
 export const MAX_TRIAGE = 999;
 
 /** A date as the date input gives it. */
 export const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Five digits (AC-MANAGE-05). */
+/** Five digits. */
 export const ACCOUNT_NUMBER_PATTERN = /^\d{5}$/;
 
 const KEY = 'dashboard.myAccounts.accountForm';
 
-/** What a field the server refused shows, whatever the server said (AC-MANAGE-09). */
+/** What a field the server refused shows, whatever the server said. */
 const REFUSED = { refused: `${KEY}.errors.refused` } as const;
-
-const required = (key: string): AccountFieldMessages => ({
-  required: `${KEY}.errors.${key}`,
-  ...REFUSED,
-});
 
 export const ACCOUNT_NAME_MESSAGES: AccountFieldMessages = {
   required: `${KEY}.errors.nameRequired`,
@@ -77,56 +72,56 @@ export const ACCOUNT_SELECT_FIELDS: readonly AccountSelectField[] = [
     id: 'segment',
     labelKey: `${KEY}.segment`,
     placeholderKey: `${KEY}.placeholders.segment`,
-    messages: required('segmentRequired'),
+    messages: { required: `${KEY}.errors.segmentRequired`, ...REFUSED },
     optionsKey: 'segments',
   },
   {
     id: 'line',
     labelKey: `${KEY}.line`,
     placeholderKey: `${KEY}.placeholders.line`,
-    messages: required('lineRequired'),
+    messages: { required: `${KEY}.errors.lineRequired`, ...REFUSED },
     optionsKey: 'lines',
   },
   {
     id: 'broker',
     labelKey: `${KEY}.broker`,
     placeholderKey: `${KEY}.placeholders.broker`,
-    messages: required('brokerRequired'),
+    messages: { required: `${KEY}.errors.brokerRequired`, ...REFUSED },
     optionsKey: 'brokers',
   },
   {
     id: 'underwriter',
     labelKey: `${KEY}.underwriter`,
     placeholderKey: `${KEY}.placeholders.underwriter`,
-    messages: required('underwriterRequired'),
+    messages: { required: `${KEY}.errors.underwriterRequired`, ...REFUSED },
     optionsKey: 'underwriters',
   },
   {
     id: 'status',
     labelKey: `${KEY}.status`,
     placeholderKey: `${KEY}.placeholders.status`,
-    messages: required('statusRequired'),
+    messages: { required: `${KEY}.errors.statusRequired`, ...REFUSED },
     fixedOptions: ACCOUNT_STATUSES,
   },
   {
     id: 'appetite',
     labelKey: `${KEY}.appetite`,
     placeholderKey: `${KEY}.placeholders.appetite`,
-    messages: required('appetiteRequired'),
+    messages: { required: `${KEY}.errors.appetiteRequired`, ...REFUSED },
     fixedOptions: ACCOUNT_APPETITES,
   },
   {
     id: 'winnability',
     labelKey: `${KEY}.winnability`,
     placeholderKey: `${KEY}.placeholders.winnability`,
-    messages: required('winnabilityRequired'),
+    messages: { required: `${KEY}.errors.winnabilityRequired`, ...REFUSED },
     fixedOptions: ACCOUNT_WINNABILITIES,
   },
   {
     id: 'stage',
     labelKey: `${KEY}.stage`,
     placeholderKey: `${KEY}.placeholders.stage`,
-    messages: required('stageRequired'),
+    messages: { required: `${KEY}.errors.stageRequired`, ...REFUSED },
     optionsKey: 'stages',
   },
 ];

@@ -11,7 +11,7 @@
 //   and Playwright's page.route. There are no fault switches.
 //
 // Feature Tickets never edit this file or seed.json. A gap is a Spec change (T-35 was one:
-// the account endpoints, AC-MANAGE-18).
+// the account endpoints).
 
 import { readFileSync } from 'node:fs';
 import jsonServer from 'json-server';
@@ -142,7 +142,7 @@ const isRealDate = (v) => {
 };
 
 /**
- * The rules of AC-MANAGE-05, as { <field>: message }. An empty object means valid. The address
+ * The account rules, as { <field>: message }. An empty object means valid. The address
  * lines are keyed `address.line1` and `address.line2`. `isNew` adds "renewal date not before today".
  */
 function validateAccount(body, isNew) {

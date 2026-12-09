@@ -29,7 +29,7 @@ export interface WorkQueueColumn {
   readonly labelKey: string;
 }
 
-/** One of the Work Queue's tabs: a value of query param `wq` (AC-DASH-02). */
+/** One of the Work Queue's tabs: a value of query param `wq`. */
 export type WorkQueueTabId = 'assigned' | 'pending' | 'referrals';
 
 /** One tab of the Work Queue card. */

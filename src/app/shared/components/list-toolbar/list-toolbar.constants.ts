@@ -1,6 +1,6 @@
 import type { ToolbarSortOrder } from './models/list-toolbar.model';
 
-/** How long the search field waits after the last keystroke before it emits (AC-DASH-12). */
+/** How long the search field waits after the last keystroke before it emits. */
 export const SEARCH_DEBOUNCE_MS = 300;
 
 /** The search field's look: the design's 250 x 28 px field on the row-active surface. */
@@ -19,8 +19,3 @@ export const SORT_ORDERS: readonly {
   { order: 'asc', suffixKey: 'common.listToolbar.ascending' },
   { order: 'desc', suffixKey: 'common.listToolbar.descending' },
 ];
-
-/** The menu item id of a sort option in one direction. */
-export function sortItemId(optionId: string, order: ToolbarSortOrder): string {
-  return `${optionId}:${order}`;
-}

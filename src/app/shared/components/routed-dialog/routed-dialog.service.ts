@@ -1,21 +1,9 @@
 import { hasModifierKey } from '@angular/cdk/keycodes';
 import { Dialog, DialogConfig, type DialogRef } from '@angular/cdk/dialog';
 import { Location } from '@angular/common';
-import {
-  Injector,
-  inject,
-  makeEnvironmentProviders,
-  provideEnvironmentInitializer,
-  runInInjectionContext,
-  type EnvironmentProviders,
-} from '@angular/core';
+import { Injector, inject, runInInjectionContext } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  NavigationEnd,
-  Router,
-  type ActivatedRouteSnapshot,
-  type RouterStateSnapshot,
-} from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import {
   EMPTY,
   Observable,
@@ -25,31 +13,12 @@ import {
   map,
   switchMap,
   tap,
+  type Subscription,
 } from 'rxjs';
 
 import type { RoutedDialogConfig, RoutedDialogTarget } from './models/routed-dialog.model';
 import { ROUTED_DIALOG_OPTIONS } from './routed-dialog.constants';
-
-/** The dialog route the router is at, or `null` when it is at none. */
-function targetOf(state: RouterStateSnapshot, dataKey: string): RoutedDialogTarget | null {
-  const params: Record<string, string> = {};
-  let route: ActivatedRouteSnapshot | null = state.root;
-  while (route) {
-    for (const key of route.paramMap.keys) {
-      params[key] = route.paramMap.get(key) ?? '';
-    }
-    const kind = route.routeConfig?.data?.[dataKey] as string | undefined;
-    if (kind) return { kind, params };
-    route = route.firstChild;
-  }
-  return null;
-}
-
-function isSameTarget(a: RoutedDialogTarget | null, b: RoutedDialogTarget | null): boolean {
-  if (a === null || b === null) return a === b;
-  const keys = new Set([...Object.keys(a.params), ...Object.keys(b.params)]);
-  return a.kind === b.kind && [...keys].every((key) => a.params[key] === b.params[key]);
-}
+import { isSameTarget, targetOf } from './routed-dialog.utils';
 
 /**
  * Opens a dialog in a CDK dialog while the router is at a route whose `data` names it, and
@@ -92,60 +61,81 @@ export class RoutedDialog<TRecord, TData> {
   /** The dialog for a target, open for as long as this is subscribed. */
   private show(target: RoutedDialogTarget): Observable<never> {
     const back = this.backFrom(target);
-    const config = this.config;
-    return runInInjectionContext(this.injector, () => config.loadRecord(target)).pipe(
-      switchMap(
-        (record) =>
-          new Observable<never>(() => {
-            // Escape and the backdrop wait while a save is in flight, so its answer reaches the dialog.
-            let saving = false;
-            const backUnlessSaving = (): void => {
-              if (!saving) back();
-            };
-            const data = runInInjectionContext(this.injector, () =>
-              config.dialogData({
-                target,
-                record,
-                cancel: back,
-                whileSaving: async (work) => {
-                  saving = true;
-                  try {
-                    return await work();
-                  } finally {
-                    saving = false;
-                  }
-                },
-              }),
-            );
-            const ref = this.dialog.open(
-              config.component,
-              Object.assign(new DialogConfig<TData, DialogRef>(), ROUTED_DIALOG_OPTIONS, {
-                ariaLabelledBy: config.titleId,
-                data,
-              }),
-            );
-            // The dialog doesn't close itself (`disableClose`): each way out goes back to the
-            // page, and the dialog closes as the route is left.
-            const backdrop = ref.backdropClick.subscribe(backUnlessSaving);
-            const escape = ref.keydownEvents
-              .pipe(filter((event) => event.key === 'Escape' && !hasModifierKey(event)))
-              .subscribe((event) => {
-                event.preventDefault();
-                backUnlessSaving();
-              });
-            return () => {
-              backdrop.unsubscribe();
-              escape.unsubscribe();
-              ref.close();
-            };
-          }),
-      ),
+    return runInInjectionContext(this.injector, () => this.config.loadRecord(target)).pipe(
+      switchMap((record) => this.open(target, record, back)),
       // A record that can't be loaded (the use has said why) leaves nothing to show.
       catchError(() => {
         back();
         return EMPTY;
       }),
     );
+  }
+
+  /** The dialog for a loaded record: opened on subscribe, closed on unsubscribe. */
+  private open(
+    target: RoutedDialogTarget,
+    record: TRecord | null,
+    back: () => void,
+  ): Observable<never> {
+    return new Observable<never>(() => {
+      // Escape and the backdrop wait while a save is in flight, so its answer reaches the dialog.
+      const saving = { current: false };
+      const dialogRef = this.dialog.open(
+        this.config.component,
+        Object.assign(new DialogConfig<TData, DialogRef>(), ROUTED_DIALOG_OPTIONS, {
+          ariaLabelledBy: this.config.titleId,
+          data: this.dataFor(target, record, back, saving),
+        }),
+      );
+      const wayOut = this.leaveOnWayOut(dialogRef, () => {
+        if (!saving.current) back();
+      });
+      return () => {
+        wayOut.unsubscribe();
+        dialogRef.close();
+      };
+    });
+  }
+
+  /** The data of the dialog component, read in the injection context of the route that provides it. */
+  private dataFor(
+    target: RoutedDialogTarget,
+    record: TRecord | null,
+    back: () => void,
+    saving: { current: boolean },
+  ): TData {
+    return runInInjectionContext(this.injector, () =>
+      this.config.dialogData({
+        target,
+        record,
+        cancel: back,
+        whileSaving: async (work) => {
+          saving.current = true;
+          try {
+            return await work();
+          } finally {
+            saving.current = false;
+          }
+        },
+      }),
+    );
+  }
+
+  /**
+   * The dialog doesn't close itself (`disableClose`): each way out goes back to the page, and the
+   * dialog closes as the route is left.
+   */
+  private leaveOnWayOut(dialogRef: DialogRef, leave: () => void): Subscription {
+    const wayOut = dialogRef.backdropClick.subscribe(leave);
+    wayOut.add(
+      dialogRef.keydownEvents
+        .pipe(filter((event) => event.key === 'Escape' && !hasModifierKey(event)))
+        .subscribe((event) => {
+          event.preventDefault();
+          leave();
+        }),
+    );
+    return wayOut;
   }
 
   /**
@@ -170,19 +160,4 @@ export class RoutedDialog<TRecord, TData> {
       }
     };
   }
-}
-
-/**
- * Provides a routed dialog and starts it with the route that provides it (AD-21). A dialog is
- * provided under one token, so a route's injector holds one routed dialog.
- */
-export function provideRoutedDialog<TRecord, TData>(
-  config: RoutedDialogConfig<TRecord, TData>,
-): EnvironmentProviders {
-  return makeEnvironmentProviders([
-    { provide: RoutedDialog, useFactory: () => new RoutedDialog(config) },
-    provideEnvironmentInitializer(() => {
-      inject(RoutedDialog);
-    }),
-  ]);
 }

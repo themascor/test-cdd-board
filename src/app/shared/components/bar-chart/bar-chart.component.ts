@@ -12,9 +12,9 @@ import { buildBarViews } from './bar-chart.utils';
 import type { BarChartTone, BarChartVariant, BarDatum } from './models/bar-chart.model';
 
 /**
- * A horizontal bar chart drawn in SVG from the bars it is given (AC-CHART-01): each bar is its
+ * A horizontal bar chart drawn in SVG from the bars it is given: each bar is its
  * value's share of `max`, with its label and value beside it. It renders `<app-chart-table>`, the
- * text alternative that lists its values (AC-CHART-02).
+ * text alternative that lists its values.
  */
 @Component({
   selector: 'app-bar-chart',

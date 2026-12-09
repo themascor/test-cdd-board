@@ -11,7 +11,7 @@ export interface PolicyRowView {
   /** The icon and colour of the row's line; none for a line the Spec doesn't list. */
   readonly line: LineStyle | undefined;
   readonly statusColor: StatusDotColor;
-  /** The rate change is 5% or more, so it is drawn in `color.danger` (AC-ACCT-20). */
+  /** The rate change is 5% or more, so it is drawn in `color.danger`. */
   readonly rateChangeDanger: boolean;
 }
 

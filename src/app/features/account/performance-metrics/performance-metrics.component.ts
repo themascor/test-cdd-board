@@ -17,7 +17,7 @@ import {
 
 /**
  * The Account page's Performance Metrics section: the Winnability, Loss Ratio and Premium Growth
- * cards and Exposure Distribution (AC-ACCT-05 to AC-ACCT-07).
+ * cards and Exposure Distribution.
  */
 @Component({
   selector: 'app-performance-metrics',
@@ -31,6 +31,7 @@ export class PerformanceMetrics {
   private readonly toasts = inject(ToastService);
   protected readonly account = inject(AccountStore).account;
   protected readonly dots = DOTS;
+  private panelObserver: MutationObserver | undefined;
 
   /** What the Loss Ratio and Premium Growth cards print, formatted as DEC-13 says. */
   protected readonly figures = computed(() => {
@@ -44,15 +45,13 @@ export class PerformanceMetrics {
     };
   });
 
-  private panelObserver: MutationObserver | undefined;
-
   constructor() {
     inject(DestroyRef).onDestroy(() => this.panelObserver?.disconnect());
   }
 
   /**
-   * Scrolls to the Winnability panel and focuses it (AC-ACCT-05, AD-16). Account Details loads when
-   * it nears the viewport (AC-PERF-01), so before it has rendered, its placeholder is brought into
+   * Scrolls to the Winnability panel and focuses it (AD-16). Account Details loads when
+   * it nears the viewport, so before it has rendered, its placeholder is brought into
    * view and the panel gets the focus once it appears.
    */
   protected showWinnabilityPanel(): void {

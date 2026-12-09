@@ -1,6 +1,6 @@
 import type { ToastKind } from './models/toast.model';
 
-/** How long a toast stays before it dismisses itself (AC-UI-08). */
+/** How long a toast stays before it dismisses itself. */
 export const TOAST_DISMISS_MS = 5000;
 
 /** The dot colour of each toast kind, from the tokens. */

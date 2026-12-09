@@ -7,13 +7,13 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { BASE_PATH_DEFAULT } from '@api/index';
 import { API_INTERCEPTORS } from '@core/http/api-interceptors';
 
-import { routes } from './app.routes';
+import { APP_ROUTES } from './app.routes';
 
-export const appConfig: ApplicationConfig = {
+export const APP_CONFIG: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(
-      routes,
+      APP_ROUTES,
       withComponentInputBinding(),
       // AD-16: `/dashboard#my-accounts` and in-page targets scroll into view.
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
@@ -22,7 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([...API_INTERCEPTORS])),
     // AD-08: the generated client's base path (the token alone, so no unused DI interceptor is registered); the dev server and Render proxy `/api` to the Mock API.
     { provide: BASE_PATH_DEFAULT, useValue: '/api' },
-    // AC-I18N-02: English is the only locale (DEC-25); `public/assets/i18n/en.json` is served at
+    // English is the only locale (DEC-25); `public/assets/i18n/en.json` is served at
     // `/assets/i18n/en.json`.
     provideTranslateService({
       lang: 'en',

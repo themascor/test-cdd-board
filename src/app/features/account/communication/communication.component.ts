@@ -13,16 +13,16 @@ import {
   GROUP_OPTIONS,
   NO_LABELS,
   STATUS_CHOICES,
-  labelsOf,
 } from './communication.constants';
+import { labelsOf } from './communication.utils';
 import { MessageCard } from './components/message-card/message-card.component';
 import { GROUPINGS } from './models/messages.model';
 import { MessagesStore } from './state/messages.store';
 
 /**
  * The Account page's Communication section: the shared list toolbar over the account's messages
- * as cards (AC-ACCT-15). Search and the status filter go to the store, which refetches; the Group
- * menu arranges the loaded messages by status (AC-ACCT-16).
+ * as cards. Search and the status filter go to the store, which refetches; the Group
+ * menu arranges the loaded messages by status.
  */
 @Component({
   selector: 'app-communication',

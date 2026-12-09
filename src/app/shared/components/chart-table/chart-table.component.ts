@@ -3,8 +3,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { ChartTableRow } from './models/chart-table.model';
 
 /**
- * A chart's text alternative: a table of its values that only assistive technology reads
- * (AC-CHART-02). The caption is the table's accessible name.
+ * A chart's text alternative: a table of its values that only assistive technology reads.
+ * The caption is the table's accessible name.
  */
 @Component({
   selector: 'app-chart-table',

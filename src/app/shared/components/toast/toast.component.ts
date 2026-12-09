@@ -13,7 +13,7 @@ import { TOAST_ACCENT } from './toast.constants';
   host: {
     class:
       'pointer-events-auto mb-3 flex items-start gap-3 rounded-toolbar border border-border bg-surface-raised p-4 text-sm text-text shadow-lg',
-    // An error interrupts; info and success wait for the polite region around them (AC-A11Y-08).
+    // An error interrupts; info and success wait for the polite region around them.
     '[attr.role]': "toast().kind === 'error' ? 'alert' : null",
   },
 })

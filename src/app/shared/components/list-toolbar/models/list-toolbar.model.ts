@@ -1,6 +1,6 @@
 import type { MenuItem } from '../../menu/models/menu.model';
 
-/** One choice of the Sort or Group menu. `labelKey` is a translation key (AC-I18N-01). */
+/** One choice of the Sort or Group menu. `labelKey` is a translation key. */
 export type ToolbarOption = Pick<MenuItem, 'id' | 'labelKey'>;
 
 /** The direction of a sort. */

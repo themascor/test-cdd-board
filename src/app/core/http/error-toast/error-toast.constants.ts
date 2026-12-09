@@ -1,4 +1,4 @@
-/** The translation keys of the error toasts, with the English text in `en.json` (AC-DATA-05). */
+/** The translation keys of the error toasts, with the English text in `en.json`. */
 export const ERROR_TOAST_KEYS = {
   network: 'errors.network',
   notFound: 'errors.notFound',

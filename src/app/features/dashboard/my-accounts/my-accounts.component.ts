@@ -33,17 +33,16 @@ import {
   SORT_OPTIONS,
   STATUS_CHOICES,
   TABLE_AREA_HEIGHT_PX,
-  labelsOf,
 } from './my-accounts.constants';
+import { labelsOf } from './my-accounts.utils';
 import { MyAccountsStore } from './state/my-accounts.store';
 
 /**
- * The Dashboard's My accounts card: a toolbar over the first page of accounts in a table
- * (AC-DASH-10). Search, filters, sort and page go to the store, which refetches (AC-DASH-12 to
- * 14, AC-DASH-16); the Group menu groups the rows the store holds (AC-DASH-15). A paginator sits
- * below the table (AC-DASH-16), and a message with "Clear filters" shows when no account
- * matches (AC-DASH-20). An underwriter has "+ New" and can delete a row, after the delete dialog
- * confirms it (AC-MANAGE-01, AC-MANAGE-12).
+ * The Dashboard's My accounts card: a toolbar over the first page of accounts in a table.
+ * Search, filters, sort and page go to the store, which refetches; the Group menu groups the rows the store holds. A paginator sits
+ * below the table, and a message with "Clear filters" shows when no account
+ * matches. An underwriter has "+ New" and can delete a row, after the delete dialog
+ * confirms it.
  */
 @Component({
   selector: 'app-my-accounts',
@@ -82,7 +81,7 @@ export class MyAccounts {
 
   /**
    * No account matches: the first response is in, it is not a failure, and it holds no rows; a
-   * page that a delete has just emptied is not that (AC-MANAGE-13).
+   * page that a delete has just emptied is not that.
    */
   protected readonly noMatch = computed(
     () =>
@@ -91,6 +90,14 @@ export class MyAccounts {
       this.store.accounts().length === 0 &&
       !this.store.emptiedByDelete(),
   );
+
+  /** Only an underwriter can add an account. */
+  protected readonly canAdd = computed(() => this.role() === 'underwriter');
+
+  constructor() {
+    // The Dashboard route keeps the store, so the store follows the address only while this card lives (AD-20).
+    this.store.followAddress(inject(DestroyRef));
+  }
 
   protected onSort(choice: ToolbarSortChoice): void {
     // The Sort menu's ids are the fields the toolbar was given: the API's sortable fields.
@@ -104,15 +111,7 @@ export class MyAccounts {
     if (group) this.store.setGroup(group);
   }
 
-  constructor() {
-    // The Dashboard route keeps the store, so the store follows the address only while this card lives (AD-20).
-    this.store.followAddress(inject(DestroyRef));
-  }
-
-  /** Only an underwriter can add an account (AC-MANAGE-01). */
-  protected readonly canAdd = computed(() => this.role() === 'underwriter');
-
-  /** "+ New" opens the account dialog over My accounts, which keeps its query params (AC-MANAGE-01). */
+  /** "+ New" opens the account dialog over My accounts, which keeps its query params. */
   protected addAccount(): void {
     void this.router.navigate(['/dashboard', 'accounts', 'new'], {
       queryParamsHandling: 'preserve',
@@ -121,10 +120,10 @@ export class MyAccounts {
 
   /**
    * Asks whether to delete an account, in a dialog with no route; a confirmed delete goes to the
-   * store, which takes the row off at once (AC-MANAGE-12, AC-MANAGE-13).
+   * store, which takes the row off at once.
    */
   protected confirmDelete(row: MyAccountRow): void {
-    const ref = this.dialog.open(
+    const dialogRef = this.dialog.open(
       DeleteAccountDialog,
       Object.assign(
         new DialogConfig<
@@ -139,7 +138,7 @@ export class MyAccounts {
         },
       ),
     );
-    ref.closed.subscribe((confirmed) => {
+    dialogRef.closed.subscribe((confirmed) => {
       if (confirmed) this.store.deleteAccount(row.id);
     });
   }

@@ -12,12 +12,11 @@ import {
 
 import { NewsService, PortfolioGoalsService, SessionService, WorkQueueService } from '@api/index';
 
-/** How many news items the Dashboard's News card shows (AC-DASH-09). */
-const LATEST_NEWS_COUNT = 3;
+import { LATEST_NEWS_COUNT } from './reference-data.constants';
 
 /**
  * The reference data every page reads: the session, the latest news, the portfolio goals and the
- * work queue. Each is fetched once and shared (AC-DATA-09), through the generated services only
+ * work queue. Each is fetched once and shared, through the generated services only
  * (AD-07). Later Tickets read these streams, never the generated services, for these four.
  */
 @Injectable({ providedIn: 'root' })

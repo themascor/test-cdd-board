@@ -11,17 +11,6 @@ import {
   type SortOrder,
 } from './models/my-accounts.model';
 
-/** The query params that hold the My accounts state (AC-DASH-17). */
-export const QUERY_PARAM_NAMES = [
-  'q',
-  'status',
-  'appetite',
-  'sort',
-  'order',
-  'group',
-  'page',
-] as const;
-
 /** The value among `allowed` that `value` names, or `null`. */
 function oneOf<T extends string>(allowed: readonly T[], value: string | null): T | null {
   return allowed.find((candidate) => candidate === value) ?? null;
@@ -41,7 +30,7 @@ function pageOf(value: string | null): number {
   return Number.isInteger(page) && page >= EMPTY_QUERY.page ? page : EMPTY_QUERY.page;
 }
 
-/** The query the address holds; a param that can't be read counts as missing (AC-DASH-17). */
+/** The query the address holds; a param that can't be read counts as missing. */
 export function queryOfParams(params: ParamMap): MyAccountsQuery {
   return {
     q: (params.get('q') ?? '').trim(),
@@ -55,7 +44,7 @@ export function queryOfParams(params: ParamMap): MyAccountsQuery {
 
 /**
  * The query params that say a query: each is `null`, which removes it from the address, when the
- * query holds its default (AC-DASH-17).
+ * query holds its default.
  */
 export function paramsOfQuery(query: MyAccountsQuery): Params {
   return {
@@ -69,14 +58,18 @@ export function paramsOfQuery(query: MyAccountsQuery): Params {
   };
 }
 
+/** Whether two sorts order the list the same way. */
+export function sameSort(a: AccountSort | null, b: AccountSort | null): boolean {
+  return a?.field === b?.field && a?.order === b?.order;
+}
+
 /** Whether two queries ask the same of the list. */
 export function sameQuery(a: MyAccountsQuery, b: MyAccountsQuery): boolean {
   return (
     a.q === b.q &&
     a.status === b.status &&
     a.appetite === b.appetite &&
-    a.sort?.field === b.sort?.field &&
-    a.sort?.order === b.sort?.order &&
+    sameSort(a.sort, b.sort) &&
     a.group === b.group &&
     a.page === b.page
   );

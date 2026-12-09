@@ -1,8 +1,7 @@
 import type { Policy } from '@api/index';
 
+import { PERCENT_SCALE } from './exposure-chart.constants';
 import type { ExposureShare } from './models/exposure-share.model';
-
-const PERCENT = 100;
 
 /**
  * The lines with the largest share of the policies' total premium, largest first (DEC-22).
@@ -23,7 +22,7 @@ export function topExposureShares(
     return [];
   }
   return [...premiumByLine]
-    .map(([line, premium]) => ({ line, share: (premium / total) * PERCENT }))
+    .map(([line, premium]) => ({ line, share: (premium / total) * PERCENT_SCALE }))
     .filter(({ share }) => share > 0)
     .sort((a, b) => b.share - a.share)
     .slice(0, count);

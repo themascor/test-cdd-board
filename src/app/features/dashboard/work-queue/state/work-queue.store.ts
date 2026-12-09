@@ -6,15 +6,8 @@ import type { WorkQueueItem } from '@api/index';
 import { ReferenceDataService } from '@core/data/reference-data.service';
 
 import type { WorkQueueTabId } from '../models/work-queue.model';
-import { DEFAULT_WORK_QUEUE_TAB, WORK_QUEUE_TAB_IDS } from '../work-queue.constants';
-
-/** The query param that holds the selected tab (AC-DASH-02). */
-const TAB_PARAM = 'wq';
-
-/** The tab a query param value names, or the default tab. */
-function tabOf(value: string | null): WorkQueueTabId {
-  return WORK_QUEUE_TAB_IDS.find((id) => id === value) ?? DEFAULT_WORK_QUEUE_TAB;
-}
+import { TAB_PARAM } from './work-queue.store.constants';
+import { tabOf } from './work-queue.store.utils';
 
 /**
  * The Work Queue card's state (AD-06): the selected tab, kept in query param `wq`, over the

@@ -26,8 +26,8 @@ import { pathOf } from './nav-bar.utils';
 
 /**
  * The navigation bar: a tab for each section, the current one marked with `aria-current="page"`
- * and the active fill (AC-SHELL-04). When the tabs don't all fit, "Scroll tabs left" and
- * "Scroll tabs right" buttons appear and scroll the row (AC-SHELL-07).
+ * and the active fill. When the tabs don't all fit, "Scroll tabs left" and
+ * "Scroll tabs right" buttons appear and scroll the row.
  */
 @Component({
   selector: 'app-nav-bar',
@@ -37,9 +37,9 @@ import { pathOf } from './nav-bar.utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavBarComponent {
-  protected readonly tabs = NAV_TABS;
-
   private readonly router = inject(Router);
+
+  protected readonly tabs = NAV_TABS;
   private readonly path = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -55,6 +55,13 @@ export class NavBarComponent {
   protected readonly overflowing = signal(false);
   protected readonly canScrollLeft = signal(false);
   protected readonly canScrollRight = signal(false);
+
+  /** The id of the current tab: the first whose path the page is on or under (DEC-06). */
+  protected readonly currentTabId = computed(() => {
+    const path = this.path();
+    return this.tabs.find((tab) => path === tab.activePath || path.startsWith(`${tab.activePath}/`))
+      ?.id;
+  });
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -91,11 +98,4 @@ export class NavBarComponent {
     const row = this.row().nativeElement;
     row.scrollBy({ left: direction * row.clientWidth * SCROLL_STEP_RATIO });
   }
-
-  /** The id of the current tab: the first whose path the page is on or under (DEC-06). */
-  protected readonly currentTabId = computed(() => {
-    const path = this.path();
-    return this.tabs.find((tab) => path === tab.activePath || path.startsWith(`${tab.activePath}/`))
-      ?.id;
-  });
 }

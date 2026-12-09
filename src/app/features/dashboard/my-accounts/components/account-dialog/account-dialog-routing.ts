@@ -5,7 +5,7 @@ import { catchError, of, throwError } from 'rxjs';
 import { AccountsService, type Account } from '@api/index';
 import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
 import { MyAccountsStore } from '@features/dashboard/my-accounts/state/my-accounts.store';
-import { provideRoutedDialog } from '@shared/components/routed-dialog/routed-dialog.service';
+import { provideRoutedDialog } from '@shared/components/routed-dialog/routed-dialog.providers';
 import { ToastService } from '@shared/components/toast/toast.service';
 
 import type { AccountDialogData } from './models/account-dialog.model';
@@ -30,11 +30,11 @@ function loadErrorKeyOf(error: unknown): string {
 
 /**
  * Opens the account form in a routed dialog while the router is at `accounts/new` or
- * `accounts/:id/edit` of `/dashboard` (AC-MANAGE-02, AD-21), and goes back to `/dashboard` with
+ * `accounts/:id/edit` of `/dashboard` (AD-21), and goes back to `/dashboard` with
  * My accounts' query params on Cancel, Escape and the backdrop. The role guard of the routes has
- * already kept a viewer out (AC-MANAGE-03). The edit route loads the account itself, since the
+ * already kept a viewer out. The edit route loads the account itself, since the
  * route can be opened by URL, and handles a failure as the account resolver does: a toast, and
- * back to `/dashboard` (AC-MANAGE-04, DEC-43). Provided by the Dashboard routes.
+ * back to `/dashboard` (DEC-43). Provided by the Dashboard routes.
  */
 export function provideAccountDialog(): EnvironmentProviders {
   return provideRoutedDialog<Account, AccountDialogData>({

@@ -11,7 +11,7 @@ import { merge } from 'rxjs';
 import { FieldErrorMessage } from './models/field-error.model';
 
 /**
- * The validation message of one form control (AC-UI-07): the first error the control has that
+ * The validation message of one form control: the first error the control has that
  * `messages` knows, shown once the control is touched or its form is submitted. Point the control's
  * `aria-describedby` at `id` (`<app-field-error #error="appFieldError" …>` then `error.id`).
  */

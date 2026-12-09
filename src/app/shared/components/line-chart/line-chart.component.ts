@@ -12,9 +12,9 @@ import { buildLineChartView } from './line-chart.utils';
 import type { LinePoint } from './models/line-chart.model';
 
 /**
- * A line chart drawn in SVG from the points it is given (AC-CHART-01): one point per label, the
+ * A line chart drawn in SVG from the points it is given: one point per label, the
  * lowest value at the bottom and the highest at the top. It renders `<app-chart-table>`, the
- * text alternative that lists its values (AC-CHART-02).
+ * text alternative that lists its values.
  */
 @Component({
   selector: 'app-line-chart',

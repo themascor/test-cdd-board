@@ -18,7 +18,7 @@ import { IconFiles } from '@shared/components/icon/icon-files.service';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 
-import { routes } from './dashboard.routes';
+import { DASHBOARD_ROUTES as routes } from './dashboard.routes';
 import { MyAccountsStore } from '@features/dashboard/my-accounts/state/my-accounts.store';
 
 const OPTIONS = {

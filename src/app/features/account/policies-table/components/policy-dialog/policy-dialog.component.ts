@@ -9,10 +9,10 @@ import type { PolicyDialogData } from './models/policy-dialog.model';
 import { POLICY_DIALOG_TITLE_ID, POLICY_DIALOG_TITLE_KEYS } from './policy-dialog.constants';
 
 /**
- * The content of the policy dialog (AC-POL-02): its title and the policy form, for the policy in
+ * The content of the policy dialog: its title and the policy form, for the policy in
  * its data or a new one. Cancel goes back to the Account page, which closes the dialog. Save
  * hands the form's value to the dialog data's `save`; the dialog goes back to the Account page
- * once the policy is saved (AC-POL-07).
+ * once the policy is saved.
  */
 @Component({
   selector: 'app-policy-dialog',
@@ -23,14 +23,18 @@ import { POLICY_DIALOG_TITLE_ID, POLICY_DIALOG_TITLE_KEYS } from './policy-dialo
 export class PolicyDialog {
   protected readonly data = inject<PolicyDialogData>(DIALOG_DATA);
 
-  /** The form has been saved, and the answer hasn't come yet (AC-POL-07). */
+  protected readonly titleId = POLICY_DIALOG_TITLE_ID;
+  protected readonly titleKey =
+    this.data.policy === null ? POLICY_DIALOG_TITLE_KEYS.new : POLICY_DIALOG_TITLE_KEYS.edit;
+
+  /** The form has been saved, and the answer hasn't come yet. */
   protected readonly saving = signal(false);
 
   private readonly form = viewChild.required(PolicyFormComponent);
 
   /**
    * Saves the form's value. The dialog closes once the policy is saved; after a failure it stays
-   * open for another try, and a number another policy has is marked on the form (AC-POL-07, AC-POL-08).
+   * open for another try, and a number another policy has is marked on the form.
    */
   protected async onSaved(value: PolicyFormValue): Promise<void> {
     this.saving.set(true);
@@ -39,8 +43,4 @@ export class PolicyDialog {
     if (outcome === 'saved') this.data.cancel();
     else if (outcome === 'numberTaken') this.form().markPolicyNumberTaken();
   }
-
-  protected readonly titleId = POLICY_DIALOG_TITLE_ID;
-  protected readonly titleKey =
-    this.data.policy === null ? POLICY_DIALOG_TITLE_KEYS.new : POLICY_DIALOG_TITLE_KEYS.edit;
 }

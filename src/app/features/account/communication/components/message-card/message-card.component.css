@@ -1,7 +1,7 @@
 /*
-  What the reply adds to the card fades and slides in and out (AC-UI-06): transform and opacity
+  What the reply adds to the card fades and slides in and out: transform and opacity
   only, over the theme's 150 ms and its soft easing. With reduced motion the global rule drops the
-  animations and Angular removes the element at once (AC-UI-09).
+  animations and Angular removes the element at once.
 */
 .reply-enter {
   animation: reply-in var(--duration-150) var(--ease-soft);

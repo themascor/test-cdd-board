@@ -1,7 +1,7 @@
-/** The statuses the Policies toolbar filters by (AC-ACCT-22). */
+/** The statuses the Policies toolbar filters by. */
 export type PolicyStatusFilter = 'Active' | 'Pending';
 
-/** What the Policies toolbar asks of the list: `q` and `status` go to the Mock API (AC-ACCT-22). */
+/** What the Policies toolbar asks of the list: `q` and `status` go to the Mock API. */
 export interface PoliciesQuery {
   /** The search term; empty for none. */
   readonly q: string;
@@ -12,7 +12,7 @@ export interface PoliciesQuery {
 /** The query before the person has asked for anything. */
 export const EMPTY_POLICIES_QUERY: PoliciesQuery = { q: '', status: null };
 
-/** What the Policies table's rows are grouped by (AC-ACCT-22): none, the status or the line. */
+/** What the Policies table's rows are grouped by: none, the status or the line. */
 export type PolicyGrouping = 'none' | 'status' | 'line';
 
 /** One Policies row as the table shows it: the policy's fields and its rate change. */

@@ -9,6 +9,6 @@ export interface PolicyDialogData {
   readonly policy: Policy | null;
   /** Leaves the form route for the Account page, which closes the dialog. */
   readonly cancel: () => void;
-  /** Saves the form's value as the policy, through the policies-table store (AC-POL-07). */
+  /** Saves the form's value as the policy, through the policies-table store. */
   readonly save: (value: PolicyFormValue) => Promise<PolicySaveOutcome>;
 }

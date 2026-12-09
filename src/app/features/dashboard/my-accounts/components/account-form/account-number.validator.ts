@@ -5,11 +5,11 @@ import { ACCOUNT_NUMBER_DEBOUNCE_MS } from './account-form.constants';
 import type { AccountNumberCheck } from './models/account-form.model';
 
 /**
- * The async rule of the account number (AC-MANAGE-07): after `ACCOUNT_NUMBER_DEBOUNCE_MS` it asks
+ * The async rule of the account number: after `ACCOUNT_NUMBER_DEBOUNCE_MS` it asks
  * `check` whether the number is free, ignoring the account `excludeId()` returns. The number the
  * edited account already has, `ownNumber()`, is not checked. A newer value cancels the pending
  * wait or request, because Angular unsubscribes the previous run. A failed check leaves the
- * number valid, since saving reports a taken number again (409, AC-MANAGE-09).
+ * number valid, since saving reports a taken number again (409).
  */
 export function accountNumberUniqueValidator(
   check: AccountNumberCheck,

@@ -1,10 +1,10 @@
 /*
-  The message slides down and fades in, and fades and collapses out (AC-UI-07, DEC-29). It sits in
+  The message slides down and fades in, and fades and collapses out (DEC-29). It sits in
   a one-cell grid whose row grows from 0fr to 1fr, so the collapse needs no fixed height. That
-  animates a layout property, which AC-UI-06 limits to `transform` and `opacity`: AC-UI-07's
+  animates a layout property, which other animations avoid (they keep to `transform` and `opacity`): the
   collapse has to shrink the space the message takes, and `transform` cannot do that (PR T-08,
   Deviations & decisions). The easing and the 200 ms duration are the theme's. With reduced motion
-  the global rule drops the animations and Angular removes the element at once (AC-UI-09).
+  the global rule drops the animations and Angular removes the element at once.
 */
 :host {
   display: block;

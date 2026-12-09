@@ -2,7 +2,7 @@
 //
 //   node scripts/generate-api.mjs           regenerate src/app/api/generated/ and format it
 //   node scripts/generate-api.mjs --check   generate into a temporary folder and fail when it
-//                                           differs from the committed folder (AC-DATA-03)
+//                                           differs from the committed folder
 //
 // ng-openapi.config.ts reads NG_OPENAPI_OUTPUT, so the check never touches the committed files.
 

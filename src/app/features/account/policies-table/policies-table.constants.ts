@@ -1,6 +1,3 @@
-import type { Observable } from 'rxjs';
-import type { TranslateService } from '@ngx-translate/core';
-
 import type { ToolbarOption } from '@shared/components/list-toolbar/models/list-toolbar.model';
 import type { MenuItem } from '@shared/components/menu/models/menu.model';
 import type { StatusDotColor } from '@shared/components/status-dot/models/status-dot.model';
@@ -11,7 +8,7 @@ import type { PolicyGrouping } from './models/policy-row.model';
 /** The height of the table's area in the card, in px, as the design's four rows draw it (header 32, rows 4 x 67, TOTAL 43): the loading skeleton's height. */
 export const TABLE_AREA_HEIGHT_PX = 343;
 
-/** A rate change of this percentage or more is drawn in `color.danger` (AC-ACCT-20, DEC-13). */
+/** A rate change of this percentage or more is drawn in `color.danger` (DEC-13). */
 export const RATE_CHANGE_DANGER_FROM = 5;
 
 /**
@@ -83,14 +80,14 @@ export const STATUS_COLORS: Readonly<Record<string, StatusDotColor | undefined>>
   Pending: 'warning',
 };
 
-/** The Group menu's options (AC-ACCT-22); each `id` is the grouping it chooses. */
+/** The Group menu's options; each `id` is the grouping it chooses. */
 export const GROUP_OPTIONS: readonly (ToolbarOption & { readonly id: PolicyGrouping })[] = [
   { id: 'none', labelKey: 'account.policiesTable.group.none' },
   { id: 'status', labelKey: 'account.policiesTable.group.status' },
   { id: 'line', labelKey: 'account.policiesTable.group.line' },
 ];
 
-/** The Status select's choices (AC-ACCT-22). */
+/** The Status select's choices. */
 export const STATUS_CHOICES: readonly StatusChoice[] = [
   { value: null, labelKey: 'account.policiesTable.filters.all' },
   { value: 'Active', labelKey: 'account.policiesTable.filters.active' },
@@ -100,15 +97,7 @@ export const STATUS_CHOICES: readonly StatusChoice[] = [
 /** The labels before the translations have arrived. */
 export const NO_LABELS: LabelsByKey = {};
 
-/** The Status select's labels by translation key, which follow the active language. */
-export function labelsOf(translate: TranslateService): Observable<LabelsByKey> {
-  // `stream` is typed loosely: given several keys it emits an object of translations by key.
-  return translate.stream(
-    STATUS_CHOICES.map((choice) => choice.labelKey),
-  ) as Observable<LabelsByKey>;
-}
-
-/** The row menu's one item: opening the policy in the edit dialog (AC-POL-01). */
+/** The row menu's one item: opening the policy in the edit dialog. */
 export const ROW_ITEMS: readonly MenuItem[] = [
   { id: 'edit', labelKey: 'account.policiesTable.edit' },
 ];
@@ -122,13 +111,13 @@ export const HTTP_NO_ANSWER = 0;
 /** The status of a policy that doesn't exist (any more). */
 export const HTTP_NOT_FOUND = 404;
 
-/** A write the server refused because another policy has the number (AC-POL-08). */
+/** A write the server refused because another policy has the number. */
 export const HTTP_CONFLICT = 409;
 
-/** A write the server refused because the policy's version has moved on (AC-POL-08). */
+/** A write the server refused because the policy's version has moved on. */
 export const HTTP_PRECONDITION_FAILED = 412;
 
-/** The translation keys of the toasts a failed save shows (AC-POL-07, AC-POL-08, AC-DATA-05). */
+/** The translation keys of the toasts a failed save shows. */
 export const SAVE_TOAST_KEYS = {
   changedElsewhere: 'policy.save.changedElsewhere',
   network: 'errors.network',

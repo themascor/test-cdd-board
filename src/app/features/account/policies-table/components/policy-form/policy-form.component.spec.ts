@@ -183,7 +183,7 @@ describe('PolicyFormComponent', () => {
     it('AC-POL-06 shows every invalid field’s message after a submit attempt', async () => {
       const { user, saved, container } = await renderForm();
 
-      // Save looks disabled while the form is invalid (AC-POL-07), yet pressing it is a submit attempt.
+      // Save looks disabled while the form is invalid, yet pressing it is a submit attempt.
       await user.click(screen.getByRole('button', { name: 'Save' }));
 
       expect(await screen.findByText('Enter a policy number.')).toBeTruthy();

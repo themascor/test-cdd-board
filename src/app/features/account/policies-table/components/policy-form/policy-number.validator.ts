@@ -8,14 +8,14 @@ import { POLICY_NUMBER_DEBOUNCE_MS } from './policy-number.constants';
 const POLICY_NUMBER_PATTERN = /^[A-Z0-9-]{4,20}$/;
 
 /** The sync rules of the policy number: required, and 4 to 20 capitals, digits or hyphens. */
-export const policyNumberValidators: readonly ValidatorFn[] = [
+export const POLICY_NUMBER_VALIDATORS: readonly ValidatorFn[] = [
   // eslint-disable-next-line @typescript-eslint/unbound-method -- Validators.required never reads `this`
   Validators.required,
   Validators.pattern(POLICY_NUMBER_PATTERN),
 ];
 
 /**
- * The async rule of the policy number (AC-POL-05): after `POLICY_NUMBER_DEBOUNCE_MS` it asks
+ * The async rule of the policy number: after `POLICY_NUMBER_DEBOUNCE_MS` it asks
  * `check` whether the number is free, ignoring the policy `excludeId()` returns. The number the
  * edited policy already has, `ownNumber()`, is not checked. A newer value
  * cancels the pending wait or request, because Angular unsubscribes the previous run. A failed

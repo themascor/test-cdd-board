@@ -1,4 +1,4 @@
-/* The menu fades and slides in and out (AC-UI-06): transform and opacity only, over AD-09's motion values. */
+/* The menu fades and slides in and out: transform and opacity only, over AD-09's motion values. */
 .menu-enter {
   animation: menu-in var(--duration-150) var(--ease-soft);
 }

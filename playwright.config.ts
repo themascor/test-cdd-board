@@ -2,9 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 // Loads `.env.ports` over inherited values, so a Ticket worktree runs on its own ports.
 import './env-ports.mjs';
 
-const appPort = Number(process.env['PORT']);
-const apiPort = Number(process.env['API_PORT']);
-const ci = Boolean(process.env['CI']);
+const APP_PORT = Number(process.env['PORT']);
+const API_PORT = Number(process.env['API_PORT']);
+const CI = Boolean(process.env['CI']);
 
 export default defineConfig({
   testDir: './e2e',
@@ -12,10 +12,10 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  forbidOnly: ci,
-  reporter: ci ? [['list'], ['html', { open: 'never' }]] : 'list',
+  forbidOnly: CI,
+  reporter: CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: `http://localhost:${String(appPort)}`,
+    baseURL: `http://localhost:${String(APP_PORT)}`,
     trace: 'retain-on-failure',
   },
   projects: [
@@ -30,13 +30,13 @@ export default defineConfig({
       // Never reused: a leftover Mock API fails loudly ("is already used") instead of
       // serving dirty in-memory data.
       command: 'npm run start:api',
-      port: apiPort,
+      port: API_PORT,
       reuseExistingServer: false,
     },
     {
       command: 'npm start',
-      url: `http://localhost:${String(appPort)}`,
-      reuseExistingServer: !ci,
+      url: `http://localhost:${String(APP_PORT)}`,
+      reuseExistingServer: !CI,
       timeout: 180_000,
     },
   ],

@@ -11,7 +11,7 @@ import { buildFactorBars, largestImpact } from './winnability-factors.utils';
 
 /**
  * Increasing and Decreasing Winnability: the factors from `GET /winnability/:accountId`, numbered,
- * each with a bar proportional to its impact and a signed label (AC-ACCT-13). Reads the
+ * each with a bar proportional to its impact and a signed label. Reads the
  * winnability store Account Details provides.
  */
 @Component({

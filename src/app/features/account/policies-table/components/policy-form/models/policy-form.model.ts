@@ -17,7 +17,7 @@ export const POLICY_LINES = [
   'Product Liability',
 ] as const;
 
-/** The statuses a policy can be saved with (AC-POL-04). */
+/** The statuses a policy can be saved with. */
 export const POLICY_STATUSES = ['Active', 'Pending'] as const;
 
 /** What the form emits on Save: a policy's fields, whose account the dialog adds (T-30, T-31). */
@@ -46,7 +46,7 @@ export type PolicyFormRawValue = ReturnType<PolicyFormGroup['getRawValue']>;
 /** Asks the Mock API whether a policy number is free; `excludeId` is the policy being edited. */
 export type PolicyNumberCheck = (policyNo: string, excludeId?: number) => Observable<UniqueCheck>;
 
-/** The translation key of each message a field can show, by validator error (AC-POL-04, AC-POL-05). */
+/** The translation key of each message a field can show, by validator error. */
 export const POLICY_FIELD_MESSAGES = {
   policyNo: {
     required: 'policy.form.errors.policyNoRequired',
@@ -58,7 +58,7 @@ export const POLICY_FIELD_MESSAGES = {
     required: 'policy.form.errors.statusRequired',
     pattern: 'policy.form.errors.statusRequired',
   },
-  /** A field with no rule of its own still shows its message slot (AC-UI-07). */
+  /** A field with no rule of its own still shows its message slot. */
   none: {},
   dates: { dateRange: 'policy.form.errors.dateRange' },
   premium: {

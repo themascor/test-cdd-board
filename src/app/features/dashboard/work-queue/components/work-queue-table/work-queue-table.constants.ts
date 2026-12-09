@@ -4,10 +4,10 @@ import type { StatusDotColor } from '@shared/components/status-dot/models/status
 
 import type { WorkQueueColumn } from '../../models/work-queue.model';
 
-/** The height of every row, in px: the virtual scroll's fixed `itemSize` (AC-PERF-02). */
+/** The height of every row, in px: the virtual scroll's fixed `itemSize`. */
 export const ROW_HEIGHT_PX = 60;
 
-/** The status dot's colour role per status (AC-DASH-03). */
+/** The status dot's colour role per status. */
 export const STATUS_COLORS: Readonly<Record<WorkQueueStatus, StatusDotColor>> = {
   New: 'primary',
   'Pending Review': 'warning',

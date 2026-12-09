@@ -6,13 +6,14 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { WorkQueueTable } from './components/work-queue-table/work-queue-table.component';
 import { WorkQueueStore } from './state/work-queue.store';
 import { WorkQueueTabItem } from './work-queue-tab.directive';
-import { PANEL_ID, tabElementId, WORK_QUEUE_TABS } from './work-queue.constants';
+import { PANEL_ID, WORK_QUEUE_TABS } from './work-queue.constants';
+import { tabElementId } from './work-queue.utils';
 
 /**
- * The Dashboard's Work Queue card: the title, the tabs and the table of the selected tab
- * (AC-DASH-01, AC-DASH-02). The tabs are a `tablist` with a roving `tabindex`, moved with the
- * arrow keys, Home and End by a CDK `FocusKeyManager` (AD-15), and the table is their `tabpanel`
- * (AC-A11Y-07). The card provides its own store (AC-STATE-01, AD-06).
+ * The Dashboard's Work Queue card: the title, the tabs and the table of the selected tab.
+ * The tabs are a `tablist` with a roving `tabindex`, moved with the
+ * arrow keys, Home and End by a CDK `FocusKeyManager` (AD-15), and the table is their `tabpanel`.
+ * The card provides its own store (AD-06).
  */
 @Component({
   selector: 'app-work-queue',
@@ -31,7 +32,7 @@ export class WorkQueue {
 
   private readonly tabItems = viewChildren(WorkQueueTabItem);
 
-  /** Moves focus between the tabs with the arrow keys (wrapping), Home and End (AC-A11Y-07). */
+  /** Moves focus between the tabs with the arrow keys (wrapping), Home and End. */
   private readonly keys = new FocusKeyManager<WorkQueueTabItem>(
     this.tabItems,
     inject(Injector),

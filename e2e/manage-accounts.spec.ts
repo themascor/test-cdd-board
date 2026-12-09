@@ -1,5 +1,5 @@
-// Adding, editing and deleting an account as an underwriter (AC-TEST-03), and how the account
-// dialog shows a save the server refuses (AC-MANAGE-09 to AC-MANAGE-11). Each test removes every
+// Adding, editing and deleting an account as an underwriter, and how the account
+// dialog shows a save the server refuses. Each test removes every
 // account it made, through the Mock API, so the seeded data other tests read never changes (AD-25).
 
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';

@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 
 import en from '../../public/assets/i18n/en.json';
-import { appConfig } from './app.config';
+import { APP_CONFIG as appConfig } from './app.config';
 
 describe('appConfig translations', () => {
   it('AC-I18N-02 loads /assets/i18n/en.json over HTTP and defaults to English', () => {

@@ -11,7 +11,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { ToastService } from '@shared/components/toast/toast.service';
 
-import { appConfig } from '../../app.config';
+import { APP_CONFIG as appConfig } from '../../app.config';
 import { ROLE_STORAGE } from '../auth/auth.tokens';
 import { API_INTERCEPTORS } from './api-interceptors';
 import { SKIP_ERROR_TOAST } from './error-toast/error-toast.tokens';

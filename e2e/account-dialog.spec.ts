@@ -1,6 +1,5 @@
-// The account dialog and the role check of its routes (AC-MANAGE-02, AC-MANAGE-03, AC-MANAGE-04,
-// AC-TEST-04). Each test that edits an account creates the one it opens and removes it at the
-// end, so the seeded data other tests read never changes (AD-25).
+// The account dialog and the role check of its routes. Each test that edits an account creates
+// the one it opens and removes it at the end, so the seeded data other tests read never changes (AD-25).
 
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 

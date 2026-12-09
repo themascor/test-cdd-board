@@ -1,5 +1,5 @@
-// T-32: the Account page against its design (AC-ACCT-23, AD-13), its tablet layout (AC-UI-05, DEC-28)
-// and the Tab order across the whole page (AC-A11Y-02).
+// T-32: the Account page against its design (AD-13), its tablet layout (DEC-28)
+// and the Tab order across the whole page.
 //
 // The design rectangles below are the containers' outer edges as `extract-tokens.mjs --region
 // D-ACCT.<name>` reports them (a stroke is centred on the shape edge, so the outer box is half a
@@ -282,7 +282,7 @@ test.describe('AC-ACCT-23 the Account page at 1920 px', () => {
       .locator('article')
       .filter({ has: page.getByRole('heading', { level: 3, name: /^Policy Renewal/ }) });
 
-    // The design's second new card shows two body lines where AC-ACCT-15 allows four, so the panel is
+    // The design's second new card shows two body lines where a new card allows four, so the panel is
     // taller than the design's 727 px, never shorter.
     const box = await pageBox(panel);
     expect(Math.abs(box.x - 142)).toBeLessThanOrEqual(AD13_TOLERANCE_PX);

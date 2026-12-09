@@ -15,7 +15,7 @@ import type {
 } from './models/delete-account-dialog.model';
 
 /**
- * The content of the delete dialog (AC-MANAGE-12): "Delete <account name>?", what else goes with
+ * The content of the delete dialog: "Delete <account name>?", what else goes with
  * the account, and Cancel and Delete. The dialog closes with `true` for Delete and `false` for
  * Cancel and Escape, and stays open when the backdrop is clicked (DEC-49). It has no route.
  */

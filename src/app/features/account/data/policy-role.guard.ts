@@ -2,8 +2,17 @@ import type { ActivatedRouteSnapshot, CanActivateFn } from '@angular/router';
 
 import { underwriterGuard } from '@core/auth/underwriter.guard';
 
-/** The translation key of the toast a viewer sees (AC-POL-03). */
+/** The translation key of the toast a viewer sees. */
 const UNDERWRITERS_ONLY_KEY = 'policy.dialog.underwritersOnly';
+
+/**
+ * Lets an underwriter into the policy form routes and sends a viewer back to `/accounts/:id`
+ * with a toast (DEC-09, AD-22).
+ */
+export const policyRoleGuard: CanActivateFn = underwriterGuard({
+  redirectTo: (route) => `/accounts/${accountIdOf(route)}`,
+  toastKey: UNDERWRITERS_ONLY_KEY,
+});
 
 /** The `:id` of the account the route sits under. */
 export function accountIdOf(route: ActivatedRouteSnapshot): string {
@@ -13,12 +22,3 @@ export function accountIdOf(route: ActivatedRouteSnapshot): string {
   }
   return '';
 }
-
-/**
- * Lets an underwriter into the policy form routes and sends a viewer back to `/accounts/:id`
- * with a toast (AC-POL-03, DEC-09, AD-22).
- */
-export const policyRoleGuard: CanActivateFn = underwriterGuard({
-  redirectTo: (route) => `/accounts/${accountIdOf(route)}`,
-  toastKey: UNDERWRITERS_ONLY_KEY,
-});
