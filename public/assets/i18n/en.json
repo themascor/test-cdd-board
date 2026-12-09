@@ -127,6 +127,15 @@
       "search": "Search my accounts",
       "tableLabel": "My accounts list",
       "openAccount": "Open account",
+      "editAccount": "Edit",
+      "deleteAccount": "Delete",
+      "deleted": "Account deleted",
+      "deleteDialog": {
+        "title": "Delete {{account}}?",
+        "description": "This also deletes its policies, messages and work queue items. This can't be undone.",
+        "cancel": "Cancel",
+        "confirm": "Delete"
+      },
       "actionsFor": "Actions for {{account}}",
       "columns": {
         "name": "Account name/type",
