@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslatePipe } from '@ngx-translate/core';
 
 import {
+  HEIGHT_CLASSES,
   LABEL_MAX_POSITION,
   LABEL_MIN_POSITION,
   SEGMENT_CLASSES,
@@ -27,6 +28,7 @@ export class GoalMeter {
   /** The goal to draw. */
   readonly goal = input.required<Goal>();
 
+  protected readonly heightClasses = HEIGHT_CLASSES;
   protected readonly segmentClasses = SEGMENT_CLASSES;
   protected readonly toneClasses = TONE_TEXT_CLASSES;
 
@@ -37,9 +39,11 @@ export class GoalMeter {
     ...this.view().nameValues,
   }));
 
-  /** Where the value label is centred: at the value, kept clear of the bar's ends. */
+  /** Where a gauge's value label is centred: at the value, kept clear of the bar's ends. */
   protected readonly labelPosition = computed(() => {
     const view = this.view();
-    return clamp(view.valuePosition, LABEL_MIN_POSITION, LABEL_MAX_POSITION);
+    return view.kind === 'progress'
+      ? 0
+      : clamp(view.valuePosition, LABEL_MIN_POSITION, LABEL_MAX_POSITION);
   });
 }

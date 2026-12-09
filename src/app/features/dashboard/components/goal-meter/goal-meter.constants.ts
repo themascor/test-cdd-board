@@ -1,6 +1,6 @@
 import { CompactMoney } from '../../../../shared/pipes/compact-money/compact-money';
 import { Percentage } from '../../../../shared/pipes/percentage/percentage';
-import { MeterTone } from './models/goal.model';
+import { Goal, MeterTone } from './models/goal.model';
 
 /** The shared pipes' formatting, for the strings a meter puts in its accessible name. */
 export const PERCENT = new Percentage();
@@ -8,6 +8,13 @@ export const MONEY = new CompactMoney();
 
 /** The loss-ratio bar runs from 0% to this percentage. */
 export const MARKER_SCALE_MAX = 100;
+
+/** The height a meter takes in the Portfolio goals column, at the design's spacing. */
+export const HEIGHT_CLASSES: Record<Goal['kind'], string> = {
+  marker: 'h-32',
+  band: 'h-32',
+  progress: 'h-[88px]',
+};
 
 /** Formats a plain number with at most one decimal and no unit: `85`. */
 export const PLAIN_NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });

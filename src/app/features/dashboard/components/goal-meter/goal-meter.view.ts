@@ -100,5 +100,12 @@ function bandView(goal: BandGoal): BandView {
 
 /** Everything a meter shows for a goal, worked out from its numbers. */
 export function buildMeterView(goal: Goal): MeterView {
-  return goal.kind === 'band' ? bandView(goal) : markerView(goal);
+  switch (goal.kind) {
+    case 'marker':
+      return markerView(goal);
+    case 'band':
+      return bandView(goal);
+    case 'progress':
+      throw new Error('not implemented');
+  }
 }

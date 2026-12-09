@@ -19,8 +19,18 @@ export interface BandGoal {
   targetMax: number;
 }
 
+/**
+ * A goal measured as progress towards a target amount, drawn as a filled bar: new business and
+ * annual GWP (AC-DASH-06). Values are dollars.
+ */
+export interface ProgressGoal {
+  kind: 'progress';
+  actual: number;
+  target: number;
+}
+
 /** A colour role of a bar segment, a marker or a status line. */
 export type MeterTone = 'success' | 'warning' | 'danger';
 
 /** What a goal meter draws. */
-export type Goal = MarkerGoal | BandGoal;
+export type Goal = MarkerGoal | BandGoal | ProgressGoal;

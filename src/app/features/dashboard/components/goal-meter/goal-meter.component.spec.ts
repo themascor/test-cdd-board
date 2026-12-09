@@ -159,3 +159,62 @@ describe('GoalMeter, a goal with a target range', () => {
     ).toBeTruthy();
   });
 });
+
+describe('GoalMeter, progress towards a target amount', () => {
+  const newBusiness: Goal = { kind: 'progress', actual: 8_080_000, target: 12_000_000 };
+  const label = 'New business target';
+
+  it('AC-DASH-06 shows the title, the actual and target amounts and the share of the target reached', async () => {
+    await renderMeter(newBusiness, label);
+
+    expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.getByText('$8.1M')).toBeTruthy();
+    expect(screen.getByText('$12M')).toBeTruthy();
+    expect(screen.getByText('67%')).toBeTruthy();
+  });
+
+  it.each([
+    ['annual GWP', 28_400_000, 42_000_000, '68%'],
+    ['a share just under 50', 4_999_999, 10_000_000, '50%'],
+    ['a share just over 1', 1_005, 100_000, '1%'],
+    ['over the target', 13_200_000, 12_000_000, '110%'],
+    ['no target', 5_000, 0, '0%'],
+  ])(
+    'AC-DASH-06 AC-STATE-02 rounds the share for %s to %s',
+    async (_name, actual, target, text) => {
+      await renderMeter({ kind: 'progress', actual, target }, label);
+
+      expect(screen.getByText(text)).toBeTruthy();
+    },
+  );
+
+  it('AC-DASH-06 fills the track to the share of the target, and no further than the track', async () => {
+    const { container } = await renderMeter(newBusiness, label);
+    expect(container.querySelector<HTMLElement>('[data-fill]')?.style.width).toBe('67%');
+
+    const over = await renderMeter(
+      { kind: 'progress', actual: 13_200_000, target: 12_000_000 },
+      label,
+    );
+    expect(over.container.querySelector<HTMLElement>('[data-fill]')?.style.width).toBe('100%');
+  });
+
+  it('AC-DASH-07 is a meter from 0 to the target whose accessible name states the amounts and the share', async () => {
+    await renderMeter(newBusiness, label);
+
+    const meter = screen.getByRole('meter', {
+      name: 'New business target: $8.1M of $12M, 67%',
+    });
+    expect(meter.getAttribute('aria-valuenow')).toBe('8080000');
+    expect(meter.getAttribute('aria-valuemin')).toBe('0');
+    expect(meter.getAttribute('aria-valuemax')).toBe('12000000');
+  });
+
+  it('AC-DASH-07 the meter range grows to the actual amount when it is over the target', async () => {
+    await renderMeter({ kind: 'progress', actual: 13_200_000, target: 12_000_000 }, label);
+
+    const meter = screen.getByRole('meter');
+    expect(meter.getAttribute('aria-valuenow')).toBe('13200000');
+    expect(meter.getAttribute('aria-valuemax')).toBe('13200000');
+  });
+});

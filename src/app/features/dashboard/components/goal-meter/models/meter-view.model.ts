@@ -51,5 +51,21 @@ export interface BandView {
   tone: MeterTone;
 }
 
+/** What a meter shows for a goal with a target amount. */
+export interface ProgressView {
+  kind: 'progress';
+  valueNow: number;
+  valueMin: number;
+  valueMax: number;
+  /** How much of the track is filled, as a percentage, never above 100. */
+  fillWidth: number;
+  actualText: string;
+  targetText: string;
+  /** The share of the target reached, `round(actual ÷ target × 100)`, as text. */
+  percentText: string;
+  nameKey: string;
+  nameValues: Record<string, string>;
+}
+
 /** What a meter shows for its goal. */
-export type MeterView = MarkerView | BandView;
+export type MeterView = MarkerView | BandView | ProgressView;
