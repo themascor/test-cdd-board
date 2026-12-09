@@ -13,6 +13,11 @@ const SUBJECTS = [
   'New Business: BPM Real Estate Group, LLC',
 ];
 
+/** The Communication section; the Policies table has a Filter and a Group button too. */
+function section(page: Page): Locator {
+  return page.locator('[data-slot="communication"]');
+}
+
 /** The section's cards, once the deferred block has rendered. */
 function cards(page: Page): Locator {
   return page.locator('[data-slot="communication"] article');
@@ -98,7 +103,7 @@ test.describe('Communication', () => {
   });
 
   test('AC-ACCT-16 the Filter panel filters by status through the Mock API', async ({ page }) => {
-    await page.getByRole('button', { name: 'Filter' }).click();
+    await section(page).getByRole('button', { name: 'Filter' }).click();
     const panel = page.getByRole('dialog', { name: 'Filters' });
     await panel.getByRole('combobox', { name: 'Status' }).click();
     await expect(page.getByRole('option')).toHaveText(['All', 'New', 'Responded']);
@@ -120,7 +125,7 @@ test.describe('Communication', () => {
       if (request.url().includes(MESSAGES_PATH)) requests++;
     });
 
-    await page.getByRole('button', { name: 'Group', exact: true }).click();
+    await section(page).getByRole('button', { name: 'Group', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Status' }).click();
 
     for (const [group, subject] of [
@@ -129,7 +134,10 @@ test.describe('Communication', () => {
       ['Read', SUBJECTS[3]],
     ] as const) {
       await expect(
-        page.getByRole('group', { name: group }).getByRole('heading', { level: 3 }).first(),
+        section(page)
+          .getByRole('group', { name: group })
+          .getByRole('heading', { level: 3 })
+          .first(),
       ).toHaveText(subject ?? '');
     }
     expect(requests).toBe(0);
