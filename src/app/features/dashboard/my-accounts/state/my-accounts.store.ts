@@ -50,7 +50,7 @@ import {
 import { ACCOUNT_DELETED_TOAST_KEY } from '../my-accounts.constants';
 import { paramsOfQuery, queryOfParams, sameQuery } from '../my-accounts-query-params.utils';
 import type { AccountSaveOutcome } from './models/account-save.model';
-import { ACCOUNT_ADDED_TOAST_KEY } from './my-accounts.store.constants';
+import { ACCOUNT_ADDED_TOAST_KEY, ACCOUNT_UPDATED_TOAST_KEY } from './my-accounts.store.constants';
 
 /** The accounts the My accounts table shows per page (AC-DASH-10). */
 export const MY_ACCOUNTS_PAGE_SIZE = 10;
@@ -346,11 +346,32 @@ export class MyAccountsStore {
    * stays away (AD-24).
    */
   async saveAccount(value: AccountFormValue, editing: Account | null): Promise<AccountSaveOutcome> {
-    if (editing) throw new Error('not implemented');
+    if (editing) return this.updateAccount(value, editing);
     const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
     await firstValueFrom(this.api.createAccount(value, 'body', { context }));
     this.toasts.show(ACCOUNT_ADDED_TOAST_KEY, 'success');
     this.reload();
+    return { kind: 'saved' };
+  }
+
+  /**
+   * The row shows the change at once and the answer replaces it; the page isn't fetched again
+   * (DEC-45). The version the account was read at goes with the request (AD-12).
+   */
+  private async updateAccount(
+    value: AccountFormValue,
+    editing: Account,
+  ): Promise<AccountSaveOutcome> {
+    const context = new HttpContext()
+      .set(SKIP_ERROR_TOAST, true)
+      .set(RESOURCE_VERSION, editing.version);
+    const shown: Account = { ...editing, ...value };
+    this.current.update((rows) => rows.map((row) => (row.id === editing.id ? shown : row)));
+    const saved = await firstValueFrom(
+      this.api.updateAccount(editing.id, value, 'body', { context }),
+    );
+    this.current.update((rows) => rows.map((row) => (row === shown ? saved : row)));
+    this.toasts.show(ACCOUNT_UPDATED_TOAST_KEY, 'success');
     return { kind: 'saved' };
   }
 
