@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -12,6 +12,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTestTranslations } from '../testing';
 import { BASE_PATH_DEFAULT } from './api/generated';
 import { routes } from './app.routes';
+import { AccountPage } from './features/account/components/account-page/account-page.component';
+import { MARITIME_LOGISTICS } from './features/account/data/account.fixture';
 import { DashboardPage } from './features/dashboard/components/dashboard-page/dashboard-page.component';
 import { NotBuilt } from './shared/not-built/not-built';
 
@@ -67,8 +69,12 @@ describe('app routes', () => {
   it('AC-ARCH-06 /dashboard and /accounts/:id load their feature', async () => {
     await harness.navigateByUrl('/dashboard', DashboardPage);
 
-    await harness.navigateByUrl('/accounts/3', NotBuilt);
-    expect(deepestRoute(router).data['feature']).toBe('Account');
+    // The account resolver (AC-ACCT-01) loads the account before the page activates.
+    const navigation = harness.navigateByUrl('/accounts/3', AccountPage);
+    const http = TestBed.inject(HttpTestingController);
+    (await vi.waitFor(() => http.expectOne('/api/accounts/3'))).flush(MARITIME_LOGISTICS);
+    await navigation;
+    expect(deepestRoute(router).data['account']).toEqual(MARITIME_LOGISTICS);
     expect(deepestRoute(router).paramMap.get('id')).toBe('3');
   });
 
