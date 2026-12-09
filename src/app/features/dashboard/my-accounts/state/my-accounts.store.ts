@@ -255,6 +255,14 @@ export class MyAccountsStore {
     groupAccounts(this.accounts(), this.queryState().group),
   );
 
+  /**
+   * Takes the account off the page and deletes it, then shows the page again (AC-MANAGE-13).
+   * Not written yet.
+   */
+  deleteAccount(_id: number): void {
+    throw new Error('not implemented');
+  }
+
   /** Fetches the page again, after a failure. */
   reload(): void {
     this.attempt.update((n) => n + 1);
