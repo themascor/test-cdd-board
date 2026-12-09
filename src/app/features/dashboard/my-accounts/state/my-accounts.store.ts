@@ -1,4 +1,4 @@
-import { HttpContext } from '@angular/common/http';
+import { HttpContext, HttpErrorResponse } from '@angular/common/http';
 import {
   computed,
   DestroyRef,
@@ -12,13 +12,26 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, map, of, scan, startWith, switchMap, tap, type Observable } from 'rxjs';
+import {
+  catchError,
+  firstValueFrom,
+  map,
+  of,
+  scan,
+  startWith,
+  switchMap,
+  tap,
+  type Observable,
+} from 'rxjs';
 
 import { AccountsService } from '@api/index';
 import type { Account, Appetite } from '@api/index';
 import { ReferenceDataService } from '@core/data/reference-data.service';
+import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
 import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
 import { ToastService } from '@shared/components/toast/toast.service';
+
+import type { AccountFormValue } from '../components/account-form/models/account-form.model';
 
 import {
   APPETITE_FILTERS,
@@ -36,6 +49,14 @@ import {
 } from '../models/my-accounts.model';
 import { ACCOUNT_DELETED_TOAST_KEY } from '../my-accounts.constants';
 import { paramsOfQuery, queryOfParams, sameQuery } from '../my-accounts-query-params.utils';
+import type { AccountSaveOutcome } from './models/account-save.model';
+import {
+  ACCOUNT_ADDED_TOAST_KEY,
+  ACCOUNT_UPDATED_TOAST_KEY,
+  HTTP_BAD_REQUEST,
+  HTTP_CONFLICT,
+  HTTP_PRECONDITION_FAILED,
+} from './my-accounts.store.constants';
 
 /** The accounts the My accounts table shows per page (AC-DASH-10). */
 export const MY_ACCOUNTS_PAGE_SIZE = 10;
@@ -88,6 +109,27 @@ function groupAccounts(accounts: readonly Account[], by: GroupBy): readonly Acco
   return [...byValue]
     .filter(([, members]) => members.length > 0)
     .map(([value, members]) => ({ value, accounts: members }));
+}
+
+/** The message the server gave for each field of a 400, or `null` when it gave none. */
+function refusedFieldsOf(body: unknown): Readonly<Record<string, string>> | null {
+  if (typeof body !== 'object' || body === null || !('fields' in body)) return null;
+  const { fields } = body;
+  if (typeof fields !== 'object' || fields === null) return null;
+  return Object.fromEntries(
+    Object.entries(fields).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string',
+    ),
+  );
+}
+
+/** What a failed save was: the status says whether the form can mark something (AC-MANAGE-09). */
+function saveOutcomeOf(error: unknown): AccountSaveOutcome {
+  if (!(error instanceof HttpErrorResponse)) return { kind: 'failed' };
+  if (error.status === HTTP_CONFLICT) return { kind: 'numberTaken' };
+  if (error.status === HTTP_PRECONDITION_FAILED) return { kind: 'changedElsewhere' };
+  const fields = error.status === HTTP_BAD_REQUEST ? refusedFieldsOf(error.error) : null;
+  return fields ? { kind: 'invalid', fields } : { kind: 'failed' };
 }
 
 /** The header that carries the number of accounts the query matches in all (AC-DASH-16). */
@@ -323,6 +365,54 @@ export class MyAccountsStore {
           this.restore(source, id);
         },
       });
+  }
+
+  /**
+   * Saves an account (AC-MANAGE-09 to AC-MANAGE-11): a new one when `editing` is `null`, else the
+   * changes to `editing`. The request shows its errors on the form, so the central error toast
+   * stays away (AD-24); a refusal ends as an outcome, never as a thrown error, and leaves the
+   * page as it was.
+   */
+  async saveAccount(value: AccountFormValue, editing: Account | null): Promise<AccountSaveOutcome> {
+    try {
+      if (editing) await this.updateAccount(value, editing);
+      else await this.createAccount(value);
+      return { kind: 'saved' };
+    } catch (error) {
+      return saveOutcomeOf(error);
+    }
+  }
+
+  /** Adds the account, then fetches the current page again so the table shows it (AC-MANAGE-10). */
+  private async createAccount(value: AccountFormValue): Promise<void> {
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
+    await firstValueFrom(this.api.createAccount(value, 'body', { context }));
+    this.toasts.show(ACCOUNT_ADDED_TOAST_KEY, 'success');
+    this.reload();
+  }
+
+  /**
+   * The row shows the change at once and the answer replaces it; the page isn't fetched again
+   * (DEC-45). The version the account was read at goes with the request (AD-12). On a failure the
+   * row goes back to what it was, unless the page has been replaced meanwhile.
+   */
+  private async updateAccount(value: AccountFormValue, editing: Account): Promise<void> {
+    const context = new HttpContext()
+      .set(SKIP_ERROR_TOAST, true)
+      .set(RESOURCE_VERSION, editing.version);
+    const before = this.current().find((row) => row.id === editing.id);
+    const shown: Account = { ...editing, ...value };
+    this.current.update((rows) => rows.map((row) => (row.id === editing.id ? shown : row)));
+    try {
+      const saved = await firstValueFrom(
+        this.api.updateAccount(editing.id, value, 'body', { context }),
+      );
+      this.current.update((rows) => rows.map((row) => (row === shown ? saved : row)));
+    } catch (error) {
+      if (before) this.current.update((rows) => rows.map((row) => (row === shown ? before : row)));
+      throw error;
+    }
+    this.toasts.show(ACCOUNT_UPDATED_TOAST_KEY, 'success');
   }
 
   private afterDelete(): void {

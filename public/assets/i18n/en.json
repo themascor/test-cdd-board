@@ -244,7 +244,14 @@
           "oneDecimal": "Use at most one decimal place.",
           "triageRequired": "Enter the triage score.",
           "addressRequired": "Enter the address line.",
-          "addressLength": "Use 100 characters or fewer."
+          "addressLength": "Use 100 characters or fewer.",
+          "refused": "Check this value."
+        },
+        "saving": "Saving…",
+        "saveErrors": {
+          "changedElsewhere": "This account was changed elsewhere. Reload to see the latest.",
+          "invalid": "The server refused some fields. Check the marked fields.",
+          "failed": "The account could not be saved. Try again."
         }
       },
       "accountDialog": {
@@ -252,7 +259,9 @@
         "editTitle": "Edit account",
         "underwritersOnly": "Only underwriters can edit accounts",
         "notFound": "Account not found"
-      }
+      },
+      "added": "Account added",
+      "updated": "Account updated"
     }
   },
   "account": {
