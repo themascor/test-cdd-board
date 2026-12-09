@@ -37,7 +37,11 @@
       "empty": "No market news right now."
     }
   },
-  "account": {},
+  "account": {
+    "page": {
+      "notFound": "Account not found"
+    }
+  },
   "policy": {
     "form": {
       "policyNo": "Policy number",
