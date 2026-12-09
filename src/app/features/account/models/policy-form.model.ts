@@ -72,37 +72,37 @@ export const POLICY_FIELD_MESSAGES = {
 /** The number fields shown in a grid, with the translation key of their label. */
 export const POLICY_NUMBER_FIELDS = [
   {
-    name: 'premium',
+    id: 'premium',
     label: 'policy.form.premium',
     required: true,
     messages: POLICY_FIELD_MESSAGES.premium,
   },
   {
-    name: 'expiringPremium',
+    id: 'expiringPremium',
     label: 'policy.form.expiringPremium',
     required: false,
     messages: POLICY_FIELD_MESSAGES.amount,
   },
   {
-    name: 'expiringTech',
+    id: 'expiringTech',
     label: 'policy.form.expiringTech',
     required: false,
     messages: POLICY_FIELD_MESSAGES.amount,
   },
   {
-    name: 'renewalToTech',
+    id: 'renewalToTech',
     label: 'policy.form.renewalToTech',
     required: false,
     messages: POLICY_FIELD_MESSAGES.amount,
   },
   {
-    name: 'renewalTech',
+    id: 'renewalTech',
     label: 'policy.form.renewalTech',
     required: false,
     messages: POLICY_FIELD_MESSAGES.amount,
   },
   {
-    name: 'lossRatio',
+    id: 'lossRatio',
     label: 'policy.form.lossRatio',
     required: false,
     messages: POLICY_FIELD_MESSAGES.lossRatio,
