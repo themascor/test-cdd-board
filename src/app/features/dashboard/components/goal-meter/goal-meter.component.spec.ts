@@ -55,7 +55,7 @@ describe('GoalMeter, a goal with a target marker', () => {
     expect(container.querySelector<HTMLElement>('[data-value-marker]')?.style.left).toBe('48.2%');
   });
 
-  it('AC-DASH-07 is a meter with its value, minimum, maximum and an accessible name stating its values', async () => {
+  it('AC-DASH-07 AC-CHART-02 is a meter with its value, minimum, maximum and an accessible name stating its values', async () => {
     await renderMeter(lossRatio);
 
     const meter = screen.getByRole('meter', {
@@ -66,7 +66,7 @@ describe('GoalMeter, a goal with a target marker', () => {
     expect(meter.getAttribute('aria-valuemax')).toBe('100');
   });
 
-  it('AC-DASH-07 the accessible name says over when the loss ratio is above target', async () => {
+  it('AC-DASH-07 AC-CHART-02 the accessible name says over when the loss ratio is above target', async () => {
     await renderMeter({ kind: 'marker', actual: 58.5, target: 55 });
 
     expect(
@@ -140,7 +140,7 @@ describe('GoalMeter, a goal with a target range', () => {
     expect(left('[data-target-marker]')).toBeCloseTo(58.6, 0);
   });
 
-  it('AC-DASH-07 is a meter from 0 to 100 whose accessible name states the value, the range and the status', async () => {
+  it('AC-DASH-07 AC-CHART-02 is a meter from 0 to 100 whose accessible name states the value, the range and the status', async () => {
     await renderMeter(retention, label);
 
     const meter = screen.getByRole('meter', {
@@ -151,7 +151,7 @@ describe('GoalMeter, a goal with a target range', () => {
     expect(meter.getAttribute('aria-valuemax')).toBe('100');
   });
 
-  it('AC-DASH-07 the accessible name says below target', async () => {
+  it('AC-DASH-07 AC-CHART-02 the accessible name says below target', async () => {
     await renderMeter({ kind: 'band', actual: 80, targetMin: 85, targetMax: 90 }, label);
 
     expect(
@@ -179,14 +179,11 @@ describe('GoalMeter, progress towards a target amount', () => {
     ['a share just over 1', 1_005, 100_000, '1%'],
     ['over the target', 13_200_000, 12_000_000, '110%'],
     ['no target', 5_000, 0, '0%'],
-  ])(
-    'AC-DASH-06 AC-STATE-02 rounds the share for %s to %s',
-    async (_name, actual, target, text) => {
-      await renderMeter({ kind: 'progress', actual, target }, label);
+  ])('AC-DASH-06 rounds the share for %s to %s', async (_name, actual, target, text) => {
+    await renderMeter({ kind: 'progress', actual, target }, label);
 
-      expect(screen.getByText(text)).toBeTruthy();
-    },
-  );
+    expect(screen.getByText(text)).toBeTruthy();
+  });
 
   it.each([
     ['the share of the target', 8_080_000, '67%'],
@@ -200,7 +197,7 @@ describe('GoalMeter, progress towards a target amount', () => {
     expect(container.querySelector<HTMLElement>('[data-fill]')?.style.width).toBe(width);
   });
 
-  it('AC-DASH-07 is a meter from 0 to the target whose accessible name states the amounts and the share', async () => {
+  it('AC-DASH-07 AC-CHART-02 is a meter from 0 to the target whose accessible name states the amounts and the share', async () => {
     await renderMeter(newBusiness, label);
 
     const meter = screen.getByRole('meter', {
