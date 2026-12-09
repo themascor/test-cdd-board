@@ -1,0 +1,70 @@
+<!--
+  An ARIA table, because the rows are virtual: only the visible ones are in the page, so each
+  row says its position (`aria-rowindex`) and the table the total (`aria-rowcount`). The header
+  row sits above the viewport, so it stays in view while the rows scroll. Where the card is
+  narrower than the table, the whole table scrolls sideways inside the card (AC-UI-05).
+-->
+<div class="h-full overflow-x-auto">
+  <div
+    role="table"
+    [attr.aria-label]="'dashboard.workQueue.tableLabel' | translate"
+    [attr.aria-rowcount]="viewRows().length + 1"
+    class="flex h-full min-w-[920px] flex-col"
+  >
+    <div role="rowgroup">
+      <div
+        role="row"
+        aria-rowindex="1"
+        class="grid h-8 grid-cols-[229fr_246fr_218fr_136fr_111fr_54fr] items-center bg-surface-raised text-xs font-medium tracking-wide text-text-muted uppercase"
+      >
+        @for (column of columns; track column.id) {
+          <div role="columnheader" class="first:pl-5">{{ column.labelKey | translate }}</div>
+        }
+        <div role="columnheader" class="sr-only">
+          {{ 'dashboard.workQueue.columns.actions' | translate }}
+        </div>
+      </div>
+    </div>
+
+    <cdk-virtual-scroll-viewport role="rowgroup" [itemSize]="rowHeight" class="min-h-0 flex-1">
+      <div
+        *cdkVirtualFor="let row of viewRows(); trackBy: trackById; let index = index; let odd = odd"
+        role="row"
+        [attr.aria-rowindex]="index + 2"
+        class="grid h-[60px] grid-cols-[229fr_246fr_218fr_136fr_111fr_54fr] items-center border-b-2 border-divider text-base text-text"
+        [class.bg-row-active]="odd"
+      >
+        <div role="cell" class="flex items-center gap-1 pl-4">
+          <span
+            data-avatar
+            class="grid size-8 shrink-0 place-items-center rounded-full bg-linear-to-bl from-primary-strong to-primary-strong/30 text-sm text-text"
+            >{{ row.initials }}</span
+          >
+          <span class="truncate">{{ row.originator }}</span>
+        </div>
+        <div role="cell" class="min-w-0 pr-2">
+          <div class="truncate leading-5">{{ row.client }}</div>
+          <div class="truncate text-sm leading-4 text-text-muted">{{ row.line }}</div>
+        </div>
+        <div role="cell" class="truncate pr-2">{{ row.type }}</div>
+        <div role="cell" class="flex items-center gap-1.5 text-sm">
+          <app-status-dot [color]="row.statusColor" />
+          <span class="truncate">{{ row.status }}</span>
+        </div>
+        <div role="cell">{{ row.created | paddedDate }}</div>
+        <div role="cell">
+          <app-menu
+            [items]="menuItems"
+            [triggerClass]="actionsButtonClass"
+            (chosen)="onChosen($event, row)"
+          >
+            <app-icon name="row-actions" />
+            <span class="sr-only">{{
+              'dashboard.workQueue.actionsFor' | translate: { client: row.client }
+            }}</span>
+          </app-menu>
+        </div>
+      </div>
+    </cdk-virtual-scroll-viewport>
+  </div>
+</div>

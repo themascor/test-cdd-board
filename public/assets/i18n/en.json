@@ -59,6 +59,20 @@
     "marketIntelligence": {
       "title": "Market intelligence",
       "empty": "No market news right now."
+    },
+    "workQueue": {
+      "title": "Work Queue",
+      "columns": {
+        "originator": "Originator",
+        "client": "Client/Line",
+        "type": "Type",
+        "status": "Status",
+        "created": "Created",
+        "actions": "Actions"
+      },
+      "openAccount": "Open account",
+      "actionsFor": "Actions for {{client}}",
+      "tableLabel": "Work Queue items"
     }
   },
   "account": {},

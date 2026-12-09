@@ -1,16 +1,33 @@
-import { render, screen } from '@testing-library/angular';
-import { NEVER } from 'rxjs';
+import { render, screen, waitFor, within } from '@testing-library/angular';
+import { NEVER, Observable, of } from 'rxjs';
 
+import type { WorkQueueItem } from '../../../../api/generated';
 import { ReferenceDataService } from '../../../../core/data/reference-data.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { provideTestTranslations } from '../../../../../testing';
 import { DashboardPage } from './dashboard-page.component';
 
-async function renderPage() {
+const ITEMS: readonly WorkQueueItem[] = [
+  {
+    id: 1,
+    type: 'Underwriter Referral',
+    priority: 'High',
+    account: 'NAMEX Tech Solutions',
+    accountId: 1,
+    line: 'Cyber Liability',
+    originator: 'Sam Masters',
+    status: 'New',
+    created: '2025-04-16',
+    due: '2025-04-23',
+    assigneeId: 1,
+  },
+];
+
+async function renderPage(workQueue$: Observable<readonly WorkQueueItem[]> = NEVER) {
   return render(DashboardPage, {
     providers: [
       provideTestTranslations(),
-      { provide: ReferenceDataService, useValue: { latestNews$: NEVER } },
+      { provide: ReferenceDataService, useValue: { latestNews$: NEVER, workQueue$ } },
       { provide: ToastService, useValue: { show: vi.fn() } },
     ],
   });
@@ -28,6 +45,16 @@ describe('DashboardPage', () => {
     expect(container.querySelector('app-quick-actions')).not.toBeNull();
     expect(container.querySelector('app-market-intelligence')).not.toBeNull();
     expect(screen.getByRole('heading', { name: 'Quick actions' })).toBeTruthy();
+  });
+
+  it('AC-DASH-03 the work-queue slot holds the Work Queue card, with the table of every work queue item', async () => {
+    const { container } = await renderPage(of(ITEMS));
+
+    const slot = container.querySelector('[data-slot="work-queue"]');
+    expect(within(slot as HTMLElement).getByRole('region', { name: 'Work Queue' })).toBeTruthy();
+    await waitFor(() => {
+      expect(within(slot as HTMLElement).getByText('NAMEX Tech Solutions')).toBeTruthy();
+    });
   });
 
   it('AC-DASH-08 AC-DASH-09 leaves one slot each for work-queue, portfolio-goals and my-accounts (AD-05)', async () => {
@@ -48,8 +75,11 @@ describe('DashboardPage', () => {
   it('AC-UI-03 the frame adds no scroll container: nothing in it sets overflow', async () => {
     const { container } = await renderPage();
 
-    const scrolling = [...container.querySelectorAll('*')].filter((el) =>
-      /\boverflow(-[xy])?-(auto|scroll)\b/.test(el.getAttribute('class') ?? ''),
+    // The Work Queue table scrolls its own rows and, when narrow, itself; the frame doesn't.
+    const scrolling = [...container.querySelectorAll('*')].filter(
+      (el) =>
+        !el.closest('app-work-queue-table') &&
+        /\boverflow(-[xy])?-(auto|scroll)\b/.test(el.getAttribute('class') ?? ''),
     );
     expect(scrolling).toEqual([]);
   });
