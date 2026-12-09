@@ -45,11 +45,6 @@ const KEY = 'dashboard.myAccounts.accountForm';
 /** What a field the server refused shows, whatever the server said (AC-MANAGE-09). */
 const REFUSED = { refused: `${KEY}.errors.refused` } as const;
 
-const required = (key: string): AccountFieldMessages => ({
-  required: `${KEY}.errors.${key}`,
-  ...REFUSED,
-});
-
 export const ACCOUNT_NAME_MESSAGES: AccountFieldMessages = {
   required: `${KEY}.errors.nameRequired`,
   minlength: `${KEY}.errors.nameLength`,
@@ -208,3 +203,8 @@ export const REFUSED_FIELD_CONTROLS: Readonly<Record<string, string>> = {
   'address.line1': 'addressLine1',
   'address.line2': 'addressLine2',
 };
+
+/** The messages of a field that is only required, or refused by the server. */
+function required(key: string): AccountFieldMessages {
+  return { required: `${KEY}.errors.${key}`, ...REFUSED };
+}

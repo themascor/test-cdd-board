@@ -97,34 +97,24 @@ export function createAccountFormGroup(
 ): AccountFormGroup {
   // eslint-disable-next-line @typescript-eslint/unbound-method -- the validators never read `this`
   const { required, min, max, maxLength, pattern } = Validators;
-  const money = (...extra: ValidatorFn[]) => [
-    ...extra,
-    wholeNumberValidator,
-    min(0),
-    max(MAX_PREMIUM),
-  ];
-  const text = (...validators: ValidatorFn[]) =>
-    new FormControl('', { nonNullable: true, validators });
-  const choice = <T extends string>(value: T | null = null) =>
-    new FormControl<T | null>(value, [required]);
   return new FormGroup({
-    name: text(trimmedLengthValidator(MIN_NAME_LENGTH, MAX_TEXT_LENGTH)),
+    name: textControl(trimmedLengthValidator(MIN_NAME_LENGTH, MAX_TEXT_LENGTH)),
     accountNumber: new FormControl('', {
       nonNullable: true,
       validators: [required, pattern(ACCOUNT_NUMBER_PATTERN)],
       asyncValidators: [accountNumberUnique],
     }),
-    segment: choice(),
-    line: choice(),
-    broker: choice(),
-    underwriter: choice(),
-    status: choice(),
-    appetite: choice<Appetite>(),
-    winnability: choice(),
-    stage: choice<string>(DEFAULT_ACCOUNT_STAGE),
-    renewalDate: text(required, renewalDateValidator(isNew)),
-    premium: new FormControl<number | null>(null, money(required)),
-    ratedPremium: new FormControl<number | null>(null, money()),
+    segment: choiceControl(),
+    line: choiceControl(),
+    broker: choiceControl(),
+    underwriter: choiceControl(),
+    status: choiceControl(),
+    appetite: choiceControl<Appetite>(),
+    winnability: choiceControl(),
+    stage: choiceControl<string>(DEFAULT_ACCOUNT_STAGE),
+    renewalDate: textControl(required, renewalDateValidator(isNew)),
+    premium: new FormControl<number | null>(null, moneyValidators(required)),
+    ratedPremium: new FormControl<number | null>(null, moneyValidators()),
     lossRatio: new FormControl<number | null>(null, [oneDecimalValidator, min(0), max(100)]),
     triage: new FormControl<number | null>(null, [
       required,
@@ -132,42 +122,22 @@ export function createAccountFormGroup(
       min(0),
       max(MAX_TRIAGE),
     ]),
-    addressLine1: text(notBlankValidator, maxLength(MAX_TEXT_LENGTH)),
-    addressLine2: text(notBlankValidator, maxLength(MAX_TEXT_LENGTH)),
+    addressLine1: textControl(notBlankValidator, maxLength(MAX_TEXT_LENGTH)),
+    addressLine2: textControl(notBlankValidator, maxLength(MAX_TEXT_LENGTH)),
   });
 }
 
 /** What the form shows for `account`, or an empty form (stage Submitted) for `null`. */
 export function accountToFormValue(account: Account | null): AccountFormRawValue {
-  return {
-    name: account?.name ?? '',
-    accountNumber: account?.accountNumber ?? '',
-    segment: account?.segment ?? null,
-    line: account?.line ?? null,
-    broker: account?.broker ?? null,
-    underwriter: account?.underwriter ?? null,
-    status: account?.status ?? null,
-    appetite: account?.appetite ?? null,
-    winnability: account?.winnability ?? null,
-    stage: account?.stage ?? DEFAULT_ACCOUNT_STAGE,
-    renewalDate: account?.renewalDate ?? '',
-    premium: account?.premium ?? null,
-    ratedPremium: account?.ratedPremium ?? null,
-    lossRatio: account?.lossRatio ?? null,
-    triage: account?.triage ?? null,
-    addressLine1: account?.address.line1 ?? '',
-    addressLine2: account?.address.line2 ?? '',
-  };
+  const source: Partial<Account> = account ?? {};
+  return { ...textValues(source), ...choiceValues(source), ...numberValues(source) };
 }
 
 /** The value the form emits: the name trimmed, and an empty rated premium or loss ratio as `null`. */
 export function formValueToAccountInput(raw: AccountFormRawValue): AccountFormValue {
   return {
+    ...choiceInputs(raw),
     name: raw.name.trim(),
-    segment: raw.segment ?? '',
-    status: raw.status ?? '',
-    line: raw.line ?? '',
-    broker: raw.broker ?? '',
     renewalDate: raw.renewalDate,
     premium: raw.premium ?? 0,
     ratedPremium: raw.ratedPremium,
@@ -175,15 +145,71 @@ export function formValueToAccountInput(raw: AccountFormRawValue): AccountFormVa
     // A valid form always has an appetite; `Medium` only satisfies the type.
     appetite: raw.appetite ?? 'Medium',
     triage: raw.triage ?? 0,
-    winnability: raw.winnability ?? '',
     address: { line1: raw.addressLine1, line2: raw.addressLine2 },
     accountNumber: raw.accountNumber,
-    underwriter: raw.underwriter ?? '',
-    stage: raw.stage ?? '',
   };
 }
 
 /** A select option whose value is its own label. */
 export function toOption(value: string): SelectOption<string> {
   return { value, label: value };
+}
+
+function moneyValidators(...extra: ValidatorFn[]): ValidatorFn[] {
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- the validators never read `this`
+  const { min, max } = Validators;
+  return [...extra, wholeNumberValidator, min(0), max(MAX_PREMIUM)];
+}
+
+function textControl(...validators: ValidatorFn[]): FormControl<string> {
+  return new FormControl('', { nonNullable: true, validators });
+}
+
+function choiceControl<T extends string>(value: T | null = null): FormControl<T | null> {
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- Validators.required never reads `this`
+  return new FormControl<T | null>(value, [Validators.required]);
+}
+
+function textValues(source: Partial<Account>) {
+  return {
+    name: source.name ?? '',
+    accountNumber: source.accountNumber ?? '',
+    renewalDate: source.renewalDate ?? '',
+    addressLine1: source.address?.line1 ?? '',
+    addressLine2: source.address?.line2 ?? '',
+  };
+}
+
+function choiceValues(source: Partial<Account>) {
+  return {
+    segment: source.segment ?? null,
+    line: source.line ?? null,
+    broker: source.broker ?? null,
+    underwriter: source.underwriter ?? null,
+    status: source.status ?? null,
+    appetite: source.appetite ?? null,
+    winnability: source.winnability ?? null,
+    stage: source.stage ?? DEFAULT_ACCOUNT_STAGE,
+  };
+}
+
+function numberValues(source: Partial<Account>) {
+  return {
+    premium: source.premium ?? null,
+    ratedPremium: source.ratedPremium ?? null,
+    lossRatio: source.lossRatio ?? null,
+    triage: source.triage ?? null,
+  };
+}
+
+function choiceInputs(raw: AccountFormRawValue) {
+  return {
+    segment: raw.segment ?? '',
+    status: raw.status ?? '',
+    line: raw.line ?? '',
+    broker: raw.broker ?? '',
+    winnability: raw.winnability ?? '',
+    underwriter: raw.underwriter ?? '',
+    stage: raw.stage ?? '',
+  };
 }

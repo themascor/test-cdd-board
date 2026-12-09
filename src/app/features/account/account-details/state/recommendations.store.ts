@@ -8,9 +8,7 @@ import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
 import { ToastService } from '@shared/components/toast/toast.service';
 
 import { AccountStore } from '../../state/account.store';
-
-/** The translation key of the toast shown when Apply fails and the item is put back. */
-const APPLY_FAILED_TOAST_KEY = 'account.recommendations.applyFailed';
+import { APPLY_FAILED_TOAST_KEY } from './recommendations.constants';
 
 /**
  * The account's AI-powered recommendations and their Apply, which updates the item at once and

@@ -3,8 +3,13 @@ import type { BarDatum } from '@shared/components/bar-chart/models/bar-chart.mod
 
 /** An impact with its sign: `+28%` for a gain, `-24%` for a loss, `0%` for none (AC-ACCT-13). */
 function signedPercent(impact: number): string {
-  const sign = impact > 0 ? '+' : impact < 0 ? '-' : '';
-  return `${sign}${String(Math.abs(impact))}%`;
+  return `${signOf(impact)}${String(Math.abs(impact))}%`;
+}
+
+function signOf(impact: number): string {
+  if (impact > 0) return '+';
+  if (impact < 0) return '-';
+  return '';
 }
 
 /**

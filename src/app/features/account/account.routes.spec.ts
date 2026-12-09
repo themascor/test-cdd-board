@@ -9,7 +9,7 @@ import { screen } from '@testing-library/angular';
 import { BASE_PATH_DEFAULT } from '@api/index';
 import { provideTestTranslations } from '@testing/index';
 
-import { routes } from './account.routes';
+import { ACCOUNT_ROUTES as routes } from './account.routes';
 import { MARINE_CARGO_POLICY, MARITIME_LOGISTICS } from './data/account.fixture';
 import { PoliciesTableStore } from './policies-table/state/policies-table.store';
 import { AccountStore } from './state/account.store';

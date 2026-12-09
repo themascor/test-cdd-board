@@ -8,7 +8,7 @@ import { POLICY_NUMBER_DEBOUNCE_MS } from './policy-number.constants';
 const POLICY_NUMBER_PATTERN = /^[A-Z0-9-]{4,20}$/;
 
 /** The sync rules of the policy number: required, and 4 to 20 capitals, digits or hyphens. */
-export const policyNumberValidators: readonly ValidatorFn[] = [
+export const POLICY_NUMBER_VALIDATORS: readonly ValidatorFn[] = [
   // eslint-disable-next-line @typescript-eslint/unbound-method -- Validators.required never reads `this`
   Validators.required,
   Validators.pattern(POLICY_NUMBER_PATTERN),

@@ -7,13 +7,13 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { BASE_PATH_DEFAULT } from '@api/index';
 import { API_INTERCEPTORS } from '@core/http/api-interceptors';
 
-import { routes } from './app.routes';
+import { APP_ROUTES } from './app.routes';
 
-export const appConfig: ApplicationConfig = {
+export const APP_CONFIG: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(
-      routes,
+      APP_ROUTES,
       withComponentInputBinding(),
       // AD-16: `/dashboard#my-accounts` and in-page targets scroll into view.
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),

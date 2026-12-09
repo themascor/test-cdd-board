@@ -22,7 +22,7 @@ const accountRoleGuard = underwriterGuard({
  * (AC-MANAGE-03). The My accounts store is provided here, so the card reads the same instance
  * that the account dialog saves through (AD-20).
  */
-export const routes: Routes = [
+export const DASHBOARD_ROUTES: Routes = [
   {
     path: '',
     component: DashboardPage,

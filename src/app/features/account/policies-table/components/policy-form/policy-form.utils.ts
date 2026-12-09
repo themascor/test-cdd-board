@@ -15,7 +15,7 @@ import {
   type PolicyFormRawValue,
   type PolicyFormValue,
 } from './models/policy-form.model';
-import { policyNumberValidators } from './policy-number.validator';
+import { POLICY_NUMBER_VALIDATORS } from './policy-number.validator';
 
 /** Fails with `dateRange` when both dates are set and the expiration is not after the effective. */
 export const dateRangeValidator: ValidatorFn = (group) => {
@@ -36,7 +36,7 @@ export function createPolicyFormGroup(policyNumberUnique: AsyncValidatorFn): Pol
     {
       policyNo: new FormControl('', {
         nonNullable: true,
-        validators: [...policyNumberValidators],
+        validators: [...POLICY_NUMBER_VALIDATORS],
         asyncValidators: [policyNumberUnique],
       }),
       lob: new FormControl<string | null>(null, [required]),
@@ -59,19 +59,8 @@ export function createPolicyFormGroup(policyNumberUnique: AsyncValidatorFn): Pol
 
 /** What the form shows for `policy`, or an empty form (Active, no line yet) for `null`. */
 export function policyToFormValue(policy: Policy | null): PolicyFormRawValue {
-  return {
-    policyNo: policy?.policyNo ?? '',
-    lob: policy?.lob ?? null,
-    status: policy?.status ?? 'Active',
-    effective: policy?.effective ?? '',
-    expiration: policy?.expiration ?? '',
-    premium: policy?.premium ?? null,
-    expiringPremium: policy?.expiringPremium ?? null,
-    expiringTech: policy?.expiringTech ?? null,
-    renewalToTech: policy?.renewalToTech ?? null,
-    renewalTech: policy?.renewalTech ?? null,
-    lossRatio: policy?.lossRatio ?? null,
-  };
+  const source: Partial<Policy> = policy ?? {};
+  return { ...textValues(source), ...amountValues(source) };
 }
 
 /** The value the form emits: empty dates become `null`, an empty optional amount becomes 0. */
@@ -94,4 +83,25 @@ export function formValueToPolicy(raw: PolicyFormRawValue): PolicyFormValue {
 /** A select option whose value is its own label. */
 export function toOption(value: string): SelectOption<string> {
   return { value, label: value };
+}
+
+function textValues(source: Partial<Policy>) {
+  return {
+    policyNo: source.policyNo ?? '',
+    lob: source.lob ?? null,
+    status: source.status ?? 'Active',
+    effective: source.effective ?? '',
+    expiration: source.expiration ?? '',
+  };
+}
+
+function amountValues(source: Partial<Policy>) {
+  return {
+    premium: source.premium ?? null,
+    expiringPremium: source.expiringPremium ?? null,
+    expiringTech: source.expiringTech ?? null,
+    renewalToTech: source.renewalToTech ?? null,
+    renewalTech: source.renewalTech ?? null,
+    lossRatio: source.lossRatio ?? null,
+  };
 }

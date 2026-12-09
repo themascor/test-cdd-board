@@ -69,14 +69,18 @@ export function paramsOfQuery(query: MyAccountsQuery): Params {
   };
 }
 
+/** Whether two sorts order the list the same way. */
+export function sameSort(a: AccountSort | null, b: AccountSort | null): boolean {
+  return a?.field === b?.field && a?.order === b?.order;
+}
+
 /** Whether two queries ask the same of the list. */
 export function sameQuery(a: MyAccountsQuery, b: MyAccountsQuery): boolean {
   return (
     a.q === b.q &&
     a.status === b.status &&
     a.appetite === b.appetite &&
-    a.sort?.field === b.sort?.field &&
-    a.sort?.order === b.sort?.order &&
+    sameSort(a.sort, b.sort) &&
     a.group === b.group &&
     a.page === b.page
   );

@@ -16,7 +16,7 @@ import { ComingSoonComponent } from '@features/coming-soon/page/coming-soon-page
 import { DashboardPage } from '@features/dashboard/page/dashboard-page.component';
 import { provideTestTranslations } from '@testing/index';
 
-import { routes } from './app.routes';
+import { APP_ROUTES as routes } from './app.routes';
 
 /** The deepest route of the current navigation, where inherited `data` ends up. */
 function deepestRoute(router: Router): ActivatedRouteSnapshot {

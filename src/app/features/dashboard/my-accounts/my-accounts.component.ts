@@ -92,6 +92,14 @@ export class MyAccounts {
       !this.store.emptiedByDelete(),
   );
 
+  /** Only an underwriter can add an account (AC-MANAGE-01). */
+  protected readonly canAdd = computed(() => this.role() === 'underwriter');
+
+  constructor() {
+    // The Dashboard route keeps the store, so the store follows the address only while this card lives (AD-20).
+    this.store.followAddress(inject(DestroyRef));
+  }
+
   protected onSort(choice: ToolbarSortChoice): void {
     // The Sort menu's ids are the fields the toolbar was given: the API's sortable fields.
     const field = ACCOUNT_SORT_FIELDS.find((candidate) => candidate === choice.field);
@@ -103,14 +111,6 @@ export class MyAccounts {
     const group = GROUP_BYS.find((candidate) => candidate === id);
     if (group) this.store.setGroup(group);
   }
-
-  constructor() {
-    // The Dashboard route keeps the store, so the store follows the address only while this card lives (AD-20).
-    this.store.followAddress(inject(DestroyRef));
-  }
-
-  /** Only an underwriter can add an account (AC-MANAGE-01). */
-  protected readonly canAdd = computed(() => this.role() === 'underwriter');
 
   /** "+ New" opens the account dialog over My accounts, which keeps its query params (AC-MANAGE-01). */
   protected addAccount(): void {

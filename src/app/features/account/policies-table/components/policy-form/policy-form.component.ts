@@ -52,6 +52,8 @@ import { policyNumberUniqueValidator } from './policy-number.validator';
 export class PolicyFormComponent {
   private static nextId = 0;
 
+  private readonly policies = inject(PoliciesService);
+
   /** The policy to edit; `null` for a new one. */
   readonly policy = input<Policy | null>(null);
   /** Emits the form's value when Save is pressed on a valid form. */
@@ -60,8 +62,6 @@ export class PolicyFormComponent {
   readonly saving = input(false);
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
-
-  private readonly policies = inject(PoliciesService);
 
   protected readonly form = createPolicyFormGroup(
     policyNumberUniqueValidator(

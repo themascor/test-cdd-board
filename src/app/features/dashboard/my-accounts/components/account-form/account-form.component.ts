@@ -55,6 +55,8 @@ import type { AccountFormControls, AccountFormValue } from './models/account-for
 export class AccountFormComponent {
   private static nextId = 0;
 
+  private readonly accounts = inject(AccountsService);
+
   /** The account to edit; `null` for a new one. */
   readonly account = input<Account | null>(null);
   /** Emits the form's value when Save is pressed on a valid form. */
@@ -66,7 +68,6 @@ export class AccountFormComponent {
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
 
-  private readonly accounts = inject(AccountsService);
   private readonly accountOptions = rxResource({
     stream: () => this.accounts.getAccountOptions(),
   });
@@ -87,6 +88,13 @@ export class AccountFormComponent {
   protected readonly numberFields = ACCOUNT_NUMBER_FIELDS;
   protected readonly addressFields = ACCOUNT_ADDRESS_FIELDS;
 
+  /** Prefix of the DOM ids of this form's labels and messages. */
+  protected readonly idPrefix = `app-account-form-${String(AccountFormComponent.nextId++)}`;
+
+  private readonly submitted = signal(false);
+  /** Changes with every event of the form, so the template re-reads the controls' state. */
+  private readonly revision = signal(0);
+
   /** Each select with its options: from `GET /accountOptions` or from the form's configuration. */
   protected readonly selects = computed(() => {
     const loaded = this.accountOptions.hasValue() ? this.accountOptions.value() : null;
@@ -96,33 +104,11 @@ export class AccountFormComponent {
     });
   });
 
-  /** Prefix of the DOM ids of this form's labels and messages. */
-  protected readonly idPrefix = `app-account-form-${String(AccountFormComponent.nextId++)}`;
-
-  private readonly submitted = signal(false);
-  /** Changes with every event of the form, so the template re-reads the controls' state. */
-  private readonly revision = signal(0);
-
   /** Whether the account number's uniqueness is being checked (AC-MANAGE-07). */
   protected readonly checking = computed(() => {
     this.revision();
     return this.form.controls.accountNumber.pending;
   });
-
-  constructor() {
-    this.form.events.pipe(takeUntilDestroyed()).subscribe((event) => {
-      if (event instanceof FormSubmittedEvent) this.submitted.set(true);
-      if (event instanceof FormResetEvent) this.submitted.set(false);
-      this.revision.update((n) => n + 1);
-    });
-    // Shows the account being edited, and an empty form for a new one.
-    effect(() => {
-      const account = this.account();
-      untracked(() => {
-        this.form.reset(accountToFormValue(account));
-      });
-    });
-  }
 
   /** Whether each control shows its error: invalid, and touched or the form was submitted (AC-MANAGE-08). */
   protected readonly showError = computed(() => {
@@ -136,26 +122,6 @@ export class AccountFormComponent {
       ]),
     ) as Record<keyof AccountFormControls, boolean>;
   });
-
-  /** Marks the account number as one another account has, after the server refused it (AC-MANAGE-09). */
-  markAccountNumberTaken(): void {
-    this.markRefused(this.form.controls.accountNumber, { notUnique: true });
-  }
-
-  /** Marks the controls the server refused, by the names of its `fields` (AC-MANAGE-09). */
-  markRefusedFields(fields: Readonly<Record<string, string>>): void {
-    const controls = new Map<string, AbstractControl>(Object.entries(this.form.controls));
-    for (const name of Object.keys(fields)) {
-      const control = controls.get(REFUSED_FIELD_CONTROLS[name] ?? name);
-      if (control) this.markRefused(control, { refused: true });
-    }
-  }
-
-  /** Adds an error to a control and shows it; the control's next change validates it afresh. */
-  private markRefused(control: AbstractControl, error: ValidationErrors): void {
-    control.setErrors({ ...control.errors, ...error });
-    control.markAsTouched();
-  }
 
   /** Save works on a valid form that has no save in flight (AC-MANAGE-09). */
   protected readonly canSave = computed(() => {
@@ -174,9 +140,44 @@ export class AccountFormComponent {
     return this.form.pending || this.saving();
   });
 
+  constructor() {
+    this.form.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof FormSubmittedEvent) this.submitted.set(true);
+      if (event instanceof FormResetEvent) this.submitted.set(false);
+      this.revision.update((n) => n + 1);
+    });
+    // Shows the account being edited, and an empty form for a new one.
+    effect(() => {
+      const account = this.account();
+      untracked(() => {
+        this.form.reset(accountToFormValue(account));
+      });
+    });
+  }
+
+  /** Marks the account number as one another account has, after the server refused it (AC-MANAGE-09). */
+  markAccountNumberTaken(): void {
+    this.markRefused(this.form.controls.accountNumber, { notUnique: true });
+  }
+
+  /** Marks the controls the server refused, by the names of its `fields` (AC-MANAGE-09). */
+  markRefusedFields(fields: Readonly<Record<string, string>>): void {
+    const controls = new Map<string, AbstractControl>(Object.entries(this.form.controls));
+    for (const name of Object.keys(fields)) {
+      const control = controls.get(REFUSED_FIELD_CONTROLS[name] ?? name);
+      if (control) this.markRefused(control, { refused: true });
+    }
+  }
+
   protected save(): void {
     // An invalid form shows its messages through the submit event; a pending one waits for its check.
     if (this.form.invalid || this.form.pending || this.saving()) return;
     this.saved.emit(formValueToAccountInput(this.form.getRawValue()));
+  }
+
+  /** Adds an error to a control and shows it; the control's next change validates it afresh. */
+  private markRefused(control: AbstractControl, error: ValidationErrors): void {
+    control.setErrors({ ...control.errors, ...error });
+    control.markAsTouched();
   }
 }

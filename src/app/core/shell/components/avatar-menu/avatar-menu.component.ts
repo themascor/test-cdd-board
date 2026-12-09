@@ -19,13 +19,13 @@ import { AVATAR_MENU_ITEMS, AVATAR_TRIGGER_CLASS } from './avatar-menu.constants
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AvatarMenuComponent {
+  private readonly roles = inject(RoleStore);
+
   /** The signed-in user's initials. */
   readonly initials = input.required<string>();
 
   protected readonly items = AVATAR_MENU_ITEMS;
   protected readonly triggerClass = AVATAR_TRIGGER_CLASS;
-
-  private readonly roles = inject(RoleStore);
 
   /** Switches to the role of the chosen item. */
   protected choose(item: MenuItem): void {

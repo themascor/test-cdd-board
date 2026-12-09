@@ -37,6 +37,9 @@ export class AppHeaderComponent {
     { initialValue: pathOf(this.router.url) },
   );
 
+  /** The greeting is the page's `h1` on the Dashboard only (AD-17). */
+  protected readonly isDashboard = computed(() => this.path() === DASHBOARD_PATH);
+
   /** The signed-in user's first name, once the session has loaded. */
   protected readonly name = computed(() =>
     this.session.hasValue() ? this.session.value().name : null,
@@ -64,7 +67,4 @@ export class AppHeaderComponent {
   protected search(term: string): void {
     void this.router.navigate([DASHBOARD_PATH], { queryParams: { q: term.trim() || null } });
   }
-
-  /** The greeting is the page's `h1` on the Dashboard only (AD-17). */
-  protected readonly isDashboard = computed(() => this.path() === DASHBOARD_PATH);
 }

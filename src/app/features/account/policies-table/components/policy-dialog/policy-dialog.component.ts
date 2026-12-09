@@ -23,6 +23,10 @@ import { POLICY_DIALOG_TITLE_ID, POLICY_DIALOG_TITLE_KEYS } from './policy-dialo
 export class PolicyDialog {
   protected readonly data = inject<PolicyDialogData>(DIALOG_DATA);
 
+  protected readonly titleId = POLICY_DIALOG_TITLE_ID;
+  protected readonly titleKey =
+    this.data.policy === null ? POLICY_DIALOG_TITLE_KEYS.new : POLICY_DIALOG_TITLE_KEYS.edit;
+
   /** The form has been saved, and the answer hasn't come yet (AC-POL-07). */
   protected readonly saving = signal(false);
 
@@ -39,8 +43,4 @@ export class PolicyDialog {
     if (outcome === 'saved') this.data.cancel();
     else if (outcome === 'numberTaken') this.form().markPolicyNumberTaken();
   }
-
-  protected readonly titleId = POLICY_DIALOG_TITLE_ID;
-  protected readonly titleKey =
-    this.data.policy === null ? POLICY_DIALOG_TITLE_KEYS.new : POLICY_DIALOG_TITLE_KEYS.edit;
 }

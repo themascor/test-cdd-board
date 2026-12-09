@@ -72,6 +72,12 @@ export class MyAccountsTable {
   /** Emits the row whose "Delete" was chosen; the card confirms it (AC-MANAGE-12). */
   readonly deleteRequested = output<MyAccountRow>();
 
+  protected readonly columns = COLUMNS;
+  /** The columns and the actions column: what a group header row spans. */
+  protected readonly columnCount = COLUMNS.length + 1;
+  protected readonly actionsWidthClass = ACTIONS_WIDTH_CLASS;
+  protected readonly actionsButtonClass = ACTIONS_BUTTON_CLASS;
+
   protected readonly viewGroups = computed<readonly MyAccountRowGroup[]>(() =>
     this.groups().map((group) => ({
       id: group.value ?? UNGROUPED_ID,
@@ -81,15 +87,10 @@ export class MyAccountsTable {
     })),
   );
 
-  protected readonly columns = COLUMNS;
-  /** The columns and the actions column: what a group header row spans. */
-  protected readonly columnCount = COLUMNS.length + 1;
-  protected readonly actionsWidthClass = ACTIONS_WIDTH_CLASS;
   /** An underwriter can open, edit and delete; a viewer can only open (AC-MANAGE-01, DEC-37). */
   protected readonly menuItems = computed(() =>
     this.role() === 'underwriter' ? UNDERWRITER_MENU_ITEMS : VIEWER_MENU_ITEMS,
   );
-  protected readonly actionsButtonClass = ACTIONS_BUTTON_CLASS;
 
   /**
    * Acts on the menu item chosen for a row: "Open account" opens that account, "Edit" opens the

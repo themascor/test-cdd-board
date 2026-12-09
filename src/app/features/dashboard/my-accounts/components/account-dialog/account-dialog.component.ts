@@ -28,6 +28,10 @@ import {
 export class AccountDialog {
   protected readonly data = inject<AccountDialogData>(DIALOG_DATA);
 
+  protected readonly titleId = ACCOUNT_DIALOG_TITLE_ID;
+  protected readonly titleKey =
+    this.data.account === null ? ACCOUNT_DIALOG_TITLE_KEYS.new : ACCOUNT_DIALOG_TITLE_KEYS.edit;
+
   /** The form has been saved, and the answer hasn't come yet (AC-MANAGE-09). */
   protected readonly saving = signal(false);
   /** The translation key of the message the last save left in the dialog, if it left one. */
@@ -59,8 +63,4 @@ export class AccountDialog {
         break;
     }
   }
-
-  protected readonly titleId = ACCOUNT_DIALOG_TITLE_ID;
-  protected readonly titleKey =
-    this.data.account === null ? ACCOUNT_DIALOG_TITLE_KEYS.new : ACCOUNT_DIALOG_TITLE_KEYS.edit;
 }

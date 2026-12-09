@@ -5,7 +5,10 @@ import type { Observable } from 'rxjs';
 import type { UniqueCheck } from '@api/index';
 
 import type { PolicyNumberCheck } from './models/policy-form.model';
-import { policyNumberUniqueValidator, policyNumberValidators } from './policy-number.validator';
+import {
+  policyNumberUniqueValidator,
+  POLICY_NUMBER_VALIDATORS as policyNumberValidators,
+} from './policy-number.validator';
 
 /** A fake check that records each call and answers when the test says so. */
 function fakeCheck() {

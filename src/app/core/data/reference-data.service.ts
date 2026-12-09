@@ -12,8 +12,7 @@ import {
 
 import { NewsService, PortfolioGoalsService, SessionService, WorkQueueService } from '@api/index';
 
-/** How many news items the Dashboard's News card shows (AC-DASH-09). */
-const LATEST_NEWS_COUNT = 3;
+import { LATEST_NEWS_COUNT } from './reference-data.constants';
 
 /**
  * The reference data every page reads: the session, the latest news, the portfolio goals and the

@@ -51,12 +51,12 @@ export class WorkQueueTable {
   /** The work queue items to show, in order. */
   readonly rows = input.required<readonly WorkQueueItem[]>();
 
-  protected readonly viewRows = computed(() => this.rows().map(toRow));
-
   protected readonly columns = COLUMNS;
   protected readonly rowHeight = ROW_HEIGHT_PX;
   protected readonly menuItems = ROW_MENU_ITEMS;
   protected readonly actionsButtonClass = ACTIONS_BUTTON_CLASS;
+
+  protected readonly viewRows = computed(() => this.rows().map(toRow));
 
   /** Tracks a row by its item's id (AC-PERF-03). */
   protected readonly trackById = (_index: number, row: WorkQueueRow): number => row.id;

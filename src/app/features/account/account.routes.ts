@@ -17,7 +17,7 @@ import { AccountStore } from '@features/account/state/account.store';
  * instance, and so is the policies-table store, which the table reads and the policy dialog
  * saves through (AD-20).
  */
-export const routes: Routes = [
+export const ACCOUNT_ROUTES: Routes = [
   {
     path: '',
     component: AccountPage,
