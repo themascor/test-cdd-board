@@ -78,18 +78,20 @@ describe('BarChart', () => {
   });
 
   it('AC-CHART-01 gives each bar its own gradient, so two charts on a page never share an id', async () => {
-    const first = await renderChart([bar('a', 'Your score', 82)]);
-    const second = await renderChart([bar('a', 'Your score', 82)]);
-
-    const gradientIds = [first.container, second.container].map(
-      (container) => container.querySelector('linearGradient')?.id ?? '',
+    const bars = [bar('a', 'Your score', 82), bar('b', 'Market', 68)];
+    const { container } = await render(
+      `<app-bar-chart [bars]="bars" caption="One" labelHeader="Measure" valueHeader="Score" />
+       <app-bar-chart [bars]="bars" caption="Two" labelHeader="Measure" valueHeader="Score" />`,
+      { imports: [BarChart], componentProperties: { bars } },
     );
-    expect(gradientIds[0]).not.toBe('');
-    expect(gradientIds[0]).not.toBe(gradientIds[1]);
-    for (const container of [first.container, second.container]) {
-      const id = container.querySelector('linearGradient')?.id ?? '';
-      expect(container.querySelector('path[data-fill]')?.getAttribute('fill')).toBe(`url(#${id})`);
-    }
+
+    const ids = [...container.querySelectorAll('linearGradient')].map((gradient) => gradient.id);
+    expect(ids).toHaveLength(4);
+    expect(new Set(ids).size).toBe(4);
+    const fillRefs = [...container.querySelectorAll('path[data-fill]')].map((path) =>
+      path.getAttribute('fill'),
+    );
+    expect(fillRefs).toEqual(ids.map((id) => `url(#${id})`));
   });
 
   it('AC-CHART-01 hides the drawing from assistive technology: the table speaks for it', async () => {
