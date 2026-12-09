@@ -48,8 +48,7 @@ async function openDashboard(page: Page, width?: number): Promise<void> {
   // Every section has loaded before anyone presses a key: a late render would drop the focus.
   await expect(
     card(page, 'Work Queue')
-      .getByRole('menuitem')
-      .or(card(page, 'Work Queue').getByRole('button', { name: /^Actions for/ }))
+      .getByRole('button', { name: /^Actions for/ })
       .first(),
   ).toBeVisible();
   await expect(card(page, 'My accounts').getByRole('link').first()).toBeVisible();
@@ -158,31 +157,28 @@ test.describe('AC-UI-05 the tablet layout, 768 to 1279 px (DEC-28)', () => {
   }) => {
     await openDashboard(page, 768);
 
-    const scrolling = await page.evaluate(() => {
-      const names = ['Work Queue', 'My accounts'];
-      return names.map((name) => {
-        const section = [...document.querySelectorAll('section')].find(
-          (s) =>
-            s.getAttribute('aria-labelledby') && s.querySelector('h2')?.textContent.trim() === name,
-        );
-        const inner = [...(section?.querySelectorAll('*') ?? [])].find((el) => {
+    const scrolls = (name: string): Promise<boolean> =>
+      card(page, name).evaluate((section) =>
+        [...section.querySelectorAll('*')].some((el) => {
           const overflowX = getComputedStyle(el).overflowX;
           return (
             (overflowX === 'auto' || overflowX === 'scroll') && el.scrollWidth > el.clientWidth
           );
-        });
-        return { name, scrolls: inner !== undefined };
-      });
-    });
+        }),
+      );
+    const scrolling = [
+      { name: 'Work Queue', scrolls: await scrolls('Work Queue') },
+      { name: 'My accounts', scrolls: await scrolls('My accounts') },
+    ];
     expect(scrolling).toEqual([
       { name: 'Work Queue', scrolls: true },
       { name: 'My accounts', scrolls: true },
     ]);
-    const page$ = await page.evaluate(() => ({
+    const docSize = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
     }));
-    expect(page$.scrollWidth).toBeLessThanOrEqual(page$.clientWidth);
+    expect(docSize.scrollWidth).toBeLessThanOrEqual(docSize.clientWidth);
   });
 
   test('AC-UI-05 at 1280 px the top cards follow the design again: Work Queue, Portfolio goals and a column of Quick actions over Market intelligence', async ({
@@ -203,21 +199,32 @@ test.describe('AC-UI-05 the tablet layout, 768 to 1279 px (DEC-28)', () => {
 });
 
 test.describe('AC-A11Y-02 keyboard', () => {
-  test('AC-A11Y-02 Tab visits the header, the navigation, Work Queue, Quick actions, Market intelligence and My accounts in that order, each stop with a visible focus ring', async ({
+  test('AC-A11Y-02 Tab walks the whole Dashboard in visual order, header to paginator, stopping on every focusable element with a visible focus ring', async ({
     page,
   }) => {
     await openDashboard(page);
-    const order = [
-      'header',
-      'nav',
-      'Work Queue',
-      'Quick actions',
-      'Market intelligence',
-      'My accounts',
-    ];
+    // The parts in visual order. Market intelligence has no stop: its items aren't interactive.
+    const order = ['header', 'nav', 'Work Queue', 'Quick actions', 'My accounts'];
+    /** The slack, in px, for controls of one row that don't share a centre line (a name link and its actions button). */
+    const ROW_SLACK_PX = 20;
 
-    const stops: { part: string; label: string; ring: string }[] = [];
-    for (let step = 0; step < 200; step += 1) {
+    const focusable = await page.evaluate(
+      () =>
+        [
+          ...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'),
+        ].filter(
+          (el) =>
+            el.getAttribute('tabindex') !== '-1' &&
+            !(el as HTMLButtonElement).disabled &&
+            el.getClientRects().length > 0 &&
+            !el.closest('[aria-hidden="true"], [inert]'),
+        ).length,
+    );
+
+    const stops: { part: string; label: string; ring: string; frame: string; centreY: number }[] =
+      [];
+    let leftThePage = false;
+    for (let step = 0; step < focusable + 20; step += 1) {
       await page.keyboard.press('Tab');
       const stop = await page.evaluate(() => {
         const el = document.activeElement;
@@ -230,27 +237,61 @@ test.describe('AC-A11Y-02 keyboard', () => {
         if (!part && el.closest('header')) part = 'header';
         if (!part && el.closest('nav')) part = 'nav';
         const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
         return {
           part: part || 'other',
           label: el.getAttribute('aria-label') ?? el.textContent.trim().slice(0, 40),
           ring: `${style.outlineStyle} ${style.outlineWidth}`,
+          // Measured inside the nearest vertical scroll container (the frame), so a table that
+          // scrolls its rows to the focus doesn't read as a stop jumping up.
+          ...(() => {
+            let box: HTMLElement | null = el.parentElement;
+            while (
+              box &&
+              !(
+                ['auto', 'scroll'].includes(getComputedStyle(box).overflowY) &&
+                box.scrollHeight > box.clientHeight
+              )
+            ) {
+              box = box.parentElement;
+            }
+            const top = box ? box.getBoundingClientRect().y - box.scrollTop : -window.scrollY;
+            return {
+              frame: box ? `${box.tagName}.${box.className}` : 'page',
+              centreY: rect.y + rect.height / 2 - top,
+            };
+          })(),
         };
       });
-      if (stop === null) break;
+      if (stop === null) {
+        leftThePage = true;
+        break;
+      }
       stops.push(stop);
-      if (stop.part === 'My accounts' && stops.length > 30) break;
     }
 
-    expect(stops.length).toBeGreaterThan(20);
+    // Tab runs out at the end of the page, on exactly the page's focusable elements.
+    expect(leftThePage, 'focus leaves the page after its last control').toBe(true);
+    expect(stops).toHaveLength(focusable);
+    // The last stop is the My accounts paginator's Next button.
+    expect(stops.at(-1)).toMatchObject({ part: 'My accounts', label: 'Next' });
     // Every stop sits in a known part, and the parts come in visual order.
-    const indexes = stops.map((s) => order.indexOf(s.part));
     expect(stops.filter((s) => !order.includes(s.part)).map((s) => s.label)).toEqual([]);
+    const indexes = stops.map((s) => order.indexOf(s.part));
     expect(indexes).toEqual([...indexes].sort((a, b) => a - b));
-    expect(new Set(stops.map((s) => s.part))).toEqual(
-      new Set(['header', 'nav', 'Work Queue', 'Quick actions', 'My accounts']),
-    );
+    expect(new Set(stops.map((s) => s.part))).toEqual(new Set(order));
+    // Inside a part, no stop sits above the one before it (when both are measured in the same
+    // frame): the toolbar before the rows, the rows top to bottom.
+    stops.forEach((stop, i) => {
+      const before = stops[i - 1];
+      if (before?.part !== stop.part || before.frame !== stop.frame) return;
+      expect(
+        stop.centreY,
+        `${stop.part}: "${stop.label}" after "${before.label}"`,
+      ).toBeGreaterThanOrEqual(before.centreY - ROW_SLACK_PX);
+    });
     // The global focus ring: a solid 2 px outline.
-    expect(stops.filter((s) => s.ring !== 'solid 2px')).toEqual([]);
+    expect(stops.filter((s) => s.ring !== 'solid 2px').map((s) => s.label)).toEqual([]);
   });
 
   test('AC-A11Y-02 AC-UI-03 the Dashboard passes the page checks', async ({ page }) => {
