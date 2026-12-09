@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { provideTestTranslations } from '../../../../../testing';
 import {
   PoliciesService,
+  RecommendationsService,
   WinnabilityScoresService,
   WinnabilityService,
   type Winnability,
@@ -21,8 +22,8 @@ const WINNABILITY: Winnability = {
   score: 82,
   level: 'Very Strong',
   position: { yourScore: 82, marketAvg: 68, topCompetitor: 88 },
-  increasing: [],
-  decreasing: [],
+  increasing: [{ factor: 'Brokers relationship', impact: 28 }],
+  decreasing: [{ factor: 'Premium pricing', impact: -24 }],
 };
 
 const NOT_AVAILABLE = 'common.toast.notAvailable';
@@ -43,6 +44,22 @@ async function renderDetails() {
       { provide: PoliciesService, useValue: { listPolicies: () => of([]) } },
       { provide: WinnabilityService, useValue: { getWinnability: () => of(WINNABILITY) } },
       { provide: WinnabilityScoresService, useValue: { listWinnabilityScores: () => of([]) } },
+      {
+        provide: RecommendationsService,
+        useValue: {
+          listRecommendations: () =>
+            of([
+              {
+                id: 7,
+                accountId: 3,
+                title: 'Offer 5% premium discount',
+                detail: 'Historical win rate increases 24%.',
+                status: 'open',
+                version: 1,
+              },
+            ]),
+        },
+      },
       AccountStore,
     ],
   });
@@ -79,6 +96,25 @@ function toastKeys(): string[] {
     .toasts()
     .map((toast) => `${toast.kind}:${toast.messageKey}`);
 }
+
+describe('AccountDetails, the Winnability panel', () => {
+  it('AC-ACCT-13 AC-ACCT-14 shows the summary, then the factors, then the recommendations', async () => {
+    await renderDetails();
+
+    const panel = screen.getByRole('tabpanel');
+    const titles = (await within(panel).findAllByRole('heading', { level: 3 })).map((heading) =>
+      heading.textContent.trim(),
+    );
+    expect(titles).toEqual([
+      'Overall Score',
+      'Historical trend',
+      'Position',
+      'Increasing Winnability',
+      'Decreasing Winnability',
+      'AI-Powered Recommendations',
+    ]);
+  });
+});
 
 describe('AccountDetails, the side navigation', () => {
   it('AC-ACCT-11 titles the section Account Details, as a section heading', async () => {
