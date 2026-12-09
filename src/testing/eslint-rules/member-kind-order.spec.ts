@@ -25,6 +25,14 @@ describe('AC-CODE-03 member-kind-order', () => {
         }`,
       },
       {
+        name: 'AC-CODE-03 a property of an injected object is an inject field',
+        code: `class A {
+          private readonly account = inject(AccountStore).account;
+          private readonly api = inject(Api);
+          readonly count = signal(0);
+        }`,
+      },
+      {
         name: 'AC-CODE-03 a class with one kind of field',
         code: `class A { a = 1; b = 'two'; }`,
       },
