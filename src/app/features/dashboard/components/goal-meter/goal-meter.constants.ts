@@ -9,6 +9,22 @@ export const MONEY = new CompactMoney();
 /** The loss-ratio bar runs from 0% to this percentage. */
 export const MARKER_SCALE_MAX = 100;
 
+/** Formats a plain number with at most one decimal and no unit: `85`. */
+export const PLAIN_NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+
+/**
+ * The retention bar's scale, read from the design (D-DASH.portfolio-goals): it starts this many
+ * points below the target range and ends this many above it, so the range keeps its place in the bar.
+ */
+export const BAND_SCALE_BELOW = 18;
+export const BAND_SCALE_ABOVE = 12;
+
+/** Below the range, the bar is amber for this many points above its start, red before that. */
+export const BAND_RED_BELOW = 12;
+
+/** The retention meter's accessible range, in percent. */
+export const BAND_VALUE_MAX = 100;
+
 /** Background utility per segment tone, written out in full so Tailwind finds them. */
 export const SEGMENT_CLASSES: Record<MeterTone, string> = {
   success: 'bg-success',

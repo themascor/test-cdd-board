@@ -2,9 +2,17 @@ import {
   DANGER_FROM,
   WARNING_FROM,
 } from '../../../../shared/components/loss-ratio-pill/loss-ratio-pill.constants';
-import { MARKER_SCALE_MAX, PERCENT } from './goal-meter.constants';
-import { Goal, MarkerGoal } from './models/goal.model';
-import { MeterView, MarkerView } from './models/meter-view.model';
+import {
+  BAND_RED_BELOW,
+  BAND_SCALE_ABOVE,
+  BAND_SCALE_BELOW,
+  BAND_VALUE_MAX,
+  MARKER_SCALE_MAX,
+  PERCENT,
+  PLAIN_NUMBER,
+} from './goal-meter.constants';
+import { BandGoal, Goal, MarkerGoal, MeterTone } from './models/goal.model';
+import { BandView, MarkerView, MeterView } from './models/meter-view.model';
 
 /** Keeps `value` between `min` and `max`. */
 export function clamp(value: number, min: number, max: number): number {
@@ -45,10 +53,52 @@ function markerView(goal: MarkerGoal): MarkerView {
   };
 }
 
+function bandView(goal: BandGoal): BandView {
+  const { actual, targetMin, targetMax } = goal;
+  const scaleMin = targetMin - BAND_SCALE_BELOW;
+  const scaleMax = targetMax + BAND_SCALE_ABOVE;
+  const span = scaleMax - scaleMin;
+  const share = (from: number, to: number) => ((to - from) / span) * 100;
+  const position = (value: number) => clamp(share(scaleMin, value), 0, 100);
+
+  const status = actual < targetMin ? 'below' : actual > targetMax ? 'above' : 'on';
+  const actualText = PERCENT.transform(actual);
+  const targetMinText = PLAIN_NUMBER.format(targetMin);
+  const targetMaxText = PERCENT.transform(targetMax);
+  const targetText = `${targetMinText}-${targetMaxText}`;
+  return {
+    kind: 'band',
+    valueNow: clamp(actual, 0, BAND_VALUE_MAX),
+    valueMin: 0,
+    valueMax: BAND_VALUE_MAX,
+    segments: [
+      { id: 'red', tone: 'danger', width: share(scaleMin, targetMin - BAND_RED_BELOW) },
+      { id: 'amber-low', tone: 'warning', width: share(targetMin - BAND_RED_BELOW, targetMin) },
+      { id: 'green', tone: 'success', width: share(targetMin, targetMax) },
+      { id: 'amber-high', tone: 'warning', width: share(targetMax, scaleMax) },
+    ],
+    valuePosition: position(actual),
+    targetPosition: (position(targetMin) + position(targetMax)) / 2,
+    actualText,
+    targetMinText,
+    targetMaxText,
+    targetText,
+    statusKey: {
+      on: 'dashboard.portfolioGoals.status.onTarget',
+      below: 'dashboard.portfolioGoals.status.belowTarget',
+      above: 'dashboard.portfolioGoals.status.aboveTarget',
+    }[status],
+    nameKey: {
+      on: 'dashboard.portfolioGoals.name.bandOn',
+      below: 'dashboard.portfolioGoals.name.bandBelow',
+      above: 'dashboard.portfolioGoals.name.bandAbove',
+    }[status],
+    nameValues: { actual: actualText, target: targetText },
+    tone: { on: 'success', below: 'danger', above: 'warning' }[status] as MeterTone,
+  };
+}
+
 /** Everything a meter shows for a goal, worked out from its numbers. */
 export function buildMeterView(goal: Goal): MeterView {
-  if (goal.kind === 'band') {
-    throw new Error('not implemented');
-  }
-  return markerView(goal);
+  return goal.kind === 'band' ? bandView(goal) : markerView(goal);
 }

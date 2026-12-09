@@ -27,6 +27,17 @@
         </svg>
       </span>
     }
+    @case ('band') {
+      <span
+        data-target-marker
+        class="absolute top-[21px] -translate-x-1/2 text-[10px] leading-3 whitespace-nowrap text-text-muted/50"
+        [style.left.%]="v.targetPosition"
+        >{{
+          'dashboard.portfolioGoals.targetBand'
+            | translate: { min: v.targetMinText, max: v.targetMaxText }
+        }}</span
+      >
+    }
   }
 
   <div class="absolute top-12 flex h-[25px] w-full overflow-hidden rounded-full">
@@ -62,6 +73,14 @@
         [class]="toneClasses[v.tone]"
         [style.left.%]="labelPosition()"
         >{{ v.deltaText }} ({{ v.statusKey | translate }})</span
+      >
+    }
+    @case ('band') {
+      <span
+        class="absolute top-[84px] -translate-x-1/2 text-xs leading-4 whitespace-nowrap"
+        [class]="toneClasses[v.tone]"
+        [style.left.%]="labelPosition()"
+        >{{ v.statusKey | translate }}</span
       >
     }
   }
