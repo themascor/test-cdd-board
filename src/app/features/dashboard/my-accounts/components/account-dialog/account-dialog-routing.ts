@@ -5,7 +5,7 @@ import { catchError, of, throwError } from 'rxjs';
 import { AccountsService, type Account } from '@api/index';
 import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
 import { MyAccountsStore } from '@features/dashboard/my-accounts/state/my-accounts.store';
-import { provideRoutedDialog } from '@shared/components/routed-dialog/routed-dialog.service';
+import { provideRoutedDialog } from '@shared/components/routed-dialog/routed-dialog.providers';
 import { ToastService } from '@shared/components/toast/toast.service';
 
 import type { AccountDialogData } from './models/account-dialog.model';

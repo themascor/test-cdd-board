@@ -17,6 +17,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { IconComponent } from '../icon/icon.component';
 import { SelectItem, SelectOption } from './models/select.model';
+import { noop } from './select.constants';
 import { scrollOptionIntoView } from './select.utils';
 
 /**
@@ -66,6 +67,9 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
   /** The width of the combobox, which the list takes as its minimum. */
   protected readonly listWidth = signal(0);
   private readonly activeIndex = signal<number | null>(null);
+  private readonly keys: ListKeyManager<SelectItem<T>>;
+  private onChange: (value: T | null) => void = noop;
+  private onTouched: () => void = noop;
 
   protected readonly items = computed<readonly SelectItem<T>[]>(() =>
     this.options().map((option, index) => ({
@@ -88,12 +92,8 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
     return this.options().find((option) => same(option.value, value))?.label ?? '';
   });
 
-  private readonly keys = new ListKeyManager<SelectItem<T>>(this.items, inject(Injector));
-
-  private onChange: (value: T | null) => void = () => undefined;
-  private onTouched: () => void = () => undefined;
-
   constructor() {
+    this.keys = new ListKeyManager<SelectItem<T>>(this.items, inject(Injector));
     this.keys.change.pipe(takeUntilDestroyed()).subscribe((index) => {
       this.activeIndex.set(index);
     });
@@ -161,53 +161,11 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
 
   protected onKeydown(event: KeyboardEvent, trigger: HTMLElement): void {
     if (this.disabled()) return;
-    const key = event.key;
-    if (!this.open()) {
-      if (key === 'ArrowDown' || key === 'ArrowUp') {
-        event.preventDefault();
-        this.openList(trigger);
-      }
-      return;
-    }
-    switch (key) {
-      case 'Enter':
-      case ' ': {
-        // Instead of the button's own click, which would toggle the list again.
-        event.preventDefault();
-        this.chooseActive();
-        break;
-      }
-      case 'Escape': {
-        // Closes the list only, not the dialog or panel the select sits in.
-        event.preventDefault();
-        event.stopPropagation();
-        this.close();
-        break;
-      }
-      case 'Tab': {
-        this.chooseActive();
-        break;
-      }
-      case 'ArrowDown': {
-        event.preventDefault();
-        this.keys.setNextItemActive();
-        break;
-      }
-      case 'ArrowUp': {
-        event.preventDefault();
-        this.keys.setPreviousItemActive();
-        break;
-      }
-      case 'Home': {
-        event.preventDefault();
-        this.keys.setFirstItemActive();
-        break;
-      }
-      case 'End': {
-        event.preventDefault();
-        this.keys.setLastItemActive();
-        break;
-      }
+    if (this.open()) {
+      this.onListKey(event);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.openList(trigger);
     }
   }
 
@@ -215,5 +173,50 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
     const item = this.keys.activeItem;
     if (item) this.choose(item.option);
     else this.close();
+  }
+
+  /** A key pressed while the list is open. */
+  private onListKey(event: KeyboardEvent): void {
+    switch (event.key) {
+      case 'Enter':
+      case ' ':
+        // Instead of the button's own click, which would toggle the list again.
+        event.preventDefault();
+        this.chooseActive();
+        break;
+      case 'Escape':
+        // Closes the list only, not the dialog or panel the select sits in.
+        event.preventDefault();
+        event.stopPropagation();
+        this.close();
+        break;
+      case 'Tab':
+        this.chooseActive();
+        break;
+      default:
+        this.moveActive(event);
+    }
+  }
+
+  /** The arrow, Home and End keys move the active option. */
+  private moveActive(event: KeyboardEvent): void {
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        this.keys.setNextItemActive();
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        this.keys.setPreviousItemActive();
+        break;
+      case 'Home':
+        event.preventDefault();
+        this.keys.setFirstItemActive();
+        break;
+      case 'End':
+        event.preventDefault();
+        this.keys.setLastItemActive();
+        break;
+    }
   }
 }

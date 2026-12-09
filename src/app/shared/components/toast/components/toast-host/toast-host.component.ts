@@ -33,15 +33,15 @@ export class ToastHostComponent {
   private readonly service = inject(ToastService);
   private readonly stack = viewChild.required<ElementRef<HTMLElement>>('stack');
 
+  /** Where each toast sat after the last change to the stack, in pixels from the stack's top. */
+  private positions = new Map<HTMLElement, number>();
+
   protected readonly polite = computed(() =>
     this.service.toasts().filter((toast) => toast.kind !== 'error'),
   );
   protected readonly alerts = computed(() =>
     this.service.toasts().filter((toast) => toast.kind === 'error'),
   );
-
-  /** Where each toast sat after the last change to the stack, in pixels from the stack's top. */
-  private positions = new Map<HTMLElement, number>();
 
   constructor() {
     const destroyRef = inject(DestroyRef);

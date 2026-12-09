@@ -67,6 +67,7 @@ export class ListToolbar {
   protected readonly searchFieldClass = SEARCH_FIELD_CLASS;
   protected readonly buttonClass = BUTTON_CLASS;
   protected readonly filtersOpen = signal(false);
+  private readonly typed = new Subject<string>();
 
   /** The Sort menu's entries: each option once ascending and once descending. */
   private readonly sortEntries = computed(() =>
@@ -85,8 +86,6 @@ export class ListToolbar {
     this.sortEntries().map((entry) => entry.item),
   );
   protected readonly groupItems = computed<readonly MenuItem[]>(() => this.groupOptions());
-
-  private readonly typed = new Subject<string>();
 
   constructor() {
     this.typed

@@ -25,11 +25,11 @@ import { ICON_NAME } from './icon.constants';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IconComponent {
-  /** The icon file's name, without folder or extension. */
-  readonly name = input.required<string>();
-
   private readonly files = inject(IconFiles);
   private readonly sanitizer = inject(DomSanitizer);
+
+  /** The icon file's name, without folder or extension. */
+  readonly name = input.required<string>();
 
   private readonly file = rxResource({
     // An invalid name makes no request, so the icon renders nothing.

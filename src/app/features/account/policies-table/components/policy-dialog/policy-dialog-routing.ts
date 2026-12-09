@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 
 import { PoliciesService, type Policy } from '@api/index';
 import { PoliciesTableStore } from '@features/account/policies-table/state/policies-table.store';
-import { provideRoutedDialog } from '@shared/components/routed-dialog/routed-dialog.service';
+import { provideRoutedDialog } from '@shared/components/routed-dialog/routed-dialog.providers';
 
 import type { PolicyDialogData } from './models/policy-dialog.model';
 import { PolicyDialog } from './policy-dialog.component';
