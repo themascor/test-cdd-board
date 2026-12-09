@@ -15,14 +15,17 @@ import {
 import { PoliciesService, type Policy } from '@api/index';
 import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
 import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
-
-import { AccountStore } from '../../state/account.store';
 import { ToastService } from '@shared/components/toast/toast.service';
 
+import { AccountStore } from '../../state/account.store';
 import type { PolicyFormValue } from '../components/policy-form/models/policy-form.model';
 import type { PolicySaveOutcome } from '../models/policy-save.model';
 import { INITIAL_STATE, type PageState, type Progress } from '../models/policies-page.model';
-import { HTTP_CONFLICT, HTTP_PRECONDITION_FAILED } from '../policies-table.constants';
+import {
+  HTTP_CONFLICT,
+  HTTP_NO_ANSWER,
+  HTTP_PRECONDITION_FAILED,
+} from '../policies-table.constants';
 import { toastKeyOf } from '../policies-table.utils';
 import {
   EMPTY_POLICIES_QUERY,
@@ -100,7 +103,7 @@ function groupRows(rows: readonly PolicyRow[], grouping: PolicyGrouping): readon
 }
 
 /**
- * The state of the Account page's Policies table (AD-06): the account's policies for the
+ * The state of the Account page's Policies table (AD-20): the account's policies for the
  * toolbar's search and status, their rows and the TOTAL row. Search and status go to the Mock API
  * as query params through one `switchMap` pipeline, so a new query cancels the request in flight
  * (AC-DATA-10); the rate changes and totals are `computed()` signals over the rows, so a change to
@@ -233,7 +236,7 @@ export class PoliciesTableStore {
 
   /** What a failed save was, and the toast that says so (a taken number is shown on the form). */
   private outcomeOf(error: unknown): PolicySaveOutcome {
-    const status = error instanceof HttpErrorResponse ? error.status : 0;
+    const status = error instanceof HttpErrorResponse ? error.status : HTTP_NO_ANSWER;
     if (status === HTTP_CONFLICT) return 'numberTaken';
     this.toasts.show(toastKeyOf(status), 'error');
     return status === HTTP_PRECONDITION_FAILED ? 'changedElsewhere' : 'failed';

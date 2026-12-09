@@ -2,6 +2,8 @@ import { lineStyle } from '../data/line-style.utils';
 import type { PolicyGroupView } from './models/policy-group-view.model';
 import type { PolicyGroup } from './models/policy-row.model';
 import {
+  HTTP_NO_ANSWER,
+  HTTP_NOT_FOUND,
   HTTP_PRECONDITION_FAILED,
   RATE_CHANGE_DANGER_FROM,
   SAVE_TOAST_KEYS,
@@ -32,7 +34,7 @@ export function toGroupViews(groups: readonly PolicyGroup[]): readonly PolicyGro
  */
 export function toastKeyOf(status: number): string {
   if (status === HTTP_PRECONDITION_FAILED) return SAVE_TOAST_KEYS.changedElsewhere;
-  if (status === 0) return SAVE_TOAST_KEYS.network;
-  if (status === 404) return SAVE_TOAST_KEYS.notFound;
+  if (status === HTTP_NO_ANSWER) return SAVE_TOAST_KEYS.network;
+  if (status === HTTP_NOT_FOUND) return SAVE_TOAST_KEYS.notFound;
   return status >= SERVER_ERROR_FROM ? SAVE_TOAST_KEYS.server : SAVE_TOAST_KEYS.other;
 }

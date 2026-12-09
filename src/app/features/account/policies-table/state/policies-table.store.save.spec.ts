@@ -2,11 +2,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 
 import { BASE_PATH_DEFAULT, type Account, type Policy } from '@api/index';
 import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
 import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
 import { ToastService } from '@shared/components/toast/toast.service';
+import { provideTestTranslations } from '@testing/index';
 
 import {
   DESIGN_POLICIES,
@@ -48,6 +50,7 @@ async function setupLoaded() {
     providers: [
       { provide: AccountStore, useValue: { account } },
       PoliciesTableStore,
+      provideTestTranslations(),
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: BASE_PATH_DEFAULT, useValue: '/api' },
@@ -58,7 +61,12 @@ async function setupLoaded() {
   TestBed.tick();
   http.expectOne(POLICIES_URL).flush(DESIGN_POLICIES);
   await settle();
-  return { http, store, toasts: TestBed.inject(ToastService) };
+  const translate = TestBed.inject(TranslateService);
+  const toasts = TestBed.inject(ToastService);
+  /** The toasts on screen as the person reads them, with their kind. */
+  const shown = () =>
+    toasts.toasts().map((toast) => [translate.instant(toast.messageKey) as string, toast.kind]);
+  return { http, store, shown };
 }
 
 describe('PoliciesTableStore save', () => {
@@ -110,7 +118,7 @@ describe('PoliciesTableStore save', () => {
 
   describe('when the save fails', () => {
     it('AC-POL-07 AC-POL-08 a 409 takes the new policy back out, marks the number as taken and shows no toast', async () => {
-      const { store, http, toasts } = await setupLoaded();
+      const { store, http, shown } = await setupLoaded();
 
       const saving = store.save(NEW_VALUE, null);
       expect(store.rows()).toHaveLength(5);
@@ -121,11 +129,11 @@ describe('PoliciesTableStore save', () => {
       await expect(saving).resolves.toBe('numberTaken');
       expect(store.rows().map((row) => row.id)).toEqual([1, 2, 3, 4]);
       expect(store.totals()).toMatchObject({ count: 4, premium: 1150000 });
-      expect(toasts.toasts()).toEqual([]);
+      expect(shown()).toEqual([]);
     });
 
     it('AC-POL-08 a 412 puts the edited policy back and shows "This policy was changed elsewhere"', async () => {
-      const { store, http, toasts } = await setupLoaded();
+      const { store, http, shown } = await setupLoaded();
 
       const saving = store.save(
         { ...NEW_VALUE, policyNo: '17030212', premium: 700000 },
@@ -139,33 +147,31 @@ describe('PoliciesTableStore save', () => {
       await expect(saving).resolves.toBe('changedElsewhere');
       expect(store.rows()[0]).toMatchObject({ id: 1, premium: 625000, policyNo: '17030212' });
       expect(store.totals().premium).toBe(1150000);
-      expect(toasts.toasts().map((toast) => [toast.messageKey, toast.kind])).toEqual([
-        ['policy.save.changedElsewhere', 'error'],
+      expect(shown()).toEqual([
+        ['This policy was changed elsewhere. Reload to see the latest.', 'error'],
       ]);
     });
 
     it('AC-POL-07 a server error puts the rows back and shows the server error toast', async () => {
-      const { store, http, toasts } = await setupLoaded();
+      const { store, http, shown } = await setupLoaded();
 
       const saving = store.save(NEW_VALUE, null);
       http.expectOne('/api/policies').flush('boom', { status: 500, statusText: 'Server Error' });
 
       await expect(saving).resolves.toBe('failed');
       expect(store.rows()).toHaveLength(4);
-      expect(toasts.toasts().map((toast) => [toast.messageKey, toast.kind])).toEqual([
-        ['errors.server', 'error'],
-      ]);
+      expect(shown()).toEqual([['Something went wrong. Try again.', 'error']]);
     });
 
     it('AC-POL-07 an unreachable server puts the rows back and shows the connection toast', async () => {
-      const { store, http, toasts } = await setupLoaded();
+      const { store, http, shown } = await setupLoaded();
 
       const saving = store.save(NEW_VALUE, null);
       http.expectOne('/api/policies').error(new ProgressEvent('error'), { status: 0 });
 
       await expect(saving).resolves.toBe('failed');
       expect(store.rows()).toHaveLength(4);
-      expect(toasts.toasts().map((toast) => toast.messageKey)).toEqual(['errors.network']);
+      expect(shown()).toEqual([["Can't reach the server. Check your connection.", 'error']]);
     });
   });
 });
