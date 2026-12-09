@@ -612,7 +612,7 @@ describe('MyAccountsStore clearing', () => {
   it('AC-DASH-20 clearing the filters resets search, status, appetite and page, and keeps sort and grouping', async () => {
     const { store, http } = setup();
     TestBed.tick();
-    expectList(http, {}).flush([], pageOf(0));
+    expectList(http, {}).flush([], pageOf(30));
     await settle();
     store.setSearch('zzz');
     store.setStatus('Active');
@@ -621,7 +621,7 @@ describe('MyAccountsStore clearing', () => {
     store.setGroup('status');
     store.setPage(2);
     TestBed.tick();
-    expectAnyList(http).flush([], pageOf(0));
+    expectAnyList(http).flush([], pageOf(30));
     await settle();
 
     store.clearFilters();
