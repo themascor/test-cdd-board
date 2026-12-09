@@ -123,7 +123,7 @@ export class MyAccounts {
    * store, which takes the row off at once.
    */
   protected confirmDelete(row: MyAccountRow): void {
-    const ref = this.dialog.open(
+    const dialogRef = this.dialog.open(
       DeleteAccountDialog,
       Object.assign(
         new DialogConfig<
@@ -138,7 +138,7 @@ export class MyAccounts {
         },
       ),
     );
-    ref.closed.subscribe((confirmed) => {
+    dialogRef.closed.subscribe((confirmed) => {
       if (confirmed) this.store.deleteAccount(row.id);
     });
   }

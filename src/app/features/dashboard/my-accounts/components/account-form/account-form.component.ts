@@ -144,7 +144,7 @@ export class AccountFormComponent {
     this.form.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof FormSubmittedEvent) this.submitted.set(true);
       if (event instanceof FormResetEvent) this.submitted.set(false);
-      this.revision.update((n) => n + 1);
+      this.revision.update((count) => count + 1);
     });
     // Shows the account being edited, and an empty form for a new one.
     effect(() => {

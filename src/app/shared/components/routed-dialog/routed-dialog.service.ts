@@ -80,19 +80,19 @@ export class RoutedDialog<TRecord, TData> {
     return new Observable<never>(() => {
       // Escape and the backdrop wait while a save is in flight, so its answer reaches the dialog.
       const saving = { current: false };
-      const ref = this.dialog.open(
+      const dialogRef = this.dialog.open(
         this.config.component,
         Object.assign(new DialogConfig<TData, DialogRef>(), ROUTED_DIALOG_OPTIONS, {
           ariaLabelledBy: this.config.titleId,
           data: this.dataFor(target, record, back, saving),
         }),
       );
-      const wayOut = this.leaveOnWayOut(ref, () => {
+      const wayOut = this.leaveOnWayOut(dialogRef, () => {
         if (!saving.current) back();
       });
       return () => {
         wayOut.unsubscribe();
-        ref.close();
+        dialogRef.close();
       };
     });
   }
@@ -125,10 +125,10 @@ export class RoutedDialog<TRecord, TData> {
    * The dialog doesn't close itself (`disableClose`): each way out goes back to the page, and the
    * dialog closes as the route is left.
    */
-  private leaveOnWayOut(ref: DialogRef, leave: () => void): Subscription {
-    const wayOut = ref.backdropClick.subscribe(leave);
+  private leaveOnWayOut(dialogRef: DialogRef, leave: () => void): Subscription {
+    const wayOut = dialogRef.backdropClick.subscribe(leave);
     wayOut.add(
-      ref.keydownEvents
+      dialogRef.keydownEvents
         .pipe(filter((event) => event.key === 'Escape' && !hasModifierKey(event)))
         .subscribe((event) => {
           event.preventDefault();

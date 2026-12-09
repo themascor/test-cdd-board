@@ -28,12 +28,12 @@ function toastKeyFor(status: number): string {
  * (AD-12), so it sees only the last failure. A request that handles its own error sets
  * `SKIP_ERROR_TOAST`. The error still reaches the caller.
  */
-export const errorToastInterceptor: HttpInterceptorFn = (req, next) => {
+export const errorToastInterceptor: HttpInterceptorFn = (request, next) => {
   const toasts = inject(ToastService);
-  if (!isApiUrl(req.url) || req.context.get(SKIP_ERROR_TOAST)) {
-    return next(req);
+  if (!isApiUrl(request.url) || request.context.get(SKIP_ERROR_TOAST)) {
+    return next(request);
   }
-  return next(req).pipe(
+  return next(request).pipe(
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse) {
         toasts.show(toastKeyFor(error.status), 'error');

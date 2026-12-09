@@ -119,7 +119,7 @@ export class MyAccountsQueryState {
 
   /** Asks again for the same query, after a failure. */
   retry(): void {
-    this.attempt.update((n) => n + 1);
+    this.attempt.update((count) => count + 1);
   }
 
   /**

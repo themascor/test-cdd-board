@@ -77,7 +77,7 @@ export class PoliciesTableLoader {
 
   /** Fetches the policies again, after a failure. */
   reload(): void {
-    this.attempt.update((n) => n + 1);
+    this.attempt.update((count) => count + 1);
   }
 
   private fetch(accountId: number, query: PoliciesQuery): Observable<Progress> {

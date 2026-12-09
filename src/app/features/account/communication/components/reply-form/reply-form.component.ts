@@ -68,7 +68,7 @@ export class ReplyForm {
 
   constructor() {
     this.form.events.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.revision.update((n) => n + 1);
+      this.revision.update((count) => count + 1);
     });
     this.form.controls.body.valueChanges.pipe(takeUntilDestroyed()).subscribe((text) => {
       this.draftChange.emit(text);
@@ -79,7 +79,7 @@ export class ReplyForm {
       untracked(() => {
         if (this.form.controls.body.value !== draft) {
           this.form.controls.body.setValue(draft, { emitEvent: false });
-          this.revision.update((n) => n + 1);
+          this.revision.update((count) => count + 1);
         }
       });
     });

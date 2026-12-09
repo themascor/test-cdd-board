@@ -8,10 +8,14 @@ import { RESOURCE_VERSION } from './if-match.tokens';
  * Sends `If-Match` with the resource's version on every `PUT`, `PATCH` and `DELETE`.
  * The caller sets the version in the request's `RESOURCE_VERSION` context (AD-12).
  */
-export const ifMatchInterceptor: HttpInterceptorFn = (req, next) => {
-  const version = req.context.get(RESOURCE_VERSION);
-  if (version === undefined || !isApiUrl(req.url) || !IF_MATCH_METHODS.includes(req.method)) {
-    return next(req);
+export const ifMatchInterceptor: HttpInterceptorFn = (request, next) => {
+  const version = request.context.get(RESOURCE_VERSION);
+  if (
+    version === undefined ||
+    !isApiUrl(request.url) ||
+    !IF_MATCH_METHODS.includes(request.method)
+  ) {
+    return next(request);
   }
-  return next(req.clone({ setHeaders: { [IF_MATCH_HEADER]: String(version) } }));
+  return next(request.clone({ setHeaders: { [IF_MATCH_HEADER]: String(version) } }));
 };

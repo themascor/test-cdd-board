@@ -92,7 +92,7 @@ export class MessagesListLoader {
 
   /** Fetches the messages again, after a failure. */
   reload(): void {
-    this.attempt.update((n) => n + 1);
+    this.attempt.update((count) => count + 1);
   }
 
   private fetch(
