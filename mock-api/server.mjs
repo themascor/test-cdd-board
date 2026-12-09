@@ -119,6 +119,151 @@ server.get('/api/accounts/check-unique', (req, res) => {
   res.json({ unique: !accountNumberTaken(accountNumber, req.query.excludeId) });
 });
 
+// The form's fields, which POST and PUT take from the body (DEC-41). Everything else on an
+// account (id, owner, logoUrl, compliance, metrics, version) belongs to the server.
+const MAX_MONEY = 10_000_000_000;
+const isText = (v) => typeof v === 'string';
+const isWhole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+const isOneDecimal = (v) =>
+  typeof v === 'number' && Number.isFinite(v) && Math.abs(v * 10 - Math.round(v * 10)) < 1e-9;
+
+/** Today as YYYY-MM-DD, in the server's local time (the form's "today"). */
+const todayIso = () => {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+const isRealDate = (v) => {
+  if (!isText(v) || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const [y, m, d] = v.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+};
+
+/**
+ * The rules of AC-MANAGE-05, as { <field>: message }. An empty object means valid. The address
+ * lines are keyed `address.line1` and `address.line2`. `isNew` adds "renewal date not before today".
+ */
+function validateAccount(body, isNew) {
+  const fields = {};
+  const name = isText(body.name) ? body.name.trim() : '';
+  if (name.length < 2 || name.length > 100)
+    fields.name = 'Account name must be 2 to 100 characters';
+  if (!isText(body.accountNumber) || !/^\d{5}$/.test(body.accountNumber))
+    fields.accountNumber = 'Account number must be 5 digits';
+  for (const f of ['segment', 'line', 'broker', 'underwriter', 'stage']) {
+    if (!isText(body[f]) || !body[f].trim()) fields[f] = `${f} is required`;
+  }
+  const oneOf = {
+    status: ['Active', 'Under review'],
+    appetite: ['High', 'Medium', 'Cautious'],
+    winnability: ['Very Strong', 'Strong', 'Medium', 'Weak'],
+  };
+  for (const [f, allowed] of Object.entries(oneOf)) {
+    if (!allowed.includes(body[f])) fields[f] = `${f} must be one of: ${allowed.join(', ')}`;
+  }
+  if (!isRealDate(body.renewalDate)) fields.renewalDate = 'Renewal date must be a valid date';
+  else if (isNew && body.renewalDate < todayIso())
+    fields.renewalDate = 'Renewal date must not be before today';
+  if (!isWhole(body.premium, 0, MAX_MONEY))
+    fields.premium = 'Premium must be whole dollars, 0 to 10,000,000,000';
+  if (body.ratedPremium != null && !isWhole(body.ratedPremium, 0, MAX_MONEY))
+    fields.ratedPremium = 'Rated premium must be whole dollars, 0 to 10,000,000,000';
+  if (
+    body.lossRatio != null &&
+    !(isOneDecimal(body.lossRatio) && body.lossRatio >= 0 && body.lossRatio <= 100)
+  )
+    fields.lossRatio = 'Loss ratio must be 0 to 100 with at most one decimal';
+  if (!isWhole(body.triage, 0, 999)) fields.triage = 'Triage must be a whole number, 0 to 999';
+  const address = body.address && typeof body.address === 'object' ? body.address : {};
+  for (const f of ['line1', 'line2']) {
+    const v = address[f];
+    if (!isText(v) || !v.trim() || v.length > 100)
+      fields[`address.${f}`] = 'Address lines are required, up to 100 characters';
+  }
+  return fields;
+}
+
+/** The form's fields of a valid body, in the account's own shape. */
+const accountFields = (b) => ({
+  name: b.name.trim(),
+  segment: b.segment,
+  status: b.status,
+  line: b.line,
+  broker: b.broker,
+  renewalDate: b.renewalDate,
+  premium: b.premium,
+  ratedPremium: b.ratedPremium ?? null,
+  lossRatio: b.lossRatio ?? null,
+  appetite: b.appetite,
+  triage: b.triage,
+  winnability: b.winnability,
+  address: { line1: b.address.line1, line2: b.address.line2 },
+  accountNumber: b.accountNumber,
+  underwriter: b.underwriter,
+  stage: b.stage,
+});
+
+// The score of a new or changed winnability level (DEC-51).
+const WINNABILITY_SCORES = { 'Very Strong': 82, Strong: 70, Medium: 54, Weak: 36 };
+
+/** The body, or the 400 it earns: sends the response and returns null when invalid. */
+function validBody(req, res, isNew) {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const fields = validateAccount(body, isNew);
+  if (Object.keys(fields).length > 0) {
+    res.status(400).json({ error: 'Some fields are invalid', fields });
+    return null;
+  }
+  return body;
+}
+
+// POST /accounts: 400 { error, fields } on a broken rule; 409 { error } when another account has
+// the accountNumber; otherwise 201 with the account. The server sets id, version 1, owner (the
+// session), logoUrl null, compliance (none done) and metrics (all 0), and creates the account's
+// winnability record (DEC-51).
+server.post('/api/accounts', (req, res) => {
+  const body = validBody(req, res, true);
+  if (!body) return;
+  if (accountNumberTaken(body.accountNumber)) {
+    res.status(409).json({ error: `Account number ${body.accountNumber} is already in use` });
+    return;
+  }
+  const id = Math.max(0, ...db.get('accounts').map('id').value()) + 1;
+  const account = {
+    id,
+    ...accountFields(body),
+    owner: db.get('session').value().id,
+    logoUrl: null,
+    compliance: [
+      'KYC verification',
+      'Required Documentation',
+      'Regulatory approval',
+      'Financial Verification',
+    ].map((label, i) => ({ id: i + 1, label, done: false })),
+    metrics: { lossRatioTarget: 0, premiumGrowthPct: 0, writtenPremium: 0, premiumTarget: 0 },
+    version: 1,
+  };
+  const score = WINNABILITY_SCORES[account.winnability];
+  const others = db.get('winnability').map('score').value();
+  const marketAvg = others.length
+    ? Math.round(others.reduce((sum, n) => sum + n, 0) / others.length)
+    : score;
+  const topCompetitor = others.length ? Math.max(...others) : score;
+  db.get('accounts').push(account).write();
+  db.get('winnability')
+    .push({
+      id,
+      score,
+      level: account.winnability,
+      position: { yourScore: score, marketAvg, topCompetitor },
+      increasing: [],
+      decreasing: [],
+    })
+    .write();
+  res.status(201).json(account);
+});
+
 // ── End of custom endpoints. ──
 
 server.use('/api', router);
