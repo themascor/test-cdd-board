@@ -167,6 +167,12 @@
         "none": "None",
         "status": "Status",
         "appetite": "Appetite"
+      },
+      "paginator": {
+        "label": "Pagination",
+        "page": "Page {{page}} of {{pageCount}}",
+        "previous": "Previous",
+        "next": "Next"
       }
     }
   },
