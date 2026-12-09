@@ -125,6 +125,19 @@ test.describe('Exposure Distribution layout', () => {
     });
   }
 
+  test("AC-ACCT-24 at 1920 px the seed's three tracks share the design's 234 px width", async ({
+    page,
+  }) => {
+    await page.goto(ACCOUNT_PATH);
+    await expect(page.locator('[data-bar]')).toHaveCount(3);
+
+    const widths = await page
+      .locator('[data-track]')
+      .evaluateAll((tracks) => tracks.map((t) => Math.round(t.getBoundingClientRect().width)));
+
+    expect(widths).toEqual([234, 234, 234]);
+  });
+
   test('AC-ACCT-24 a long line name ends with an ellipsis on one line, and its track keeps at least 80 px, at 768, 1280 and 1920 px', async ({
     page,
   }) => {

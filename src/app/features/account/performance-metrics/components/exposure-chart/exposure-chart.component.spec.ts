@@ -129,7 +129,7 @@ describe('ExposureChart', () => {
     ]);
   });
 
-  it("AC-ACCT-24 AC-CHART-02 keeps a long line name whole in the bar's one-line label, beside its track, and in the table", async () => {
+  it("AC-ACCT-24 AC-CHART-02 keeps a long line name whole in the bar's label, beside its track, and in the table", async () => {
     const longLine = 'Environmental Impairment Liability and Pollution Legal Expense';
     const { container } = await renderChart({
       policies: [policy(1, longLine, 300), policy(2, 'Marine Cargo', 100)],
