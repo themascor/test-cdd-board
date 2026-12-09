@@ -5,9 +5,14 @@ import { TestBed } from '@angular/core/testing';
 
 import { BASE_PATH_DEFAULT, type Account, type Policy } from '@api/index';
 import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
+import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
 import { ToastService } from '@shared/components/toast/toast.service';
 
-import { DESIGN_POLICIES, MARITIME_LOGISTICS } from '../../data/account.fixture';
+import {
+  DESIGN_POLICIES,
+  MARINE_CARGO_POLICY,
+  MARITIME_LOGISTICS,
+} from '../../data/account.fixture';
 import { AccountStore } from '../../state/account.store';
 import type { PolicyFormValue } from '../components/policy-form/models/policy-form.model';
 import { PoliciesTableStore } from './policies-table.store';
@@ -79,5 +84,27 @@ describe('PoliciesTableStore save', () => {
     await expect(saving).resolves.toBe('saved');
     expect(store.rows().map((row) => row.id)).toEqual([1, 2, 3, 4, 9]);
     expect(store.totals()).toMatchObject({ count: 5, premium: 1200000 });
+  });
+
+  it('AC-POL-07 AC-POL-08 AC-ACCT-21 shows an edit and the totals at once, then PUTs it with the policy’s version', async () => {
+    const { store, http } = await setupLoaded();
+    const editing = MARINE_CARGO_POLICY;
+    const changes = { ...NEW_VALUE, policyNo: editing.policyNo, premium: 700000 };
+
+    const saving = store.save(changes, editing);
+
+    expect(store.rows()).toHaveLength(4);
+    expect(store.rows()[0]).toMatchObject({ id: 1, premium: 700000 });
+    expect(store.totals().premium).toBe(1225000);
+    const request = http.expectOne('/api/policies/1');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ ...changes, accountId: 3 });
+    expect(request.request.context.get(RESOURCE_VERSION)).toBe(editing.version);
+    expect(request.request.context.get(SKIP_ERROR_TOAST)).toBe(true);
+    request.flush({ ...changes, accountId: 3, id: 1, version: editing.version });
+
+    await expect(saving).resolves.toBe('saved');
+    expect(store.rows().map((row) => row.id)).toEqual([1, 2, 3, 4]);
+    expect(store.rows()[0]?.premium).toBe(700000);
   });
 });
