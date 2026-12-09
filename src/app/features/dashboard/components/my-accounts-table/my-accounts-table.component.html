@@ -1,0 +1,47 @@
+<div class="overflow-x-auto">
+  <table
+    [attr.aria-label]="'dashboard.myAccounts.tableLabel' | translate"
+    class="w-full min-w-[1100px] table-fixed border-collapse text-left"
+  >
+    <thead>
+      <tr class="h-8 bg-surface-raised text-xs font-medium tracking-wide text-text-muted uppercase">
+        @for (column of columns; track column.id) {
+          <th
+            scope="col"
+            class="truncate font-medium first:pl-[25px]"
+            [class]="column.widthClass + ' ' + (column.alignClass ?? '')"
+          >
+            {{ column.labelKey | translate }}
+          </th>
+        }
+        <th scope="col" class="font-medium" [class]="actionsWidthClass">
+          <span class="sr-only">{{ 'dashboard.myAccounts.columns.actions' | translate }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of viewRows(); track row.id; let odd = $odd) {
+        <tr
+          class="h-[60px] text-base text-text hover:bg-row-active focus-within:bg-row-active"
+          [class.bg-row-active]="odd"
+        >
+          <td class="border-b-2 border-divider pl-[25px]">
+            <div class="truncate leading-5">{{ row.name }}</div>
+            <div class="truncate text-sm leading-4 text-text-muted">{{ row.segment }}</div>
+          </td>
+          <td class="truncate border-b-2 border-divider">{{ row.line }}</td>
+          <td class="truncate border-b-2 border-divider">{{ row.broker }}</td>
+          <td class="border-b-2 border-divider">{{ row.renewalDate | paddedDate }}</td>
+          <td class="border-b-2 border-divider"></td>
+          <td class="border-b-2 border-divider"></td>
+          <td class="border-b-2 border-divider"></td>
+          <td class="border-b-2 border-divider"></td>
+          <td class="border-b-2 border-divider"></td>
+          <td class="border-b-2 border-divider"></td>
+          <td class="border-b-2 border-divider"></td>
+          <td class="border-b-2 border-divider"></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
