@@ -1,7 +1,12 @@
+import { UpperCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import type { Account } from '../../../../api/generated';
+import { LossRatioPill } from '../../../../shared/components/loss-ratio-pill/loss-ratio-pill.component';
+import { StatusDot } from '../../../../shared/components/status-dot/status-dot.component';
+import { WinnabilityChip } from '../../../../shared/components/winnability-chip/winnability-chip.component';
+import { CompactMoney } from '../../../../shared/pipes/compact-money/compact-money';
 import { PaddedDate } from '../../../../shared/pipes/padded-date/padded-date';
 import { toRow } from './my-accounts-row';
 import { ACTIONS_WIDTH_CLASS, COLUMNS } from './my-accounts-table.constants';
@@ -13,7 +18,15 @@ import { ACTIONS_WIDTH_CLASS, COLUMNS } from './my-accounts-table.constants';
  */
 @Component({
   selector: 'app-my-accounts-table',
-  imports: [PaddedDate, TranslatePipe],
+  imports: [
+    CompactMoney,
+    LossRatioPill,
+    PaddedDate,
+    StatusDot,
+    TranslatePipe,
+    UpperCasePipe,
+    WinnabilityChip,
+  ],
   templateUrl: './my-accounts-table.component.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
