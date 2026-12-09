@@ -40,7 +40,7 @@ test.describe('My accounts toolbar', () => {
     page.on('request', (request) => {
       if (request.url().includes(ACCOUNTS_PATH)) requests.push(request.url());
     });
-    const field = page.getByRole('searchbox', { name: 'Search' }).last();
+    const field = page.getByRole('searchbox', { name: 'Search my accounts' });
 
     await field.pressSequentially('alliance', { delay: 30 });
     await expect(names(page)).toHaveText(['Alliance Healthcare Systems']);

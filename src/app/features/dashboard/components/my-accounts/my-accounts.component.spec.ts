@@ -80,7 +80,7 @@ describe('MyAccounts', () => {
   it('AC-DASH-12 typing in the search field refetches with q once, 300 ms after the last keystroke', async () => {
     const { http } = await renderCard();
     http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
-    const field = await screen.findByRole('searchbox', { name: 'Search' });
+    const field = await screen.findByRole('searchbox', { name: 'Search my accounts' });
 
     await userEvent.setup().type(field, 'nam');
     http.expectNone((request) => request.url === '/api/accounts');
@@ -97,12 +97,12 @@ describe('MyAccounts', () => {
   it('AC-DASH-12 keeps the toolbar and the previous rows on screen while the next response is loading', async () => {
     const { http } = await renderCard();
     http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
-    const field = await screen.findByRole('searchbox', { name: 'Search' });
+    const field = await screen.findByRole('searchbox', { name: 'Search my accounts' });
 
     await userEvent.setup().type(field, 'x');
     const pending = await waitFor(() => http.expectOne(`${ACCOUNTS_URL}&q=x`), { timeout: 1000 });
 
-    expect(screen.getByRole('searchbox', { name: 'Search' })).toBe(field);
+    expect(screen.getByRole('searchbox', { name: 'Search my accounts' })).toBe(field);
     expect(screen.getByText('NAMEX Tech Solutions')).toBeTruthy();
     pending.flush([]);
   });

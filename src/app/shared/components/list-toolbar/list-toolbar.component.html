@@ -1,7 +1,7 @@
 <input
   type="search"
   [attr.aria-label]="searchLabelKey() | translate"
-  [placeholder]="searchLabelKey() | translate"
+  [placeholder]="searchPlaceholderKey() | translate"
   [value]="term()"
   (input)="onInput($event)"
   [class]="searchFieldClass"

@@ -124,6 +124,7 @@
     },
     "myAccounts": {
       "title": "My accounts",
+      "search": "Search my accounts",
       "tableLabel": "My accounts list",
       "openAccount": "Open account",
       "actionsFor": "Actions for {{account}}",

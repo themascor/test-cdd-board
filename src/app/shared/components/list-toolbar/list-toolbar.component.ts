@@ -41,8 +41,10 @@ import type { ToolbarOption, ToolbarSortChoice } from './list-toolbar.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListToolbar {
-  /** Translation key of the search field's label and placeholder. */
+  /** Translation key of the search field's accessible name. */
   readonly searchLabelKey = input('common.listToolbar.search');
+  /** Translation key of the search field's placeholder. */
+  readonly searchPlaceholderKey = input('common.listToolbar.search');
   /** The search term the field starts with, such as one restored from the address. */
   readonly term = input('');
   /** Shows the Filter button and its panel. */
