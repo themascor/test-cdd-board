@@ -65,9 +65,9 @@ server.put('/api/policies/:id', (req, res, next) => {
   next();
 });
 
-// PUT/PATCH on policies, messages and recommendations: If-Match is accepted and ignored,
+// PATCH on accounts, and PUT/PATCH on policies, messages and recommendations: If-Match is accepted and ignored,
 // and version keeps its stored value whatever the body says (DEC-33).
-server.use('/api/:resource(policies|messages|recommendations)/:id', (req, _res, next) => {
+server.use('/api/:resource(accounts|policies|messages|recommendations)/:id', (req, _res, next) => {
   if (req.method === 'PUT' || req.method === 'PATCH') {
     const stored = db.get(req.params.resource).getById(req.params.id).value();
     if (stored) req.body.version = stored.version;
@@ -262,6 +262,45 @@ server.post('/api/accounts', (req, res) => {
     })
     .write();
   res.status(201).json(account);
+});
+
+// PUT /accounts/:id: 404 when absent; 400 { error, fields } and 409 { error } as POST; otherwise
+// 200 with the account. It replaces only the form's fields (DEC-41), keeping id, owner, logoUrl,
+// compliance, metrics and version (If-Match is ignored, DEC-33). A changed winnability level
+// updates the account's winnability record: level, score and position.yourScore (DEC-51).
+server.put('/api/accounts/:id', (req, res) => {
+  const stored = db
+    .get('accounts')
+    .find((a) => String(a.id) === req.params.id)
+    .value();
+  if (!stored) {
+    res.status(404).json({ error: `Account ${req.params.id} not found` });
+    return;
+  }
+  const body = validBody(req, res, false);
+  if (!body) return;
+  if (accountNumberTaken(body.accountNumber, stored.id)) {
+    res.status(409).json({ error: `Account number ${body.accountNumber} is already in use` });
+    return;
+  }
+  const levelChanged = body.winnability !== stored.winnability;
+  const updated = Object.assign(stored, accountFields(body));
+  if (levelChanged) {
+    const record = db
+      .get('winnability')
+      .find((w) => String(w.id) === String(stored.id))
+      .value();
+    if (record) {
+      const score = WINNABILITY_SCORES[updated.winnability];
+      Object.assign(record, {
+        level: updated.winnability,
+        score,
+        position: { ...record.position, yourScore: score },
+      });
+    }
+  }
+  db.write();
+  res.json(updated);
 });
 
 // ── End of custom endpoints. ──
