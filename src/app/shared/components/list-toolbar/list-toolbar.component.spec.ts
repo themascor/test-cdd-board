@@ -2,10 +2,11 @@ import { FormsModule } from '@angular/forms';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { provideTestTranslations } from '../../../../testing';
+import { provideTestTranslations } from '@testing/index';
+
 import { SelectComponent } from '../select/select.component';
 import { ListToolbar } from './list-toolbar.component';
-import type { ToolbarOption } from './list-toolbar.model';
+import type { ToolbarOption } from './models/list-toolbar.model';
 
 const DEBOUNCE_MS = 300;
 

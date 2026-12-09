@@ -8,7 +8,7 @@ import {
   TRACK_PATH,
   TRACK_WIDTH,
 } from './bar-chart.constants';
-import { buildBarViews } from './bar-chart.view';
+import { buildBarViews } from './bar-chart.utils';
 import type { BarChartTone, BarChartVariant, BarDatum } from './models/bar-chart.model';
 
 /** Gives each chart's gradients ids no other chart on the page shares. */

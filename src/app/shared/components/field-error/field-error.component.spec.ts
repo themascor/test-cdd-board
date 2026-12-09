@@ -5,7 +5,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { provideTestTranslations } from '../../../../testing';
+import { provideTestTranslations } from '@testing/index';
+
 import { FieldErrorComponent } from './field-error.component';
 
 const MESSAGES = {

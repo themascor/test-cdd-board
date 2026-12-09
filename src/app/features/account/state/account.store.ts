@@ -1,27 +1,22 @@
 import { Injectable, computed, inject, type Signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
-import { map } from 'rxjs';
 
-import { PoliciesService, type Account, type Policy } from '../../../api/generated';
+import { PoliciesService, type Account, type Policy } from '@api/index';
 
-/** The key under which the resolver puts the account in the route's data. */
-const ACCOUNT_DATA_KEY = 'account';
+import { ROUTE_ACCOUNT } from '../data/account.tokens';
 
 /**
- * The account the page shows and its policies, for the page's sections (AD-06). Provided by the
- * Account page. The account comes from the resolver through the route's data, so it follows the
- * route to another account; the policies are fetched unfiltered, `GET /policies?accountId=`.
+ * The account the page shows and its policies, for the page's sections (AD-20). Provided by the
+ * Account routes, so it is feature-scoped. The account comes from the resolver through the
+ * route's data, so it follows the route to another account; the policies are fetched unfiltered,
+ * `GET /policies?accountId=`.
  */
 @Injectable()
 export class AccountStore {
   private readonly policiesApi = inject(PoliciesService);
 
   /** The account the resolver loaded for the current route. */
-  readonly account: Signal<Account> = toSignal(
-    inject(ActivatedRoute).data.pipe(map((data) => data[ACCOUNT_DATA_KEY] as Account)),
-    { requireSync: true },
-  );
+  readonly account: Signal<Account> = toSignal(inject(ROUTE_ACCOUNT), { requireSync: true });
 
   private readonly policiesResource = rxResource({
     params: () => this.account().id,

@@ -3,16 +3,16 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { DataStateComponent } from '../../../core/components/data-state/data-state.component';
-import { ListToolbar } from '../../../shared/components/list-toolbar/list-toolbar.component';
-import type { ToolbarSortChoice } from '../../../shared/components/list-toolbar/list-toolbar.model';
-import { ToastService } from '../../../shared/components/toast/toast.service';
-import { SelectComponent } from '../../../shared/components/select/select.component';
-import type { SelectOption } from '../../../shared/components/select/select.model';
-import { ACCOUNT_SORT_FIELDS, GROUP_BYS, type FilterChoice } from './models/my-accounts.model';
-import { MyAccountsStore } from '../state/my-accounts.store';
-import { Paginator } from '../components/paginator/paginator.component';
+import { DataStateComponent } from '@shared/components/data-state/data-state.component';
+import { ListToolbar } from '@shared/components/list-toolbar/list-toolbar.component';
+import type { ToolbarSortChoice } from '@shared/components/list-toolbar/models/list-toolbar.model';
+import type { SelectOption } from '@shared/components/select/models/select.model';
+import { SelectComponent } from '@shared/components/select/select.component';
+import { ToastService } from '@shared/components/toast/toast.service';
+
 import { MyAccountsTable } from './components/my-accounts-table/my-accounts-table.component';
+import { Paginator } from './components/paginator/paginator.component';
+import { ACCOUNT_SORT_FIELDS, GROUP_BYS, type FilterChoice } from './models/my-accounts.model';
 import {
   APPETITE_CHOICES,
   GROUP_OPTIONS,
@@ -23,6 +23,7 @@ import {
   TABLE_AREA_HEIGHT_PX,
   labelsOf,
 } from './my-accounts.constants';
+import { MyAccountsStore } from './state/my-accounts.store';
 
 /**
  * The Dashboard's My accounts card: a toolbar over the first page of accounts in a table

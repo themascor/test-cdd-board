@@ -1,4 +1,4 @@
-import type { Account, Policy } from '../../../api/generated';
+import type { Account, Policy } from '@api/index';
 
 /** Maritime Logistics Corp as the Mock API's seed has it: the account of the design (D-ACCT.account-header). */
 export const MARITIME_LOGISTICS: Account = {

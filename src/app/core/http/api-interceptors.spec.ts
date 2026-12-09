@@ -9,8 +9,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import type { EnvironmentProviders, Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { ToastService } from '@shared/components/toast/toast.service';
+
 import { appConfig } from '../../app.config';
-import { ToastService } from '../../shared/components/toast/toast.service';
 import { ROLE_STORAGE } from '../auth/auth.tokens';
 import { API_INTERCEPTORS } from './api-interceptors';
 import { SKIP_ERROR_TOAST } from './error-toast/error-toast.tokens';

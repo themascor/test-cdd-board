@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { FieldErrorComponent } from '../../src/app/shared/components/field-error/field-error.component';
-import { SelectComponent } from '../../src/app/shared/components/select/select.component';
-import { SelectOption } from '../../src/app/shared/components/select/select.model';
+import { FieldErrorComponent } from '@shared/components/field-error/field-error.component';
+import { SelectOption } from '@shared/components/select/models/select.model';
+import { SelectComponent } from '@shared/components/select/select.component';
 
 @Component({
   selector: 'app-select-host',

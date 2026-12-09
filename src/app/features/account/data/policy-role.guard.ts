@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { Router, type ActivatedRouteSnapshot, type CanActivateFn } from '@angular/router';
 
-import { RoleStore } from '../../../core/auth/role.store';
-import { ToastService } from '../../../shared/components/toast/toast.service';
+import { RoleStore } from '@core/auth/role.store';
+import { ToastService } from '@shared/components/toast/toast.service';
 
 /** The translation key of the toast a viewer sees (AC-POL-03). */
 const UNDERWRITERS_ONLY_KEY = 'policy.dialog.underwritersOnly';

@@ -1,12 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { shareReplay } from 'rxjs';
 
-import {
-  NewsService,
-  PortfolioGoalsService,
-  SessionService,
-  WorkQueueService,
-} from '../../api/generated';
+import { NewsService, PortfolioGoalsService, SessionService, WorkQueueService } from '@api/index';
 
 /** How many news items the Dashboard's News card shows (AC-DASH-09). */
 const LATEST_NEWS_COUNT = 3;

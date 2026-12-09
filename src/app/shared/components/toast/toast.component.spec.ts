@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { provideTestTranslations } from '@testing/index';
+
 import type { Toast } from './models/toast.model';
-import { provideTestTranslations } from '../../../../testing';
 import { ToastComponent } from './toast.component';
 
 async function renderToast(toast: Toast) {

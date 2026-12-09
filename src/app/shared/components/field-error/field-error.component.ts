@@ -8,7 +8,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { merge } from 'rxjs';
 
-import { FieldErrorMessage } from './field-error.model';
+import { FieldErrorMessage } from './models/field-error.model';
 
 let nextId = 0;
 

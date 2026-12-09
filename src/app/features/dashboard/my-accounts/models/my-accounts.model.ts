@@ -1,5 +1,5 @@
-import type { Account, Appetite } from '../../../../api/generated';
-import type { StatusDotColor } from '../../../../shared/components/status-dot/models/status-dot.model';
+import type { Account, Appetite } from '@api/index';
+import type { StatusDotColor } from '@shared/components/status-dot/models/status-dot.model';
 
 /** One column of the My accounts table. */
 export interface MyAccountsColumn {
@@ -125,3 +125,25 @@ export interface FilterChoice<T> {
 
 /** Translated labels by their translation key. */
 export type LabelsByKey = Readonly<Record<string, string>>;
+
+/** What a request of the pipeline has reached. */
+export type MyAccountsProgress =
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'loaded'; readonly accounts: readonly Account[]; readonly total: number }
+  | { readonly kind: 'failed' };
+
+/** The pipeline's state: how far the latest request is, and the rows to show meanwhile. */
+export interface MyAccountsPageState {
+  readonly progress: MyAccountsProgress['kind'];
+  readonly rows: readonly Account[];
+  /** How many accounts match the query in all, from the `X-Total-Count` header. */
+  readonly total: number;
+  /** A request has ended, in success or failure, since the store started. */
+  readonly loaded: boolean;
+}
+
+/** The parts of the query that the Mock API answers: the grouping is done in the client. */
+export type MyAccountsRequest = Pick<
+  MyAccountsQuery,
+  'q' | 'status' | 'appetite' | 'sort' | 'page'
+>;

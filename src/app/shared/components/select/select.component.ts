@@ -16,7 +16,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { IconComponent } from '../icon/icon.component';
-import { SelectItem, SelectOption } from './select.model';
+import { SelectItem, SelectOption } from './models/select.model';
+import { scrollOptionIntoView } from './select.utils';
 
 let nextId = 0;
 
@@ -214,17 +215,5 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
     const item = this.keys.activeItem;
     if (item) this.choose(item.option);
     else this.close();
-  }
-}
-
-/** Scrolls the list, and nothing else, just far enough to show the option. */
-function scrollOptionIntoView(listboxId: string, optionId: string): void {
-  const listbox = document.getElementById(listboxId);
-  const option = document.getElementById(optionId);
-  if (!listbox || !option) return;
-  if (option.offsetTop < listbox.scrollTop) {
-    listbox.scrollTop = option.offsetTop;
-  } else if (option.offsetTop + option.offsetHeight > listbox.scrollTop + listbox.clientHeight) {
-    listbox.scrollTop = option.offsetTop + option.offsetHeight - listbox.clientHeight;
   }
 }

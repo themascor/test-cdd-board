@@ -2,11 +2,11 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { RouterOutlet } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
-
 import { of } from 'rxjs';
 
-import { IconFiles } from '../../../../shared/components/icon/icon-files.service';
-import { provideTestTranslations } from '../../../../../testing';
+import { IconFiles } from '@shared/components/icon/icon-files.service';
+import { provideTestTranslations } from '@testing/index';
+
 import { NavBarComponent } from './nav-bar.component';
 
 @Component({ template: '' })

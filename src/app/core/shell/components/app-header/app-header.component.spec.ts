@@ -5,10 +5,11 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { NEVER, of } from 'rxjs';
 
-import type { Session, WorkQueueItem, WorkQueueStatus } from '../../../../api/generated';
-import { IconFiles } from '../../../../shared/components/icon/icon-files.service';
-import { provideTestTranslations } from '../../../../../testing';
-import { ReferenceDataService } from '../../../data/reference-data.service';
+import type { Session, WorkQueueItem, WorkQueueStatus } from '@api/index';
+import { ReferenceDataService } from '@core/data/reference-data.service';
+import { IconFiles } from '@shared/components/icon/icon-files.service';
+import { provideTestTranslations } from '@testing/index';
+
 import { AppHeaderComponent } from './app-header.component';
 
 @Component({ template: '' })

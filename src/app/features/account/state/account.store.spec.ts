@@ -1,11 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, map } from 'rxjs';
 
-import { BASE_PATH_DEFAULT, type Account } from '../../../api/generated';
+import { BASE_PATH_DEFAULT, type Account } from '@api/index';
+
 import { MARINE_CARGO_POLICY, MARITIME_LOGISTICS } from '../data/account.fixture';
+import { ROUTE_ACCOUNT } from '../data/account.tokens';
 import { AccountStore } from './account.store';
 
 const GREENFIELD: Account = { ...MARITIME_LOGISTICS, id: 4, name: 'GreenField Energy Ltd' };
@@ -18,7 +19,7 @@ function setup() {
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: BASE_PATH_DEFAULT, useValue: '/api' },
-      { provide: ActivatedRoute, useValue: { data } },
+      { provide: ROUTE_ACCOUNT, useValue: data.pipe(map((value) => value.account)) },
     ],
   });
   return {

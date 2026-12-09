@@ -3,21 +3,21 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { IconComponent } from '../../../../../shared/components/icon/icon.component';
-import { LossRatioPill } from '../../../../../shared/components/loss-ratio-pill/loss-ratio-pill.component';
-import type { MenuItem } from '../../../../../shared/components/menu/models/menu.model';
-import { MenuComponent } from '../../../../../shared/components/menu/menu.component';
-import { StatusDot } from '../../../../../shared/components/status-dot/status-dot.component';
-import { WinnabilityChip } from '../../../../../shared/components/winnability-chip/winnability-chip.component';
-import { CompactMoney } from '../../../../../shared/pipes/compact-money/compact-money';
-import { PaddedDate } from '../../../../../shared/pipes/padded-date/padded-date';
+import { IconComponent } from '@shared/components/icon/icon.component';
+import { LossRatioPill } from '@shared/components/loss-ratio-pill/loss-ratio-pill.component';
+import { MenuComponent } from '@shared/components/menu/menu.component';
+import type { MenuItem } from '@shared/components/menu/models/menu.model';
+import { StatusDot } from '@shared/components/status-dot/status-dot.component';
+import { WinnabilityChip } from '@shared/components/winnability-chip/winnability-chip.component';
+import { CompactMoney } from '@shared/pipes/compact-money/compact-money';
+import { PaddedDate } from '@shared/pipes/padded-date/padded-date';
+
 import type {
   AccountGroup,
   AccountSort,
   MyAccountRow,
   MyAccountRowGroup,
 } from '../../models/my-accounts.model';
-import { toRow } from './my-accounts-row';
 import {
   ACTIONS_BUTTON_CLASS,
   ACTIONS_WIDTH_CLASS,
@@ -27,6 +27,7 @@ import {
   OPEN_ACCOUNT_ID,
   ROW_MENU_ITEMS,
 } from './my-accounts-table.constants';
+import { toRow } from './my-accounts-table.utils';
 
 /**
  * The Dashboard's My accounts table: its accounts as input, one row each (AC-DASH-10), under

@@ -8,7 +8,7 @@ import {
   VIEW_HEIGHT,
   VIEW_WIDTH,
 } from './line-chart.constants';
-import { buildLineChartView } from './line-chart.view';
+import { buildLineChartView } from './line-chart.utils';
 import type { LinePoint } from './models/line-chart.model';
 
 /**

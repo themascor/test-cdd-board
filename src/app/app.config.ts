@@ -1,13 +1,13 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
-
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
-import { BASE_PATH_DEFAULT } from './api/generated';
+import { BASE_PATH_DEFAULT } from '@api/index';
+import { API_INTERCEPTORS } from '@core/http/api-interceptors';
+
 import { routes } from './app.routes';
-import { API_INTERCEPTORS } from './core/http/api-interceptors';
 
 export const appConfig: ApplicationConfig = {
   providers: [

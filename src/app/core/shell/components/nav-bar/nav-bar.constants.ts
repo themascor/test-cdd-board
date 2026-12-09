@@ -3,6 +3,9 @@ import type { NavTab } from './models/nav-tab.model';
 /** A click on an arrow button scrolls the row by this share of its visible width. */
 export const SCROLL_STEP_RATIO = 0.8;
 
+/** How far the tab row reaches past the bar on each side, in px: the room the focus ring needs. */
+export const ROW_BLEED_PX = 4;
+
 /** Scroll positions this close to an end count as the end, in px (fractional pixels). */
 export const SCROLL_TOLERANCE_PX = 1;
 

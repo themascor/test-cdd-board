@@ -1,7 +1,8 @@
-import type { MenuItem } from '../../../../../shared/components/menu/models/menu.model';
-import type { StatusDotColor } from '../../../../../shared/components/status-dot/models/status-dot.model';
-import { APPETITE_CHOICES, STATUS_CHOICES } from '../../my-accounts.constants';
+import type { MenuItem } from '@shared/components/menu/models/menu.model';
+import type { StatusDotColor } from '@shared/components/status-dot/models/status-dot.model';
+
 import type { MyAccountsColumn } from '../../models/my-accounts.model';
+import { APPETITE_CHOICES, STATUS_CHOICES } from '../../my-accounts.constants';
 
 /**
  * The columns, in the design's order. Each width is the column's share of the 1599 px the design

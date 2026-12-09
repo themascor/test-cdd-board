@@ -9,7 +9,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, map, Subject } from 'rxjs';
@@ -23,7 +22,7 @@ import {
   SORT_ORDERS,
   sortItemId,
 } from './list-toolbar.constants';
-import type { ToolbarOption, ToolbarSortChoice } from './list-toolbar.model';
+import type { ToolbarOption, ToolbarSortChoice } from './models/list-toolbar.model';
 
 /**
  * The toolbar of a list card: a search field that emits the trimmed term once typing has paused,
