@@ -6,3 +6,37 @@
   (input)="onInput($event)"
   [class]="searchFieldClass"
 />
+@if (showFilter()) {
+  <button
+    type="button"
+    cdkOverlayOrigin
+    #filterButton="cdkOverlayOrigin"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="filtersOpen()"
+    [class]="buttonClass"
+    (click)="toggleFilters()"
+  >
+    {{ 'common.listToolbar.filter' | translate }}
+  </button>
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="filterButton"
+    [cdkConnectedOverlayOpen]="filtersOpen()"
+    [cdkConnectedOverlayOffsetY]="6"
+    (overlayOutsideClick)="closeOnOutsideClick($event, filterButton.elementRef.nativeElement)"
+    (overlayKeydown)="onPanelKeydown($event)"
+    (detach)="closeFilters()"
+  >
+    <div
+      role="dialog"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      [attr.aria-label]="'common.listToolbar.filters' | translate"
+      animate.enter="filters-enter"
+      animate.leave="filters-leave"
+      class="flex w-72 flex-col gap-4 rounded-toolbar border border-border bg-surface-raised p-4 text-text shadow-lg"
+    >
+      <ng-content select="[toolbarFilters]" />
+    </div>
+  </ng-template>
+}

@@ -1,10 +1,19 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, map, Subject } from 'rxjs';
 
-import { SEARCH_DEBOUNCE_MS, SEARCH_FIELD_CLASS } from './list-toolbar.constants';
+import { BUTTON_CLASS, SEARCH_DEBOUNCE_MS, SEARCH_FIELD_CLASS } from './list-toolbar.constants';
 import type { ToolbarOption, ToolbarSortChoice } from './list-toolbar.model';
 
 /**
@@ -16,8 +25,9 @@ import type { ToolbarOption, ToolbarSortChoice } from './list-toolbar.model';
  */
 @Component({
   selector: 'app-list-toolbar',
-  imports: [TranslatePipe],
+  imports: [CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus, TranslatePipe],
   templateUrl: './list-toolbar.component.html',
+  styleUrl: './list-toolbar.component.css',
   host: { class: 'flex items-center gap-2' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -45,6 +55,8 @@ export class ListToolbar {
   readonly newClicked = output();
 
   protected readonly searchFieldClass = SEARCH_FIELD_CLASS;
+  protected readonly buttonClass = BUTTON_CLASS;
+  protected readonly filtersOpen = signal(false);
 
   private readonly typed = new Subject<string>();
 
@@ -63,5 +75,25 @@ export class ListToolbar {
 
   protected onInput(event: Event): void {
     if (event.target instanceof HTMLInputElement) this.typed.next(event.target.value);
+  }
+
+  protected toggleFilters(): void {
+    this.filtersOpen.update((open) => !open);
+  }
+
+  protected closeFilters(): void {
+    this.filtersOpen.set(false);
+  }
+
+  /** A click on the Filter button toggles the panel in its own handler. */
+  protected closeOnOutsideClick(event: MouseEvent, button: HTMLElement): void {
+    if (!(event.target instanceof Node && button.contains(event.target))) this.closeFilters();
+  }
+
+  protected onPanelKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeFilters();
+    }
   }
 }
