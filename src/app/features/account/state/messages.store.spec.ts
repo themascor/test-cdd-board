@@ -163,7 +163,7 @@ describe('MessagesStore', () => {
     expect(store.groups()).toEqual([{ status: null, messages: ALL }]);
   });
 
-  it('AC-ACCT-16 groups by status, New then Responded then Read, newest first within a group, without refetching', async () => {
+  it('AC-ACCT-16 groups by status, New then Responded then Read, keeping the newest-first order within a group, without refetching', async () => {
     const { store, http } = setup();
     TestBed.tick();
     http.expectOne((r) => r.url === '/api/messages').flush([RESPONDED, NEW_LATE, READ, NEW_EARLY]);
