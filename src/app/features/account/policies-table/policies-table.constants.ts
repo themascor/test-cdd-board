@@ -115,3 +115,21 @@ export const ROW_ITEMS: readonly MenuItem[] = [
 
 /** The look of a row's actions button: the icon alone (the policy number is its hidden name). */
 export const ACTIONS_BUTTON_CLASS = 'inline-flex cursor-pointer rounded-full text-text';
+
+/** A write the server refused because another policy has the number (AC-POL-08). */
+export const HTTP_CONFLICT = 409;
+
+/** A write the server refused because the policy's version has moved on (AC-POL-08). */
+export const HTTP_PRECONDITION_FAILED = 412;
+
+/** The translation keys of the toasts a failed save shows (AC-POL-07, AC-POL-08, AC-DATA-05). */
+export const SAVE_TOAST_KEYS = {
+  changedElsewhere: 'policy.save.changedElsewhere',
+  network: 'errors.network',
+  notFound: 'errors.notFound',
+  server: 'errors.server',
+  other: 'errors.other',
+} as const;
+
+/** From this status up the server failed. */
+export const SERVER_ERROR_FROM = 500;

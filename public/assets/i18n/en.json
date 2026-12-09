@@ -401,6 +401,9 @@
         "dateRange": "Expiration must be after the effective date."
       }
     },
+    "save": {
+      "changedElsewhere": "This policy was changed elsewhere. Reload to see the latest."
+    },
     "dialog": {
       "newTitle": "New policy",
       "editTitle": "Edit policy",

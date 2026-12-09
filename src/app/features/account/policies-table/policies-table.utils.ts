@@ -1,7 +1,13 @@
 import { lineStyle } from '../data/line-style.utils';
 import type { PolicyGroupView } from './models/policy-group-view.model';
 import type { PolicyGroup } from './models/policy-row.model';
-import { RATE_CHANGE_DANGER_FROM, STATUS_COLORS } from './policies-table.constants';
+import {
+  HTTP_PRECONDITION_FAILED,
+  RATE_CHANGE_DANGER_FROM,
+  SAVE_TOAST_KEYS,
+  SERVER_ERROR_FROM,
+  STATUS_COLORS,
+} from './policies-table.constants';
 
 /** The groups of rows with how to draw each row's line, status and rate change. */
 export function toGroupViews(groups: readonly PolicyGroup[]): readonly PolicyGroupView[] {
@@ -17,4 +23,16 @@ export function toGroupViews(groups: readonly PolicyGroup[]): readonly PolicyGro
       rateChangeDanger: row.rateChange !== null && row.rateChange >= RATE_CHANGE_DANGER_FROM,
     })),
   }));
+}
+
+/**
+ * The translation key of the toast for a failed save's HTTP status: the 412 has its own text
+ * (AC-POL-08), the others follow the error toast's texts (AC-DATA-05). A 409 has none, because
+ * the form marks the policy number.
+ */
+export function toastKeyOf(status: number): string {
+  if (status === HTTP_PRECONDITION_FAILED) return SAVE_TOAST_KEYS.changedElsewhere;
+  if (status === 0) return SAVE_TOAST_KEYS.network;
+  if (status === 404) return SAVE_TOAST_KEYS.notFound;
+  return status >= SERVER_ERROR_FROM ? SAVE_TOAST_KEYS.server : SAVE_TOAST_KEYS.other;
 }
