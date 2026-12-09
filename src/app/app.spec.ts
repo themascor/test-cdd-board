@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+
+import { IconFiles } from './shared/components/icon/icon-files.service';
 
 import { ToastService } from './shared/components/toast/toast.service';
 import { provideTestTranslations } from '../testing';
@@ -9,7 +12,11 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), provideTestTranslations()],
+      providers: [
+        provideRouter([]),
+        { provide: IconFiles, useValue: { load: () => of('<svg></svg>') } },
+        provideTestTranslations(),
+      ],
     }).compileComponents();
   });
 
