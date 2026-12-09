@@ -1,4 +1,4 @@
-import type { ViewTransitionsFeature } from '@angular/router';
+import { withViewTransitions, type ViewTransitionsFeature } from '@angular/router';
 
 import type { PageTransitionInfo, RouteNode } from './models/page-transition.model';
 
@@ -29,7 +29,10 @@ function pageComponent(root: RouteNode): RouteNode['component'] {
   return component;
 }
 
-/** The router feature that turns on view transitions with the page transition's skips. */
+/** The router feature that turns on view transitions with the page transition's skips (AD-29); the first navigation of the app starts none. */
 export function withPageTransition(): ViewTransitionsFeature {
-  throw new Error('not implemented');
+  return withViewTransitions({
+    skipInitialTransition: true,
+    onViewTransitionCreated: onPageTransitionCreated,
+  });
 }
