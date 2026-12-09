@@ -120,6 +120,11 @@ describe('AppHeaderComponent', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
+  it("AC-SHELL-03 shows the session's initials on the avatar button", async () => {
+    await renderHeader('/dashboard');
+    expect(await screen.findByRole('button', { name: 'AR, account menu' })).toBeTruthy();
+  });
+
   describe('search', () => {
     it('AC-SHELL-02 AC-A11Y-04 is a text field named Search', async () => {
       await renderHeader('/dashboard');
