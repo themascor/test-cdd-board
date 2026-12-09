@@ -811,4 +811,132 @@ test.describe('Data contract: account endpoints', () => {
       await deleteAccount(request, account['id']);
     }
   });
+
+  test('AC-MANAGE-18 PUT /api/accounts/:id replaces only the form’s fields and ignores If-Match', async ({
+    request,
+  }) => {
+    const created = await createAccount(request, {
+      accountNumber: '90040',
+      ratedPremium: 500_000,
+      lossRatio: 20,
+    });
+    const url = `/api/accounts/${String(created['id'])}`;
+    try {
+      const res = await request.put(url, {
+        data: accountBody({
+          accountNumber: '90041',
+          name: ' E2E Renamed ',
+          stage: 'Bind',
+          status: 'Under review',
+          renewalDate: isoDate(-10), // an edit may keep or set a past date
+          ratedPremium: null,
+          lossRatio: null,
+          address: { line1: '2 Test Street', line2: 'Elsewhere, NY 10001' },
+          // The server keeps these.
+          id: 999,
+          owner: 5,
+          version: 42,
+          logoUrl: 'https://example.test/logo.png',
+          compliance: [],
+          metrics: { lossRatioTarget: 9, premiumGrowthPct: 9, writtenPremium: 9, premiumTarget: 9 },
+        }),
+        headers: { 'If-Match': '99' },
+      });
+      expect(res.status()).toBe(200);
+      const updated = (await res.json()) as Row;
+      expect(updated).toEqual({
+        ...accountBody({
+          accountNumber: '90041',
+          stage: 'Bind',
+          status: 'Under review',
+          renewalDate: isoDate(-10),
+          address: { line1: '2 Test Street', line2: 'Elsewhere, NY 10001' },
+        }),
+        id: created['id'],
+        name: 'E2E Renamed',
+        owner: created['owner'],
+        logoUrl: null,
+        compliance: created['compliance'],
+        metrics: created['metrics'],
+        version: 1,
+      });
+      expect(await getJson<Row>(request, url)).toEqual(updated);
+    } finally {
+      await deleteAccount(request, created['id']);
+    }
+  });
+
+  test('AC-MANAGE-18 PUT /api/accounts/:id answers 404 when absent, 400 with fields, and 409 for another account’s number', async ({
+    request,
+  }) => {
+    const missing = await request.put('/api/accounts/987654', { data: accountBody() });
+    expect(missing.status()).toBe(404);
+
+    const created = await createAccount(request, { accountNumber: '90042' });
+    const url = `/api/accounts/${String(created['id'])}`;
+    try {
+      const invalid = await request.put(url, {
+        data: accountBody({ accountNumber: '90042', name: '', premium: -5 }),
+      });
+      expect(invalid.status()).toBe(400);
+      const body = (await invalid.json()) as { error: string; fields: Record<string, string> };
+      expect(typeof body.error).toBe('string');
+      expect(Object.keys(body.fields).sort()).toEqual(['name', 'premium']);
+
+      const duplicate = await request.put(url, { data: accountBody({ accountNumber: '48211' }) });
+      expect(duplicate.status()).toBe(409);
+      expect(await duplicate.json()).toEqual({ error: expect.any(String) });
+
+      // Its own number is not a conflict.
+      const own = await request.put(url, { data: accountBody({ accountNumber: '90042' }) });
+      expect(own.status()).toBe(200);
+      expect(await getJson<Row>(request, url)).toMatchObject({ accountNumber: '90042' });
+    } finally {
+      await deleteAccount(request, created['id']);
+    }
+  });
+
+  test('AC-MANAGE-18 PUT /api/accounts/:id that changes winnability updates the record and keeps its factors', async ({
+    request,
+  }) => {
+    const created = await createAccount(request, { accountNumber: '90043', winnability: 'Strong' });
+    const id = String(created['id']);
+    try {
+      // Give the new record some factors and a monthly score, as a seeded one has.
+      const factors = {
+        increasing: [{ factor: 'Loss history', impact: 15 }],
+        decreasing: [{ factor: 'Premium pricing', impact: -19 }],
+      };
+      expect((await request.patch(`/api/winnability/${id}`, { data: factors })).status()).toBe(200);
+      const monthly = await request.post('/api/winnabilityScores', {
+        data: { accountId: created['id'], date: '2026-06-05', score: 68 },
+      });
+      expect(monthly.status()).toBe(201);
+      const before = await getJson<Row>(request, `/api/winnability/${id}`);
+      const scoresBefore = await getJson<Row[]>(request, `/api/winnabilityScores?accountId=${id}`);
+
+      // The same level leaves the record alone.
+      const same = await request.put(`/api/accounts/${id}`, {
+        data: accountBody({ accountNumber: '90043', winnability: 'Strong' }),
+      });
+      expect(same.status()).toBe(200);
+      expect(await getJson<Row>(request, `/api/winnability/${id}`)).toEqual(before);
+
+      const changed = await request.put(`/api/accounts/${id}`, {
+        data: accountBody({ accountNumber: '90043', winnability: 'Weak' }),
+      });
+      expect(changed.status()).toBe(200);
+      expect(await getJson<Row>(request, `/api/winnability/${id}`)).toEqual({
+        ...before,
+        level: 'Weak',
+        score: 36,
+        position: { ...(before['position'] as Row), yourScore: 36 },
+      });
+      expect(await getJson<Row[]>(request, `/api/winnabilityScores?accountId=${id}`)).toEqual(
+        scoresBefore,
+      );
+    } finally {
+      await deleteAccount(request, created['id']);
+    }
+  });
 });
