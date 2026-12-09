@@ -1,0 +1,39 @@
+<section aria-labelledby="account-status-title">
+  <h2 id="account-status-title" class="mt-2 pl-[5px] text-[33px] leading-10 font-normal text-text">
+    {{ 'account.accountStatus.title' | translate }}
+  </h2>
+  <ol
+    aria-labelledby="account-status-title"
+    class="mt-[10px] grid h-[159px] grid-cols-6 items-start rounded-card border border-border bg-surface pt-[40px] pr-[19px] pl-[11px]"
+  >
+    @for (step of steps(); track step.id; let first = $first) {
+      <li class="relative" [attr.aria-current]="step.next ? 'step' : null">
+        @if (!first) {
+          <span
+            aria-hidden="true"
+            class="absolute top-[20px] right-[calc(50%+22px)] left-[calc(-50%+22px)] h-0 border-t border-dashed"
+            [class]="step.done ? 'border-success' : 'border-text-subtle'"
+          ></span>
+        }
+        <div class="flex flex-col items-center">
+          <span
+            data-step-icon
+            class="[--icon-size:40px]"
+            [class]="step.done ? 'text-success' : 'text-text-subtle'"
+          >
+            <app-icon [name]="step.done ? 'step-complete' : 'step-pending'" />
+          </span>
+          <span data-step-label class="mt-[3px] text-2xl leading-8 text-text">
+            {{ step.labelKey | translate }}
+          </span>
+          <span data-step-state class="sr-only">
+            {{
+              (step.done ? 'account.accountStatus.completed' : 'account.accountStatus.upcoming')
+                | translate
+            }}
+          </span>
+        </div>
+      </li>
+    }
+  </ol>
+</section>

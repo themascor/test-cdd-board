@@ -1,0 +1,36 @@
+<section
+  aria-labelledby="work-queue-title"
+  class="flex h-full flex-col rounded-card border border-border bg-surface pt-[18px] pr-[19px] pb-[36px] pl-[22px]"
+>
+  <h2 id="work-queue-title" class="text-2xl leading-8 font-medium text-text">
+    {{ 'dashboard.workQueue.title' | translate }}
+  </h2>
+  <!-- A click or an arrow key selects the tab, so a focused tab is always the selected one. -->
+  <div role="tablist" aria-labelledby="work-queue-title" class="mt-[14px] flex gap-2">
+    @for (tab of tabs; track tab.id; let index = $index) {
+      <button
+        appWorkQueueTab
+        (keydown)="onKeydown($event)"
+        (focus)="onTabFocus(index)"
+        type="button"
+        role="tab"
+        [id]="tabElementId(tab.id)"
+        [attr.aria-selected]="store.tab() === tab.id"
+        [attr.aria-controls]="panelId"
+        [tabindex]="store.tab() === tab.id ? 0 : -1"
+        (click)="store.select(tab.id)"
+        class="h-8 cursor-pointer rounded-wq-tab bg-surface-sunken px-4 text-base font-medium whitespace-nowrap text-text-tab hover:text-text aria-selected:bg-primary aria-selected:text-text-on-primary"
+      >
+        {{ tab.labelKey | translate: { count: store.counts()[tab.id] } }}
+      </button>
+    }
+  </div>
+  <div
+    role="tabpanel"
+    [id]="panelId"
+    [attr.aria-labelledby]="tabElementId(store.tab())"
+    class="mt-[25px] flex min-h-0 flex-1 flex-col"
+  >
+    <app-work-queue-table class="min-h-0 flex-1" [rows]="store.rows()" />
+  </div>
+</section>

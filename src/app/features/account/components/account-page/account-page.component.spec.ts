@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { of } from 'rxjs';
 
 import { BASE_PATH_DEFAULT } from '../../../../api/generated';
@@ -101,6 +101,22 @@ describe('AccountPage', () => {
       communication: '818px',
       'policies-table': '553px',
     });
+  });
+
+  it.each([
+    ['AC-ACCT-04', 'needs-attention', 'Needs Attention'],
+    ['AC-ACCT-09', 'account-status', 'Account Status'],
+    ['AC-ACCT-10', 'compliance', 'Compliance & Documentation'],
+  ])('%s fills the %s slot with its section, headed "%s"', async (_ac, slot, heading) => {
+    const { container, http } = await renderPage();
+    TestBed.tick();
+    http.expectOne('/api/attentionItems?accountId=3').flush([]);
+
+    const slotElement = container.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+    expect(slotElement).not.toBeNull();
+    expect(
+      await within(slotElement ?? container).findByRole('heading', { level: 2, name: heading }),
+    ).toBeTruthy();
   });
 
   it('AD-05 leaves one slot per section, in the order of the page, each the height of its region crop', async () => {

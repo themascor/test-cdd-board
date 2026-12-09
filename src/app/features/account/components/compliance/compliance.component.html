@@ -1,0 +1,42 @@
+<section aria-labelledby="compliance-title">
+  <div class="mt-2 flex flex-wrap items-baseline gap-x-[18px]">
+    <h2 id="compliance-title" class="text-[33px] leading-10 font-normal text-text">
+      {{ 'account.compliance.title' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="cursor-pointer rounded-sm text-base leading-6 text-primary hover:underline"
+      (click)="notAvailable()"
+    >
+      {{ 'account.compliance.seeHistory' | translate }} →
+    </button>
+  </div>
+  <div class="mt-[10px] h-[159px] rounded-card border border-border bg-surface pt-[34px] pl-[28px]">
+    @if (store.account().compliance.length > 0) {
+      <ul
+        aria-labelledby="compliance-title"
+        class="grid grid-cols-1 gap-y-[29px] sm:grid-cols-[256px_1fr]"
+      >
+        @for (item of store.account().compliance; track item.id) {
+          <li class="flex items-center gap-[11px] text-lg leading-7 text-text">
+            <span
+              data-compliance-icon
+              class="inline-flex"
+              [class]="item.done ? 'text-success' : 'text-text-subtle'"
+            >
+              <app-icon [name]="item.done ? 'compliance-check' : 'step-pending'" />
+            </span>
+            <span data-compliance-label>{{ item.label }}</span>
+            <span data-compliance-state class="sr-only">
+              {{
+                (item.done ? 'account.compliance.done' : 'account.compliance.notDone') | translate
+              }}
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="text-text-muted">{{ 'account.compliance.empty' | translate }}</p>
+    }
+  </div>
+</section>

@@ -95,6 +95,11 @@
     },
     "workQueue": {
       "title": "Work Queue",
+      "tabs": {
+        "assigned": "Assigned to me ({{count}})",
+        "pending": "Pending Review ({{count}})",
+        "referrals": "Referrals ({{count}})"
+      },
       "columns": {
         "originator": "Originator",
         "client": "Client/Line",
@@ -151,6 +156,30 @@
       "meanScore": "Mean score",
       "measure": "Measure",
       "score": "Score"
+    },
+    "needsAttention": {
+      "title": "Needs Attention",
+      "empty": "Nothing needs attention right now."
+    },
+    "accountStatus": {
+      "title": "Account Status",
+      "completed": "Completed",
+      "upcoming": "Upcoming",
+      "steps": {
+        "submitted": "Submitted",
+        "review": "Review",
+        "quote": "Quote",
+        "bind": "Bind",
+        "issue": "Issue",
+        "renew": "Renew"
+      }
+    },
+    "compliance": {
+      "title": "Compliance & Documentation",
+      "seeHistory": "See history",
+      "done": "Done",
+      "notDone": "Not done",
+      "empty": "No compliance items."
     }
   },
   "policy": {
