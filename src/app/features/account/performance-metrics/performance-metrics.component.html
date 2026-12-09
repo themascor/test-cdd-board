@@ -41,7 +41,7 @@
       </h3>
       <div class="mt-1.5 flex items-baseline gap-2.5">
         <p class="text-[56px] leading-[67px] font-normal text-text">
-          @if (account().lossRatio === null) {
+          @if (figures().lossRatio === null) {
             {{ 'common.notAvailable' | translate }}
           } @else {
             {{ figures().lossRatio }}

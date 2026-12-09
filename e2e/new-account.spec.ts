@@ -13,6 +13,7 @@ const EMPTY_PANELS = [
   'No policy premium to show.',
   'This account has no policies.',
   'No factors to show.',
+  'No scores to show.',
   'No recommendations right now.',
   'No messages to show.',
   'No policies match.',
@@ -32,9 +33,9 @@ function renewalDate(): string {
   ].join('-');
 }
 
-/** An account number no seeded account has. */
+/** An account number no seeded account and no other e2e test (which use 90001 to 90003) has. */
 function accountNumber(): string {
-  return String(90000 + Math.floor(Math.random() * 9999));
+  return String(91000 + Math.floor(Math.random() * 9000));
 }
 
 async function createAccount(request: APIRequestContext): Promise<Account> {

@@ -214,6 +214,7 @@
       "title": "Winnability",
       "overallScore": "Overall Score",
       "historicalTrend": "Historical trend",
+      "trendEmpty": "No scores to show.",
       "position": "Position",
       "yourScore": "Your score",
       "marketAvg": "Market Avg",

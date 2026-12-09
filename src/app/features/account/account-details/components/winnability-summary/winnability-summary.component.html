@@ -35,13 +35,19 @@
         <h3 class="pt-6 text-2xl leading-8 font-medium text-text">
           {{ 'account.winnabilitySummary.historicalTrend' | translate }}
         </h3>
-        <app-line-chart
-          class="mt-1.5 -ml-1.5"
-          [points]="trendPoints()"
-          [caption]="'account.winnabilitySummary.historicalTrend' | translate"
-          [labelHeader]="'account.winnabilitySummary.month' | translate"
-          [valueHeader]="'account.winnabilitySummary.meanScore' | translate"
-        />
+        @if (store.monthlyMeans().length === 0) {
+          <p class="mt-4 text-lg text-text-muted">
+            {{ 'account.winnabilitySummary.trendEmpty' | translate }}
+          </p>
+        } @else {
+          <app-line-chart
+            class="mt-1.5 -ml-1.5"
+            [points]="trendPoints()"
+            [caption]="'account.winnabilitySummary.historicalTrend' | translate"
+            [labelHeader]="'account.winnabilitySummary.month' | translate"
+            [valueHeader]="'account.winnabilitySummary.meanScore' | translate"
+          />
+        }
       </section>
 
       <section
