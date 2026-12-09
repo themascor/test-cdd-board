@@ -102,6 +102,17 @@ describe('MyAccounts', () => {
     expect(await screen.findByText('NAMEX Tech Solutions')).toBeTruthy();
   });
 
+  it('AC-DASH-17 leaves the address alone once the card is gone, while the Dashboard route keeps the store', async () => {
+    const { http, router, fixture } = await renderCard();
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+    fixture.destroy();
+
+    await router.navigateByUrl('/dashboard/accounts/new?page=3');
+    await new Promise((resolve) => setTimeout(resolve));
+
+    http.expectNone((request) => request.url === '/api/accounts');
+  });
+
   it('AC-DASH-12 typing in the search field refetches with q once, 300 ms after the last keystroke', async () => {
     const { http } = await renderCard();
     http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
