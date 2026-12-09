@@ -30,7 +30,7 @@ const RISK_CONTROL: Recommendation = {
   version: 1,
 };
 
-function setup() {
+async function setup() {
   const data = new BehaviorSubject<{ account: Account }>({ account: MARITIME_LOGISTICS });
   TestBed.configureTestingModule({
     providers: [
@@ -46,21 +46,23 @@ function setup() {
   const store = TestBed.inject(RecommendationsStore);
   TestBed.tick();
   http.expectOne('/api/recommendations?accountId=3').flush([DISCOUNT, RISK_CONTROL]);
-  TestBed.tick();
+  await vi.waitFor(() => {
+    expect(store.items()).toHaveLength(2);
+  });
   return { http, store, toasts: TestBed.inject(ToastService) };
 }
 
 describe('RecommendationsStore', () => {
-  it('AC-ACCT-14 lists GET /recommendations?accountId= for the account', () => {
-    const { store } = setup();
+  it('AC-ACCT-14 lists GET /recommendations?accountId= for the account', async () => {
+    const { store } = await setup();
 
     expect(store.items()).toEqual([DISCOUNT, RISK_CONTROL]);
     expect(store.loading()).toBe(false);
     expect(store.failed()).toBe(false);
   });
 
-  it('AC-ACCT-14 shows the item as applied at once, before the server answers', () => {
-    const { store, http } = setup();
+  it('AC-ACCT-14 shows the item as applied at once, before the server answers', async () => {
+    const { store, http } = await setup();
 
     store.apply(7);
 
@@ -68,8 +70,8 @@ describe('RecommendationsStore', () => {
     http.expectOne('/api/recommendations/7');
   });
 
-  it('AC-ACCT-14 sends PATCH /recommendations/:id with the status, the version and no error toast of its own', () => {
-    const { store, http } = setup();
+  it('AC-ACCT-14 sends PATCH /recommendations/:id with the status, the version and no error toast of its own', async () => {
+    const { store, http } = await setup();
 
     store.apply(7);
 
@@ -80,8 +82,8 @@ describe('RecommendationsStore', () => {
     expect(request.context.get(SKIP_ERROR_TOAST)).toBe(true);
   });
 
-  it("AC-ACCT-14 keeps the item applied and takes the server's version when the change succeeds", () => {
-    const { store, http, toasts } = setup();
+  it("AC-ACCT-14 keeps the item applied and takes the server's version when the change succeeds", async () => {
+    const { store, http, toasts } = await setup();
 
     store.apply(7);
     http.expectOne('/api/recommendations/7').flush({ ...DISCOUNT, status: 'applied', version: 3 });
@@ -90,8 +92,8 @@ describe('RecommendationsStore', () => {
     expect(toasts.toasts()).toEqual([]);
   });
 
-  it('AC-ACCT-14 puts the item back and shows an error toast when the change fails', () => {
-    const { store, http, toasts } = setup();
+  it('AC-ACCT-14 puts the item back and shows an error toast when the change fails', async () => {
+    const { store, http, toasts } = await setup();
 
     store.apply(7);
     http
@@ -102,8 +104,8 @@ describe('RecommendationsStore', () => {
     expect(toasts.toasts().map((toast) => toast.kind)).toEqual(['error']);
   });
 
-  it('AC-ACCT-14 sends nothing for an item that is already applied or unknown', () => {
-    const { store, http } = setup();
+  it('AC-ACCT-14 sends nothing for an item that is already applied or unknown', async () => {
+    const { store, http } = await setup();
 
     store.apply(7);
     http.expectOne('/api/recommendations/7').flush({ ...DISCOUNT, status: 'applied', version: 3 });
