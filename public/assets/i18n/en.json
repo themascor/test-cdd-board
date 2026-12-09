@@ -113,6 +113,10 @@
       "existingAccount": "Existing account",
       "broker": "Broker",
       "underwriter": "Underwriter"
+    },
+    "needsAttention": {
+      "title": "Needs Attention",
+      "empty": "Nothing needs attention right now."
     }
   },
   "policy": {

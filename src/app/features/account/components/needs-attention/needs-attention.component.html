@@ -1,0 +1,49 @@
+<app-data-state
+  [loading]="loading()"
+  [error]="failed()"
+  [empty]="empty()"
+  [skeletonHeight]="panelHeight"
+  (retry)="retry()"
+>
+  <section
+    aria-labelledby="needs-attention-title"
+    class="min-h-[149px] rounded-card border border-warning bg-surface py-[18px] pr-0 pl-[22px]"
+  >
+    <h2
+      id="needs-attention-title"
+      class="flex items-center gap-[10px] text-2xl leading-8 font-medium text-warning"
+    >
+      <app-icon name="needs-attention" />
+      {{ 'account.needsAttention.title' | translate }}
+    </h2>
+    <ul class="mt-[14px] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-y-4">
+      @for (item of items(); track item.id) {
+        <li class="min-w-0 text-text">
+          <p class="text-lg leading-[22px]">{{ item.title }}</p>
+          <p class="text-sm leading-[22px] text-text-subtle">{{ item.detail }}</p>
+          <button
+            type="button"
+            class="cursor-pointer rounded-sm text-base leading-[22px] text-primary hover:underline"
+            (click)="notAvailable()"
+          >
+            {{ item.linkLabel }} →
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+  <section
+    empty-state
+    aria-labelledby="needs-attention-empty-title"
+    class="min-h-[149px] rounded-card border border-warning bg-surface py-[18px] pl-[22px]"
+  >
+    <h2
+      id="needs-attention-empty-title"
+      class="flex items-center gap-[10px] text-2xl leading-8 font-medium text-warning"
+    >
+      <app-icon name="needs-attention" />
+      {{ 'account.needsAttention.title' | translate }}
+    </h2>
+    <p class="mt-4 text-text-muted">{{ 'account.needsAttention.empty' | translate }}</p>
+  </section>
+</app-data-state>

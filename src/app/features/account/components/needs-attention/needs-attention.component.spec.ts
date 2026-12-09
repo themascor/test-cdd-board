@@ -63,10 +63,10 @@ describe('NeedsAttention', () => {
 
     expect(await screen.findByRole('heading', { name: 'Needs Attention' })).toBeTruthy();
     const items = screen.getAllByRole('listitem');
-    expect(items.map((item) => item.textContent.replace(/\s+/g, ' ').trim())).toEqual([
-      'Marine Survey Required Scheduled for 06/12/2025 Review details →',
-      'Loss Control Complete Last inspection: 02/15/2025 View report →',
-      'Claims Review Required 3 open claims // $245,000 TTL View claims →',
+    expect(items.map((item) => [...item.children].map((part) => part.textContent.trim()))).toEqual([
+      ['Marine Survey Required', 'Scheduled for 06/12/2025', 'Review details →'],
+      ['Loss Control Complete', 'Last inspection: 02/15/2025', 'View report →'],
+      ['Claims Review Required', '3 open claims // $245,000 TTL', 'View claims →'],
     ]);
     expect(screen.getAllByRole('button').map((button) => button.textContent.trim())).toEqual([
       'Review details →',
