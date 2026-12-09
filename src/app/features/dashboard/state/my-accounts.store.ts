@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, map, of, scan, startWith, switchMap, type Observable } from 'rxjs';
+import { catchError, map, of, scan, startWith, switchMap, tap, type Observable } from 'rxjs';
 
 import { AccountsService } from '../../../api/generated';
 import type { Account, Appetite } from '../../../api/generated';
@@ -24,7 +24,7 @@ import {
   type SortOrder,
   type StatusFilter,
 } from '../my-accounts/models/my-accounts.model';
-import { paramsOfQuery, queryOfParams } from '../my-accounts/my-accounts-query-params';
+import { paramsOfQuery, queryOfParams, sameQuery } from '../my-accounts/my-accounts-query-params';
 
 /** The accounts the My accounts table shows per page (AC-DASH-10). */
 export const MY_ACCOUNTS_PAGE_SIZE = 10;
@@ -81,7 +81,9 @@ function groupAccounts(accounts: readonly Account[], by: GroupBy): readonly Acco
   const byValue = new Map<string, Account[]>(GROUP_ORDERS[by].map((value) => [value, []]));
   for (const account of accounts) {
     const value = account[by];
-    byValue.set(value, [...(byValue.get(value) ?? []), account]);
+    const members = byValue.get(value);
+    if (members) members.push(account);
+    else byValue.set(value, [account]);
   }
   return [...byValue]
     .filter(([, members]) => members.length > 0)
@@ -139,12 +141,33 @@ export class MyAccountsStore {
     { initialValue: INITIAL_STATE },
   );
 
+  /** The address's query params, which change when anything else navigates (AC-DASH-17). */
+  private readonly addressParams = toSignal(this.route.queryParamMap, { requireSync: true });
+  /** The query last written to the address, which the address answers with in a moment. */
+  private lastWritten = this.queryState();
+
   constructor() {
+    // The address is the state's home: a navigation that isn't the store's own, such as the
+    // header search or a link to `/dashboard#my-accounts`, sets the query it holds.
+    effect(() => {
+      const fromAddress = queryOfParams(this.addressParams());
+      untracked(() => {
+        // The address answering an earlier write isn't news, and it must not undo a newer change.
+        if (
+          !sameQuery(fromAddress, this.queryState()) &&
+          !sameQuery(fromAddress, this.lastWritten)
+        ) {
+          this.queryState.set(fromAddress);
+        }
+      });
+    });
     // Every change of the query goes to the address, which replaces the current entry so that
     // Back leaves the page. The other query params stay, such as the work queue's tab.
     effect(() => {
-      const queryParams = paramsOfQuery(this.queryState());
+      const query = this.queryState();
+      const queryParams = paramsOfQuery(query);
       untracked(() => {
+        this.lastWritten = query;
         void this.router.navigate([], {
           relativeTo: this.route,
           queryParams,
@@ -257,17 +280,24 @@ export class MyAccountsStore {
         'response',
       )
       .pipe(
-        map((response): Progress => {
+        map((response) => {
           const accounts = response.body ?? [];
           const total = Number(response.headers.get(TOTAL_COUNT_HEADER) ?? accounts.length);
-          const lastPage = Math.max(FIRST_PAGE, Math.ceil(total / MY_ACCOUNTS_PAGE_SIZE));
-          if (query.page > lastPage) {
-            // The page is past the end, such as one from a stale address: show the last one.
-            this.setPage(lastPage);
-            return { kind: 'loading' };
-          }
-          return { kind: 'loaded', accounts, total };
+          return {
+            accounts,
+            total,
+            lastPage: Math.max(FIRST_PAGE, Math.ceil(total / MY_ACCOUNTS_PAGE_SIZE)),
+          };
         }),
+        // The one side effect of the pipeline: a page past the end, such as one from a stale
+        // address, becomes the last page, which the query then fetches.
+        tap(({ lastPage }) => {
+          if (query.page > lastPage) this.setPage(lastPage);
+        }),
+        map(({ accounts, total, lastPage }): Progress =>
+          // Until the last page's rows arrive the page stays in its loading state.
+          query.page > lastPage ? { kind: 'loading' } : { kind: 'loaded', accounts, total },
+        ),
         catchError(() => of<Progress>({ kind: 'failed' })),
         // The page shows its loading state from the moment the query changes.
         startWith<Progress, [Progress]>({ kind: 'loading' }),

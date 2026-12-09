@@ -68,3 +68,16 @@ export function paramsOfQuery(query: MyAccountsQuery): Params {
     page: query.page === EMPTY_QUERY.page ? null : String(query.page),
   };
 }
+
+/** Whether two queries ask the same of the list. */
+export function sameQuery(a: MyAccountsQuery, b: MyAccountsQuery): boolean {
+  return (
+    a.q === b.q &&
+    a.status === b.status &&
+    a.appetite === b.appetite &&
+    a.sort?.field === b.sort?.field &&
+    a.sort?.order === b.sort?.order &&
+    a.group === b.group &&
+    a.page === b.page
+  );
+}

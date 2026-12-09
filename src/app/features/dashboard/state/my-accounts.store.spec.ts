@@ -275,13 +275,23 @@ describe('MyAccountsStore paging', () => {
     expect(store.query().page).toBe(1);
   });
 
-  it('AC-DASH-16 a response without a total is one page, and an empty list has one page too', async () => {
+  it('AC-DASH-16 an empty list has one page', async () => {
     const { store, http } = setup();
     TestBed.tick();
     expectAnyList(http).flush([], pageOf(0));
     await settle();
 
     expect(store.pageCount()).toBe(1);
+  });
+
+  it('AC-DASH-16 a response without X-Total-Count counts the accounts it holds', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectAnyList(http).flush([account(1, 'Only')]);
+    await settle();
+
+    expect(store.pageCount()).toBe(1);
+    expect(store.accounts()).toHaveLength(1);
   });
 
   it('AC-DASH-16 choosing a page fetches it with _page and keeps the page count while it loads', async () => {
