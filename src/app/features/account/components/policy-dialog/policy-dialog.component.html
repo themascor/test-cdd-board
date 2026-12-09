@@ -1,8 +1,6 @@
-<ng-template #dialogTemplate>
-  <div
-    class="flex max-h-[90vh] w-[min(720px,calc(100vw-2rem))] flex-col gap-5 overflow-auto rounded-card border border-border bg-surface-raised p-6 text-text shadow-lg"
-  >
-    <h2 class="text-2xl font-medium" [id]="titleId">{{ titleKey | translate }}</h2>
-    <app-policy-form [policy]="policy.value() ?? null" (cancelled)="cancel()" />
-  </div>
-</ng-template>
+<div
+  class="flex max-h-[90vh] w-[min(720px,calc(100vw-2rem))] flex-col gap-5 overflow-auto rounded-card border border-border bg-surface-raised p-6 text-text shadow-lg"
+>
+  <h2 class="text-2xl font-medium" [id]="titleId">{{ titleKey | translate }}</h2>
+  <app-policy-form [policy]="data.policy" (cancelled)="ref.close()" />
+</div>
