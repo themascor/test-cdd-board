@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { expectBox, expectColor, expectRadius } from './support/tokens';
@@ -181,4 +182,47 @@ test.describe('the design at 1920 px', () => {
       '#E5E7EB',
     );
   });
+});
+
+test.describe('accessibility and width', () => {
+  test('AC-A11Y-10 AC-A11Y-11 AC-CHART-02 Account Details, open, has no serious or critical axe violation', async ({
+    page,
+  }) => {
+    await openAccountDetails(page);
+    await expect(cardTitled(page, 'Position').getByText('Your score: 82%')).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .include('section[aria-labelledby="account-details-title"]')
+      .options({
+        rules: {
+          'color-contrast': { enabled: false },
+          'label-content-name-mismatch': { enabled: true },
+        },
+      })
+      .analyze();
+
+    const failing = results.violations
+      .filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''))
+      .map(
+        (violation) =>
+          `${violation.id}: ${violation.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+      );
+    expect(failing).toEqual([]);
+  });
+
+  for (const width of [1280, 1024, 768]) {
+    test(`AC-UI-03 AC-UI-05 Account Details does not scroll the page sideways at ${String(width)} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 1080 });
+      await openAccountDetails(page);
+      await expect(cardTitled(page, 'Position').getByText('Your score: 82%')).toBeVisible();
+
+      const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+    });
+  }
 });
