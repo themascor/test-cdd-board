@@ -66,4 +66,11 @@ export class MyAccountsTable {
       void this.router.navigate(['/accounts', row.id]);
     }
   }
+
+  /** The `aria-sort` of a column's header: set only on the column the rows are sorted by. */
+  protected ariaSort(columnId: string): 'ascending' | 'descending' | null {
+    const sort = this.sort();
+    if (sort?.field !== columnId) return null;
+    return sort.order === 'asc' ? 'ascending' : 'descending';
+  }
 }

@@ -6,7 +6,12 @@
     <thead>
       <tr class="h-8 bg-surface-raised text-xs font-medium tracking-wide text-text-muted uppercase">
         @for (column of columns; track column.id) {
-          <th scope="col" class="font-medium first:pl-[25px]" [class]="column.widthClass">
+          <th
+            scope="col"
+            class="font-medium first:pl-[25px]"
+            [class]="column.widthClass"
+            [attr.aria-sort]="ariaSort(column.id)"
+          >
             <span class="flex whitespace-nowrap" [class]="column.end ? 'justify-end pr-5' : ''">{{
               column.labelKey | translate
             }}</span>
