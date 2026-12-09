@@ -25,7 +25,7 @@ const NOT_AVAILABLE = 'Not available in this demo';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/dashboard');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('app-toast-host')).toBeAttached();
 });
 
 test('AC-UI-08 AC-A11Y-08 a toast slides and fades in inside the polite live region', async ({
