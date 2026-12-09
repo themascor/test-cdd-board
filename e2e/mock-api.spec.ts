@@ -939,4 +939,142 @@ test.describe('Data contract: account endpoints', () => {
       await deleteAccount(request, created['id']);
     }
   });
+
+  test('AC-MANAGE-18 DELETE /api/accounts/:id answers 404 when absent', async ({ request }) => {
+    const res = await request.delete('/api/accounts/987654');
+    expect(res.status()).toBe(404);
+    expect(await res.json()).toEqual({ error: expect.any(String) });
+  });
+
+  test('AC-MANAGE-18 DELETE /api/accounts/:id removes the account and everything that belongs to it', async ({
+    request,
+  }) => {
+    const count = async (url: string): Promise<number> =>
+      (await getJson<Row[]>(request, url)).length;
+    const totals = async (): Promise<number[]> => [
+      await count('/api/policies'),
+      await count('/api/messages'),
+      await count('/api/replies'),
+      await count('/api/attentionItems'),
+      await count('/api/recommendations'),
+      await count('/api/winnability'),
+      await count('/api/winnabilityScores'),
+      await count('/api/workQueue'),
+    ];
+    const post = async (url: string, data: Row): Promise<Row> => {
+      const res = await request.post(url, { data });
+      expect(res.status(), `POST ${url}`).toBe(201);
+      return (await res.json()) as Row;
+    };
+
+    const baseline = await totals();
+    const mine = await createAccount(request, { accountNumber: '90050' });
+    const other = await createAccount(request, { accountNumber: '90051' });
+    const owned = async (accountId: unknown): Promise<void> => {
+      await post('/api/policies', {
+        accountId,
+        policyNo: `E2E-DEL-${String(accountId)}`,
+        lob: 'Property',
+        status: 'Active',
+        effective: '2026-01-01',
+        expiration: '2027-01-01',
+        premium: 1000,
+        expiringPremium: 0,
+        expiringTech: 0,
+        renewalToTech: 0,
+        renewalTech: 0,
+        lossRatio: null,
+        version: 1,
+      });
+      const message = await post('/api/messages', {
+        accountId,
+        subject: 'E2E',
+        sender: 'Someone',
+        sentAt: '2026-06-01T09:00:00Z',
+        body: 'Hello',
+        status: 'new',
+        attachments: [],
+        version: 1,
+      });
+      await post(`/api/messages/${String(message['id'])}/replies`, {
+        author: 'Arthur',
+        body: 'Hi',
+        sentAt: '2026-06-02T09:00:00Z',
+      });
+      await post('/api/attentionItems', { accountId, title: 'E2E', detail: 'x', linkLabel: 'y' });
+      await post('/api/recommendations', {
+        accountId,
+        title: 'E2E',
+        detail: 'x',
+        status: 'open',
+        version: 1,
+      });
+      await post('/api/winnabilityScores', { accountId, date: '2026-06-05', score: 60 });
+      await post('/api/workQueue', {
+        type: 'Underwriter Referral',
+        priority: 'High',
+        account: 'E2E Account',
+        accountId,
+        line: 'Property',
+        originator: 'Sam Masters',
+        status: 'New',
+        created: '2026-06-01',
+        due: '2026-06-08',
+        assigneeId: 1,
+      });
+    };
+    await owned(mine['id']);
+    await owned(other['id']);
+    try {
+      // Each new account has one row of every kind, its winnability record included.
+      expect(await totals()).toEqual(baseline.map((n) => n + 2));
+
+      const res = await request.delete(`/api/accounts/${String(mine['id'])}`, {
+        headers: { 'If-Match': '99' },
+      });
+      expect(res.status()).toBe(200);
+
+      expect((await request.get(`/api/accounts/${String(mine['id'])}`)).status()).toBe(404);
+      expect(
+        (await request.get(`/api/winnability/${String(mine['id'])}`)).status(),
+        'winnability',
+      ).toBe(404);
+      for (const [url, key] of [
+        ['policies', 'accountId'],
+        ['messages', 'accountId'],
+        ['attentionItems', 'accountId'],
+        ['recommendations', 'accountId'],
+        ['winnabilityScores', 'accountId'],
+        ['workQueue', 'accountId'],
+      ] as const) {
+        expect(await count(`/api/${url}?${key}=${String(mine['id'])}`), url).toBe(0);
+        expect(await count(`/api/${url}?${key}=${String(other['id'])}`), url).toBe(1);
+      }
+      // Its message's reply went with it; the other account's reply stays.
+      expect(await count('/api/replies')).toBe((baseline[2] ?? 0) + 1);
+      // Everything else is untouched.
+      expect(await getJson<Row>(request, `/api/accounts/${String(other['id'])}`)).toEqual(other);
+    } finally {
+      await deleteAccount(request, mine['id']);
+      await deleteAccount(request, other['id']);
+    }
+    expect(await totals()).toEqual(baseline);
+  });
+
+  test('AC-MANAGE-18 PATCH and DELETE on /api/accounts/:id accept If-Match and keep version', async ({
+    request,
+  }) => {
+    const created = await createAccount(request, { accountNumber: '90052' });
+    const url = `/api/accounts/${String(created['id'])}`;
+    try {
+      const patched = await request.patch(url, {
+        data: { stage: 'Review', version: 42 },
+        headers: { 'If-Match': '42' },
+      });
+      expect(patched.status()).toBe(200);
+      expect(await patched.json()).toEqual({ ...created, stage: 'Review' });
+    } finally {
+      expect((await request.delete(url, { headers: { 'If-Match': '42' } })).status()).toBe(200);
+    }
+  });
 });
