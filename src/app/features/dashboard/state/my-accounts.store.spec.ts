@@ -191,7 +191,7 @@ describe('MyAccountsStore query', () => {
     expect(listRequests(http)).toHaveLength(0);
   });
 
-  it('AC-DATA-10 asking for the query it already has makes no new request', async () => {
+  it('asking for the query it already has makes no new request', async () => {
     const { store, http } = setup();
     TestBed.tick();
     expectList(http, {}).flush([]);
@@ -199,15 +199,48 @@ describe('MyAccountsStore query', () => {
     store.setSearch('nam');
     store.setStatus('Active');
     store.setAppetite('High');
+    store.setSort('premium', 'desc');
     TestBed.tick();
-    expectList(http, { q: 'nam', status: 'Active', appetite: 'High' }).flush([]);
+    expectList(http, {
+      q: 'nam',
+      status: 'Active',
+      appetite: 'High',
+      _sort: 'premium',
+      _order: 'desc',
+    }).flush([]);
     await settle();
 
     store.setSearch('nam');
     store.setStatus('Active');
     store.setAppetite('High');
+    store.setSort('premium', 'desc');
     TestBed.tick();
 
     expect(listRequests(http)).toHaveLength(0);
+  });
+
+  it('knows the first response has arrived, even when it is empty, and stays sure while the next query loads', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expect(store.hasLoaded()).toBe(false);
+
+    expectList(http, {}).flush([]);
+    await settle();
+    expect(store.hasLoaded()).toBe(true);
+
+    store.setSearch('zzz');
+    TestBed.tick();
+    expect(store.loading()).toBe(true);
+    expect(store.hasLoaded()).toBe(true);
+    expectList(http, { q: 'zzz' }).flush([]);
+  });
+
+  it('a failed first load has loaded too, so a retry keeps the table area as it is', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectList(http, {}).flush('boom', { status: 500, statusText: 'Server Error' });
+    await settle();
+
+    expect(store.hasLoaded()).toBe(true);
   });
 });

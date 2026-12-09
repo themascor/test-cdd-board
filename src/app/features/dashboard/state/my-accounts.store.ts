@@ -73,6 +73,8 @@ export class MyAccountsStore {
   readonly accounts = computed(() => this.page().rows);
   /** The page is waiting for its accounts. */
   readonly loading = computed(() => this.page().progress === 'loading');
+  /** The first response, a failure included, has arrived. */
+  readonly hasLoaded = computed(() => false);
   /** The accounts failed to load. */
   readonly failed = computed(() => this.page().progress === 'failed');
 
