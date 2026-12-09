@@ -1,13 +1,7 @@
 import { DIALOG_DATA } from '@angular/cdk/dialog';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ViewEncapsulation,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+
+import { DialogPanel } from '@shared/components/routed-dialog/components/dialog-panel/dialog-panel.component';
 
 import { PolicyFormComponent } from '../policy-form/policy-form.component';
 import type { PolicyFormValue } from '../policy-form/models/policy-form.model';
@@ -22,10 +16,8 @@ import { POLICY_DIALOG_TITLE_ID, POLICY_DIALOG_TITLE_KEYS } from './policy-dialo
  */
 @Component({
   selector: 'app-policy-dialog',
-  imports: [PolicyFormComponent, TranslatePipe],
+  imports: [DialogPanel, PolicyFormComponent],
   templateUrl: './policy-dialog.component.html',
-  styleUrl: './policy-dialog.component.css',
-  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PolicyDialog {
