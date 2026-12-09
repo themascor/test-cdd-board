@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
+import {
+  LABEL_MAX_POSITION,
+  LABEL_MIN_POSITION,
+  SEGMENT_CLASSES,
+  TONE_TEXT_CLASSES,
+} from './goal-meter.constants';
+import { buildMeterView, clamp } from './goal-meter.view';
 import { Goal } from './models/goal.model';
 
 /**
@@ -8,6 +16,7 @@ import { Goal } from './models/goal.model';
  */
 @Component({
   selector: 'app-goal-meter',
+  imports: [TranslatePipe],
   templateUrl: './goal-meter.component.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,4 +26,15 @@ export class GoalMeter {
   readonly label = input.required<string>();
   /** The goal to draw. */
   readonly goal = input.required<Goal>();
+
+  protected readonly segmentClasses = SEGMENT_CLASSES;
+  protected readonly toneClasses = TONE_TEXT_CLASSES;
+
+  protected readonly view = computed(() => buildMeterView(this.goal()));
+
+  /** Where the value label is centred: at the value, kept clear of the bar's ends. */
+  protected readonly labelPosition = computed(() => {
+    const view = this.view();
+    return clamp(view.valuePosition, LABEL_MIN_POSITION, LABEL_MAX_POSITION);
+  });
 }
