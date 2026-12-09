@@ -616,4 +616,199 @@ test.describe('Data contract: account endpoints', () => {
       expect(await missing.json()).toEqual({ error: expect.any(String) });
     }
   });
+
+  test('AC-MANAGE-18 POST /api/accounts answers 201 with the server-set fields and the form’s own', async ({
+    request,
+  }) => {
+    const before = (await getJson<Row[]>(request, '/api/accounts')).map((a) => a['id']);
+    const res = await request.post('/api/accounts', {
+      data: accountBody({
+        accountNumber: '90010',
+        name: '  E2E Padded Name  ',
+        ratedPremium: 1_200_000,
+        lossRatio: 12.5,
+        // The server owns these, whatever the body says.
+        id: 4242,
+        version: 7,
+        owner: 5,
+        logoUrl: 'https://example.test/logo.png',
+        compliance: [],
+        metrics: { lossRatioTarget: 1, premiumGrowthPct: 1, writtenPremium: 1, premiumTarget: 1 },
+      }),
+    });
+    expect(res.status()).toBe(201);
+    const account = (await res.json()) as Row;
+    try {
+      expect(before).not.toContain(account['id']);
+      expect(account['id']).not.toBe(4242);
+      expect(account).toEqual({
+        ...accountBody({ accountNumber: '90010', ratedPremium: 1_200_000, lossRatio: 12.5 }),
+        id: account['id'],
+        name: 'E2E Padded Name',
+        version: 1,
+        owner: 1,
+        logoUrl: null,
+        compliance: [
+          { id: 1, label: 'KYC verification', done: false },
+          { id: 2, label: 'Required Documentation', done: false },
+          { id: 3, label: 'Regulatory approval', done: false },
+          { id: 4, label: 'Financial Verification', done: false },
+        ],
+        metrics: { lossRatioTarget: 0, premiumGrowthPct: 0, writtenPremium: 0, premiumTarget: 0 },
+      });
+      expect(await getJson<Row>(request, `/api/accounts/${String(account['id'])}`)).toEqual(
+        account,
+      );
+    } finally {
+      await deleteAccount(request, account['id']);
+    }
+  });
+
+  test('AC-MANAGE-18 POST /api/accounts creates the winnability record with the score of the level and the market position', async ({
+    request,
+  }) => {
+    const others = await getJson<Row[]>(request, '/api/winnability');
+    const scores = others.map((w) => w['score'] as number);
+    const marketAvg = Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length);
+    const topCompetitor = Math.max(...scores);
+
+    const expected = { 'Very Strong': 82, Strong: 70, Medium: 54, Weak: 36 };
+    let number = 90020;
+    for (const [level, score] of Object.entries(expected)) {
+      const account = await createAccount(request, {
+        accountNumber: String(number++),
+        winnability: level,
+      });
+      try {
+        expect(account['winnability']).toBe(level);
+        expect(await getJson<Row>(request, `/api/winnability/${String(account['id'])}`)).toEqual({
+          id: account['id'],
+          level,
+          score,
+          position: { yourScore: score, marketAvg, topCompetitor },
+          increasing: [],
+          decreasing: [],
+        });
+      } finally {
+        await deleteAccount(request, account['id']);
+      }
+    }
+  });
+
+  test('AC-MANAGE-18 POST /api/accounts answers 409 for a taken account number and stores nothing', async ({
+    request,
+  }) => {
+    const before = await getJson<Row[]>(request, '/api/accounts');
+    const duplicate = await request.post('/api/accounts', {
+      data: accountBody({ accountNumber: '48211' }),
+    });
+    expect(duplicate.status()).toBe(409);
+    expect(await duplicate.json()).toEqual({ error: expect.any(String) });
+    expect(await getJson<Row[]>(request, '/api/accounts')).toEqual(before);
+  });
+
+  test('AC-MANAGE-18 POST /api/accounts answers 400 with fields for each rule of AC-MANAGE-05', async ({
+    request,
+  }) => {
+    const long = (n: number): string => 'x'.repeat(n);
+    const cases: readonly (readonly [string, Row])[] = [
+      ['name', { name: '' }],
+      ['name', { name: ' a ' }],
+      ['name', { name: long(101) }],
+      ['name', { name: 42 }],
+      ['accountNumber', { accountNumber: '1234' }],
+      ['accountNumber', { accountNumber: '123456' }],
+      ['accountNumber', { accountNumber: 'abcde' }],
+      ['accountNumber', { accountNumber: 12345 }],
+      ['segment', { segment: '' }],
+      ['line', { line: ' ' }],
+      ['broker', { broker: null }],
+      ['underwriter', { underwriter: '' }],
+      ['stage', { stage: '' }],
+      ['status', { status: 'Closed' }],
+      ['appetite', { appetite: 'Low' }],
+      ['winnability', { winnability: 'Great' }],
+      ['renewalDate', { renewalDate: '' }],
+      ['renewalDate', { renewalDate: 'next week' }],
+      ['renewalDate', { renewalDate: '2027-02-30' }],
+      ['renewalDate', { renewalDate: isoDate(-1) }],
+      ['premium', { premium: -1 }],
+      ['premium', { premium: 1.5 }],
+      ['premium', { premium: 10_000_000_001 }],
+      ['premium', { premium: '1000' }],
+      ['premium', { premium: null }],
+      ['ratedPremium', { ratedPremium: -1 }],
+      ['ratedPremium', { ratedPremium: 2.5 }],
+      ['ratedPremium', { ratedPremium: 10_000_000_001 }],
+      ['lossRatio', { lossRatio: -0.1 }],
+      ['lossRatio', { lossRatio: 100.1 }],
+      ['lossRatio', { lossRatio: 12.55 }],
+      ['triage', { triage: -1 }],
+      ['triage', { triage: 1000 }],
+      ['triage', { triage: 1.5 }],
+      ['triage', { triage: null }],
+      ['address.line1', { address: { line1: '', line2: 'Somewhere' } }],
+      ['address.line1', { address: { line1: long(101), line2: 'Somewhere' } }],
+      ['address.line2', { address: { line1: 'Somewhere', line2: '' } }],
+      ['address.line2', { address: { line1: 'Somewhere', line2: long(101) } }],
+    ];
+    const before = await getJson<Row[]>(request, '/api/accounts');
+    for (const [field, change] of cases) {
+      const res = await request.post('/api/accounts', { data: accountBody(change) });
+      const label = `${field} ${JSON.stringify(change).slice(0, 60)}`;
+      expect(res.status(), label).toBe(400);
+      const body = (await res.json()) as { error: string; fields: Record<string, string> };
+      expect(typeof body.error, label).toBe('string');
+      expect(Object.keys(body.fields), label).toEqual([field]);
+      expect(typeof body.fields[field], label).toBe('string');
+    }
+    expect(await getJson<Row[]>(request, '/api/accounts')).toEqual(before);
+  });
+
+  test('AC-MANAGE-18 POST /api/accounts reports every missing field and accepts the limits', async ({
+    request,
+  }) => {
+    const empty = await request.post('/api/accounts', { data: {} });
+    expect(empty.status()).toBe(400);
+    const { fields } = (await empty.json()) as { fields: Record<string, string> };
+    expect(Object.keys(fields).sort()).toEqual(
+      [
+        'name',
+        'accountNumber',
+        'segment',
+        'line',
+        'broker',
+        'underwriter',
+        'status',
+        'appetite',
+        'winnability',
+        'stage',
+        'renewalDate',
+        'premium',
+        'triage',
+        'address.line1',
+        'address.line2',
+      ].sort(),
+    );
+
+    // The edges are valid: today's date, 2 and 100 characters, 0 and the maxima, one decimal.
+    const edges: readonly Row[] = [
+      { accountNumber: '90030', renewalDate: isoDate(0), name: 'Ab', premium: 0, triage: 0 },
+      {
+        accountNumber: '90031',
+        name: 'x'.repeat(100),
+        premium: 10_000_000_000,
+        ratedPremium: 10_000_000_000,
+        lossRatio: 100,
+        triage: 999,
+        address: { line1: 'x'.repeat(100), line2: 'x'.repeat(100) },
+      },
+      { accountNumber: '90032', ratedPremium: 0, lossRatio: 0 },
+      { accountNumber: '90033', lossRatio: 33.3 },
+    ];
+    for (const change of edges) {
+      const account = await createAccount(request, change);
+      await deleteAccount(request, account['id']);
+    }
+  });
 });
