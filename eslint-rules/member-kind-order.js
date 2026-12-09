@@ -11,15 +11,31 @@ const KINDS = [
 const STATE_RANK = 1;
 
 /**
+ * @param {any} expression the initialiser of a field
+ * @returns {any} the call at the root of a chain of property reads, as in `inject(Store).account`
+ */
+function rootCall(expression) {
+  let node = expression;
+  while (node?.type === 'MemberExpression') {
+    node = node.object;
+  }
+  return node;
+}
+
+/**
  * @param {any} field a `PropertyDefinition` node
  * @returns {number} the index of the field's kind in `KINDS`
  */
 function rankOf(field) {
-  const value = field.value;
-  if (value?.type !== 'CallExpression' || value.callee.type !== 'Identifier') {
+  const call = rootCall(field.value);
+  if (call?.type !== 'CallExpression' || call.callee.type !== 'Identifier') {
     return STATE_RANK;
   }
-  const rank = KINDS.findIndex((kind) => kind.callee === value.callee.name);
+  // A `computed()` read through a property is still a value of the class, so only `inject` roots count.
+  const isChain = call !== field.value;
+  const rank = KINDS.findIndex(
+    (kind) => kind.callee === call.callee.name && (!isChain || kind.callee === 'inject'),
+  );
   return rank === -1 ? STATE_RANK : rank;
 }
 
