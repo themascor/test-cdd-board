@@ -1,0 +1,53 @@
+/*
+  The message slides down and fades in, and fades and collapses out (AC-UI-07, DEC-29). It sits in
+  a one-cell grid whose row grows from 0fr to 1fr, so the collapse needs no fixed height. That
+  animates a layout property, which AC-UI-06 limits to `transform` and `opacity`: AC-UI-07's
+  collapse has to shrink the space the message takes, and `transform` cannot do that (PR T-08,
+  Deviations & decisions). The easing and the 200 ms duration are the theme's. With reduced motion
+  the global rule drops the animations and Angular removes the element at once (AC-UI-09).
+*/
+:host {
+  display: block;
+}
+
+.field-error {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.field-error > p {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.field-error-enter {
+  animation: field-error-in var(--duration-200) var(--ease-soft);
+}
+
+.field-error-leave {
+  animation: field-error-out var(--duration-200) var(--ease-soft) forwards;
+}
+
+@keyframes field-error-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes field-error-out {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}

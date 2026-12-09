@@ -1,0 +1,28 @@
+<div
+  #stack
+  class="pointer-events-none fixed top-6 right-6 z-50 flex w-96 max-w-[calc(100vw-3rem)] flex-col"
+>
+  <!-- The live region is in the page before the first toast, so assistive technology announces it. -->
+  <div [attr.aria-label]="'common.toast.region' | translate" aria-live="polite" role="region">
+    @for (toast of polite(); track toast.id) {
+      <app-toast
+        data-toast
+        animate.enter="toast-enter"
+        animate.leave="toast-leave"
+        [toast]="toast"
+        (dismissed)="dismiss(toast.id)"
+      />
+    }
+  </div>
+  <div>
+    @for (toast of alerts(); track toast.id) {
+      <app-toast
+        data-toast
+        animate.enter="toast-enter"
+        animate.leave="toast-leave"
+        [toast]="toast"
+        (dismissed)="dismiss(toast.id)"
+      />
+    }
+  </div>
+</div>

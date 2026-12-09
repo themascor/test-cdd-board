@@ -3,7 +3,17 @@
     "notBuilt": {
       "title": "Not built yet"
     },
-    "notAvailable": "N/A"
+    "notAvailable": "N/A",
+    "toast": {
+      "region": "Notifications",
+      "close": "Close notification",
+      "notAvailable": "Not available in this demo"
+    },
+    "dataState": {
+      "loading": "Loading",
+      "error": "Something went wrong. Try again.",
+      "retry": "Retry"
+    }
   },
   "errors": {},
   "shell": {},
