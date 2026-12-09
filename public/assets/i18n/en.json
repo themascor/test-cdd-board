@@ -3,6 +3,7 @@
     "notBuilt": {
       "title": "Not built yet"
     },
+    "notAvailable": "N/A",
     "toast": {
       "region": "Notifications",
       "close": "Close notification",

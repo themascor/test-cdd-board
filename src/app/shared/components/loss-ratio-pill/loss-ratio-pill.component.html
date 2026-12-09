@@ -1,0 +1,11 @@
+@let t = tone();
+@if (t) {
+  <span
+    class="inline-flex h-6 min-w-13 items-center justify-center rounded-pill px-2 text-xs font-semibold"
+    [class]="toneClasses()"
+    [attr.data-tone]="t"
+    >{{ value() | percentage }}</span
+  >
+} @else {
+  <span>{{ 'common.notAvailable' | translate }}</span>
+}
