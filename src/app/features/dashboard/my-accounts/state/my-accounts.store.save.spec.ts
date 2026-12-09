@@ -191,4 +191,67 @@ describe('MyAccountsStore save', () => {
       expect(store.accounts().map((a) => a.name)).toEqual(['First']);
     });
   });
+  describe('a save the server refuses', () => {
+    const REFUSED = [
+      ['409', 409, { error: 'Account number is in use' }, { kind: 'numberTaken' }],
+      ['412', 412, { error: 'Version mismatch' }, { kind: 'changedElsewhere' }],
+      [
+        '400 with fields',
+        400,
+        { error: 'Some fields are invalid', fields: { premium: 'Premium must be whole dollars' } },
+        { kind: 'invalid', fields: { premium: 'Premium must be whole dollars' } },
+      ],
+      ['400 without fields', 400, { error: 'Bad request' }, { kind: 'failed' }],
+      ['500', 500, 'boom', { kind: 'failed' }],
+    ] as const;
+
+    it.each(REFUSED)(
+      'AC-MANAGE-09 AC-MANAGE-10 a new account answered with %s ends as the matching outcome, with no toast and no refetch',
+      async (_name, status, body, outcome) => {
+        const { store, http, show, reloadWorkQueue } = await loaded([account(1, 'First')]);
+
+        const saving = store.saveAccount(formValue(), null);
+        http.expectOne('/api/accounts').flush(body, { status, statusText: 'Refused' });
+
+        expect(await saving).toEqual(outcome);
+        expect(show).not.toHaveBeenCalled();
+        expect(reloadWorkQueue).not.toHaveBeenCalled();
+        TestBed.tick();
+        http.expectNone(pageUrl(1));
+      },
+    );
+
+    it.each(REFUSED)(
+      'AC-MANAGE-09 AC-MANAGE-11 an edit answered with %s ends as the matching outcome and the row goes back to what it was',
+      async (_name, status, body, outcome) => {
+        const { store, http, show } = await loaded([account(1, 'First'), account(2, 'Second', 7)]);
+        const editing = rowOf(store.accounts(), 2);
+
+        const saving = store.saveAccount(formValue({ name: 'Renamed' }), editing);
+        expect(store.accounts().map((a) => a.name)).toEqual(['First', 'Renamed']);
+        http.expectOne('/api/accounts/2').flush(body, { status, statusText: 'Refused' });
+
+        expect(await saving).toEqual(outcome);
+        expect(store.accounts()).toEqual([account(1, 'First'), account(2, 'Second', 7)]);
+        expect(show).not.toHaveBeenCalled();
+        TestBed.tick();
+        http.expectNone(pageUrl(1));
+      },
+    );
+
+    it('AC-MANAGE-11 a failed edit leaves rows that arrived meanwhile as they are', async () => {
+      const { store, http } = await loaded([account(1, 'First'), account(2, 'Second', 7)]);
+      const editing = rowOf(store.accounts(), 2);
+
+      const saving = store.saveAccount(formValue({ name: 'Renamed' }), editing);
+      store.reload();
+      TestBed.tick();
+      http.expectOne(pageUrl(1)).flush([account(1, 'First'), account(2, 'Newer', 8)], total(2));
+      await settle();
+      http.expectOne('/api/accounts/2').flush('boom', { status: 500, statusText: 'Server Error' });
+
+      expect(await saving).toEqual({ kind: 'failed' });
+      expect(store.accounts().map((a) => a.name)).toEqual(['First', 'Newer']);
+    });
+  });
 });
