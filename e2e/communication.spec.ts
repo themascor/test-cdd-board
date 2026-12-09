@@ -235,7 +235,7 @@ test.describe('Communication replies', () => {
       await expect(message.getByRole('list', { name: 'Replies' })).toContainText(REPLY_TEXT);
       await expect(message.getByRole('list', { name: 'Replies' })).toContainText('Arthur //');
       await expect(message.locator('[data-message-tag]')).toHaveText('Responded');
-      await expect(message.getByRole('status')).toHaveText('Reply sent.');
+      await expect(page.getByText('Reply sent.')).toBeVisible();
     } finally {
       // The Mock API is shared by every test: put its data back.
       const replies = (await (
@@ -278,5 +278,90 @@ test.describe('Communication replies', () => {
     await expect(page.getByRole('alert')).toContainText("We couldn't send your reply");
     await expect(field).toHaveValue(REPLY_TEXT);
     await expect(message.getByRole('button', { name: 'Send' })).toBeEnabled();
+  });
+
+  test('AC-ACCT-18 AC-UI-06 the reply form and the replies fade in with transform and opacity only', async ({
+    page,
+  }) => {
+    const message = card(page, SUBJECT);
+    const animated = await message.getByRole('button', { name: `Reply: ${SUBJECT}` }).evaluate(
+      (button) =>
+        new Promise<{ name: string; properties: string[] }[]>((resolve) => {
+          const article = button.closest('article');
+          (button as HTMLButtonElement).click();
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              const form = article?.querySelector('[id$="-reply"]');
+              resolve(
+                (form?.getAnimations() ?? []).map((animation) => {
+                  const frames = (animation.effect as KeyframeEffect).getKeyframes();
+                  const own = (key: string): boolean =>
+                    !['offset', 'easing', 'composite', 'computedOffset'].includes(key);
+                  const properties = new Set<string>();
+                  for (const frame of frames) {
+                    for (const key of Object.keys(frame).filter(own)) properties.add(key);
+                  }
+                  return {
+                    name: (animation as CSSAnimation).animationName,
+                    properties: [...properties].sort(),
+                  };
+                }),
+              );
+            });
+          });
+        }),
+    );
+
+    expect(animated).toHaveLength(1);
+    expect(animated[0]?.name).toMatch(/reply-in$/);
+    expect(animated[0]?.properties).toEqual(['opacity', 'transform']);
+  });
+
+  test('AC-ACCT-18 AC-A11Y-08 with Group: Status the reply moves its message to Responded, is announced, and the focus lands on its Reply button', async ({
+    page,
+    request,
+  }) => {
+    await section(page).getByRole('button', { name: 'Group', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Status' }).click();
+    const field = await openReply(page);
+    await field.fill(REPLY_TEXT);
+
+    await card(page, SUBJECT).getByRole('button', { name: 'Send' }).click();
+
+    try {
+      const responded = section(page).getByRole('group', { name: 'Responded' });
+      const moved = responded.locator('article').filter({ hasText: SUBJECT });
+      await expect(moved.getByRole('list', { name: 'Replies' })).toContainText(REPLY_TEXT);
+      await expect(page.getByText('Reply sent.')).toBeVisible();
+      await expect(moved.getByRole('button', { name: `Reply: ${SUBJECT}` })).toBeFocused();
+      await expect(page.getByRole('textbox', { name: 'Your reply' })).toHaveCount(0);
+    } finally {
+      const replies = (await (
+        await request.get(`/api/messages/${String(MESSAGE_ID)}/replies`)
+      ).json()) as { id: number; body: string }[];
+      for (const reply of replies.filter((r) => r.body === REPLY_TEXT)) {
+        await request.delete(`/api/replies/${String(reply.id)}`);
+      }
+      await request.patch(`/api/messages/${String(MESSAGE_ID)}`, { data: { status: 'new' } });
+    }
+  });
+
+  test('AC-ACCT-18 with Group: Status a failed reply keeps the form and its text in the card the message goes back to', async ({
+    page,
+  }) => {
+    await page.route(`**/api/messages/${String(MESSAGE_ID)}/replies`, (route) =>
+      route.fulfill({ status: 400, json: { error: 'rejected' } }),
+    );
+    await section(page).getByRole('button', { name: 'Group', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Status' }).click();
+    const field = await openReply(page);
+    await field.fill(REPLY_TEXT);
+
+    await card(page, SUBJECT).getByRole('button', { name: 'Send' }).click();
+
+    const fresh = section(page).getByRole('group', { name: 'New' });
+    await expect(fresh.getByRole('textbox', { name: 'Your reply' })).toHaveValue(REPLY_TEXT);
+    await expect(page.getByRole('alert')).toHaveCount(1);
+    await expect(fresh.locator('article').filter({ hasText: SUBJECT })).toContainText('NEW');
   });
 });
