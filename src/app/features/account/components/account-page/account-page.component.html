@@ -83,7 +83,7 @@
 
   @defer (on viewport; prefetch on idle) {
     <div data-slot="policies-table" class="mt-3 min-w-0" [style.height.px]="heights.policiesTable">
-      <!-- slot: policies-table -->
+      <app-policies-table />
     </div>
   } @placeholder {
     <div

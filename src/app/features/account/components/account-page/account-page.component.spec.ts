@@ -218,6 +218,14 @@ describe('AccountPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Account Details' })).toBeTruthy();
   });
 
+  it('AD-05 AC-ACCT-19 fills the policies-table slot with the Policies table once its @defer block renders', async () => {
+    const { container } = await renderPage({ deferred: DeferBlockState.Complete });
+
+    const slot = container.querySelector<HTMLElement>('[data-slot="policies-table"]');
+    expect(slot?.querySelector('app-policies-table')).toBeTruthy();
+    expect(within(slot ?? container).getByRole('region', { name: 'Policies' })).toBeTruthy();
+  });
+
   it('AD-05 AC-PERF-01 leaves Account Details out until its block renders', async () => {
     await renderPage();
 

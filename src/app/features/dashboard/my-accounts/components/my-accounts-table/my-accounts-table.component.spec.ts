@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 
 import type { Account } from '../../../../../api/generated';
 import { provideTestTranslations } from '../../../../../../testing';
-import type { AccountSort } from '../../models/my-accounts.model';
+import type { AccountGroup, AccountSort } from '../../models/my-accounts.model';
 import { MyAccountsTable } from './my-accounts-table.component';
 
 function account(overrides: Partial<Account> & Pick<Account, 'id' | 'name'>): Account {
@@ -85,7 +85,15 @@ async function renderTable(rows: readonly Account[], sort: AccountSort | null = 
   return render(MyAccountsTable, {
     providers: [provideTestTranslations()],
     routes: [{ path: 'accounts/:id', component: TestAccount }],
-    inputs: { rows, sort },
+    inputs: { groups: [{ value: null, accounts: rows }], sort },
+  });
+}
+
+async function renderGrouped(groups: readonly AccountGroup[]) {
+  return render(MyAccountsTable, {
+    providers: [provideTestTranslations()],
+    routes: [{ path: 'accounts/:id', component: TestAccount }],
+    inputs: { groups },
   });
 }
 
@@ -237,7 +245,12 @@ describe('MyAccountsTable', () => {
     expect(sorted.map((th) => th.textContent.trim())).toEqual(['Premium']);
     expect(sorted[0]?.getAttribute('aria-sort')).toBe('descending');
 
-    await view.rerender({ inputs: { rows: [namex], sort: { field: 'name', order: 'asc' } } });
+    await view.rerender({
+      inputs: {
+        groups: [{ value: null, accounts: [namex] }],
+        sort: { field: 'name', order: 'asc' },
+      },
+    });
     const resorted = screen
       .getAllByRole('columnheader')
       .filter((th) => th.hasAttribute('aria-sort'));
@@ -251,5 +264,65 @@ describe('MyAccountsTable', () => {
     expect(screen.getAllByRole('columnheader').some((th) => th.hasAttribute('aria-sort'))).toBe(
       false,
     );
+  });
+});
+
+describe('MyAccountsTable groups', () => {
+  /** What each row shows first: a group header's text, or an account's name. */
+  function rowLabels(): string[] {
+    return screen
+      .getAllByRole('row')
+      .slice(1)
+      .map(
+        (row) =>
+          within(row).queryAllByRole('link')[0]?.textContent.trim() ?? row.textContent.trim(),
+      );
+  }
+
+  it('AC-DASH-15 puts a header row with the label and the row count above the rows of each group', async () => {
+    await renderGrouped([
+      { value: 'Active', accounts: [namex, maritime] },
+      { value: 'Under review', accounts: [alliance, greenfield] },
+    ]);
+
+    expect(rowLabels()).toEqual([
+      'Active (2)',
+      'NAMEX Tech Solutions',
+      'Maritime Logistics Corp',
+      'Under review (2)',
+      'Alliance Healthcare Systems',
+      'GreenField Energy Ltd',
+    ]);
+  });
+
+  it('AC-DASH-15 a group header is a row header that spans every column', async () => {
+    await renderGrouped([{ value: 'Active', accounts: [namex] }]);
+
+    const header = screen.getByRole('rowheader', { name: 'Active (1)' });
+    expect(header.getAttribute('scope')).toBe('rowgroup');
+    expect(header.getAttribute('colspan')).toBe('12');
+  });
+
+  it('AC-DASH-15 labels an appetite group with the appetite and counts its rows', async () => {
+    await renderGrouped([
+      { value: 'High', accounts: [namex] },
+      { value: 'Cautious', accounts: [greenfield] },
+    ]);
+
+    expect(screen.getByRole('rowheader', { name: 'High (1)' })).toBeTruthy();
+    expect(screen.getByRole('rowheader', { name: 'Cautious (1)' })).toBeTruthy();
+  });
+
+  it('AC-DASH-15 labels a group the filters do not know with its own value', async () => {
+    await renderGrouped([{ value: 'Dormant', accounts: [namex] }]);
+
+    expect(screen.getByRole('rowheader', { name: 'Dormant (1)' })).toBeTruthy();
+  });
+
+  it('AC-DASH-15 shows no header row for rows that are not grouped', async () => {
+    await renderGrouped([{ value: null, accounts: [namex, alliance] }]);
+
+    expect(screen.queryAllByRole('rowheader')).toHaveLength(0);
+    expect(rowLabels()).toEqual(['NAMEX Tech Solutions', 'Alliance Healthcare Systems']);
   });
 });

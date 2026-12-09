@@ -5,12 +5,13 @@ import userEvent from '@testing-library/user-event';
 
 import { BASE_PATH_DEFAULT } from '../../../api/generated';
 import type { Account } from '../../../api/generated';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 import { provideTestTranslations } from '../../../../testing';
 import { MyAccounts } from './my-accounts.component';
 
 const ACCOUNTS_URL = '/api/accounts?_page=1&_limit=10';
 
-function account(id: number, name: string): Account {
+function account(id: number, name: string, overrides: Partial<Account> = {}): Account {
   return {
     id,
     name,
@@ -33,20 +34,23 @@ function account(id: number, name: string): Account {
     stage: 'Quote',
     compliance: [],
     metrics: { lossRatioTarget: 50, premiumGrowthPct: 5.7, writtenPremium: 1, premiumTarget: 2 },
+    ...overrides,
   };
 }
 
 async function renderCard() {
+  const show = vi.fn<ToastService['show']>().mockReturnValue(1);
   const view = await render(MyAccounts, {
     providers: [
       provideTestTranslations(),
+      { provide: ToastService, useValue: { show } },
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: BASE_PATH_DEFAULT, useValue: '/api' },
     ],
     routes: [],
   });
-  return { ...view, http: view.fixture.debugElement.injector.get(HttpTestingController) };
+  return { ...view, show, http: view.fixture.debugElement.injector.get(HttpTestingController) };
 }
 
 describe('MyAccounts', () => {
@@ -181,5 +185,110 @@ describe('MyAccounts', () => {
     for (const name of ['Filter', 'Sort', 'Group', '+ New']) {
       expect(await screen.findByRole('button', { name })).toBeTruthy();
     }
+  });
+
+  it('AC-DASH-15 the Group menu offers None, Status and Appetite, and a grouping puts the rows under header rows with their counts, without a new request', async () => {
+    const { http } = await renderCard();
+    http
+      .expectOne(ACCOUNTS_URL)
+      .flush([
+        account(1, 'NAMEX Tech Solutions'),
+        account(2, 'Alliance Healthcare Systems', { status: 'Under review', appetite: 'Medium' }),
+        account(3, 'Maritime Logistics Corp'),
+      ]);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Group' }));
+    const menu = await screen.findByRole('menu', { name: 'Group' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent.trim()),
+    ).toEqual(['None', 'Status', 'Appetite']);
+    await user.click(within(menu).getByRole('menuitem', { name: 'Status' }));
+
+    expect(await screen.findByRole('rowheader', { name: 'Active (2)' })).toBeTruthy();
+    expect(screen.getByRole('rowheader', { name: 'Under review (1)' })).toBeTruthy();
+    http.expectNone((request) => request.url === '/api/accounts');
+
+    await user.click(screen.getByRole('button', { name: 'Group' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Appetite' }));
+    expect(await screen.findByRole('rowheader', { name: 'High (2)' })).toBeTruthy();
+    expect(screen.getByRole('rowheader', { name: 'Medium (1)' })).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'Group' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'None' }));
+    await waitFor(() => {
+      expect(screen.queryAllByRole('rowheader')).toHaveLength(0);
+    });
+    expect(screen.getAllByRole('row')).toHaveLength(4);
+  });
+
+  it('AC-DASH-16 shows "Page X of Y" from X-Total-Count below the table, and Next fetches the next page', async () => {
+    const { http } = await renderCard();
+    http
+      .expectOne(ACCOUNTS_URL)
+      .flush([account(1, 'NAMEX Tech Solutions')], { headers: { 'X-Total-Count': '23' } });
+    const user = userEvent.setup();
+
+    expect(await screen.findByText('Page 1 of 3')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous' }).disabled).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    http
+      .expectOne('/api/accounts?_page=2&_limit=10')
+      .flush([account(11, 'Page two account')], { headers: { 'X-Total-Count': '23' } });
+
+    expect(await screen.findByText('Page 2 of 3')).toBeTruthy();
+    expect(screen.getByText('Page two account')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous' }).disabled).toBe(
+      false,
+    );
+  });
+
+  it('AC-DASH-19 the "+ New" button shows the info toast "Not available in this demo"', async () => {
+    const { http, show } = await renderCard();
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: '+ New' }));
+
+    expect(show).toHaveBeenCalledExactlyOnceWith('common.toast.notAvailable', 'info');
+  });
+
+  it('AC-DASH-20 with no match it says so and "Clear filters" resets the search, the filters and the page', async () => {
+    const { http } = await renderCard();
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+    const user = userEvent.setup();
+
+    const field = await screen.findByRole<HTMLInputElement>('searchbox', {
+      name: 'Search my accounts',
+    });
+    await user.type(field, 'zzz');
+    await waitFor(
+      () => {
+        http.expectOne(`${ACCOUNTS_URL}&q=zzz`).flush([], { headers: { 'X-Total-Count': '0' } });
+      },
+      { timeout: 1000 },
+    );
+
+    expect(await screen.findByText('No accounts match your filters')).toBeTruthy();
+    expect(screen.queryByRole('table')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+
+    expect(await screen.findByText('NAMEX Tech Solutions')).toBeTruthy();
+    expect(screen.queryByText('No accounts match your filters')).toBeNull();
+    expect(field.value).toBe('');
+  });
+
+  it('AC-DASH-20 shows no empty message while the first accounts are loading or when there are some', async () => {
+    const { http } = await renderCard();
+    expect(screen.queryByText('No accounts match your filters')).toBeNull();
+
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+
+    expect(await screen.findByText('NAMEX Tech Solutions')).toBeTruthy();
+    expect(screen.queryByText('No accounts match your filters')).toBeNull();
   });
 });

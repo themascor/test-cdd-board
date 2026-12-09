@@ -1,4 +1,4 @@
-import type { Appetite } from '../../../../api/generated';
+import type { Account, Appetite } from '../../../../api/generated';
 import type { StatusDotColor } from '../../../../shared/components/status-dot/models/status-dot.model';
 
 /** One column of the My accounts table. */
@@ -37,6 +37,17 @@ export interface MyAccountRow {
   readonly winnability: string;
 }
 
+/** The rows of one group as the table shows them, under a header row unless `value` is `null`. */
+export interface MyAccountRowGroup {
+  /** What tracks the group: its value, or `all` for rows that are not grouped. */
+  readonly id: string;
+  /** The status or appetite the rows share, or `null` for rows that are not grouped. */
+  readonly value: string | null;
+  /** The translation key of the group's label; `null` when the data's own value is the label. */
+  readonly labelKey: string | null;
+  readonly rows: readonly MyAccountRow[];
+}
+
 /** The column ids and API fields the accounts can be sorted by (AC-DASH-14). */
 export const ACCOUNT_SORT_FIELDS = [
   'name',
@@ -64,17 +75,47 @@ export const STATUS_FILTERS = ['Active', 'Under review'] as const;
 /** A status the accounts can be filtered by. */
 export type StatusFilter = (typeof STATUS_FILTERS)[number];
 
-/** What the person asked of the list: search term, filters and sort. `null` is "All" or unsorted. */
+/** The groupings of the Group menu (AC-DASH-15). `none` shows the rows ungrouped. */
+export const GROUP_BYS = ['none', 'status', 'appetite'] as const;
+
+/** What the rows can be grouped by. */
+export type GroupBy = (typeof GROUP_BYS)[number];
+
+/** The appetites the Appetite filter offers beside "All" (AC-DASH-13), in the order they show. */
+export const APPETITE_FILTERS: readonly Appetite[] = ['High', 'Medium', 'Cautious'];
+
+/**
+ * What the person asked of the list: search term, filters, sort, grouping and page. `null` is
+ * "All" or unsorted. These are the seven query params of AC-DASH-17.
+ */
 export interface MyAccountsQuery {
   /** The trimmed search term; empty when there is none. */
   readonly q: string;
   readonly status: StatusFilter | null;
   readonly appetite: Appetite | null;
   readonly sort: AccountSort | null;
+  /** How the page's rows are grouped; done in the client over the rows shown (DEC-18). */
+  readonly group: GroupBy;
+  /** The page shown, counted from 1. */
+  readonly page: number;
 }
 
 /** The query before the person has asked for anything. */
-export const EMPTY_QUERY: MyAccountsQuery = { q: '', status: null, appetite: null, sort: null };
+export const EMPTY_QUERY: MyAccountsQuery = {
+  q: '',
+  status: null,
+  appetite: null,
+  sort: null,
+  group: 'none',
+  page: 1,
+};
+
+/** The rows of one group under a group header; `value` is the status or appetite they share. */
+export interface AccountGroup {
+  /** The shared status or appetite, or `null` for the one group of ungrouped rows. */
+  readonly value: string | null;
+  readonly accounts: readonly Account[];
+}
 
 /** One choice of a filter select: its value (`null` is "All") and the translation key of its label. */
 export interface FilterChoice<T> {
