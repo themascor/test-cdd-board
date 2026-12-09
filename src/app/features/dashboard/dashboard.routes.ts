@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
 
-import { NotBuilt } from '../../shared/not-built/not-built';
+import { DashboardPage } from './components/dashboard-page/dashboard-page.component';
 
-export const routes: Routes = [{ path: '', component: NotBuilt, data: { feature: 'Dashboard' } }];
+export const routes: Routes = [{ path: '', component: DashboardPage }];

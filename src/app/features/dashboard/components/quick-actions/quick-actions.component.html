@@ -9,7 +9,7 @@
     @for (action of actions; track action.id) {
       <button
         type="button"
-        class="h-10 cursor-pointer rounded-button bg-primary text-base font-medium text-text-on-primary transition-opacity hover:opacity-90"
+        class="h-10 w-full cursor-pointer rounded-button bg-primary text-base font-medium text-text-on-primary transition-opacity hover:opacity-90"
         (click)="notAvailable()"
       >
         {{ action.labelKey | translate }}

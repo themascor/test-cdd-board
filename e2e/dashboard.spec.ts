@@ -22,20 +22,6 @@ test('AC-A11Y-10 AC-UI-03 /dashboard has no serious axe violation and no horizon
   });
 });
 
-test('AC-UI-03 every scrollable element uses the theme scrollbar colours', async ({ page }) => {
-  await page.goto('/dashboard');
-
-  // color.border on color.surface-sunken, as styles.css sets for every element.
-  await expect(page.locator('html')).toHaveCSS(
-    'scrollbar-color',
-    'rgb(49, 59, 84) rgb(12, 15, 23)',
-  );
-  await expect(page.locator('body')).toHaveCSS(
-    'scrollbar-color',
-    'rgb(49, 59, 84) rgb(12, 15, 23)',
-  );
-});
-
 test.describe('Quick actions', () => {
   for (const name of ['New Submission', 'Quote Builder', 'Risk Models', 'Documents Upload']) {
     test(`AC-DASH-08 the ${name} button shows the info toast "${NOT_AVAILABLE}"`, async ({

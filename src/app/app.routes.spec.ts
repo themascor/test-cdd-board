@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -8,7 +10,9 @@ import {
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { provideTestTranslations } from '../testing';
+import { BASE_PATH_DEFAULT } from './api/generated';
 import { routes } from './app.routes';
+import { DashboardPage } from './features/dashboard/components/dashboard-page/dashboard-page.component';
 import { NotBuilt } from './shared/not-built/not-built';
 
 /** The deepest route of the current navigation, where inherited `data` ends up. */
@@ -32,7 +36,14 @@ describe('app routes', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes, withComponentInputBinding()), provideTestTranslations()],
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        provideTestTranslations(),
+        // The Dashboard page reads the Mock API, which no test of a route answers.
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: BASE_PATH_DEFAULT, useValue: '/api' },
+      ],
     });
     harness = await RouterTestingHarness.create();
     router = TestBed.inject(Router);
@@ -54,8 +65,7 @@ describe('app routes', () => {
   });
 
   it('AC-ARCH-06 /dashboard and /accounts/:id load their feature', async () => {
-    await harness.navigateByUrl('/dashboard', NotBuilt);
-    expect(deepestRoute(router).data['feature']).toBe('Dashboard');
+    await harness.navigateByUrl('/dashboard', DashboardPage);
 
     await harness.navigateByUrl('/accounts/3', NotBuilt);
     expect(deepestRoute(router).data['feature']).toBe('Account');
@@ -73,12 +83,12 @@ describe('app routes', () => {
   );
 
   it("AC-SHELL-08 '' redirects to /dashboard", async () => {
-    await harness.navigateByUrl('', NotBuilt);
+    await harness.navigateByUrl('', DashboardPage);
     expect(router.url).toBe('/dashboard');
   });
 
   it('AC-SHELL-08 an unknown path redirects to /dashboard', async () => {
-    await harness.navigateByUrl('/no/such/page', NotBuilt);
+    await harness.navigateByUrl('/no/such/page', DashboardPage);
     expect(router.url).toBe('/dashboard');
   });
 });
