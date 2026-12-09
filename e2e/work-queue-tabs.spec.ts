@@ -6,12 +6,7 @@ import { expectColor } from './support/tokens';
 interface Item {
   account: string;
   status: string;
-  type: string;
-  assigneeId: number;
 }
-
-/** The session's user (DEC-14). */
-const SESSION_ID = 1;
 
 /** Every work queue item, as the Mock API serves it. */
 async function workQueue(page: Page): Promise<Item[]> {
@@ -34,20 +29,13 @@ async function firstClients(page: Page, count: number): Promise<string[]> {
 }
 
 test.describe('Work Queue tabs', () => {
-  test('AC-DASH-01 the tabs show their counts, computed from the work queue as DEC-14 defines them', async ({
-    page,
-  }) => {
-    const items = await workQueue(page);
-    const assigned = items.filter((item) => item.assigneeId === SESSION_ID).length;
-    const pending = items.filter((item) => item.status === 'Pending Review').length;
-    const referrals = items.filter((item) => item.type === 'Underwriter Referral').length;
-
+  test('AC-DASH-01 the tabs show the counts the seed gives (DEC-01)', async ({ page }) => {
     await page.goto('/dashboard');
 
     await expect(page.getByRole('tab')).toHaveText([
-      `Assigned to me (${String(assigned)})`,
-      `Pending Review (${String(pending)})`,
-      `Referrals (${String(referrals)})`,
+      'Assigned to me (12)',
+      'Pending Review (8)',
+      'Referrals (3)',
     ]);
   });
 

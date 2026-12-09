@@ -6,9 +6,9 @@ import { QuickActions } from '../quick-actions/quick-actions.component';
 import { WorkQueue } from '../work-queue/work-queue.component';
 
 /**
- * The Dashboard's page frame (AD-05): the grid of its sections at the design's sizes. Work
- * queue, Portfolio goals, Quick actions and Market intelligence live here; the other section
- * sits in a fixed-size slot that its own Ticket replaces, changing nothing else in this template.
+ * The Dashboard's page frame (AD-05): the grid of its sections at the design's sizes. Quick
+ * actions, Market intelligence and Portfolio goals live here; the other sections sit in fixed-size
+ * slots that their own Tickets replace, each changing nothing else in this template.
  */
 @Component({
   selector: 'app-dashboard-page',

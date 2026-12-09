@@ -58,10 +58,6 @@ async function settle(): Promise<void> {
 }
 
 describe('WorkQueueStore', () => {
-  afterEach(() => {
-    TestBed.resetTestingModule();
-  });
-
   it('AC-DASH-01 AC-STATE-02 counts Assigned to me by assignee, Pending Review by status and Referrals by type (DEC-14)', async () => {
     const { store } = createStore();
     await TestBed.inject(Router).navigateByUrl('/');

@@ -1,4 +1,4 @@
-import type { WorkQueueTabId } from '../../state/work-queue.store';
+import { WORK_QUEUE_TAB_IDS, type WorkQueueTabId } from '../../state/work-queue.store';
 
 /** One tab of the Work Queue card. */
 export interface WorkQueueTab {
@@ -8,11 +8,10 @@ export interface WorkQueueTab {
 }
 
 /** The Work Queue's tabs, in the design's order (AC-DASH-01). */
-export const WORK_QUEUE_TABS: readonly WorkQueueTab[] = [
-  { id: 'assigned', labelKey: 'dashboard.workQueue.tabs.assigned' },
-  { id: 'pending', labelKey: 'dashboard.workQueue.tabs.pending' },
-  { id: 'referrals', labelKey: 'dashboard.workQueue.tabs.referrals' },
-];
+export const WORK_QUEUE_TABS: readonly WorkQueueTab[] = WORK_QUEUE_TAB_IDS.map((id) => ({
+  id,
+  labelKey: `dashboard.workQueue.tabs.${id}`,
+}));
 
 /** The id of the tabpanel the tabs control. */
 export const PANEL_ID = 'work-queue-panel';

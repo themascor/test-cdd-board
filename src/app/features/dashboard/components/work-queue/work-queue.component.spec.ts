@@ -84,10 +84,6 @@ function shownClients(): string[] {
 }
 
 describe('WorkQueue', () => {
-  afterEach(() => {
-    TestBed.resetTestingModule();
-  });
-
   it('AC-DASH-01 AC-A11Y-07 shows a tablist of Assigned to me, Pending Review and Referrals, each with its count', async () => {
     await renderCard();
 
