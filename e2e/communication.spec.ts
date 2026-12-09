@@ -1,0 +1,157 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+import { BOX_TOLERANCE_PX, expectBox, expectColor, expectRadius } from './support/tokens';
+
+// Maritime Logistics Corp is account 3 of the Mock API's seed: the account of the design.
+const ACCOUNT_PATH = '/accounts/3';
+const MESSAGES_PATH = '/api/messages?';
+
+const SUBJECTS = [
+  'Policy Renewal - Auto Insurance 5/15/25',
+  'New Quote Request - Workers Comp Insurance',
+  'Fwd: New Submission - BPM Real Estate - EFF 4/1/24',
+  'New Business: BPM Real Estate Group, LLC',
+];
+
+/** The section's cards, once the deferred block has rendered. */
+function cards(page: Page): Locator {
+  return page.locator('[data-slot="communication"] article');
+}
+
+/** The card with a subject. */
+function card(page: Page, subject: string): Locator {
+  return cards(page).filter({ has: page.getByRole('heading', { level: 3, name: subject }) });
+}
+
+function subjects(page: Page): Locator {
+  return cards(page).getByRole('heading', { level: 3 });
+}
+
+test.describe('Communication', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(ACCOUNT_PATH);
+    // The section is in a @defer (on viewport) block: it renders when the page scrolls to it.
+    await page
+      .locator('[data-placeholder="communication"], [data-slot="communication"]')
+      .scrollIntoViewIfNeeded();
+    await expect(cards(page)).toHaveCount(4);
+  });
+
+  test('AC-ACCT-15 lists the account messages newest first with their tags, dates and a Reply button each', async ({
+    page,
+  }) => {
+    await expect(subjects(page)).toHaveText(SUBJECTS);
+    await expect(card(page, SUBJECTS[0] ?? '')).toContainText('NEW');
+    await expect(card(page, SUBJECTS[0] ?? '')).toContainText('Michael Roberts // Apr 5');
+    await expect(card(page, SUBJECTS[2] ?? '')).toContainText('Responded');
+    await expect(card(page, SUBJECTS[3] ?? '').locator('[data-message-tag]')).toHaveCount(0);
+    await expect(cards(page).getByRole('button', { name: /^Reply:/ })).toHaveCount(4);
+    await expect(card(page, SUBJECTS[0] ?? '')).toContainText('3 attachments');
+  });
+
+  test('AC-ACCT-15 a new message has a 2 px primary-strong border that turns primary on hover, and four body lines; the others one', async ({
+    page,
+  }) => {
+    const fresh = card(page, SUBJECTS[0] ?? '');
+    await expect(fresh).toHaveCSS('border-top-width', '2px');
+    await expectColor(fresh, 'border-top-color', '#1E40AF');
+    await expectRadius(fresh, 29);
+
+    await fresh.hover();
+    await expectColor(fresh, 'border-top-color', '#3B82F6');
+
+    await expect(fresh.locator('p').nth(1)).toHaveCSS('-webkit-line-clamp', '4');
+    const responded = card(page, SUBJECTS[2] ?? '');
+    await expect(responded.locator('p').nth(1)).toHaveCSS('-webkit-line-clamp', '1');
+  });
+
+  test('AC-ACCT-15 D-ACCT.communication: the card and the first message card sit where the design draws them', async ({
+    page,
+  }) => {
+    const panel = page.locator('[data-slot="communication"] > app-communication > section > div');
+    const box = await panel.boundingBox();
+    // The design's second new card shows two body lines where AC-ACCT-15 allows four, so the
+    // panel may be taller than the design's 727 px, never shorter.
+    expect(Math.abs((box?.x ?? 0) - 142)).toBeLessThanOrEqual(BOX_TOLERANCE_PX);
+    expect(Math.abs((box?.width ?? 0) - 1646)).toBeLessThanOrEqual(BOX_TOLERANCE_PX);
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(727 - BOX_TOLERANCE_PX);
+    await expectColor(panel, 'background-color', '#1E2233');
+    await expectRadius(panel, 24);
+    await expectBox(card(page, SUBJECTS[0] ?? ''), { x: 178, y: 2616, w: 779, h: 304 });
+  });
+
+  test('AC-ACCT-16 typing in the search field sends q once and shows the messages the Mock API matched', async ({
+    page,
+  }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes(MESSAGES_PATH)) requests.push(request.url());
+    });
+
+    await page
+      .getByRole('searchbox', { name: 'Search messages' })
+      .pressSequentially('workers', { delay: 30 });
+
+    await expect(subjects(page)).toHaveText([SUBJECTS[1] ?? '']);
+    expect(requests).toHaveLength(1);
+    expect(new URL(requests[0] ?? '').searchParams.get('q')).toBe('workers');
+  });
+
+  test('AC-ACCT-16 the Filter panel filters by status through the Mock API', async ({ page }) => {
+    await page.getByRole('button', { name: 'Filter' }).click();
+    const panel = page.getByRole('dialog', { name: 'Filters' });
+    await panel.getByRole('combobox', { name: 'Status' }).click();
+    await expect(page.getByRole('option')).toHaveText(['All', 'New', 'Responded']);
+
+    const [request] = await Promise.all([
+      page.waitForRequest((r) => r.url().includes(MESSAGES_PATH) && r.url().includes('status=')),
+      page.getByRole('option', { name: 'Responded' }).click(),
+    ]);
+
+    expect(new URL(request.url()).searchParams.get('status')).toBe('responded');
+    await expect(subjects(page)).toHaveText([SUBJECTS[2] ?? '']);
+  });
+
+  test('AC-ACCT-16 the Group menu groups the messages by status without asking the Mock API again', async ({
+    page,
+  }) => {
+    let requests = 0;
+    page.on('request', (request) => {
+      if (request.url().includes(MESSAGES_PATH)) requests++;
+    });
+
+    await page.getByRole('button', { name: 'Group', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Status' }).click();
+
+    for (const [group, subject] of [
+      ['New', SUBJECTS[0]],
+      ['Responded', SUBJECTS[2]],
+      ['Read', SUBJECTS[3]],
+    ] as const) {
+      await expect(
+        page.getByRole('group', { name: group }).getByRole('heading', { level: 3 }).first(),
+      ).toHaveText(subject);
+    }
+    expect(requests).toBe(0);
+  });
+
+  test('AC-ACCT-17 the attachments chip shows and hides the file names, with aria-expanded', async ({
+    page,
+  }) => {
+    const message = card(page, SUBJECTS[0] ?? '');
+    const chip = message.getByRole('button', { name: '3 attachments' });
+
+    await expect(chip).toHaveAttribute('aria-expanded', 'false');
+    await chip.click();
+    await expect(chip).toHaveAttribute('aria-expanded', 'true');
+    await expect(message.getByRole('listitem')).toHaveText([
+      'Current_Auto_Policy.pdf',
+      'Premium_Breakdown.xlsx',
+      'Coverage_Options.pdf',
+    ]);
+
+    await chip.click();
+    await expect(chip).toHaveAttribute('aria-expanded', 'false');
+    await expect(message.getByRole('listitem')).toHaveCount(0);
+  });
+});
