@@ -1,4 +1,4 @@
-import type { Message, MessageStatus } from '../../../../../api/generated';
+import type { Message, MessageStatus } from '../../../api/generated';
 
 /** The statuses the Filter offers beside "All" (AC-ACCT-16). */
 export const STATUS_FILTERS = ['new', 'responded'] as const;
@@ -43,3 +43,17 @@ export interface StatusChoice {
 
 /** Translated labels by their translation key. */
 export type LabelsByKey = Readonly<Record<string, string>>;
+
+/** What a request of the messages pipeline has reached. */
+export type MessagesProgress =
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'loaded'; readonly messages: readonly Message[] }
+  | { readonly kind: 'failed' };
+
+/** The pipeline's state: how far the latest request is, and the messages to show meanwhile. */
+export interface MessagesListState {
+  readonly progress: MessagesProgress['kind'];
+  readonly rows: readonly Message[];
+  /** A request has ended, in success or failure, since the store started. */
+  readonly loaded: boolean;
+}

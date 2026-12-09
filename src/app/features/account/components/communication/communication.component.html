@@ -47,12 +47,12 @@
             [attr.aria-labelledby]="group.status ? 'communication-group-' + group.id : null"
             class="mb-4"
           >
-            @if (group.status; as status) {
+            @if (group.headingKey; as headingKey) {
               <p
                 [id]="'communication-group-' + group.id"
                 class="mb-3 text-xl leading-7 font-medium text-text-muted"
               >
-                {{ groupHeadingKey(status) | translate }}
+                {{ headingKey | translate }}
               </p>
             }
             <div class="columns-1 gap-x-[15px] xl:columns-2">

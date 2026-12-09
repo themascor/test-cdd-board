@@ -17,8 +17,10 @@ import {
   type MessageGroup,
   type MessageGrouping,
   type MessageStatusFilter,
+  type MessagesListState,
+  type MessagesProgress,
   type MessagesQuery,
-} from '../components/communication/models/messages.model';
+} from '../models/messages.model';
 import { AccountStore } from './account.store';
 
 /** The field the messages are ordered by, newest first (AC-ACCT-15). */
@@ -27,21 +29,7 @@ const SORT_FIELD = 'sentAt';
 /** The order of the groups when the messages are grouped by status. */
 const STATUS_ORDER: readonly MessageStatus[] = ['new', 'responded', 'read'];
 
-/** What a request of the pipeline has reached. */
-type Progress =
-  | { readonly kind: 'loading' }
-  | { readonly kind: 'loaded'; readonly messages: readonly Message[] }
-  | { readonly kind: 'failed' };
-
-/** The pipeline's state: how far the latest request is, and the messages to show meanwhile. */
-interface ListState {
-  readonly progress: Progress['kind'];
-  readonly rows: readonly Message[];
-  /** A request has ended, in success or failure, since the store started. */
-  readonly loaded: boolean;
-}
-
-const INITIAL_STATE: ListState = { progress: 'loading', rows: [], loaded: false };
+const INITIAL_STATE: MessagesListState = { progress: 'loading', rows: [], loaded: false };
 
 /**
  * The state of the Account page's Communication section (AD-06): the account's messages for the
@@ -79,7 +67,7 @@ export class MessagesStore {
       switchMap(({ accountId, q, status }) => this.fetch(accountId, q, status)),
       // Keeps the previous query's messages while the next one loads; a failure empties them.
       scan(
-        (previous: ListState, progress): ListState => ({
+        (previous: MessagesListState, progress): MessagesListState => ({
           progress: progress.kind,
           loaded: previous.loaded || progress.kind !== 'loading',
           rows:
@@ -110,7 +98,7 @@ export class MessagesStore {
     return STATUS_ORDER.map((status) => ({
       id: status,
       status,
-      headingKey: null,
+      headingKey: `account.communication.groups.${status}`,
       messages: messages.filter((message) => message.status === status),
     })).filter((group) => group.messages.length > 0);
   });
@@ -148,14 +136,14 @@ export class MessagesStore {
     accountId: number,
     q: string,
     status: MessageStatusFilter | null,
-  ): Observable<Progress> {
+  ): Observable<MessagesProgress> {
     return this.api
       .listMessages(accountId, q === '' ? undefined : q, status ?? undefined, SORT_FIELD, 'desc')
       .pipe(
-        map((messages): Progress => ({ kind: 'loaded', messages })),
-        catchError(() => of<Progress>({ kind: 'failed' })),
+        map((messages): MessagesProgress => ({ kind: 'loaded', messages })),
+        catchError(() => of<MessagesProgress>({ kind: 'failed' })),
         // The section shows its loading state from the moment the query changes.
-        startWith<Progress, [Progress]>({ kind: 'loading' }),
+        startWith<MessagesProgress, [MessagesProgress]>({ kind: 'loading' }),
       );
   }
 }

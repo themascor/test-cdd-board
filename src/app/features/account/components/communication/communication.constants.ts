@@ -2,7 +2,7 @@ import type { TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 
 import type { ToolbarOption } from '../../../../shared/components/list-toolbar/list-toolbar.model';
-import type { LabelsByKey, StatusChoice } from './models/messages.model';
+import type { LabelsByKey, StatusChoice } from '../../models/messages.model';
 
 /** The height of the cards' area in the section, in px: the loading skeleton's height. */
 export const CARDS_AREA_HEIGHT_PX = 575;
@@ -19,11 +19,6 @@ export const STATUS_CHOICES: readonly StatusChoice[] = [
   { value: 'new', labelKey: 'account.communication.filters.new' },
   { value: 'responded', labelKey: 'account.communication.filters.responded' },
 ];
-
-/** The translation key of the heading of the group of messages with a status. */
-export function groupHeadingKey(status: string): string {
-  return `account.communication.groups.${status}`;
-}
 
 /** The labels before the translations have arrived. */
 export const NO_LABELS: LabelsByKey = {};

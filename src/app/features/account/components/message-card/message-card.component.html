@@ -3,7 +3,7 @@
     @if (tagKey(); as key) {
       <span
         data-message-tag
-        class="inline-flex h-7 shrink-0 items-center rounded-[14px] bg-primary-strong px-3.5 text-base font-medium text-text"
+        class="inline-flex h-7 shrink-0 items-center rounded-full bg-primary-strong px-3.5 text-base font-medium text-text"
       >
         {{ key | translate }}
       </span>
@@ -12,7 +12,7 @@
   </div>
 
   <p class="mt-2.5 text-lg leading-6 text-text-subtle">
-    {{ message().sender }} // {{ message().sentAt | date: sentDateFormat : 'UTC' }}
+    {{ message().sender }} // {{ message().sentAt | shortDate }}
   </p>
 
   <p
@@ -25,9 +25,9 @@
   @if (message().attachments.length > 0) {
     <button
       type="button"
-      class="mt-2 inline-flex h-7 cursor-pointer items-center gap-2 rounded-[14px] bg-success/40 px-3.5 text-base text-text"
+      class="mt-2 inline-flex h-7 cursor-pointer items-center gap-2 rounded-full bg-success/40 px-3.5 text-base text-text"
       [attr.aria-expanded]="attachmentsOpen()"
-      [attr.aria-controls]="attachmentsId()"
+      [attr.aria-controls]="attachmentsOpen() ? attachmentsId() : null"
       (click)="toggleAttachments()"
     >
       <app-icon class="[--icon-size:16px]" name="paperclip" />

@@ -1,15 +1,14 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import type { Message } from '../../../../api/generated';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import { ShortDate } from '../../../../shared/pipes/short-date/short-date';
 import {
   NEW_BODY_CLASS,
   NEW_CARD_CLASS,
   OTHER_BODY_CLASS,
   OTHER_CARD_CLASS,
-  SENT_DATE_FORMAT,
 } from './message-card.constants';
 
 /** The translation key of the tag a message with a status shows; a read message has none. */
@@ -24,7 +23,7 @@ const TAG_KEYS: Readonly<Partial<Record<Message['status'], string>>> = {
  */
 @Component({
   selector: 'app-message-card',
-  imports: [DatePipe, IconComponent, TranslatePipe],
+  imports: [IconComponent, ShortDate, TranslatePipe],
   templateUrl: './message-card.component.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,7 +36,6 @@ export class MessageCard {
   protected readonly otherCardClass = OTHER_CARD_CLASS;
   protected readonly newBodyClass = NEW_BODY_CLASS;
   protected readonly otherBodyClass = OTHER_BODY_CLASS;
-  protected readonly sentDateFormat = SENT_DATE_FORMAT;
 
   protected readonly isNew = computed(() => this.message().status === 'new');
   protected readonly tagKey = computed(() => TAG_KEYS[this.message().status]);

@@ -14,10 +14,9 @@ import {
   GROUP_OPTIONS,
   NO_LABELS,
   STATUS_CHOICES,
-  groupHeadingKey,
   labelsOf,
 } from './communication.constants';
-import { GROUPINGS } from './models/messages.model';
+import { GROUPINGS } from '../../models/messages.model';
 
 /**
  * The Account page's Communication section: the shared list toolbar over the account's messages
@@ -43,7 +42,6 @@ export class Communication {
   protected readonly store = inject(MessagesStore);
   protected readonly cardsAreaHeight = CARDS_AREA_HEIGHT_PX;
   protected readonly groupOptions = GROUP_OPTIONS;
-  protected readonly groupHeadingKey = groupHeadingKey;
 
   /** The Status select's labels by translation key, which follow the active language. */
   private readonly labels = toSignal(labelsOf(inject(TranslateService)), {
