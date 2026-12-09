@@ -77,6 +77,15 @@ export async function checkBadges(page: Page, path: string): Promise<void> {
 }
 
 /**
+ * Fails when the visible part of a text or an icon inside a card (an element marked
+ * `data-check="card"`, AD-28) extends past the card's border box, at each of CARD_WIDTHS (DEC-52).
+ * Also fails when the page has no marked card.
+ */
+export function checkCards(_page: Page, _path: string): Promise<void> {
+  return Promise.reject(new Error('not implemented'));
+}
+
+/**
  * Scrolls each `@defer` placeholder (`data-placeholder`) into view, so its section renders and
  * loads its data, then waits for the network to settle.
  */
