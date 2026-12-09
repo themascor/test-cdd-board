@@ -194,7 +194,13 @@ test.describe('the tab row overflowing', () => {
     await page.goto('/dashboard');
     const right = page.getByRole('button', { name: 'Scroll tabs right' });
     await expect(right).toBeVisible();
-    for (let i = 0; i < 6; i++) await right.click();
+    // Each click scrolls smoothly: let the row come to rest, until the arrow reports the end.
+    for (let i = 0; i < 6; i++) {
+      if ((await right.getAttribute('aria-disabled')) === 'true') break;
+      await right.click();
+      await page.waitForTimeout(500);
+    }
+    await expect(right).toHaveAttribute('aria-disabled', 'true');
     await expect(tab(page, 'Admin')).toBeInViewport({ ratio: 1 });
   });
 });

@@ -1,5 +1,11 @@
 import type { NavTab } from './models/nav-tab.model';
 
+/** A click on an arrow button scrolls the row by this share of its visible width. */
+export const SCROLL_STEP_RATIO = 0.8;
+
+/** Scroll positions this close to an end count as the end, in px (fractional pixels). */
+export const SCROLL_TOLERANCE_PX = 1;
+
 /**
  * The navigation bar's tabs, in order (DEC-03). This is navigation configuration, not data
  * (AC-DATA-01). Accounts links to My accounts on the Dashboard (DEC-06, AD-16) but is active

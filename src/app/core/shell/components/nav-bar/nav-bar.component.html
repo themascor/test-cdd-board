@@ -1,5 +1,9 @@
-<nav [attr.aria-label]="'shell.nav.label' | translate" class="flex items-center gap-3">
-  <ul class="tab-row -mx-1 flex min-w-0 flex-1 list-none gap-2 overflow-x-auto px-1 py-2">
+<nav #nav [attr.aria-label]="'shell.nav.label' | translate" class="flex items-center gap-3">
+  <ul
+    #row
+    (scroll)="measure()"
+    class="tab-row -mx-1 flex min-w-0 flex-1 list-none gap-2 overflow-x-auto px-1 py-2"
+  >
     @for (tab of tabs; track tab.id) {
       <li class="shrink-0">
         <a
@@ -16,4 +20,25 @@
       </li>
     }
   </ul>
+  @if (overflowing()) {
+    <!-- aria-disabled, not disabled: a button that disables itself at the end of the row drops keyboard focus. -->
+    <button
+      type="button"
+      [attr.aria-label]="'shell.nav.scrollLeft' | translate"
+      [attr.aria-disabled]="!canScrollLeft()"
+      (click)="scroll(-1)"
+      class="arrow"
+    >
+      <app-icon name="arrow-left" />
+    </button>
+    <button
+      type="button"
+      [attr.aria-label]="'shell.nav.scrollRight' | translate"
+      [attr.aria-disabled]="!canScrollRight()"
+      (click)="scroll(1)"
+      class="arrow"
+    >
+      <app-icon name="arrow-right" />
+    </button>
+  }
 </nav>

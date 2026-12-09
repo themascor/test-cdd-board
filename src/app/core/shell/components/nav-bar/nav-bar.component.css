@@ -6,3 +6,32 @@
 .tab-row::-webkit-scrollbar {
   display: none;
 }
+
+.tab-row {
+  scroll-behavior: smooth;
+}
+
+/* The round arrow buttons at the end of the bar. */
+.arrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--layout-nav-tab-height);
+  height: var(--layout-nav-tab-height);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background-color: var(--color-surface-sunken);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.arrow:hover:not([aria-disabled='true']) {
+  border-color: var(--color-primary);
+}
+
+/* At the end of the row the arrow is dimmed and does nothing. */
+.arrow[aria-disabled='true'] {
+  color: var(--color-placeholder);
+  cursor: default;
+}
