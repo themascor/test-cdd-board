@@ -7,6 +7,7 @@ import { AccountStatus } from '../account-status/account-status.component';
 import { Compliance } from '../compliance/compliance.component';
 import { NeedsAttention } from '../needs-attention/needs-attention.component';
 import { PerformanceMetrics } from '../performance-metrics/performance-metrics.component';
+import { PoliciesTable } from '../policies-table/policies-table.component';
 import { PolicyCards } from '../policy-cards/policy-cards.component';
 import { SLOT_HEIGHTS_PX } from './account-page.constants';
 
@@ -25,6 +26,7 @@ import { SLOT_HEIGHTS_PX } from './account-page.constants';
     Compliance,
     NeedsAttention,
     PerformanceMetrics,
+    PoliciesTable,
     PolicyCards,
   ],
   templateUrl: './account-page.component.html',
