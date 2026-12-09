@@ -138,16 +138,52 @@ export function createAccountFormGroup(
 }
 
 /** What the form shows for `account`, or an empty form (stage Submitted) for `null`. */
-export function accountToFormValue(_account: Account | null): AccountFormRawValue {
-  throw new Error('not implemented');
+export function accountToFormValue(account: Account | null): AccountFormRawValue {
+  return {
+    name: account?.name ?? '',
+    accountNumber: account?.accountNumber ?? '',
+    segment: account?.segment ?? null,
+    line: account?.line ?? null,
+    broker: account?.broker ?? null,
+    underwriter: account?.underwriter ?? null,
+    status: account?.status ?? null,
+    appetite: account?.appetite ?? null,
+    winnability: account?.winnability ?? null,
+    stage: account?.stage ?? DEFAULT_ACCOUNT_STAGE,
+    renewalDate: account?.renewalDate ?? '',
+    premium: account?.premium ?? null,
+    ratedPremium: account?.ratedPremium ?? null,
+    lossRatio: account?.lossRatio ?? null,
+    triage: account?.triage ?? null,
+    addressLine1: account?.address.line1 ?? '',
+    addressLine2: account?.address.line2 ?? '',
+  };
 }
 
 /** The value the form emits: the name trimmed, and an empty rated premium or loss ratio as `null`. */
-export function formValueToAccountInput(_raw: AccountFormRawValue): AccountFormValue {
-  throw new Error('not implemented');
+export function formValueToAccountInput(raw: AccountFormRawValue): AccountFormValue {
+  return {
+    name: raw.name.trim(),
+    segment: raw.segment ?? '',
+    status: raw.status ?? '',
+    line: raw.line ?? '',
+    broker: raw.broker ?? '',
+    renewalDate: raw.renewalDate,
+    premium: raw.premium ?? 0,
+    ratedPremium: raw.ratedPremium,
+    lossRatio: raw.lossRatio,
+    // A valid form always has an appetite; `Medium` only satisfies the type.
+    appetite: raw.appetite ?? 'Medium',
+    triage: raw.triage ?? 0,
+    winnability: raw.winnability ?? '',
+    address: { line1: raw.addressLine1, line2: raw.addressLine2 },
+    accountNumber: raw.accountNumber,
+    underwriter: raw.underwriter ?? '',
+    stage: raw.stage ?? '',
+  };
 }
 
 /** A select option whose value is its own label. */
-export function toOption(_value: string): SelectOption<string> {
-  throw new Error('not implemented');
+export function toOption(value: string): SelectOption<string> {
+  return { value, label: value };
 }
