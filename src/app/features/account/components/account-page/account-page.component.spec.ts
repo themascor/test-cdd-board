@@ -130,4 +130,19 @@ describe('AccountPage', () => {
       '553px',
     ]);
   });
+
+  it('AD-05 AC-ACCT-11 fills the account-details slot with Account Details once its @defer block renders', async () => {
+    const { container } = await renderPage({ deferred: DeferBlockState.Complete });
+
+    expect(
+      container.querySelector('[data-slot="account-details"] app-account-details'),
+    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Account Details' })).toBeTruthy();
+  });
+
+  it('AD-05 AC-PERF-01 leaves Account Details out until its block renders', async () => {
+    await renderPage();
+
+    expect(screen.queryByRole('heading', { name: 'Account Details' })).toBeNull();
+  });
 });
