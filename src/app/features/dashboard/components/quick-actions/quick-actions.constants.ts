@@ -1,4 +1,4 @@
-import { QuickAction } from './models/quick-action.model';
+import { QuickAction } from '../../models/quick-action.model';
 
 /** The Quick actions buttons, in the design's order (menu configuration, AC-DATA-01's exception). */
 export const QUICK_ACTIONS: readonly QuickAction[] = [

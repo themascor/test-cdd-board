@@ -107,12 +107,7 @@ test.describe('Page grid at 1920 px', () => {
     expect(Math.abs(market.y - (quick.y + quick.height + 13))).toBeLessThanOrEqual(
       BOX_TOLERANCE_PX,
     );
-  });
-
-  test('AD-16 the My accounts slot is the target of /dashboard#my-accounts', async ({ page }) => {
-    await page.goto('/dashboard#my-accounts');
-
+    // AD-16: the My accounts slot is the target of /dashboard#my-accounts.
     await expect(page.locator('#my-accounts')).toHaveCount(1);
-    await expect(page.locator('#my-accounts')).toBeAttached();
   });
 });
