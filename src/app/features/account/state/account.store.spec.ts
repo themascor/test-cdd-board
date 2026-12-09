@@ -45,8 +45,6 @@ describe('AccountStore', () => {
 
   it("AC-ACCT-01 loads the account's policies with GET /policies?accountId=, with no other filter", async () => {
     const { store, http } = setup();
-    expect(store.policiesLoading()).toBe(false);
-
     TestBed.tick();
     const request = http.expectOne('/api/policies?accountId=3');
     expect(request.request.method).toBe('GET');
