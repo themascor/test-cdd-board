@@ -12,7 +12,7 @@
       class="mt-4 min-w-0 xl:mt-[17px]"
       [style.height.px]="heights.needsAttention"
     >
-      <!-- slot: needs-attention -->
+      <app-needs-attention />
     </div>
   </div>
 
@@ -31,10 +31,10 @@
   <!-- Account status and Compliance share a row from 1280 px and wrap below it (AC-UI-05). -->
   <div class="mt-5 grid gap-y-4 xl:grid-cols-[minmax(0,975fr)_minmax(0,690fr)] xl:gap-y-0">
     <div data-slot="account-status" class="min-w-0" [style.height.px]="heights.accountStatus">
-      <!-- slot: account-status -->
+      <app-account-status />
     </div>
     <div data-slot="compliance" class="min-w-0" [style.height.px]="heights.compliance">
-      <!-- slot: compliance -->
+      <app-compliance />
     </div>
   </div>
 

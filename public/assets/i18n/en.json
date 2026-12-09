@@ -23,6 +23,15 @@
     "other": "The request failed."
   },
   "shell": {
+    "header": {
+      "greeting": "Hi {{name}}, welcome! You have {{count}} open tasks.",
+      "search": "Search",
+      "avatarMenu": "{{initials}}, account menu",
+      "roles": {
+        "underwriter": "Underwriter",
+        "viewer": "Viewer"
+      }
+    },
     "nav": {
       "label": "Main navigation",
       "scrollLeft": "Scroll tabs left",
@@ -86,6 +95,11 @@
     },
     "workQueue": {
       "title": "Work Queue",
+      "tabs": {
+        "assigned": "Assigned to me ({{count}})",
+        "pending": "Pending Review ({{count}})",
+        "referrals": "Referrals ({{count}})"
+      },
       "columns": {
         "originator": "Originator",
         "client": "Client/Line",
@@ -133,6 +147,30 @@
       "existingAccount": "Existing account",
       "broker": "Broker",
       "underwriter": "Underwriter"
+    },
+    "needsAttention": {
+      "title": "Needs Attention",
+      "empty": "Nothing needs attention right now."
+    },
+    "accountStatus": {
+      "title": "Account Status",
+      "completed": "Completed",
+      "upcoming": "Upcoming",
+      "steps": {
+        "submitted": "Submitted",
+        "review": "Review",
+        "quote": "Quote",
+        "bind": "Bind",
+        "issue": "Issue",
+        "renew": "Renew"
+      }
+    },
+    "compliance": {
+      "title": "Compliance & Documentation",
+      "seeHistory": "See history",
+      "done": "Done",
+      "notDone": "Not done",
+      "empty": "No compliance items."
     }
   },
   "policy": {
