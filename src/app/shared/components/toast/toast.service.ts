@@ -5,7 +5,7 @@ import { TOAST_DISMISS_MS } from './toast.constants';
 
 /**
  * The toasts on screen. Callers pass a translation key and a kind; `<app-toast-host>` shows
- * them. A toast dismisses itself after 5 s (AC-UI-08), or when `dismiss` is called.
+ * them. A toast dismisses itself after 5 s, or when `dismiss` is called.
  */
 @Injectable({ providedIn: 'root' })
 export class ToastService {

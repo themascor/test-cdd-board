@@ -5,7 +5,7 @@ import { RoleStore } from '../../auth/role.store';
 import { isApiUrl } from '../api-url.utils';
 import { MOCK_TOKEN_PREFIX } from './authorization.constants';
 
-/** Sends `Authorization: Bearer mock-token-<role>` on every `/api` request (AC-DATA-04). */
+/** Sends `Authorization: Bearer mock-token-<role>` on every `/api` request. */
 export const authorizationInterceptor: HttpInterceptorFn = (req, next) => {
   if (!isApiUrl(req.url)) {
     return next(req);

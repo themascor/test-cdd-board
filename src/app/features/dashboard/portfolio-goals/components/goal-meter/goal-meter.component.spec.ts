@@ -15,7 +15,7 @@ async function renderMeter(goal: Goal, label = 'Portfolio loss ratio target') {
   });
 }
 
-/** The icon files the meter asked for, in the order it asked (AC-ARCH-05, AD-11). */
+/** The icon files the meter asked for, in the order it asked (AD-11). */
 function requestedIcons(): string[] {
   const isIcon = (request: HttpRequest<unknown>): boolean =>
     request.url.startsWith('/assets/icons/');

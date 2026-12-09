@@ -51,7 +51,7 @@ export const COLUMNS: readonly MyAccountsColumn[] = [
 /** The width of the actions column, which has no visible header (the design's last 45 px). */
 export const ACTIONS_WIDTH_CLASS = 'w-[2.81%]';
 
-/** The status dot's colour role per status (AC-DASH-11). */
+/** The status dot's colour role per status. */
 export const STATUS_COLORS: Readonly<Record<string, StatusDotColor | undefined>> = {
   Active: 'success',
   'Under review': 'primary-strong',
@@ -67,10 +67,10 @@ const OPEN_ACCOUNT_ITEM: MenuItem = {
   labelKey: 'dashboard.myAccounts.openAccount',
 };
 
-/** A viewer's row menu: "Open account" only (AC-MANAGE-01). */
+/** A viewer's row menu: "Open account" only. */
 export const VIEWER_MENU_ITEMS: readonly MenuItem[] = [OPEN_ACCOUNT_ITEM];
 
-/** An underwriter's row menu: "Open account", "Edit" and "Delete" (AC-MANAGE-01). */
+/** An underwriter's row menu: "Open account", "Edit" and "Delete". */
 export const UNDERWRITER_MENU_ITEMS: readonly MenuItem[] = [
   OPEN_ACCOUNT_ITEM,
   { id: EDIT_ACCOUNT_ID, labelKey: 'dashboard.myAccounts.editAccount' },
@@ -81,7 +81,7 @@ export const UNDERWRITER_MENU_ITEMS: readonly MenuItem[] = [
 export const ACTIONS_BUTTON_CLASS =
   'inline-flex cursor-pointer rounded-full text-text transition-opacity hover:opacity-80';
 
-/** The translation key of each status and appetite a group can be named after (AC-DASH-15). */
+/** The translation key of each status and appetite a group can be named after. */
 export const GROUP_LABEL_KEYS: Readonly<Record<string, string | undefined>> = Object.fromEntries(
   [...STATUS_CHOICES, ...APPETITE_CHOICES].flatMap((choice) =>
     choice.value === null ? [] : [[choice.value, choice.labelKey]],

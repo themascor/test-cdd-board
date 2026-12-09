@@ -1,4 +1,4 @@
-/** What the delete dialog receives when it is opened (AC-MANAGE-12). */
+/** What the delete dialog receives when it is opened. */
 export interface DeleteAccountDialogData {
   /** The name of the account to delete, which the title carries. */
   readonly accountName: string;

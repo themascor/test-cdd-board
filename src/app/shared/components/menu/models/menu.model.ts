@@ -1,4 +1,4 @@
-/** One choice in a menu. `labelKey` is a translation key, never display text (AC-I18N-01). */
+/** One choice in a menu. `labelKey` is a translation key, never display text. */
 export interface MenuItem {
   readonly id: string;
   readonly labelKey: string;

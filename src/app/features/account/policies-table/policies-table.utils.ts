@@ -33,8 +33,8 @@ export function toGroupViews(groups: readonly PolicyGroup[]): readonly PolicyGro
 }
 
 /**
- * The translation key of the toast for a failed save's HTTP status: the 412 has its own text
- * (AC-POL-08), the others follow the error toast's texts (AC-DATA-05). A 409 has none, because
+ * The translation key of the toast for a failed save's HTTP status: the 412 has its own text,
+ * the others follow the error toast's texts. A 409 has none, because
  * the form marks the policy number.
  */
 export function toastKeyOf(status: number): string {

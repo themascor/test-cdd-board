@@ -42,7 +42,7 @@ import { accountNumberUniqueValidator } from './account-number.validator';
 import type { AccountFormControls, AccountFormValue } from './models/account-form.model';
 
 /**
- * The account form (AC-MANAGE-05 to AC-MANAGE-08): a Reactive Form for an optional `account` to
+ * The account form: a Reactive Form for an optional `account` to
  * edit. `saved` carries the form's value when Save is pressed on a valid form, `cancelled` fires
  * on Cancel. The dialog around it and the save itself come in T-39 and T-40.
  */
@@ -61,9 +61,9 @@ export class AccountFormComponent {
   readonly account = input<Account | null>(null);
   /** Emits the form's value when Save is pressed on a valid form. */
   readonly saved = output<AccountFormValue>();
-  /** The account is being saved: Save shows its loading state and can't be pressed again (AC-MANAGE-09). */
+  /** The account is being saved: Save shows its loading state and can't be pressed again. */
   readonly saving = input(false);
-  /** The translation key of the message the last save left, announced as an alert (AC-MANAGE-09). */
+  /** The translation key of the message the last save left, announced as an alert. */
   readonly saveError = input<string | null>(null);
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
@@ -104,13 +104,13 @@ export class AccountFormComponent {
     });
   });
 
-  /** Whether the account number's uniqueness is being checked (AC-MANAGE-07). */
+  /** Whether the account number's uniqueness is being checked. */
   protected readonly checking = computed(() => {
     this.revision();
     return this.form.controls.accountNumber.pending;
   });
 
-  /** Whether each control shows its error: invalid, and touched or the form was submitted (AC-MANAGE-08). */
+  /** Whether each control shows its error: invalid, and touched or the form was submitted. */
   protected readonly showError = computed(() => {
     this.revision();
     const submitted = this.submitted();
@@ -123,7 +123,7 @@ export class AccountFormComponent {
     ) as Record<keyof AccountFormControls, boolean>;
   });
 
-  /** Save works on a valid form that has no save in flight (AC-MANAGE-09). */
+  /** Save works on a valid form that has no save in flight. */
   protected readonly canSave = computed(() => {
     this.revision();
     return this.form.valid && !this.saving();
@@ -132,7 +132,7 @@ export class AccountFormComponent {
   /**
    * Save can't be pressed while the account number's check is pending or a save is in flight.
    * While the form is invalid it only looks disabled (`aria-disabled`), so that pressing it is the
-   * submit attempt that shows every message (AC-MANAGE-08): a natively disabled button takes no
+   * submit attempt that shows every message: a natively disabled button takes no
    * press and stops Enter from submitting.
    */
   protected readonly blocked = computed(() => {
@@ -155,12 +155,12 @@ export class AccountFormComponent {
     });
   }
 
-  /** Marks the account number as one another account has, after the server refused it (AC-MANAGE-09). */
+  /** Marks the account number as one another account has, after the server refused it. */
   markAccountNumberTaken(): void {
     this.markRefused(this.form.controls.accountNumber, { notUnique: true });
   }
 
-  /** Marks the controls the server refused, by the names of its `fields` (AC-MANAGE-09). */
+  /** Marks the controls the server refused, by the names of its `fields`. */
   markRefusedFields(fields: Readonly<Record<string, string>>): void {
     const controls = new Map<string, AbstractControl>(Object.entries(this.form.controls));
     for (const name of Object.keys(fields)) {

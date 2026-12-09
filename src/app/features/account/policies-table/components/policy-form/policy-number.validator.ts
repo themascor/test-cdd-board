@@ -15,7 +15,7 @@ export const POLICY_NUMBER_VALIDATORS: readonly ValidatorFn[] = [
 ];
 
 /**
- * The async rule of the policy number (AC-POL-05): after `POLICY_NUMBER_DEBOUNCE_MS` it asks
+ * The async rule of the policy number: after `POLICY_NUMBER_DEBOUNCE_MS` it asks
  * `check` whether the number is free, ignoring the policy `excludeId()` returns. The number the
  * edited policy already has, `ownNumber()`, is not checked. A newer value
  * cancels the pending wait or request, because Angular unsubscribes the previous run. A failed

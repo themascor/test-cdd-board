@@ -21,8 +21,8 @@ import { MessagesStore } from './state/messages.store';
 
 /**
  * The Account page's Communication section: the shared list toolbar over the account's messages
- * as cards (AC-ACCT-15). Search and the status filter go to the store, which refetches; the Group
- * menu arranges the loaded messages by status (AC-ACCT-16).
+ * as cards. Search and the status filter go to the store, which refetches; the Group
+ * menu arranges the loaded messages by status.
  */
 @Component({
   selector: 'app-communication',

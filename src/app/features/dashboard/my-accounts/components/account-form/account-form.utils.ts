@@ -88,8 +88,8 @@ export function renewalDateValidator(isNew: () => boolean): ValidatorFn {
 }
 
 /**
- * The account form's controls with the sync rules of AC-MANAGE-05; `accountNumberUnique` is
- * AC-MANAGE-07's. `isNew` tells the renewal date whether the form adds an account.
+ * The account form's controls with the sync rules; `accountNumberUnique` is the async one.
+ * `isNew` tells the renewal date whether the form adds an account.
  */
 export function createAccountFormGroup(
   accountNumberUnique: AsyncValidatorFn,

@@ -453,7 +453,7 @@ test.describe('Data contract: custom endpoints and write rules', () => {
   });
 });
 
-// ── Account endpoints (T-35): AC-MANAGE-18 ──
+// ── Account endpoints (T-35) ──
 
 const STEPPER_STAGES = ['Submitted', 'Review', 'Quote', 'Bind', 'Issue', 'Renew'];
 

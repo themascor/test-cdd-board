@@ -9,7 +9,7 @@ import { SERVER_ERROR_STATUS } from '../http.constants';
 import { ERROR_TOAST_KEYS } from './error-toast.constants';
 import { SKIP_ERROR_TOAST } from './error-toast.tokens';
 
-/** The translation key of the toast for a failed request's status (AC-DATA-05). */
+/** The translation key of the toast for a failed request's status. */
 function toastKeyFor(status: number): string {
   if (status === 0) {
     return ERROR_TOAST_KEYS.network;
@@ -24,7 +24,7 @@ function toastKeyFor(status: number): string {
 }
 
 /**
- * Turns a failed `/api` request into one error toast (AC-DATA-05). It sits outside the retry
+ * Turns a failed `/api` request into one error toast. It sits outside the retry
  * (AD-12), so it sees only the last failure. A request that handles its own error sets
  * `SKIP_ERROR_TOAST`. The error still reaches the caller.
  */

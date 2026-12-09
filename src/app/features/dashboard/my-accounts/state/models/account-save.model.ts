@@ -1,5 +1,5 @@
 /**
- * How saving an account ended (AC-MANAGE-09, AC-MANAGE-10, AC-MANAGE-11): `saved`, or the way it
+ * How saving an account ended: `saved`, or the way it
  * failed. `numberTaken` is a 409 (another account has the number), `changedElsewhere` a 412 (the
  * account's version has moved on), `invalid` a 400 whose `fields` hold the server's message for
  * each field it refused, by the field's name in the request (`address.line1` for an address line);

@@ -27,7 +27,7 @@ export const dateRangeValidator: ValidatorFn = (group) => {
   return expiration > effective ? null : { dateRange: true };
 };
 
-/** The policy form's controls with the sync rules of AC-POL-04; `policyNumberUnique` is AC-POL-05's. */
+/** The policy form's controls with the sync rules; `policyNumberUnique` is the async one. */
 export function createPolicyFormGroup(policyNumberUnique: AsyncValidatorFn): PolicyFormGroup {
   // eslint-disable-next-line @typescript-eslint/unbound-method -- the validators never read `this`
   const { required, min, max, pattern } = Validators;

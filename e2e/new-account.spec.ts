@@ -1,4 +1,4 @@
-// A new account's Account page (AC-MANAGE-15). The account is created through the Mock API and
+// A new account's Account page. The account is created through the Mock API and
 // removed at the end, so the seeded data other tests read never changes (AD-25).
 
 import { expect, test, type APIRequestContext } from '@playwright/test';
@@ -77,7 +77,7 @@ test("AC-MANAGE-15 a new account's page loads without errors and each panel with
     await page.goto(`/accounts/${String(account.id)}`);
     await expect(page.getByRole('heading', { level: 1, name: ACCOUNT_NAME })).toBeVisible();
 
-    // The tall sections load when they near the viewport (AC-PERF-01): scroll to each in turn.
+    // The tall sections load when they near the viewport: scroll to each in turn.
     for (const section of DEFERRED_SECTIONS) {
       const slot = page.locator(`[data-slot="${section}"]`);
       await expect(async () => {
@@ -93,7 +93,7 @@ test("AC-MANAGE-15 a new account's page loads without errors and each panel with
       await expect(panel, text).toBeVisible();
     }
 
-    // No rated premium and no loss ratio: the Loss Ratio card shows "N/A" (AC-MANAGE-16).
+    // No rated premium and no loss ratio: the Loss Ratio card shows "N/A".
     const lossRatioCard = page.locator('[data-metric-card]', {
       has: page.getByRole('heading', { level: 3, name: 'Loss Ratio' }),
     });

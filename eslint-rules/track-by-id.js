@@ -1,5 +1,5 @@
 // @ts-check
-// AC-PERF-03: every `@for` tracks by the item's `id`, as in `track policy.id`.
+// Every `@for` tracks by the item's `id`, as in `track policy.id`.
 
 /** @type {import('eslint').Rule.RuleModule} */
 module.exports = {

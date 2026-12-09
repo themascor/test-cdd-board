@@ -70,7 +70,7 @@ describe('app routes', () => {
   it('AC-ARCH-06 /dashboard and /accounts/:id load their feature', async () => {
     await harness.navigateByUrl('/dashboard', DashboardPage);
 
-    // The account resolver (AC-ACCT-01) loads the account before the page activates.
+    // The account resolver loads the account before the page activates.
     const navigation = harness.navigateByUrl('/accounts/3', AccountPage);
     const http = TestBed.inject(HttpTestingController);
     (await vi.waitFor(() => http.expectOne('/api/accounts/3'))).flush(MARITIME_LOGISTICS);

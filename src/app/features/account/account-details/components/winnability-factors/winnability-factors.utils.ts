@@ -1,7 +1,7 @@
 import type { WinnabilityFactor } from '@api/index';
 import type { BarDatum } from '@shared/components/bar-chart/models/bar-chart.model';
 
-/** An impact with its sign: `+28%` for a gain, `-24%` for a loss, `0%` for none (AC-ACCT-13). */
+/** An impact with its sign: `+28%` for a gain, `-24%` for a loss, `0%` for none. */
 function signedPercent(impact: number): string {
   return `${signOf(impact)}${String(Math.abs(impact))}%`;
 }

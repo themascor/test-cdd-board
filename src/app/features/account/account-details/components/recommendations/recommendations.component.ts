@@ -8,7 +8,7 @@ import { RecommendationsStore } from '../../state/recommendations.store';
 import { RECOMMENDATIONS_HEIGHT_PX } from './recommendations.constants';
 
 /**
- * AI-Powered Recommendations: the account's recommendations with their Apply buttons (AC-ACCT-14).
+ * AI-Powered Recommendations: the account's recommendations with their Apply buttons.
  * Apply shows the item as Applied at once; the store puts it back when the change fails.
  */
 @Component({

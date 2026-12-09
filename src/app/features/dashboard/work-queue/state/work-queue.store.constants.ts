@@ -1,2 +1,2 @@
-/** The query param that holds the selected tab (AC-DASH-02). */
+/** The query param that holds the selected tab. */
 export const TAB_PARAM = 'wq';

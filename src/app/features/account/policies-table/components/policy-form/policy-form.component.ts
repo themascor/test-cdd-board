@@ -38,7 +38,7 @@ import {
 import { policyNumberUniqueValidator } from './policy-number.validator';
 
 /**
- * The policy form (AC-POL-04 to AC-POL-06): a Reactive Form for an optional `policy` to edit.
+ * The policy form: a Reactive Form for an optional `policy` to edit.
  * `saved` carries the form's value when Save is pressed on a valid form, `cancelled` fires on
  * Cancel. The dialog around it saves the value (T-31): `saving` shows Save's loading state, and
  * `markPolicyNumberTaken` shows the server's refusal of a number.
@@ -58,7 +58,7 @@ export class PolicyFormComponent {
   readonly policy = input<Policy | null>(null);
   /** Emits the form's value when Save is pressed on a valid form. */
   readonly saved = output<PolicyFormValue>();
-  /** The policy is being saved: Save shows its loading state and can't be pressed again (AC-POL-07). */
+  /** The policy is being saved: Save shows its loading state and can't be pressed again. */
   readonly saving = input(false);
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
@@ -83,13 +83,13 @@ export class PolicyFormComponent {
   /** Changes with every event of the form, so the template re-reads the controls' state. */
   private readonly revision = signal(0);
 
-  /** Whether the policy number's uniqueness is being checked (AC-POL-05). */
+  /** Whether the policy number's uniqueness is being checked. */
   protected readonly checking = computed(() => {
     this.revision();
     return this.form.controls.policyNo.pending;
   });
 
-  /** Save works on a valid form that has no save in flight (AC-POL-07). */
+  /** Save works on a valid form that has no save in flight. */
   protected readonly canSave = computed(() => {
     this.revision();
     return this.form.valid && !this.saving();
@@ -98,7 +98,7 @@ export class PolicyFormComponent {
   /**
    * Save can't be pressed while the policy number's check is pending or a save is in flight. While
    * the form is invalid it only looks disabled (`aria-disabled`), so that pressing it is the submit
-   * attempt that shows every message (AC-POL-06): a natively disabled button takes no press and
+   * attempt that shows every message: a natively disabled button takes no press and
    * stops Enter from submitting.
    */
   protected readonly blocked = computed(() => {
@@ -121,7 +121,7 @@ export class PolicyFormComponent {
     });
   }
 
-  /** Whether a control shows its error: invalid, and touched or the form was submitted (AC-POL-06). */
+  /** Whether a control shows its error: invalid, and touched or the form was submitted. */
   protected invalid(control: AbstractControl): boolean {
     this.revision();
     return control.invalid && (control.touched || this.submitted());
@@ -136,7 +136,7 @@ export class PolicyFormComponent {
     );
   }
 
-  /** Marks the policy number as one another policy has, after the server refused it (AC-POL-08). */
+  /** Marks the policy number as one another policy has, after the server refused it. */
   markPolicyNumberTaken(): void {
     const control = this.form.controls.policyNo;
     control.setErrors({ notUnique: true });

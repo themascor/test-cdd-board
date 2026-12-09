@@ -32,7 +32,7 @@ export class PolicySaves {
   constructor(private readonly current: WritableSignal<readonly Policy[]>) {}
 
   /**
-   * Saves a policy (AC-POL-07, AC-POL-08): a new one when `editing` is `null`, else the changes to
+   * Saves a policy: a new one when `editing` is `null`, else the changes to
    * `editing`.
    */
   async save(value: PolicyFormValue, editing: Policy | null): Promise<PolicySaveOutcome> {

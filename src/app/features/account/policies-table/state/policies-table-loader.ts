@@ -23,7 +23,7 @@ import { nextPageState } from './policies-table.store.utils';
 /**
  * The query and the loading pipeline of the Policies table: the account's policies for the
  * toolbar's search and status. They go to the Mock API as query params through one `switchMap`,
- * so a new query cancels the request in flight (AC-DATA-10).
+ * so a new query cancels the request in flight.
  */
 export class PoliciesTableLoader {
   private readonly api = inject(PoliciesService);

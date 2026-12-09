@@ -27,7 +27,7 @@ function toastKeyFor(error: unknown): string {
 }
 
 /**
- * Loads the account of `/accounts/:id` before the page activates (AC-ACCT-01). The request opts
+ * Loads the account of `/accounts/:id` before the page activates. The request opts
  * out of the error toast, so a 404 shows "Account not found" here and every other failure its own
  * message; each sends the person back to `/dashboard`.
  */

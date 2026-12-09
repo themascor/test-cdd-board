@@ -27,7 +27,7 @@ function heightsBy(
 ): Record<string, string> {
   const heights: Record<string, string> = {};
   for (const element of root.querySelectorAll<HTMLElement>(`[${attribute}]`)) {
-    // A slot whose cards wrap below 1280 px (AC-UI-05) grows past its crop's height: it has a minimum.
+    // A slot whose cards wrap below 1280 px grows past its crop's height: it has a minimum.
     heights[element.getAttribute(attribute) ?? ''] =
       element.style.height || element.style.minHeight;
   }

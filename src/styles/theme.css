@@ -61,7 +61,7 @@
 }
 
 /*
-  Motion values (AC-UI-06): one easing curve and three durations. `static` always emits them
+  Motion values: one easing curve and three durations. `static` always emits them
   as custom properties, so component CSS for animations and pseudo-elements can use them.
 */
 @theme static {
@@ -70,7 +70,7 @@
   --duration-200: 200ms;
   --duration-300: 300ms;
 
-  /* So a bare `transition-opacity` or `transition-transform` follows AC-UI-06 by default. */
+  /* So a bare `transition-opacity` or `transition-transform` uses the theme's easing and duration. */
   --default-transition-timing-function: var(--ease-soft);
   --default-transition-duration: var(--duration-200);
 }

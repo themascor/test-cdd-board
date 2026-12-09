@@ -2,7 +2,7 @@
 import type { GeneratorConfig } from 'ng-openapi';
 
 // AD-08: `openapi.yaml` is the single source of the HTTP client. `npm run generate:api` writes it
-// to `src/app/api/generated/`; the output is never edited by hand (AC-DATA-03). The client's base
+// to `src/app/api/generated/`; the output is never edited by hand. The client's base
 // path, `/api`, is provided in `src/app/app.config.ts`.
 const CONFIG: GeneratorConfig = {
   input: './openapi.yaml',

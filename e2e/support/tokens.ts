@@ -8,7 +8,7 @@
 // Text metrics are not asserted (the font can't be recovered from outlined glyphs), and
 // nothing compares screenshots against design PNGs.
 //
-// Name each test after the AC it covers: test('AC-DASH-10: …', …).
+// Name each test after the AC it covers: its name starts with the AC's ID.
 
 import { expect, type Locator, type Page } from '@playwright/test';
 

@@ -12,7 +12,7 @@ import { SECTION_HEIGHT_PX } from './policy-cards.constants';
 
 /**
  * The Account page's Policies section: one card per policy of the account, in a row that scrolls
- * horizontally when it overflows (AC-ACCT-08).
+ * horizontally when it overflows.
  */
 @Component({
   selector: 'app-policy-cards',

@@ -21,7 +21,7 @@ import { nextPageState } from './my-accounts.store.utils';
 /**
  * The loading pipeline of the My accounts list: one page of accounts for the query, asked of the
  * Mock API through one `switchMap`, so a new query cancels the request in flight and only the
- * latest response is rendered (AC-DATA-10). The pipeline enters the state through `toSignal`.
+ * latest response is rendered. The pipeline enters the state through `toSignal`.
  */
 export class MyAccountsPageLoader {
   private readonly api = inject(AccountsService);
@@ -47,7 +47,7 @@ export class MyAccountsPageLoader {
   /**
    * A delete has taken the last row off a page the server still shows rows for: the page is
    * empty only until the delete fails (the row comes back) or the previous page arrives, so it
-   * isn't a page without matches (AC-MANAGE-13).
+   * isn't a page without matches.
    */
   readonly emptiedByDelete = computed(
     () => this.current().length === 0 && this.page().rows.length > 0,
@@ -58,7 +58,7 @@ export class MyAccountsPageLoader {
   readonly hasLoaded = computed(() => this.page().loaded);
   /** The accounts failed to load. */
   readonly failed = computed(() => this.page().progress === 'failed');
-  /** The number of pages the query has, from the `X-Total-Count` of the response (AC-DASH-16). */
+  /** The number of pages the query has, from the `X-Total-Count` of the response. */
   readonly pageCount: Signal<number> = computed(() =>
     Math.max(1, Math.ceil(this.page().total / MY_ACCOUNTS_PAGE_SIZE)),
   );

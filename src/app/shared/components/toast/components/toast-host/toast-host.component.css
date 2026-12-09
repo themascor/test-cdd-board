@@ -1,6 +1,6 @@
 /*
-  Enter and leave animations (AC-UI-08), run by `animate.enter` and `animate.leave`. Only
-  transform and opacity change, over the motion values of AD-09 (AC-UI-06). Angular removes a
+  Enter and leave animations, run by `animate.enter` and `animate.leave`. Only
+  transform and opacity change, over the motion values of AD-09. Angular removes a
   leaving toast from the DOM once its leave animation ends.
 */
 .toast-enter {

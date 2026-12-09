@@ -1,6 +1,6 @@
 import { Percentage } from '@shared/pipes/percentage/percentage';
 
-/** How many lines Exposure Distribution charts (AC-ACCT-07). */
+/** How many lines Exposure Distribution charts. */
 export const EXPOSURE_LINES = 3;
 
 /** Formats a share with at most one decimal (`71.4%`, `20%`, DEC-13). */

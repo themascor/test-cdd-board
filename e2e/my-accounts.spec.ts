@@ -8,7 +8,7 @@ interface AccountRecord {
   name: string;
 }
 
-/** The first page of accounts, as the Mock API serves it to My accounts (AC-DASH-10). */
+/** The first page of accounts, as the Mock API serves it to My accounts. */
 async function firstPage(page: Page): Promise<AccountRecord[]> {
   const response = await page.request.get('/api/accounts?_page=1&_limit=10');
   return (await response.json()) as AccountRecord[];

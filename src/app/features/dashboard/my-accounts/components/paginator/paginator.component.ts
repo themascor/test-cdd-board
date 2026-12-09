@@ -5,7 +5,7 @@ import { STEP_BUTTON_CLASS } from './paginator.constants';
 
 /**
  * The paginator below a list: "Page X of Y" with Previous and Next buttons, each disabled where
- * there is no page to go to (AC-DASH-16, DEC-19). It shows the page it is given and emits the
+ * there is no page to go to (DEC-19). It shows the page it is given and emits the
  * page the person asks for.
  */
 @Component({

@@ -6,7 +6,7 @@ import { BOX_TOLERANCE_PX, expectColor } from './support/tokens';
 const NOT_AVAILABLE = 'Not available in this demo';
 
 // The three newest items of the Mock API's seed (GET /news?_sort=publishedAt&_order=desc&_limit=3),
-// with the colour token of their impact dot (AC-DASH-09).
+// with the colour token of their impact dot.
 const NEWS = [
   { title: 'Rate hardening in Cyber market - +15% YoY', dot: '#B93B3B' },
   { title: 'New capacity entering Marine market', dot: '#FDD261' },

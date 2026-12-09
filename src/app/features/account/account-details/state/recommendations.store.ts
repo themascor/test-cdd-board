@@ -12,7 +12,7 @@ import { APPLY_FAILED_TOAST_KEY } from './recommendations.constants';
 
 /**
  * The account's AI-powered recommendations and their Apply, which updates the item at once and
- * puts it back when the request fails (AC-ACCT-14). Provided by the Recommendations section
+ * puts it back when the request fails. Provided by the Recommendations section
  * (AD-06).
  */
 @Injectable()

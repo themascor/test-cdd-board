@@ -13,7 +13,7 @@ export const COMPACT_MONEY = new CompactMoney();
  */
 export const DOTS = [{ id: 0 }, { id: 1 }, { id: 2 }, { id: 3 }];
 
-/** The element `[data-placeholder]` that stands in for Account Details until it renders (AC-PERF-01). */
+/** The element `[data-placeholder]` that stands in for Account Details until it renders. */
 export const DETAILS_PLACEHOLDER_SELECTOR = '[data-placeholder="account-details"]';
 
 /** The translation key of the toast the links with no screen to open show (DEC-05). */

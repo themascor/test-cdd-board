@@ -22,7 +22,7 @@ export const APP_CONFIG: ApplicationConfig = {
     provideHttpClient(withInterceptors([...API_INTERCEPTORS])),
     // AD-08: the generated client's base path (the token alone, so no unused DI interceptor is registered); the dev server and Render proxy `/api` to the Mock API.
     { provide: BASE_PATH_DEFAULT, useValue: '/api' },
-    // AC-I18N-02: English is the only locale (DEC-25); `public/assets/i18n/en.json` is served at
+    // English is the only locale (DEC-25); `public/assets/i18n/en.json` is served at
     // `/assets/i18n/en.json`.
     provideTranslateService({
       lang: 'en',

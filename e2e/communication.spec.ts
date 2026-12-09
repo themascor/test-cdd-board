@@ -75,7 +75,7 @@ test.describe('Communication', () => {
   }) => {
     const panel = page.locator('[data-slot="communication"] > app-communication > section > div');
     const box = await panel.boundingBox();
-    // The design's second new card shows two body lines where AC-ACCT-15 allows four, so the
+    // The design's second new card shows two body lines where a new card allows four, so the
     // panel may be taller than the design's 727 px, never shorter.
     expect(Math.abs((box?.x ?? 0) - 142)).toBeLessThanOrEqual(BOX_TOLERANCE_PX);
     expect(Math.abs((box?.width ?? 0) - 1646)).toBeLessThanOrEqual(BOX_TOLERANCE_PX);

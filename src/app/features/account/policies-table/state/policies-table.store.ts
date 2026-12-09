@@ -19,7 +19,7 @@ import { PolicySaves } from './policy-saves';
 /**
  * The state of the Account page's Policies table (AD-20): the account's policies for the
  * toolbar's search and status, their rows and the TOTAL row. The rate changes and totals are
- * `computed()` signals over the rows, so a change to a row flows into them (AC-STATE-02). Provided
+ * `computed()` signals over the rows, so a change to a row flows into them. Provided
  * by the Account routes, so the table and the policy dialog share it: a save through the dialog
  * shows in the table (AD-20). The two concerns live in their own files and this store is their one
  * public face: the query and its loading pipeline (`PoliciesTableLoader`) and saving (`PolicySaves`).
@@ -46,12 +46,12 @@ export class PoliciesTableStore {
   /** The policies as table rows, in the Mock API's order. */
   readonly rows: Signal<readonly PolicyRow[]> = computed(() => this.loader.current().map(toRow));
 
-  /** The rows under their group headers; one unlabelled group while not grouped (AC-ACCT-22). */
+  /** The rows under their group headers; one unlabelled group while not grouped. */
   readonly groups: Signal<readonly PolicyGroup[]> = computed(() =>
     groupRows(this.rows(), this.groupingState()),
   );
 
-  /** The TOTAL row, over every row shown whatever the grouping (AC-ACCT-21). */
+  /** The TOTAL row, over every row shown whatever the grouping. */
   readonly totals: Signal<PolicyTotals> = computed(() => totalsOf(this.rows()));
 
   /** Searches the policies for a term. */
@@ -75,7 +75,7 @@ export class PoliciesTableStore {
   }
 
   /**
-   * Saves a policy (AC-POL-07, AC-POL-08): a new one when `editing` is `null`, else the changes to
+   * Saves a policy: a new one when `editing` is `null`, else the changes to
    * `editing`. The rows show the change at once, so the totals follow; the answer replaces it,
    * or, when the request fails, the rows go back to what they were.
    */

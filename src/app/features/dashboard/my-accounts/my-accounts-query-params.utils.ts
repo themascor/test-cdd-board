@@ -11,7 +11,7 @@ import {
   type SortOrder,
 } from './models/my-accounts.model';
 
-/** The query params that hold the My accounts state (AC-DASH-17). */
+/** The query params that hold the My accounts state. */
 export const QUERY_PARAM_NAMES = [
   'q',
   'status',
@@ -41,7 +41,7 @@ function pageOf(value: string | null): number {
   return Number.isInteger(page) && page >= EMPTY_QUERY.page ? page : EMPTY_QUERY.page;
 }
 
-/** The query the address holds; a param that can't be read counts as missing (AC-DASH-17). */
+/** The query the address holds; a param that can't be read counts as missing. */
 export function queryOfParams(params: ParamMap): MyAccountsQuery {
   return {
     q: (params.get('q') ?? '').trim(),
@@ -55,7 +55,7 @@ export function queryOfParams(params: ParamMap): MyAccountsQuery {
 
 /**
  * The query params that say a query: each is `null`, which removes it from the address, when the
- * query holds its default (AC-DASH-17).
+ * query holds its default.
  */
 export function paramsOfQuery(query: MyAccountsQuery): Params {
   return {

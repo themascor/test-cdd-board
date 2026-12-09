@@ -49,7 +49,7 @@ export interface MyAccountRowGroup {
   readonly rows: readonly MyAccountRow[];
 }
 
-/** The column ids and API fields the accounts can be sorted by (AC-DASH-14). */
+/** The column ids and API fields the accounts can be sorted by. */
 export const ACCOUNT_SORT_FIELDS = [
   'name',
   'renewalDate',
@@ -70,24 +70,24 @@ export interface AccountSort {
   readonly order: SortOrder;
 }
 
-/** The statuses the Status filter offers beside "All" (AC-DASH-13). */
+/** The statuses the Status filter offers beside "All". */
 export const STATUS_FILTERS = ['Active', 'Under review'] as const;
 
 /** A status the accounts can be filtered by. */
 export type StatusFilter = (typeof STATUS_FILTERS)[number];
 
-/** The groupings of the Group menu (AC-DASH-15). `none` shows the rows ungrouped. */
+/** The groupings of the Group menu. `none` shows the rows ungrouped. */
 export const GROUP_BYS = ['none', 'status', 'appetite'] as const;
 
 /** What the rows can be grouped by. */
 export type GroupBy = (typeof GROUP_BYS)[number];
 
-/** The appetites the Appetite filter offers beside "All" (AC-DASH-13), in the order they show. */
+/** The appetites the Appetite filter offers beside "All", in the order they show. */
 export const APPETITE_FILTERS: readonly Appetite[] = ['High', 'Medium', 'Cautious'];
 
 /**
  * What the person asked of the list: search term, filters, sort, grouping and page. `null` is
- * "All" or unsorted. These are the seven query params of AC-DASH-17.
+ * "All" or unsorted. These are the query params the address holds.
  */
 export interface MyAccountsQuery {
   /** The trimmed search term; empty when there is none. */

@@ -31,13 +31,13 @@ export class MessagesStore {
   readonly hasLoaded: Signal<boolean> = this.loader.hasLoaded;
   /** The messages failed to load. */
   readonly failed: Signal<boolean> = this.loader.failed;
-  /** The replies sent from this page, by the id of the message they answer, oldest first (AC-ACCT-18). */
+  /** The replies sent from this page, by the id of the message they answer, oldest first. */
   readonly replies: Signal<ReadonlyMap<number, readonly Reply[]>> = this.replying.replies;
   /** The reply forms that are open, by the id of the message, with the text typed in each. */
   readonly composing: Signal<ReadonlyMap<number, string>> = this.replying.composing;
-  /** The message whose Reply button takes the focus back, once its card shows it (AC-ACCT-18). */
+  /** The message whose Reply button takes the focus back, once its card shows it. */
   readonly focusRequest: Signal<number | null> = this.replying.focusRequest;
-  /** The ids of the messages whose reply is being sent (AC-ACCT-18). */
+  /** The ids of the messages whose reply is being sent. */
   readonly sending: Signal<ReadonlySet<number>> = this.replying.sending;
 
   /** The messages, newest first. While a new query loads they are the previous query's. */
@@ -93,7 +93,7 @@ export class MessagesStore {
 
   /**
    * Replies to a message: the reply and the "Responded" status show at once, and a refusal puts
-   * both back (AC-ACCT-18). Resolves `true` once both requests have succeeded, `false` otherwise.
+   * both back. Resolves `true` once both requests have succeeded, `false` otherwise.
    */
   reply(messageId: number, body: string): Promise<boolean> {
     return this.replying.reply(

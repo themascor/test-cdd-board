@@ -20,7 +20,7 @@ import { CARD_HEIGHT_PX } from './portfolio-goals.constants';
 export class PortfolioGoals {
   private readonly data = inject(ReferenceDataService);
 
-  // The cached stream (AC-DATA-09): a Retry subscribes again, and a failed fetch isn't cached.
+  // The cached stream: a Retry subscribes again, and a failed fetch isn't cached.
   private readonly goals = rxResource({ stream: () => this.data.portfolioGoals$ });
 
   protected readonly cardHeight = CARD_HEIGHT_PX;

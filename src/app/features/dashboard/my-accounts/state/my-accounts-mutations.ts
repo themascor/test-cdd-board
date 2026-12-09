@@ -35,9 +35,9 @@ export class MyAccountsMutations {
   ) {}
 
   /**
-   * Takes the account off the page at once and deletes it with the version it was read at
-   * (AC-MANAGE-13). On success the page is fetched again, the previous page when this one has no
-   * rows left, and the shared work queue is too (AC-MANAGE-14, DEC-46). On failure the row comes
+   * Takes the account off the page at once and deletes it with the version it was read at.
+   * On success the page is fetched again, the previous page when this one has no
+   * rows left, and the shared work queue is too (DEC-46). On failure the row comes
    * back, and the central error toast says why. An account that isn't on the page is left alone.
    */
   deleteAccount(id: number): void {
@@ -60,7 +60,7 @@ export class MyAccountsMutations {
   }
 
   /**
-   * Saves an account (AC-MANAGE-09 to AC-MANAGE-11): a new one when `editing` is `null`, else the
+   * Saves an account: a new one when `editing` is `null`, else the
    * changes to `editing`. The request shows its errors on the form, so the central error toast
    * stays away (AD-24); a refusal ends as an outcome, never as a thrown error, and leaves the
    * page as it was.
@@ -75,7 +75,7 @@ export class MyAccountsMutations {
     }
   }
 
-  /** Adds the account, then fetches the current page again so the table shows it (AC-MANAGE-10). */
+  /** Adds the account, then fetches the current page again so the table shows it. */
   private async createAccount(value: AccountFormValue): Promise<void> {
     const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
     await firstValueFrom(this.api.createAccount(value, 'body', { context }));

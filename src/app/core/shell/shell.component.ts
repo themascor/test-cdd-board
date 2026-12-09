@@ -8,7 +8,7 @@ import { NavBarComponent } from './components/nav-bar/nav-bar.component';
 
 /**
  * The frame of every page: the header, the navigation bar and the main landmark around the router
- * outlet, then the toasts (AC-A11Y-01). The nav and the page sit in the design's content column:
+ * outlet, then the toasts. The nav and the page sit in the design's content column:
  * 137 px from the left edge at 1920 px wide, at most 1657 px wide.
  */
 @Component({

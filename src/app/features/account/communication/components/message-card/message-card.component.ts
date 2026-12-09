@@ -26,10 +26,10 @@ import {
 } from './message-card.constants';
 
 /**
- * One message of the Communication section (AC-ACCT-15): its status tag, subject, sender and
- * date, body, an attachments chip that toggles the file names (AC-ACCT-17), and a Reply button
- * that opens the reply form under the card, above which the replies sent so far are listed
- * (AC-ACCT-18). Whether the form is open, and its draft, are the messages store's, so that a
+ * One message of the Communication section: its status tag, subject, sender and
+ * date, body, an attachments chip that toggles the file names, and a Reply button
+ * that opens the reply form under the card, above which the replies sent so far are listed.
+ * Whether the form is open, and its draft, are the messages store's, so that a
  * card made again when its message moves to another group still has them.
  */
 @Component({

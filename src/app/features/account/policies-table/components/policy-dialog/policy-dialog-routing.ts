@@ -11,9 +11,9 @@ import { POLICY_DIALOG_DATA_KEY, POLICY_DIALOG_TITLE_ID } from './policy-dialog.
 
 /**
  * Opens the policy form in a routed dialog while the router is at `policies/new` or
- * `policies/:policyId/edit` of `/accounts/:id` (AC-POL-02, DEC-10, AD-15, AD-21), and goes back
+ * `policies/:policyId/edit` of `/accounts/:id` (DEC-10, AD-15, AD-21), and goes back
  * to `/accounts/:id` on Cancel, Escape and the backdrop. The role guard of the routes has
- * already kept a viewer out (AC-POL-03). Provided by the Account routes, which start it with the
+ * already kept a viewer out. Provided by the Account routes, which start it with the
  * first visit to an account.
  */
 export function providePolicyDialog(): EnvironmentProviders {

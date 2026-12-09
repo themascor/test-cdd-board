@@ -6,9 +6,9 @@ app-select {
 }
 
 /*
-  The option list fades and slides in, and fades out (AC-UI-06): only `opacity` and `transform`, on
+  The option list fades and slides in, and fades out: only `opacity` and `transform`, on
   the theme's easing and its 150 ms duration. With reduced motion the global rule drops the
-  animations (AC-UI-09).
+  animations.
 */
 .select-list-enter {
   animation: select-list-in var(--duration-150) var(--ease-soft);

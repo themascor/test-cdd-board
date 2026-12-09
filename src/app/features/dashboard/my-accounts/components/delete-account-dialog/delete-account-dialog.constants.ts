@@ -1,4 +1,4 @@
-/** The DOM ids of the dialog's title and description, which name and describe it (AC-MANAGE-12). */
+/** The DOM ids of the dialog's title and description, which name and describe it. */
 export const DELETE_ACCOUNT_TITLE_ID = 'app-delete-account-title';
 export const DELETE_ACCOUNT_DESCRIPTION_ID = 'app-delete-account-description';
 

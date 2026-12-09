@@ -18,7 +18,7 @@ import { CARD_HEIGHT_PX, IMPACT_DOT_CLASSES } from './market-intelligence.consta
 export class MarketIntelligence {
   private readonly data = inject(ReferenceDataService);
 
-  // The cached stream (AC-DATA-09): a Retry subscribes again, and a failed fetch isn't cached.
+  // The cached stream: a Retry subscribes again, and a failed fetch isn't cached.
   private readonly news = rxResource({ stream: () => this.data.latestNews$ });
 
   protected readonly cardHeight = CARD_HEIGHT_PX;

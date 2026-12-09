@@ -1,10 +1,10 @@
 // Page checks every page Ticket calls from its own e2e spec: an axe scan and a check that the
-// page doesn't scroll horizontally at the widths of AC-UI-03.
+// page doesn't scroll horizontally at the widths it names.
 
 import AxeBuilder from '@axe-core/playwright';
 import { type Locator, type Page } from '@playwright/test';
 
-/** The viewport widths at which no page may scroll horizontally (AC-UI-03). */
+/** The viewport widths at which no page may scroll horizontally. */
 export const CHECKED_WIDTHS = [1920, 1280, 1024, 768] as const;
 
 const VIEWPORT_HEIGHT = 1080;
@@ -13,14 +13,14 @@ const VIEWPORT_HEIGHT = 1080;
 const FAILING_IMPACTS = new Set(['serious', 'critical']);
 
 /**
- * Opens `path`, fails on a serious or critical axe violation (AC-A11Y-10, AC-A11Y-11), then
- * fails when the page scrolls horizontally at any of CHECKED_WIDTHS (AC-UI-03).
+ * Opens `path`, fails on a serious or critical axe violation, then
+ * fails when the page scrolls horizontally at any of CHECKED_WIDTHS.
  *
  * `options.ready` is the element that shows the page has rendered (default: its first h1);
  * the scan starts once it is visible.
  *
  * `color-contrast` is off (DEC-34: the designs' own colours are kept) and
- * `label-content-name-mismatch` is on (AC-A11Y-11: an accessible name contains the visible text).
+ * `label-content-name-mismatch` is on: an accessible name contains the visible text.
  */
 export async function checkPage(
   page: Page,
@@ -28,7 +28,7 @@ export async function checkPage(
   options: { ready?: Locator } = {},
 ): Promise<void> {
   await page.goto(path);
-  // Every page has one h1 (AC-A11Y-01); a page whose data loads later passes its own `ready`.
+  // Every page has one h1; a page whose data loads later passes its own `ready`.
   await (options.ready ?? page.locator('h1').first()).waitFor();
   await scanForViolations(page, path);
   await checkNoHorizontalScroll(page, path);

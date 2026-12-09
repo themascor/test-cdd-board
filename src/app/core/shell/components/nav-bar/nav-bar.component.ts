@@ -26,8 +26,8 @@ import { pathOf } from './nav-bar.utils';
 
 /**
  * The navigation bar: a tab for each section, the current one marked with `aria-current="page"`
- * and the active fill (AC-SHELL-04). When the tabs don't all fit, "Scroll tabs left" and
- * "Scroll tabs right" buttons appear and scroll the row (AC-SHELL-07).
+ * and the active fill. When the tabs don't all fit, "Scroll tabs left" and
+ * "Scroll tabs right" buttons appear and scroll the row.
  */
 @Component({
   selector: 'app-nav-bar',

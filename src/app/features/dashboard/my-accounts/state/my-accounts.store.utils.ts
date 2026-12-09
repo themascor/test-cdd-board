@@ -52,7 +52,7 @@ export function nextPageState(
 /**
  * Puts the rows under their status or appetite, keeping their order within a group. The groups
  * come in the filters' order, with a value the filters don't know after them; empty groups are
- * left out (AC-DASH-15).
+ * left out.
  */
 export function groupAccounts(accounts: readonly Account[], by: GroupBy): readonly AccountGroup[] {
   if (accounts.length === 0) return [];
@@ -69,7 +69,7 @@ export function groupAccounts(accounts: readonly Account[], by: GroupBy): readon
     .map(([value, members]) => ({ value, accounts: members }));
 }
 
-/** What a failed save was: the status says whether the form can mark something (AC-MANAGE-09). */
+/** What a failed save was: the status says whether the form can mark something. */
 export function saveOutcomeOf(error: unknown): AccountSaveOutcome {
   if (!(error instanceof HttpErrorResponse)) return { kind: 'failed' };
   if (error.status === HTTP_CONFLICT) return { kind: 'numberTaken' };

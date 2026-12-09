@@ -11,8 +11,8 @@ import { DOTS, LABEL_KEYS, PERCENT, SUMMARY_HEIGHT_PX } from './winnability-summ
 import { buildPositionBars, buildTrendPoints } from './winnability-summary.utils';
 
 /**
- * The Winnability panel's title and its three cards: Overall Score, Historical trend and Position
- * (AC-ACCT-12). Reads the winnability store Account Details provides.
+ * The Winnability panel's title and its three cards: Overall Score, Historical trend and Position.
+ * Reads the winnability store Account Details provides.
  */
 @Component({
   selector: 'app-winnability-summary',

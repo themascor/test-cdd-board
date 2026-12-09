@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { TranslatePipe } from '@ngx-translate/core';
 
 /**
- * The loading, error and empty states every data block shares (AC-DATA-11). While `loading`,
+ * The loading, error and empty states every data block shares. While `loading`,
  * a skeleton of the block's final height shows; on `error`, a message with a Retry button;
  * when `empty`, the content marked `empty-state`; otherwise the block's own content.
  */

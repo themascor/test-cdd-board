@@ -163,7 +163,7 @@ test.describe('keyboard', () => {
       await page.keyboard.press('Tab');
       const focused = page.locator(':focus');
       await expect(focused).toHaveText(name);
-      // The global focus ring (AC-A11Y-02): a 2 px solid outline.
+      // The global focus ring: a 2 px solid outline.
       await expect(focused).toHaveCSS('outline-style', 'solid');
       await expect(focused).toHaveCSS('outline-width', '2px');
     }

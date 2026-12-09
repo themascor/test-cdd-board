@@ -21,11 +21,11 @@ import { noop } from './select.constants';
 import { scrollOptionIntoView } from './select.utils';
 
 /**
- * A custom select (AC-UI-04): a combobox button that opens a listbox in a CDK overlay. It is a
- * `ControlValueAccessor`, so it works in Reactive and template-driven forms (AC-POL-09).
+ * A custom select: a combobox button that opens a listbox in a CDK overlay. It is a
+ * `ControlValueAccessor`, so it works in Reactive and template-driven forms.
  *
  * Focus stays on the combobox while the list is open; the keys move an active option that the
- * combobox points at with `aria-activedescendant` (AC-A11Y-05).
+ * combobox points at with `aria-activedescendant`.
  */
 @Component({
   selector: 'app-select',
@@ -49,9 +49,9 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
   readonly options = input.required<readonly SelectOption<T>[]>();
   /** The text shown while nothing is selected, already translated. */
   readonly placeholder = input('');
-  /** The accessible name, already translated (AC-A11Y-04). Use `labelledBy` for a visible label. */
+  /** The accessible name, already translated. Use `labelledBy` for a visible label. */
   readonly label = input<string>();
-  /** The id of the element that labels the select (AC-A11Y-04). */
+  /** The id of the element that labels the select. */
   readonly labelledBy = input<string>();
   /** The id of the element that describes the select, such as its `<app-field-error>`. */
   readonly describedBy = input<string>();

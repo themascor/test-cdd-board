@@ -7,7 +7,7 @@ import type { MenuItem } from './models/menu.model';
 
 /**
  * A button that opens a menu of `items` (AD-15: `@angular/cdk/menu`). Choosing an item emits it
- * and closes the menu; Escape closes it too, and focus returns to the button (AC-A11Y-06).
+ * and closes the menu; Escape closes it too, and focus returns to the button.
  * The button's content is projected, so an icon, initials or a label can sit inside it.
  */
 @Component({

@@ -33,17 +33,16 @@ export class MessageReplies {
 
   /** Messages this page has changed (a reply marks one "responded"), over what the list loaded. */
   readonly changed: Signal<ReadonlyMap<number, Message>> = this.changedMessages.asReadonly();
-  /** The replies sent from this page, by the id of the message they answer, oldest first (AC-ACCT-18). */
+  /** The replies sent from this page, by the id of the message they answer, oldest first. */
   readonly replies: Signal<ReadonlyMap<number, readonly Reply[]>> = this.sentReplies.asReadonly();
   /**
    * The reply forms that are open, by the id of the message, with the text typed in each. They live
-   * here, not in the cards: a reply moves its message to another group, which makes a new card
-   * (AC-ACCT-18).
+   * here, not in the cards: a reply moves its message to another group, which makes a new card.
    */
   readonly composing: Signal<ReadonlyMap<number, string>> = this.drafts.asReadonly();
-  /** The message whose Reply button takes the focus back, once its card shows it (AC-ACCT-18). */
+  /** The message whose Reply button takes the focus back, once its card shows it. */
   readonly focusRequest: Signal<number | null> = this.focusFor.asReadonly();
-  /** The ids of the messages whose reply is being sent (AC-ACCT-18). */
+  /** The ids of the messages whose reply is being sent. */
   readonly sending: Signal<ReadonlySet<number>> = this.sendingIds.asReadonly();
 
   /** Opens a message's reply form, empty. */
@@ -72,7 +71,7 @@ export class MessageReplies {
   }
 
   /**
-   * Replies to `before`, the message as the page shows it (AC-ACCT-18). The reply and the
+   * Replies to `before`, the message as the page shows it. The reply and the
    * "Responded" status show at once; the reply is posted, then the message is patched with the
    * version it was read at. When either request fails, both are put back and one error toast is
    * shown, and the form keeps its draft. Once both have succeeded the form closes and a success

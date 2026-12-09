@@ -1,12 +1,12 @@
 import type { Message, MessageStatus, Reply } from '@api/index';
 
-/** The statuses the Filter offers beside "All" (AC-ACCT-16). */
+/** The statuses the Filter offers beside "All". */
 export const STATUS_FILTERS = ['new', 'responded'] as const;
 
 /** A status the messages can be filtered by. */
 export type MessageStatusFilter = (typeof STATUS_FILTERS)[number];
 
-/** What the Group menu offers (AC-ACCT-16). */
+/** What the Group menu offers. */
 export const GROUPINGS = ['none', 'status'] as const;
 
 /** How the messages are grouped. */

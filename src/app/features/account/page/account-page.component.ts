@@ -15,8 +15,8 @@ import { SLOT_HEIGHTS_PX } from './account-page.constants';
 /**
  * The Account page's frame (AD-05): the account header, and one fixed-size slot per section
  * that the section's own Ticket fills, changing nothing else in this template. Account Details,
- * Communication and the Policies table sit in `@defer` blocks (AC-PERF-01). The page only lays
- * out its sections (AC-ARCH-09): each reads the account store the Account routes provide.
+ * Communication and the Policies table sit in `@defer` blocks. The page only lays
+ * out its sections: each reads the account store the Account routes provide.
  */
 @Component({
   selector: 'app-account-page',

@@ -1,5 +1,5 @@
 // @ts-check
-// AD-27 (AC-CODE-05): once a file has a module-level function, no module-level declaration
+// AD-27: once a file has a module-level function, no module-level declaration
 // (constant, class, interface, type or enum) follows it. A constant holding a function counts as
 // a function (DEC-55).
 

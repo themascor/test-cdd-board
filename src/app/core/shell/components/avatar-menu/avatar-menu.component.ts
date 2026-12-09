@@ -10,7 +10,7 @@ import { AVATAR_MENU_ITEMS, AVATAR_TRIGGER_CLASS } from './avatar-menu.constants
 
 /**
  * The avatar button in the header: the session's initials, opening the shared menu to switch the
- * role between Underwriter and Viewer (AC-SHELL-03). The role store keeps the choice.
+ * role between Underwriter and Viewer. The role store keeps the choice.
  */
 @Component({
   selector: 'app-avatar-menu',

@@ -17,8 +17,8 @@ import { FIRST_PAGE } from './my-accounts.store.constants';
 import { sameRequest } from './my-accounts.store.utils';
 
 /**
- * What the person asked of the My accounts list, and where it lives: the address holds the query
- * (AC-DASH-17), so a reload restores it, and every change of the query goes back to the address.
+ * What the person asked of the My accounts list, and where it lives: the address holds the query,
+ * so a reload restores it, and every change of the query goes back to the address.
  */
 export class MyAccountsQueryState {
   private readonly router = inject(Router);
@@ -65,28 +65,28 @@ export class MyAccountsQueryState {
     });
   }
 
-  /** Searches the accounts for a term; the first page shows (AC-DASH-17). */
+  /** Searches the accounts for a term; the first page shows. */
   setSearch(term: string): void {
     this.queryState.update((query) =>
       query.q === term ? query : { ...query, q: term, page: FIRST_PAGE },
     );
   }
 
-  /** Filters by status, `null` for every status; the first page shows (AC-DASH-17). */
+  /** Filters by status, `null` for every status; the first page shows. */
   setStatus(status: StatusFilter | null): void {
     this.queryState.update((query) =>
       query.status === status ? query : { ...query, status, page: FIRST_PAGE },
     );
   }
 
-  /** Filters by appetite, `null` for every appetite; the first page shows (AC-DASH-17). */
+  /** Filters by appetite, `null` for every appetite; the first page shows. */
   setAppetite(appetite: Appetite | null): void {
     this.queryState.update((query) =>
       query.appetite === appetite ? query : { ...query, appetite, page: FIRST_PAGE },
     );
   }
 
-  /** Sorts by a field in a direction; the first page shows (AC-DASH-17). */
+  /** Sorts by a field in a direction; the first page shows. */
   setSort(field: AccountSortField, order: SortOrder): void {
     this.queryState.update((query) =>
       query.sort?.field === field && query.sort.order === order
@@ -101,7 +101,7 @@ export class MyAccountsQueryState {
     this.queryState.update((query) => (query.page === wanted ? query : { ...query, page: wanted }));
   }
 
-  /** Clears the search and both filters and shows the first page; sort and grouping stay (AC-DASH-20). */
+  /** Clears the search and both filters and shows the first page; sort and grouping stay. */
   clearFilters(): void {
     this.queryState.update((query) => ({
       ...query,
@@ -112,7 +112,7 @@ export class MyAccountsQueryState {
     }));
   }
 
-  /** Groups the page's rows by status or appetite, or not at all (AC-DASH-15). */
+  /** Groups the page's rows by status or appetite, or not at all. */
   setGroup(group: GroupBy): void {
     this.queryState.update((query) => (query.group === group ? query : { ...query, group }));
   }

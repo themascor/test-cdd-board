@@ -13,7 +13,7 @@ import { pathOf } from './app-header.utils';
 
 /**
  * The page's `header` landmark, 96 px tall as in the designs: the greeting with the number of
- * open tasks (AC-SHELL-01), then the search and the avatar menu. The shell places it.
+ * open tasks, then the search and the avatar menu. The shell places it.
  */
 @Component({
   selector: 'app-app-header',
@@ -25,7 +25,7 @@ export class AppHeaderComponent {
   private readonly data = inject(ReferenceDataService);
   private readonly router = inject(Router);
 
-  // The session and the work queue are cached and shared with the rest of the app (AC-DATA-09).
+  // The session and the work queue are cached and shared with the rest of the app.
   private readonly session = rxResource({ stream: () => this.data.session$ });
   private readonly workQueue = rxResource({ stream: () => this.data.workQueue$ });
 

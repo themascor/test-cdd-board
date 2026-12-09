@@ -26,8 +26,8 @@ import { toRow } from './work-queue-table.utils';
 
 /**
  * The Dashboard's Work Queue table: its rows as input, under a header row that stays in view, in
- * a virtual viewport with a fixed row height (AC-PERF-02). It fills the height its container
- * gives it, and the rows scroll inside that (AC-DASH-05).
+ * a virtual viewport with a fixed row height. It fills the height its container
+ * gives it, and the rows scroll inside that.
  */
 @Component({
   selector: 'app-work-queue-table',
@@ -58,7 +58,7 @@ export class WorkQueueTable {
 
   protected readonly viewRows = computed(() => this.rows().map(toRow));
 
-  /** Tracks a row by its item's id (AC-PERF-03). */
+  /** Tracks a row by its item's id. */
   protected readonly trackById = (_index: number, row: WorkQueueRow): number => row.id;
 
   /** Acts on the menu item chosen for a row: "Open account" opens the account the row is about (DEC-20). */

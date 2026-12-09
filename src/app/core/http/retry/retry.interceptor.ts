@@ -17,7 +17,7 @@ function isRetryable(error: unknown): boolean {
 
 /**
  * Sends a failed `/api` request again, at most 3 times and never a `POST`, only on status 0, 408,
- * 429 or 5xx (AC-DATA-08). Between tries it waits `min(max, base × 2^attempt) × Math.random()`.
+ * 429 or 5xx. Between tries it waits `min(max, base × 2^attempt) × Math.random()`.
  * It sits inside the error toast (AD-12), so the toast shows only after the last try.
  */
 export const retryInterceptor: HttpInterceptorFn = (req, next) => {

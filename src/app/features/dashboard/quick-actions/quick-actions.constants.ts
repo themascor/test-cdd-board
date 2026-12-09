@@ -1,6 +1,6 @@
 import { QuickAction } from './models/quick-action.model';
 
-/** The Quick actions buttons, in the design's order (menu configuration, AC-DATA-01's exception). */
+/** The Quick actions buttons, in the design's order (menu configuration). */
 export const QUICK_ACTIONS: readonly QuickAction[] = [
   { id: 'new-submission', labelKey: 'dashboard.quickActions.newSubmission' },
   { id: 'quote-builder', labelKey: 'dashboard.quickActions.quoteBuilder' },

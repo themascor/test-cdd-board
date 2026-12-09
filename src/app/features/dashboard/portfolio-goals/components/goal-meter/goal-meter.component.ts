@@ -15,7 +15,7 @@ import { Goal } from './models/goal.model';
 
 /**
  * One Portfolio goals indicator: a labelled bar in HTML and SVG, a `role="meter"` whose accessible
- * name states its values (AC-DASH-06, AC-DASH-07, AC-CHART-01, AC-CHART-02).
+ * name states its values.
  */
 @Component({
   selector: 'app-goal-meter',

@@ -1,4 +1,4 @@
-/* The filter panel fades and slides in and out (AC-UI-06): transform and opacity only, over AD-09's motion values. */
+/* The filter panel fades and slides in and out: transform and opacity only, over AD-09's motion values. */
 .filters-enter {
   animation: filters-in var(--duration-150) var(--ease-soft);
 }

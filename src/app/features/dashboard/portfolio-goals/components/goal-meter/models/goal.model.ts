@@ -1,6 +1,6 @@
 /**
  * A goal measured against one target where lower is better, drawn as a bar with a target marker:
- * the loss ratio (AC-DASH-06). Values are percentages (`48.2` is 48.2%).
+ * the loss ratio. Values are percentages (`48.2` is 48.2%).
  */
 export interface MarkerGoal {
   kind: 'marker';
@@ -10,7 +10,7 @@ export interface MarkerGoal {
 
 /**
  * A goal measured against a target range, drawn as a bar with the range marked: the renewal
- * retention (AC-DASH-06). Values are percentages.
+ * retention. Values are percentages.
  */
 export interface BandGoal {
   kind: 'band';
@@ -21,7 +21,7 @@ export interface BandGoal {
 
 /**
  * A goal measured as progress towards a target amount, drawn as a filled bar: new business and
- * annual GWP (AC-DASH-06). Values are dollars.
+ * annual GWP. Values are dollars.
  */
 export interface ProgressGoal {
   kind: 'progress';

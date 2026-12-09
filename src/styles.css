@@ -32,7 +32,7 @@
     background-repeat: no-repeat;
   }
 
-  /* Theme scrollbars for every scrollable element (AC-UI-03). */
+  /* Theme scrollbars for every scrollable element. */
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--color-border) var(--color-surface-sunken);
@@ -49,7 +49,7 @@
     border-radius: var(--radius-pill);
   }
 
-  /* A visible focus ring on every interactive element reached by keyboard (AC-A11Y-02). */
+  /* A visible focus ring on every interactive element reached by keyboard. */
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
@@ -57,7 +57,7 @@
 }
 
 /*
-  Reduced motion (AC-UI-09): no transition or animation runs. This rule is unlayered and
+  Reduced motion: no transition or animation runs. This rule is unlayered and
   important; an important utility such as `transition-all!` sits in a layer and would win over
   it (layered important beats unlayered important), so don't use important motion utilities.
 */
