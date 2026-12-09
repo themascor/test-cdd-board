@@ -105,10 +105,22 @@ export class PolicyDialogRouting {
           new Observable<never>(() => {
             // Read when a dialog opens, so that a visit to the page doesn't fetch the policies twice.
             const store = this.injector.get(PoliciesTableStore);
+            // Escape and the backdrop wait while a save is in flight, so its answer reaches the form.
+            let saving = false;
+            const backUnlessSaving = (): void => {
+              if (!saving) back();
+            };
             const data: PolicyDialogData = {
               policy,
               cancel: back,
-              save: (value) => store.save(value, policy),
+              save: async (value) => {
+                saving = true;
+                try {
+                  return await store.save(value, policy);
+                } finally {
+                  saving = false;
+                }
+              },
             };
             const ref = this.dialog.open(
               PolicyDialog,
@@ -120,12 +132,12 @@ export class PolicyDialogRouting {
             );
             // The dialog doesn't close itself (`disableClose`): each way out goes back to the
             // Account page, and the dialog closes as the route is left.
-            const backdrop = ref.backdropClick.subscribe(back);
+            const backdrop = ref.backdropClick.subscribe(backUnlessSaving);
             const escape = ref.keydownEvents
               .pipe(filter((event) => event.key === 'Escape' && !hasModifierKey(event)))
               .subscribe((event) => {
                 event.preventDefault();
-                back();
+                backUnlessSaving();
               });
             return () => {
               backdrop.unsubscribe();

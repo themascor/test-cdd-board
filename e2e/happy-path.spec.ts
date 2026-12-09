@@ -110,4 +110,42 @@ test.describe('the happy path', () => {
     await expect(table.getByText('PL-FAILS-0001', { exact: true })).toHaveCount(0);
     await expect(total).toHaveText(before);
   });
+
+  test('AC-POL-07 Escape and the backdrop leave the dialog open while the policy is saving', async ({
+    page,
+  }) => {
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    await page.route('**/api/policies', async (route) => {
+      if (route.request().method() === 'POST') {
+        await held;
+        await route.fulfill({ status: 500, json: { error: 'boom' } });
+      } else {
+        await route.continue();
+      }
+    });
+    await page.goto(`/accounts/${String(ACCOUNT.id)}`);
+    await policiesTable(page);
+    await page.getByRole('button', { name: '+ New' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New policy' });
+    await dialog.getByLabel('Policy number').fill('PL-HELD-0001');
+    await dialog.getByRole('combobox', { name: 'Line' }).click();
+    await page.getByRole('option', { name: 'Property' }).click();
+    await dialog.getByLabel('Renewal premium').fill('1000');
+    await expect(dialog.getByRole('button', { name: 'Save' })).toBeEnabled();
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+
+    await page.keyboard.press('Escape');
+    await page.mouse.click(5, 5);
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(/\/accounts\/2\/policies\/new$/);
+
+    answer();
+    await expect(dialog.getByRole('button', { name: 'Save' })).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
 });
