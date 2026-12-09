@@ -168,6 +168,10 @@
         "status": "Status",
         "appetite": "Appetite"
       },
+      "empty": {
+        "title": "No accounts match your filters",
+        "clear": "Clear filters"
+      },
       "paginator": {
         "label": "Pagination",
         "page": "Page {{page}} of {{pageCount}}",

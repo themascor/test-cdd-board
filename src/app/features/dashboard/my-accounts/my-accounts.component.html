@@ -51,7 +51,7 @@
       [attr.aria-busy]="store.loading()"
       class="transition-opacity"
       [class.opacity-60]="store.loading()"
-      [rows]="store.accounts()"
+      [groups]="store.groups()"
       [sort]="store.query().sort"
     />
   </app-data-state>
