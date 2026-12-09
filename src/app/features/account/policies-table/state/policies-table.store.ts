@@ -104,7 +104,8 @@ function groupRows(rows: readonly PolicyRow[], grouping: PolicyGrouping): readon
  * toolbar's search and status, their rows and the TOTAL row. Search and status go to the Mock API
  * as query params through one `switchMap` pipeline, so a new query cancels the request in flight
  * (AC-DATA-10); the rate changes and totals are `computed()` signals over the rows, so a change to
- * a row flows into them (AC-STATE-02). Provided by the Policies table.
+ * a row flows into them (AC-STATE-02). Provided by the Account routes, so the table and the policy
+ * dialog share it: a save through the dialog shows in the table (AD-20).
  */
 @Injectable()
 export class PoliciesTableStore {

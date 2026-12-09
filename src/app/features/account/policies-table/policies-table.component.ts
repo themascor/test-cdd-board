@@ -57,7 +57,6 @@ import { PoliciesTableStore } from './state/policies-table.store';
     StatusDot,
     TranslatePipe,
   ],
-  providers: [PoliciesTableStore],
   templateUrl: './policies-table.component.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
