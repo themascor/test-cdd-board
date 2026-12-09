@@ -26,3 +26,10 @@ export const ACCOUNT_LOAD_ERROR_KEYS = {
 
 /** The translation key of the toast a viewer sees (AC-MANAGE-03). */
 export const UNDERWRITERS_ONLY_KEY = 'dashboard.myAccounts.accountDialog.underwritersOnly';
+
+/** The translation keys of the messages a failed save leaves in the dialog (AC-MANAGE-09). */
+export const SAVE_ERROR_KEYS = {
+  changedElsewhere: 'dashboard.myAccounts.accountForm.saveErrors.changedElsewhere',
+  invalid: 'dashboard.myAccounts.accountForm.saveErrors.invalid',
+  failed: 'dashboard.myAccounts.accountForm.saveErrors.failed',
+} as const;

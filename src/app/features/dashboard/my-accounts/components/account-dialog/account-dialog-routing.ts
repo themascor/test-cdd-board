@@ -4,6 +4,7 @@ import { catchError, of, throwError } from 'rxjs';
 
 import { AccountsService, type Account } from '@api/index';
 import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
+import { MyAccountsStore } from '@features/dashboard/my-accounts/state/my-accounts.store';
 import { provideRoutedDialog } from '@shared/components/routed-dialog/routed-dialog.service';
 import { ToastService } from '@shared/components/toast/toast.service';
 
@@ -55,12 +56,14 @@ export function provideAccountDialog(): EnvironmentProviders {
     },
     backUrl: () => DASHBOARD_URL,
     keepQueryParams: true,
-    dialogData: ({ record, cancel }) => ({
-      account: record,
-      cancel,
-      save: () => {
-        throw new Error('not implemented');
-      },
-    }),
+    dialogData: ({ record, cancel, whileSaving }) => {
+      // Read when a dialog opens, so that a visit to the Dashboard doesn't build it twice.
+      const store = inject(MyAccountsStore);
+      return {
+        account: record,
+        cancel,
+        save: (value) => whileSaving(() => store.saveAccount(value, record)),
+      };
+    },
   });
 }

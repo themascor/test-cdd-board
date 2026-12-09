@@ -1,7 +1,9 @@
 <app-dialog-panel [titleId]="titleId" [titleKey]="titleKey">
   <app-account-form
     [account]="data.account"
-    (saved)="data.save($event)"
+    [saving]="saving()"
+    [saveError]="saveError()"
+    (saved)="onSaved($event)"
     (cancelled)="data.cancel()"
   />
 </app-dialog-panel>
