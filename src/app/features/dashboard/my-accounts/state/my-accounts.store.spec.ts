@@ -32,6 +32,7 @@ function account(id: number, name: string, overrides: Partial<Account> = {}): Ac
     stage: 'Review',
     compliance: [],
     metrics: { lossRatioTarget: 55, premiumGrowthPct: 9.4, writtenPremium: 1, premiumTarget: 2 },
+    version: 1,
     ...overrides,
   };
 }

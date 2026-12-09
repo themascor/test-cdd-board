@@ -12,6 +12,12 @@ export interface Error {
   error: string;
 }
 
+export interface AccountValidationError {
+  error: string;
+  /** The message of each invalid field, keyed by the field's name (`address.line1` for an address line) */
+  fields: Record<string, string>;
+}
+
 export interface UniqueCheck {
   unique: boolean;
 }
@@ -111,8 +117,8 @@ export interface Account {
   broker: string;
   renewalDate: string;
   premium: number;
-  ratedPremium: number;
-  lossRatio: number;
+  ratedPremium: number | null;
+  lossRatio: number | null;
   appetite: Appetite;
   triage: number;
   winnability: string;
@@ -123,6 +129,36 @@ export interface Account {
   stage: string;
   compliance: Array<ComplianceItem>;
   metrics: AccountMetrics;
+  /** The Mock API's concurrency token */
+  version: number;
+}
+
+/** The fields a client sends for an account; the Mock API keeps `id`, `owner`, `logoUrl`, `compliance`, `metrics` and `version` itself */
+export interface AccountInput {
+  name: string;
+  segment: string;
+  status: string;
+  line: string;
+  broker: string;
+  renewalDate: string;
+  premium: number;
+  ratedPremium?: number | null;
+  lossRatio?: number | null;
+  appetite: Appetite;
+  triage: number;
+  winnability: string;
+  address: Address;
+  accountNumber: string;
+  underwriter: string;
+  stage: string;
+}
+
+export interface AccountOptions {
+  segments: Array<string>;
+  lines: Array<string>;
+  brokers: Array<string>;
+  underwriters: Array<string>;
+  stages: Array<string>;
 }
 
 export interface PolicyFields {

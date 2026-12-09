@@ -35,6 +35,7 @@ function account(id: number, name: string, overrides: Partial<Account> = {}): Ac
     stage: 'Quote',
     compliance: [],
     metrics: { lossRatioTarget: 50, premiumGrowthPct: 5.7, writtenPremium: 1, premiumTarget: 2 },
+    version: 1,
     ...overrides,
   };
 }
