@@ -82,7 +82,10 @@ function setup(options: Setup = {}) {
       ]),
     ],
   });
-  return { contexts, router: TestBed.inject(Router), location: TestBed.inject(Location) };
+  const router = TestBed.inject(Router);
+  // The router follows the browser's Back button, as it does once the app has started.
+  router.setUpLocationChangeListener();
+  return { contexts, router, location: TestBed.inject(Location) };
 }
 
 describe('provideRoutedDialog', () => {
@@ -150,6 +153,7 @@ describe('provideRoutedDialog', () => {
 
   it('AC-POL-02 AC-MANAGE-02 Cancel returns to the page by one step back when the dialog was opened from it', async () => {
     const { router, location } = setup();
+    const back = vi.spyOn(location, 'back');
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/notes');
     await harness.navigateByUrl('/notes/new');
@@ -161,11 +165,13 @@ describe('provideRoutedDialog', () => {
       expect(router.url).toBe('/notes');
     });
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(back).toHaveBeenCalledTimes(1);
     expect(location.path()).toBe('/notes');
   });
 
   it('AC-POL-02 AC-MANAGE-02 Cancel replaces the address with the page when the dialog was opened by its URL', async () => {
-    const { router } = setup();
+    const { router, location } = setup();
+    const back = vi.spyOn(location, 'back');
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/elsewhere');
     await harness.navigateByUrl('/notes/new');
@@ -177,6 +183,7 @@ describe('provideRoutedDialog', () => {
       expect(router.url).toBe('/notes');
     });
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(back).not.toHaveBeenCalled();
   });
 
   it('AC-POL-02 AC-MANAGE-02 Escape goes back to the page and closes the dialog', async () => {
