@@ -200,6 +200,20 @@
       "done": "Done",
       "notDone": "Not done",
       "empty": "No compliance items."
+    },
+    "winnabilityFactors": {
+      "increasing": "Increasing Winnability",
+      "decreasing": "Decreasing Winnability",
+      "factor": "Factor",
+      "impact": "Impact"
+    },
+    "recommendations": {
+      "title": "AI-Powered Recommendations",
+      "apply": "Apply",
+      "applied": "Applied",
+      "applyLabel": "Apply: {{title}}",
+      "empty": "No recommendations right now.",
+      "applyFailed": "Couldn't apply the recommendation. It was put back."
     }
   },
   "policy": {
