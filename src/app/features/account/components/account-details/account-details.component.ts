@@ -21,8 +21,8 @@ import type { DetailsTab } from './models/details-nav.model';
 
 /**
  * Account Details: the heading, the side navigation as a vertical `tablist` (AC-ACCT-11,
- * AC-A11Y-07) and the one panel, Winnability, which fills it with its summary, factors and recommendations. Provides the winnability store the
- * panel's sections read (AD-06).
+ * AC-A11Y-07) and the one panel, Winnability, which fills it with its summary, factors and
+ * recommendations. Provides the winnability store the panel's sections read (AD-06).
  */
 @Component({
   selector: 'app-account-details',

@@ -1,6 +1,6 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable, computed, inject, linkedSignal, type Signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { DestroyRef, Injectable, computed, inject, linkedSignal, type Signal } from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { RecommendationsService, type Recommendation } from '../../../api/generated';
 import { SKIP_ERROR_TOAST } from '../../../core/http/error-toast/error-toast.tokens';
@@ -21,6 +21,7 @@ export class RecommendationsStore {
   private readonly account = inject(AccountStore).account;
   private readonly api = inject(RecommendationsService);
   private readonly toasts = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly resource = rxResource({
     params: () => this.account().id,
@@ -63,6 +64,7 @@ export class RecommendationsStore {
           .set(SKIP_ERROR_TOAST, true)
           .set(RESOURCE_VERSION, before.version),
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (saved) => {
           this.replace(saved);

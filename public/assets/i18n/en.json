@@ -205,7 +205,8 @@
       "increasing": "Increasing Winnability",
       "decreasing": "Decreasing Winnability",
       "factor": "Factor",
-      "impact": "Impact"
+      "impact": "Impact",
+      "empty": "No factors to show."
     },
     "recommendations": {
       "title": "AI-Powered Recommendations",

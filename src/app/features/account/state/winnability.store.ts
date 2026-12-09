@@ -64,6 +64,21 @@ export class WinnabilityStore {
     () => this.winnabilityResource.status() === 'error' || this.scoresResource.status() === 'error',
   );
 
+  /** Whether the winnability, which the factors need without the scores, is loading. */
+  readonly winnabilityLoading: Signal<boolean> = computed(() =>
+    this.winnabilityResource.isLoading(),
+  );
+
+  /** Whether the winnability failed to load. */
+  readonly winnabilityFailed: Signal<boolean> = computed(
+    () => this.winnabilityResource.status() === 'error',
+  );
+
+  /** Loads the winnability again. */
+  reloadWinnability(): void {
+    this.winnabilityResource.reload();
+  }
+
   /** Loads both again. */
   reload(): void {
     this.winnabilityResource.reload();
