@@ -1,8 +1,8 @@
 ---
 plan: underwriting-workbench
-version: 1
+version: 2
 status: in-review
-spec_version: 0.1
+spec_version: 0.2
 approval:
   approved_by: themascor
   approved_at: 2026-12-08
@@ -14,7 +14,9 @@ spec_gaps: 0
 
 ## 1. Summary
 
-33 Tickets in 11 waves. T-01 scaffolds the app, the Mock API for the whole Data contract with its seed, every route as a lazy "Not built" page, and installs every dependency the Plan names (AD-03). Wave 2 lays the foundations in parallel: the Tailwind theme, motion and page checks (T-02), translations and lint rules (T-03), the icon set cut from the designs (T-04), and hosting on Render (T-05), which ships early so the URL works from the start. Wave 3 adds the shared building blocks: toasts, menus and block states (T-06), the generated API client and cached reference data (T-07), the custom select and field errors (T-08), and formatting pipes and badges (T-09). Then the HTTP interceptors (T-10), the shell (T-11, T-13), the Dashboard (T-12, T-14 to T-19), the Account page (T-21 to T-28) and the policy form (T-29 to T-31). Each page ends with a Ticket that matches it to the design at every width (T-20, T-32). The README is the last Ticket (T-33), once every `file:line` link it cites exists.
+40 Tickets in 14 waves; T-01 to T-30 are merged. T-01 scaffolded the app, the Mock API for the whole Data contract with its seed, every route as a lazy page, and every dependency the Plan names (AD-03). Wave 2 laid the foundations: the Tailwind theme, motion and page checks (T-02), translations and lint rules (T-03), the icon set (T-04), and hosting on Render (T-05). Wave 3 added the shared building blocks: toasts, menus and block states (T-06), the generated API client and cached reference data (T-07), the custom select and field errors (T-08), and formatting pipes and badges (T-09). Then came the HTTP interceptors (T-10), the shell (T-11, T-13), the Dashboard (T-12, T-14 to T-20), the Account page (T-21 to T-28) and the policy form (T-29, T-30).
+
+Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to the section layout and switches imports to path aliases in one PR (AD-18, AD-19); nothing else touching `src/app/` runs beside it, and every later Ticket builds in that layout. **Account management:** T-35 adds the account endpoints to the Mock API (it touches no app code, so it can run now, beside T-34); T-36 regenerates the client and shows "N/A" for null values; T-37 builds the account form, T-38 the role-based controls and delete, T-39 the routed dialog by role (shared with the policy dialog, AD-21), and T-40 saving. T-31 finishes the policy form in the new layout. The Account page's design pass (T-32) comes after every Account page change, and the README (T-33) comes last, after the move, so its `file:line` links point at the final paths.
 
 ## 2. Architecture decisions
 
@@ -23,7 +25,7 @@ spec_gaps: 0
 - **AD-03** (agent: one owner for `package.json`, so parallel Tickets never conflict in the lockfile): T-01 installs every dependency the Plan uses with `npm install` (caret ranges): `@angular/cdk`, `@ngx-translate/core`, `@ngx-translate/http-loader`, `tailwindcss`, `@tailwindcss/postcss`, `postcss`, `@fontsource/manrope`; dev: `ng-openapi`, `@testing-library/angular`, `@testing-library/user-event`, `@axe-core/playwright`. After T-01 only T-07 edits `package.json` (its two scripts). A Ticket that needs another package says so as a Deviation instead of adding it.
 - **AD-04** (agent: AC-I18N-02 fixes one translation file that every UI Ticket adds to): `public/assets/i18n/en.json` is shared. Each Ticket adds keys only under its own namespaces: `common.*` (T-06, T-08, T-09), `errors.*` (T-10), `shell.*` (T-11, T-13), `comingSoon.*` (T-11), `dashboard.<section>.*` and `account.<section>.*` (the section's Ticket), `policy.*` (T-29 to T-31). It isn't listed in any Ticket's Areas; a rebase conflict in it is resolved by keeping both sides.
 - **AD-05** (agent: parallel section Tickets share one page template): the page frames (T-12 for the Dashboard, T-21 for the Account page) lay down one slot per section: a comment `<!-- slot: <section> -->` inside a fixed-size placeholder whose size comes from the section's Design Region crop. A section Ticket replaces only its own slot and changes nothing else in the page component. On the Account page, the slots for Account Details, Communication and the Policies table sit inside the `@defer` blocks of AC-PERF-01.
-- **AD-06** (agent: AC-STATE-01 asks for feature-scoped signal state): a store is an `@Injectable()` class without `providedIn`, holding signals, provided in `providers` of the section component that owns the state (the account page component for account-wide data). Server data enters through `rxResource` or `toSignal` over the generated client; queries driven by user input go through one `switchMap` pipeline per store. Query-param state is read from and written to the router by the store, never by templates.
+- ~~**AD-06** (agent: AC-STATE-01 asks for feature-scoped signal state): a store is an `@Injectable()` class without `providedIn`, holding signals, provided in `providers` of the section component that owns the state (the account page component for account-wide data). Server data enters through `rxResource` or `toSignal` over the generated client; queries driven by user input go through one `switchMap` pipeline per store. Query-param state is read from and written to the router by the store, never by templates.~~ superseded by AD-20
 - **AD-07** (agent: AC-DATA-02 forbids hand-written HTTP): components and stores reach the Mock API only through the generated services in `src/app/api/generated/`, or through `src/app/core/data/` for the cached resources of AC-DATA-09. `HttpClient` is used directly only by the interceptors and by the icon component (for `/assets/icons/`).
 - **AD-08** (agent: the flagged ng-openapi setup): `openapi.yaml` sits at the repo root (OpenAPI 3.1) and `ng-openapi.config.ts` writes the client to `src/app/api/generated/`. `npm run generate:api` regenerates and formats the output with Prettier; `npm run check:api` regenerates into a temporary folder and fails when it differs from the committed folder. CI's `build` job runs `npm run check:api` before `npm run build`, keeping the job's name. ESLint ignores `src/app/api/generated/`. The client's base path, `/api`, is provided in `app.config.ts`.
 - **AD-09** (agent: the flagged Tailwind setup): Tailwind CSS v4 through PostCSS (`.postcssrc.json` with `@tailwindcss/postcss`). `src/styles/theme.css` maps every token in `src/styles/tokens.css` into Tailwind's `@theme` (`--color-*`, `--radius-*`, `--font-sans`) and adds the motion values: `--ease-soft: cubic-bezier(0.22, 1, 0.36, 1)` and durations of 150, 200 and 300 ms. `tokens.css` stays the only place a token value is written. Manrope comes from `@fontsource/manrope`, with only the weights the designs use.
@@ -35,7 +37,15 @@ spec_gaps: 0
 - **AD-15** (agent: AC-UI-02 with DEC-18 and DEC-10): menus use `@angular/cdk/menu`, the policy dialog `@angular/cdk/dialog`, the filter panels and the select `@angular/cdk/overlay`, keyboard handling `@angular/cdk/a11y` key managers, and the Work Queue rows `@angular/cdk/scrolling`. Neither `@angular/aria` nor Angular Material is used.
 - **AD-16** (agent: AC-SHELL-05 and AC-ACCT-05 scroll to targets on a page): T-01 enables `withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' })`. The Accounts tab and the breadcrumb link to `/dashboard#my-accounts`, and the My accounts card has `id="my-accounts"`. The Winnability panel has `id="winnability"` and `tabindex="-1"`, so "See all factors" can focus it.
 - **AD-17** (agent: AC-A11Y-01 allows one `h1` per page): the header greeting is the `h1` on `/dashboard` only. Elsewhere it renders as a paragraph, and the page's own title is the `h1`.
-- **Cross-cutting ACs:** AC-DATA-01 (owner T-07), AC-DATA-11 (owner T-06), AC-DATA-12 (owner T-07), AC-DATA-10 (owner T-18), AC-STATE-01 (owner T-16), AC-STATE-02 (owner T-16), AC-ARCH-01 (owner T-03), AC-ARCH-03 (owner T-04), AC-ARCH-04 (owner T-03), AC-ARCH-07 (owner T-03), AC-UI-01 (owner T-02), AC-UI-02 (owner T-06), AC-UI-03 (owner T-02), AC-UI-04 (owner T-08), AC-UI-06 (owner T-02), AC-UI-09 (owner T-02), AC-I18N-01 (owner T-03), AC-A11Y-02 (owner T-02), AC-A11Y-03 (owner T-04), AC-A11Y-04 (owner T-08), AC-A11Y-08 (owner T-06), AC-A11Y-09 (owner T-17), AC-A11Y-10 (owner T-02), AC-A11Y-11 (owner T-02), AC-PERF-03 (owner T-03), AC-PERF-04 (owner T-18), AC-CHART-01 (owner T-14), AC-CHART-02 (owner T-23)
+- **AD-18** (agent: the flagged move of the merged code, notes.md code organisation §4): T-34 moves every merged file to the layout of AC-ARCH-08 – AC-ARCH-14 in one PR, with `git mv`, changing no behaviour and no test name. Every Ticket after it builds in that layout from the start. A dialog and the form it holds sit side by side in the `components/` folder of the section that opens them: `policies-table/components/policy-dialog/` and `policy-form/`, and `my-accounts/components/account-dialog/` and `account-form/`, matching where AC-MANAGE-17 puts the account form. A file that is neither a component nor a model follows AC-ARCH-13 and AC-ARCH-04: helper functions go in `<name>.utils.ts`, constants in `<name>.constants.ts`, and types in `models/`.
+- **AD-19** (agent: the flagged alias resolution and import lint rule): the aliases of AC-ARCH-15 are defined once, as `compilerOptions.paths` in the root `tsconfig.json`, without `baseUrl`. `tsconfig.app.json`, `tsconfig.spec.json` and `e2e/tsconfig.json` extend it and don't redefine `paths`, so `ng build`, the `@angular/build:unit-test` runner and Playwright all read the same map. `eslint.config.js` adds core `no-restricted-imports` with two `regex` patterns: one for any path that starts by climbing three or more levels, `^(\.\./){3,}` (AC-ARCH-17), and one for a relative path that reaches into a `core/`, `shared/`, `features/` or `api/` folder (AC-ARCH-16). The rest of AC-ARCH-16 is a review item. Only spec files import `@testing/*`.
+- **AD-20** (agent: AC-ARCH-09 keeps stores out of page components, and a routed dialog opens outside its section's injector): a store is an `@Injectable()` class without `providedIn`, holding signals. A store only its section uses is provided in `providers` of the section component. Two kinds are provided in the feature route's `providers` instead, and stay feature-scoped (AC-STATE-01): a store several sections read (the account store), and a store a routed dialog writes through (the policies-table store, the My accounts store), which the section component injects from there. Server data enters through `rxResource` or `toSignal` over the generated client; queries driven by user input go through one `switchMap` pipeline per store. Query-param state is read from and written to the router by the store, never by templates. Migrate: T-34 (the account store), T-31 (the policies-table store), T-39 (the My accounts store).
+- **AD-21** (agent: AC-MANAGE-02 styles the account dialog like the policy dialog, and AC-ARCH-10 puts what two features use in `shared/`): the route-driven dialog of T-30 becomes one shared module in `src/app/shared/components/routed-dialog/`, together with the dialog panel's styling. This is `PolicyDialogRouting`: it opens the dialog while the router is at a route whose `data` names it, closes it when the route is left, sends Cancel, Escape and the backdrop back, and restores focus. Each use gives it the data key, the dialog component, how to load the record (or no record) and the URL to go back to. T-39 extracts it, moves the policy dialog onto it with AC-POL-02's tests unchanged, and builds the account dialog on it. The delete dialog has no route (AC-MANAGE-12): it opens the CDK dialog directly, with the same panel styling.
+- **AD-22** (agent: the policy and account form routes need the same role check, DEC-09): `src/app/core/auth/` exports a guard factory that takes the redirect target and the toast's translation key. The policy form routes and the account form routes both use it; T-39 builds it and moves `policyRoleGuard` onto it.
+- **AD-23** (agent: DEC-46 refetches the shared work queue after a delete, and AC-DATA-09 shares it through `shareReplay`): the cached work queue in `src/app/core/data/` gains a reload. A reload fetches the work queue again and replays the new value to every current and later reader, so the Work Queue tabs and rows and the greeting update without fetching it themselves. T-38 builds it.
+- **AD-24** (agent: AC-MANAGE-10, AC-MANAGE-11 and AC-MANAGE-13 change My accounts' rows): every account write (create, update, delete) goes through the My accounts store, as policy writes go through the policies-table store. Dialogs call the store, never the generated service. Update and delete send `RESOURCE_VERSION` (AD-12). Create and update send `SKIP_ERROR_TOAST` and report their errors to the dialog (DEC-44); delete keeps the central error toast.
+- **AD-25** (agent: account-management e2e tests share one in-memory Mock API with every other e2e test): an e2e test that creates, edits or deletes an account touches only accounts it created itself (through the UI or `POST /api/accounts`), and deletes them at the end, so the seeded data other tests read never changes.
+- **Cross-cutting ACs:** AC-DATA-01 (owner T-07), AC-DATA-11 (owner T-06), AC-DATA-12 (owner T-07), AC-DATA-10 (owner T-18), AC-STATE-01 (owner T-16), AC-STATE-02 (owner T-16), AC-ARCH-01 (owner T-03), AC-ARCH-04 (owner T-03), AC-ARCH-09 (owner T-34), AC-ARCH-10 (owner T-34), AC-ARCH-11 (owner T-34), AC-ARCH-12 (owner T-34), AC-ARCH-13 (owner T-34), AC-ARCH-14 (owner T-34), AC-ARCH-16 (owner T-34), AC-ARCH-07 (owner T-03), AC-UI-01 (owner T-02), AC-UI-02 (owner T-06), AC-UI-03 (owner T-02), AC-UI-04 (owner T-08), AC-UI-06 (owner T-02), AC-UI-09 (owner T-02), AC-I18N-01 (owner T-03), AC-A11Y-02 (owner T-02), AC-A11Y-03 (owner T-04), AC-A11Y-04 (owner T-08), AC-A11Y-08 (owner T-06), AC-A11Y-09 (owner T-17), AC-A11Y-10 (owner T-02), AC-A11Y-11 (owner T-02), AC-PERF-03 (owner T-03), AC-PERF-04 (owner T-18), AC-CHART-01 (owner T-14), AC-CHART-02 (owner T-23)
 
 ### 2.1 Shared building blocks
 
@@ -43,42 +53,52 @@ spec_gaps: 0
 |---|---|---|
 | Design tokens as CSS custom properties | `src/styles/tokens.css` | T-01 |
 | Mock API and seed | `mock-api/` | T-01 |
+| Account endpoints, `accountOptions` and the delete cascade | `mock-api/server.mjs`, `mock-api/seed.json` | T-35 |
 | Routes (every path, lazy) and router config | `src/app/app.routes.ts`, `src/app/app.config.ts` | T-01 |
+| Path aliases and the import lint rules | `tsconfig.json`, `eslint.config.js` | T-34 |
 | Tailwind theme, motion, scrollbars, focus ring | `src/styles/theme.css`, `src/styles.css` | T-02 |
 | Page checks (axe scan, no horizontal scroll at 1920/1280/1024/768) | `e2e/support/page-checks.ts` | T-02 |
 | Translation setup, `en.json`, test providers | `public/assets/i18n/en.json`, `src/testing/` | T-03 |
 | Lint rules (raw strings, control flow, OnPush, models) | `eslint.config.js`, `eslint-rules/` | T-03 |
 | Icon files, icon component, line-to-icon map | `public/assets/icons/`, `src/app/shared/components/icon/`, `src/app/shared/models/line-icons.ts` | T-04 |
-| Toasts (service and host) | `src/app/core/toast/`, `src/app/shared/components/toast-host/` | T-06 |
+| Toasts (service and host) | `src/app/shared/components/toast/` | T-06 |
 | Menu (styled CDK menu with trigger) | `src/app/shared/components/menu/` | T-06 |
-| Block states (skeleton, error with Retry, empty) | `src/app/shared/components/data-state/` | T-06 |
+| Block states (skeleton, error with Retry, empty), moved here by T-34 | `src/app/shared/components/data-state/` | T-06 |
 | OpenAPI file and generated client | `openapi.yaml`, `src/app/api/generated/` | T-07 |
+| Account endpoints in the OpenAPI file and client | `openapi.yaml`, `src/app/api/generated/` | T-36 |
 | Cached reference data (session, news, goals, work queue) | `src/app/core/data/` | T-07 |
+| Work queue reload (AD-23) | `src/app/core/data/` | T-38 |
 | Custom select (ControlValueAccessor) | `src/app/shared/components/select/` | T-08 |
 | Field error message | `src/app/shared/components/field-error/` | T-08 |
 | Formatting pipes (dates, money, compact money, percent) | `src/app/shared/pipes/` | T-09 |
 | Loss-ratio pill, winnability chip, status dot | `src/app/shared/components/loss-ratio-pill/`, `src/app/shared/components/winnability-chip/`, `src/app/shared/components/status-dot/` | T-09 |
 | HTTP interceptors and their context tokens | `src/app/core/http/` | T-10 |
 | Role store | `src/app/core/auth/` | T-10 |
+| Underwriter guard factory (AD-22) | `src/app/core/auth/` | T-39 |
 | Shell layout (header, nav, main landmarks) | `src/app/core/shell/` | T-11 |
-| Dashboard page frame and slots | `src/app/features/dashboard/components/dashboard-page/` | T-12 |
+| Dashboard page frame and slots | `src/app/features/dashboard/page/` | T-12 |
 | List toolbar (search, Filter, Sort, Group, + New) | `src/app/shared/components/list-toolbar/` | T-18 |
-| Account page frame, slots and account store | `src/app/features/account/components/account-page/`, `src/app/features/account/state/account.store.ts` | T-21 |
+| Account page frame, slots and account store | `src/app/features/account/page/`, `src/app/features/account/state/account.store.ts` | T-21 |
 | Chart text alternative (visually hidden value table) | `src/app/shared/components/chart-table/` | T-23 |
+| Line chart and horizontal bar chart | `src/app/shared/components/line-chart/`, `src/app/shared/components/bar-chart/` | T-23 |
+| Routed dialog and dialog panel styling (AD-21) | `src/app/shared/components/routed-dialog/` | T-39 |
 
 ## 3. Build order
 
 - **Wave 1:** T-01
-- **Wave 2:** T-02, T-03, T-04, T-05
+- **Wave 2:** T-02, T-03, T-04, T-05, T-35
 - **Wave 3:** T-06, T-07, T-08, T-09
 - **Wave 4:** T-10, T-11, T-12, T-29
 - **Wave 5:** T-13, T-14, T-15, T-17, T-21
 - **Wave 6:** T-16, T-18, T-22, T-23
 - **Wave 7:** T-19, T-24, T-25, T-26, T-28
 - **Wave 8:** T-20, T-27, T-30
-- **Wave 9:** T-31
-- **Wave 10:** T-32
-- **Wave 11:** T-33
+- **Wave 9:** T-34
+- **Wave 10:** T-31, T-36
+- **Wave 11:** T-37, T-38
+- **Wave 12:** T-39
+- **Wave 13:** T-32, T-40
+- **Wave 14:** T-33
 
 ## 4. Tickets
 
@@ -478,38 +498,151 @@ spec_gaps: 0
 ### T-31 · save policies optimistically
 
 - **Commit:** `feat(policy)`
-- **Blocked by:** T-30
+- **Blocked by:** T-30, T-34
 - **Implements:** AC-POL-07, AC-POL-08, AC-TEST-01
 - **Design Regions:** none
-- **Areas:** `src/app/features/account/state/policies-table.store.ts`, `src/app/features/account/components/policy-dialog/`, `src/app/features/account/components/policy-form/`, `e2e/happy-path.spec.ts`
+- **Areas:** `src/app/features/account/policies-table/`, `src/app/features/account/account.routes.ts`, `e2e/happy-path.spec.ts`
 - **Seams:** the policies-table store's save method with `HttpTestingController` (201, 409, 412, 5xx).
 - **Done when:**
   - Save goes through the policies-table store: it applies the change to the rows at once (the TOTAL follows through its `computed()`), sends `POST` or `PUT` with `RESOURCE_VERSION` and `SKIP_ERROR_TOAST` (AD-12), and rolls back on failure with the 409 and 412 handling of AC-POL-08.
-  - The happy path of AC-TEST-01 runs against the real Mock API.
+  - The policies-table store is provided in the account route's `providers` (AD-20), so the policy dialog saves through the same instance the table reads.
+  - The happy path of AC-TEST-01 runs against the real Mock API and adds its policy to an account whose policies no other e2e test counts (the Mock API has no policy `DELETE`).
+- **Notes:** builds in the section layout T-34 leaves (AD-18), under `policies-table/`.
 
 ### T-32 · match the account page to the design
 
 - **Commit:** `feat(account)`
-- **Blocked by:** T-22, T-24, T-25, T-27, T-31
+- **Blocked by:** T-22, T-24, T-25, T-27, T-31, T-36, T-39
 - **Implements:** AC-ACCT-23, AC-UI-05, AC-UI-03, AC-A11Y-02
 - **Design Regions:** `D-ACCT.nav`, `D-ACCT.account-header`, `D-ACCT.needs-attention`, `D-ACCT.performance-metrics`, `D-ACCT.policy-cards`, `D-ACCT.account-status`, `D-ACCT.compliance`, `D-ACCT.details-nav`, `D-ACCT.winnability-summary`, `D-ACCT.winnability-factors`, `D-ACCT.recommendations`, `D-ACCT.communication`, `D-ACCT.policies-table`
 - **Areas:** `src/app/features/account/`, `e2e/account-design.spec.ts`
 - **Done when:**
   - AC-ACCT-23's e2e follows AD-13, and every region judges `match` or `minor` with `visual-check`.
   - The tablet layout from 768 to 1279 px (wrapping card rows, tables scrolling inside their card) and the Tab order across the page are checked in e2e.
-- **Notes:** fixes only what the design comparison finds; behaviour changes are out of scope.
+- **Notes:** fixes only what the design comparison finds; behaviour changes are out of scope. It runs after every Ticket that changes the Account page (T-31, T-36, T-39), in the section layout of T-34.
 
 ### T-33 · write the readme
 
 - **Commit:** `docs(readme)`
-- **Blocked by:** T-05, T-20, T-32
+- **Blocked by:** T-05, T-20, T-32, T-40
 - **Implements:** AC-DOC-01, AC-DOC-02, AC-DOC-03, AC-DOC-04, AC-TEST-02
 - **Design Regions:** none
 - **Areas:** `README.md`
 - **Done when:**
   - The hosted URL is the Render service's (AD-01), with its sleep and reset caveats.
-  - The traceability table maps each Brief item in Spec § 9 Brief coverage to one `file:line` link that exists on the PR's head.
+  - The folder map shows the section layout of AC-ARCH-08 and the path aliases of AC-ARCH-15.
+  - The traceability table maps each Brief item in Spec § 9 Brief coverage, the `notes.md` items included, to one `file:line` link that exists on the PR's head.
   - The known gaps include the designs' colour contrast (DEC-34).
+- **Notes:** runs last, after the move (T-34) and account management (T-40), so every link points at a final path.
+
+### T-34 · move the code to the section layout
+
+- **Commit:** `refactor(app)`
+- **Blocked by:** T-05, T-20, T-22, T-24, T-25, T-27, T-30
+- **Implements:** AC-ARCH-08, AC-ARCH-09, AC-ARCH-10, AC-ARCH-11, AC-ARCH-12, AC-ARCH-13, AC-ARCH-14, AC-ARCH-15, AC-ARCH-16, AC-ARCH-17
+- **Design Regions:** none
+- **Areas:** `src/app/core/`, `src/app/shared/`, `src/app/features/`, `src/app/app.*`, `src/main.ts`, `src/testing/`, `e2e/select-host/`, `e2e/support/`, `e2e/tsconfig.json`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.spec.json`, `eslint.config.js`, `playwright.config.ts`, `angular.json`
+- **Seams:** the existing suite, unchanged: `npm run lint`, `npm test`, `npm run build` and `npm run e2e` pass before the first move and after the last, with the same test names.
+- **Done when:**
+  - The aliases and the import lint rules are set up as AD-19 says, and every import from another area or feature uses an alias, `e2e/select-host/` included.
+  - The Dashboard is `dashboard.routes.ts`, `page/`, and the sections `portfolio-goals/` (with `components/goal-meter/`), `work-queue/` (with `components/work-queue-table/`, its store and models), `my-accounts/` (with `components/my-accounts-table/`, `components/paginator/`, its store and models), `quick-actions/` and `market-intelligence/`.
+  - The Account page is `account.routes.ts`, `page/`, and the nine sections of DEC-39. Each child component sits in the folder of what uses it (`exposure-chart` in `performance-metrics/`; `message-card` and `reply-form` in `communication/`; `winnability-summary`, `winnability-factors` and `recommendations` in `account-details/`; `policy-dialog` and `policy-form` side by side in `policies-table/components/`, AD-18). A store one section uses moves into that section. The account store and whatever two sections share stay in the feature's `state/`, `models/` and `data/`.
+  - `core/components/data-state/` moves to `shared/components/data-state/`, and the shell component to `core/shell/shell.component.*` (AC-ARCH-14).
+  - Type declarations outside `models/` (such as `select.model.ts`, `field-error.model.ts`, `list-toolbar.model.ts` and `work-queue-row.ts`) move into a `models/` folder. Helper functions in `*.view.ts` and similar files become `<name>.utils.ts` (AC-ARCH-13, AC-ARCH-04).
+  - The account store is provided in the account route's `providers` (AD-20), and the Account page component no longer injects it. Whatever the page read from it moves into the section that shows it (AC-ARCH-09).
+- **Notes:** the Brief asks for this as one PR (notes.md §4), so it isn't split. It has ten ACs, but all are review, lint or ci checks of one mechanical change. Script the moves and the import rewrites (268 imports in 121 files climb three levels today) rather than editing by hand. No other Ticket that touches `src/app/` runs beside it. T-35 can, because it touches only `mock-api/`.
+- **Follows:** T-01
+
+### T-35 · serve the account endpoints
+
+- **Commit:** `feat(mock-api)`
+- **Blocked by:** T-01
+- **Implements:** AC-MANAGE-18
+- **Design Regions:** none
+- **Areas:** `mock-api/`, `e2e/mock-api.spec.ts`
+- **Seams:** the Mock API over HTTP, through Playwright's `request` fixture.
+- **Done when:**
+  - `mock-api/server.mjs`'s custom block serves the Data contract rows `accounts (check)`, `accounts (write rules)`, `accounts (delete)` and `accountOptions`, and the `concurrency` row for `/accounts/:id` (Spec § 6 Data contract, with DEC-38, DEC-40, DEC-41 and DEC-51). The 400 rules mirror AC-MANAGE-05, with `fields` keyed by the account's field names.
+  - Every account in `seed.json` gains `version: 1` (DEC-38), and nothing else in the seed changes. `accountOptions` is computed from the seed's accounts at start (DEC-40), not stored.
+  - The delete cascade removes the account's policies, messages, their replies (by `messageId`), attention items, recommendations, winnability record, winnability scores and work queue items.
+  - `e2e/mock-api.spec.ts` covers each rule and follows AD-25.
+- **Notes:** the header of `server.mjs` says feature Tickets never edit it; this Ticket is the Spec change that note asks for. It touches no app code, so it can run beside T-34.
+- **Follows:** T-01
+
+### T-36 · regenerate the client for accounts
+
+- **Commit:** `feat(api)`
+- **Blocked by:** T-34, T-35
+- **Implements:** AC-MANAGE-15, AC-MANAGE-16
+- **Design Regions:** none
+- **Areas:** `openapi.yaml`, `src/app/api/generated/`, `src/app/features/dashboard/my-accounts/components/my-accounts-table/`, `src/app/features/account/performance-metrics/`, `src/app/features/account/account-details/`, `e2e/new-account.spec.ts`
+- **Seams:** the My accounts table and the Loss Ratio card with null values as input; a new account's page in e2e.
+- **Done when:**
+  - `openapi.yaml` describes the account rows of Spec § 6 Data contract: `POST`, `PUT` and `DELETE` on `/accounts` with `If-Match`, 400 with `fields`, 409 and 404; `check-unique` with its 400; `accountOptions`; `version` on the account; and nullable `ratedPremium` and `lossRatio`. `npm run generate:api` regenerated the client, and `npm run check:api` passes.
+  - Every place that reads `ratedPremium` or `lossRatio` compiles with them nullable and shows "N/A" for null, through the shared pipes and badges (DEC-47).
+  - `e2e/new-account.spec.ts` creates an account with `POST /api/accounts` and opens its page. It checks that there are no console errors and that every panel without data shows its empty state, then deletes the account (AD-25).
+- **Notes:** the seed already has an account without policies, attention items, recommendations or messages, so those empty states exist. A new account's empty winnability factors, its missing scores and its zero metrics are the new cases. A section outside Areas that fails is a Deviation.
+- **Follows:** T-07
+
+### T-37 · build the account form fields
+
+- **Commit:** `feat(dashboard)`
+- **Blocked by:** T-08, T-36
+- **Implements:** AC-MANAGE-05, AC-MANAGE-06, AC-MANAGE-07, AC-MANAGE-08, AC-MANAGE-17
+- **Design Regions:** none
+- **Areas:** `src/app/features/dashboard/my-accounts/components/account-form/`
+- **Seams:** the validators as functions; the form component through Testing Library, with `HttpTestingController` and fake timers.
+- **Done when:**
+  - The form component takes an optional account as input, and emits the form value on Save and a cancel event, as the policy form does (T-29). The dialog and saving come in T-39 and T-40.
+  - Segment, line, broker, underwriter and stage take their options from `GET /accountOptions` through the generated client. Status, appetite and winnability come from `account-form.constants.ts` (DEC-50).
+  - Every select is `<app-select>`, and every field has a label and an `<app-field-error>`. The "not before today" renewal-date rule applies on add only.
+  - The async validator calls the generated `check-unique` method after 300 ms and cancels the previous call; on edit it passes the account's own id as `excludeId`.
+  - The form's text is under `dashboard.myAccounts.accountForm.*` (AD-04).
+
+### T-38 · delete accounts from my accounts
+
+- **Commit:** `feat(dashboard)`
+- **Blocked by:** T-36
+- **Implements:** AC-MANAGE-01, AC-MANAGE-12, AC-MANAGE-13, AC-MANAGE-14
+- **Design Regions:** none
+- **Areas:** `src/app/features/dashboard/my-accounts/my-accounts.*`, `src/app/features/dashboard/my-accounts/components/my-accounts-table/`, `src/app/features/dashboard/my-accounts/components/delete-account-dialog/`, `src/app/features/dashboard/my-accounts/state/`, `src/app/features/dashboard/my-accounts/models/`, `src/app/core/data/`, `e2e/my-accounts-paging.spec.ts`, `e2e/delete-account.spec.ts`
+- **Seams:** the My accounts store's delete with `HttpTestingController` (the row leaves at once, the refetch, the step back to the previous page, the rollback); the work queue reload; the toolbar and row menu with the role store faked.
+- **Done when:**
+  - "+ New" and the row menu's "Edit" and "Delete" follow the role store. "+ New" and "Edit" navigate to `/dashboard/accounts/new` and `/dashboard/accounts/:id/edit`, keeping My accounts' query params; T-39 adds those routes. The AC-DASH-19 toast and every test citing AC-DASH-19 are removed (superseded by AC-MANAGE-01).
+  - The delete dialog opens from the row menu as AD-21 says. The backdrop doesn't close it (DEC-49). Its text is under `dashboard.myAccounts.deleteDialog.*`, and its Delete button uses the `color.danger` token.
+  - Delete goes through the My accounts store (AD-24). After a successful delete it reloads the shared work queue (AD-23).
+  - `e2e/delete-account.spec.ts` deletes, as an underwriter, an account the test created (AD-25).
+- **Follows:** T-19
+
+### T-39 · open the account dialog by role
+
+- **Commit:** `feat(dashboard)`
+- **Blocked by:** T-31, T-37, T-38
+- **Implements:** AC-MANAGE-02, AC-MANAGE-03, AC-MANAGE-04, AC-TEST-04
+- **Design Regions:** none
+- **Areas:** `src/app/features/dashboard/dashboard.routes.ts`, `src/app/features/dashboard/my-accounts/my-accounts.*`, `src/app/features/dashboard/my-accounts/components/account-dialog/`, `src/app/shared/components/routed-dialog/`, `src/app/core/auth/`, `src/app/features/account/account.routes.ts`, `src/app/features/account/data/`, `src/app/features/account/policies-table/components/policy-dialog/`, `e2e/account-dialog.spec.ts`
+- **Seams:** the shared routed dialog with a test component and the router; the guard factory with the role store faked; the account dialog routes in e2e.
+- **Done when:**
+  - The routed dialog of AD-21 is extracted from `PolicyDialogRouting`, and the policy dialog runs on it with AC-POL-02's tests unchanged and green.
+  - The guard factory of AD-22 is in `core/auth/`, and the policy form routes use it with AC-POL-03's tests unchanged and green.
+  - `accounts/new` and `accounts/:id/edit` are child routes of `/dashboard` and open the account form (T-37) in the routed dialog. The edit route loads the account through the generated client with `SKIP_ERROR_TOAST` and handles a 404 as the account resolver does (DEC-43). Closing returns to `/dashboard` with My accounts' query params unchanged.
+  - The My accounts store is provided in the Dashboard route's `providers` (AD-20), so the dialog reaches the same store in T-40.
+  - `e2e/account-dialog.spec.ts` calls `checkPage` with the dialog open, and holds the viewer test of AC-TEST-04.
+- **Notes:** the dialog emits the form value and a cancel; saving comes in T-40, as T-30 and T-31 split the policy form.
+- **Follows:** T-30
+
+### T-40 · save accounts optimistically
+
+- **Commit:** `feat(dashboard)`
+- **Blocked by:** T-39
+- **Implements:** AC-MANAGE-09, AC-MANAGE-10, AC-MANAGE-11, AC-TEST-03
+- **Design Regions:** none
+- **Areas:** `src/app/features/dashboard/my-accounts/state/`, `src/app/features/dashboard/my-accounts/components/account-dialog/`, `src/app/features/dashboard/my-accounts/components/account-form/`, `e2e/manage-accounts.spec.ts`
+- **Seams:** the My accounts store's create and update with `HttpTestingController` (201 and 200, 400, 409, 412, 5xx).
+- **Done when:**
+  - Save goes through the My accounts store (AD-24). Create sends `POST` and refetches the current page. Update sends `PUT`, changes the row at once without a refetch (DEC-45), and rolls the row back on failure.
+  - Errors show in the dialog (DEC-44): a 409 marks the account number, a 412 shows its message, a 400's `fields` mark their controls, and any other failure shows a general error message. The save result is announced (AC-A11Y-08).
+  - `e2e/manage-accounts.spec.ts` runs AC-TEST-03 against the real Mock API and follows AD-25.
 
 ## 5. Spec gaps
 
@@ -520,3 +653,4 @@ None.
 | Version | Date | Spec | Change |
 |---|---|---|---|
 | 1 | 2026-12-08 | 0.1 | First Plan. |
+| 2 | 2026-12-09 | 0.1 → 0.2 | AC-ARCH-02 → AC-ARCH-08, AC-ARCH-03 → AC-ARCH-12, AC-ARCH-09 – AC-ARCH-17, DEC-39, DEC-48; AC-DASH-19 → AC-MANAGE-01, AC-MANAGE-01 – AC-MANAGE-18, AC-TEST-03, AC-TEST-04, DEC-36, DEC-37, DEC-38, DEC-40 – DEC-47, DEC-49 – DEC-51, the accounts rows of the Data contract. AD-06 superseded by AD-20; added AD-18, AD-19, AD-21 – AD-25. edited: T-31, T-32, T-33; added: T-34 (follows T-01), T-35 (follows T-01), T-36 (follows T-07), T-37, T-38 (follows T-19), T-39 (follows T-30), T-40. |
