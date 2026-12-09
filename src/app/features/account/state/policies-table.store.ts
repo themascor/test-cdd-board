@@ -52,6 +52,49 @@ function toRow(policy: Policy): PolicyRow {
   };
 }
 
+/** The sum of a money column over the rows. */
+function sum(rows: readonly PolicyRow[], field: (row: PolicyRow) => number): number {
+  return rows.reduce((total, row) => total + field(row), 0);
+}
+
+/** The TOTAL row's values (DEC-13). */
+function totalsOf(rows: readonly PolicyRow[]): PolicyTotals {
+  const premium = sum(rows, (row) => row.premium);
+  const withExpiring = rows.filter((row) => row.expiringPremium > 0);
+  const expiringOfThose = sum(withExpiring, (row) => row.expiringPremium);
+  const withLossRatio = rows.filter((row) => row.lossRatio !== null);
+  const premiumOfThose = sum(withLossRatio, (row) => row.premium);
+  return {
+    count: rows.length,
+    expiringTech: sum(rows, (row) => row.expiringTech),
+    expiringPremium: sum(rows, (row) => row.expiringPremium),
+    renewalToTech: sum(rows, (row) => row.renewalToTech),
+    renewalTech: sum(rows, (row) => row.renewalTech),
+    premium,
+    rateChange:
+      withExpiring.length > 0
+        ? ((sum(withExpiring, (row) => row.premium) - expiringOfThose) / expiringOfThose) * 100
+        : null,
+    lossRatio:
+      premiumOfThose > 0
+        ? sum(withLossRatio, (row) => (row.lossRatio ?? 0) * row.premium) / premiumOfThose
+        : null,
+  };
+}
+
+/** The rows under group headers, in the order each group first appears. */
+function groupRows(rows: readonly PolicyRow[], grouping: PolicyGrouping): readonly PolicyGroup[] {
+  if (grouping === 'none') {
+    return [{ key: 'none', label: null, rows }];
+  }
+  const groups = new Map<string, PolicyRow[]>();
+  for (const row of rows) {
+    const label = grouping === 'status' ? row.status : row.line;
+    groups.set(label, [...(groups.get(label) ?? []), row]);
+  }
+  return [...groups].map(([label, members]) => ({ key: label, label, rows: members }));
+}
+
 /**
  * The state of the Account page's Policies table (AD-06): the account's policies for the
  * toolbar's search and status, their rows and the TOTAL row. Search and status go to the Mock API
@@ -65,6 +108,7 @@ export class PoliciesTableStore {
   private readonly account = inject(AccountStore).account;
 
   private readonly queryState = signal<PoliciesQuery>(EMPTY_POLICIES_QUERY);
+  private readonly groupingState = signal<PolicyGrouping>('none');
   /** Counts the retries, so that the same query can be asked again after a failure. */
   private readonly attempt = signal(0);
 
@@ -101,13 +145,19 @@ export class PoliciesTableStore {
   /** What the person asked of the list. */
   readonly query: Signal<PoliciesQuery> = this.queryState.asReadonly();
 
-  readonly grouping: Signal<PolicyGrouping> = computed(() => notImplemented());
+  /** What the rows are grouped by; client-side, over the rows shown (DEC-18). */
+  readonly grouping: Signal<PolicyGrouping> = this.groupingState.asReadonly();
 
   /** The policies as table rows, in the Mock API's order. */
   readonly rows: Signal<readonly PolicyRow[]> = computed(() => this.current().map(toRow));
 
-  readonly groups: Signal<readonly PolicyGroup[]> = computed(() => notImplemented());
-  readonly totals: Signal<PolicyTotals> = computed(() => notImplemented());
+  /** The rows under their group headers; one unlabelled group while not grouped (AC-ACCT-22). */
+  readonly groups: Signal<readonly PolicyGroup[]> = computed(() =>
+    groupRows(this.rows(), this.groupingState()),
+  );
+
+  /** The TOTAL row, over every row shown whatever the grouping (AC-ACCT-21). */
+  readonly totals: Signal<PolicyTotals> = computed(() => totalsOf(this.rows()));
 
   /** The table is waiting for its policies. */
   readonly loading: Signal<boolean> = computed(() => this.page().progress === 'loading');
@@ -126,8 +176,9 @@ export class PoliciesTableStore {
     this.queryState.update((query) => (query.status === status ? query : { ...query, status }));
   }
 
-  setGrouping(_grouping: PolicyGrouping): void {
-    notImplemented();
+  /** Groups the rows by status or line, or not at all. */
+  setGrouping(grouping: PolicyGrouping): void {
+    this.groupingState.set(grouping);
   }
 
   /** Fetches the policies again, after a failure. */
@@ -145,8 +196,4 @@ export class PoliciesTableStore {
         startWith<Progress, [Progress]>({ kind: 'loading' }),
       );
   }
-}
-
-function notImplemented(): never {
-  throw new Error('not implemented');
 }
