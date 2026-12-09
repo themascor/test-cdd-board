@@ -6,7 +6,7 @@ spec_version: 0.3
 approval:
   approved_by: themascor
   approved_at: 2026-12-09
-  approved_version: 2
+  approved_version: 3
 spec_gaps: 0
 ---
 
