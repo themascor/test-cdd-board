@@ -103,6 +103,11 @@ async function fill(user: User, label: string, value: string) {
   await user.tab();
 }
 
+async function choose(user: User, label: string, option: string) {
+  await user.click(screen.getByRole('combobox', { name: label }));
+  await user.click(await screen.findByRole('option', { name: option }));
+}
+
 async function optionsOf(user: User, label: string): Promise<string[]> {
   await user.click(screen.getByRole('combobox', { name: label }));
   const options = (await screen.findAllByRole('option')).map((option) => option.textContent.trim());
@@ -302,6 +307,206 @@ describe('AccountFormComponent', () => {
 
       expect(screen.getByLabelText('Renewal date').getAttribute('aria-invalid')).toBeNull();
       expect(describedBy(screen.getByLabelText('Renewal date'))).toBe('');
+    });
+  });
+  describe('the account number check', () => {
+    const checkUrl = (req: { url: string }) => req.url === '/api/accounts/check-unique';
+
+    it('AC-MANAGE-07 asks the Mock API 300 ms after the last keystroke, with no excludeId on add', async () => {
+      const { user, http } = await renderForm();
+
+      await user.type(screen.getByLabelText('Account number'), '54321');
+      http.expectNone(checkUrl);
+
+      vi.advanceTimersByTime(300);
+
+      const request = http.expectOne(checkUrl);
+      expect(request.request.params.get('accountNumber')).toBe('54321');
+      expect(request.request.params.has('excludeId')).toBe(false);
+      request.flush({ unique: true });
+    });
+
+    it('AC-MANAGE-07 excludes the account being edited from the check', async () => {
+      const { user, http } = await renderForm(EXISTING);
+
+      await user.clear(screen.getByLabelText('Account number'));
+      await user.type(screen.getByLabelText('Account number'), '54321');
+      vi.advanceTimersByTime(300);
+
+      const request = http.expectOne(checkUrl);
+      expect(request.request.params.get('excludeId')).toBe('7');
+      request.flush({ unique: true });
+    });
+
+    it('AC-MANAGE-07 does not check the number the edited account already has', async () => {
+      const { http, fixture } = await renderForm(EXISTING);
+
+      vi.advanceTimersByTime(300);
+      fixture.detectChanges();
+
+      http.expectNone(checkUrl);
+      expect(screen.queryByText('Checking…')).toBeNull();
+    });
+
+    it('AC-MANAGE-07 shows "Checking…" while the check is pending, and removes it when it answers', async () => {
+      const { user, http, fixture } = await renderForm();
+      await user.type(screen.getByLabelText('Account number'), '54321');
+
+      expect(screen.getByText('Checking…')).toBeTruthy();
+      expect(describedBy(screen.getByLabelText('Account number'))).toContain('Checking…');
+
+      vi.advanceTimersByTime(300);
+      http.expectOne(checkUrl).flush({ unique: true });
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        expect(screen.queryByText('Checking…')).toBeNull();
+      });
+    });
+
+    it('AC-MANAGE-07 shows "This account number is already in use" when the number is taken', async () => {
+      const { user, http, fixture } = await renderForm();
+      await user.type(screen.getByLabelText('Account number'), '54321');
+      vi.advanceTimersByTime(300);
+      http.expectOne(checkUrl).flush({ unique: false });
+      fixture.detectChanges();
+      await user.tab();
+
+      expect(await screen.findByText('This account number is already in use')).toBeTruthy();
+      expect(screen.getByLabelText('Account number').getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('AC-MANAGE-07 cancels the previous check when the number changes again', async () => {
+      const { user, http } = await renderForm();
+      await user.type(screen.getByLabelText('Account number'), '54321');
+      vi.advanceTimersByTime(300);
+      const first = http.expectOne(checkUrl);
+
+      await user.clear(screen.getByLabelText('Account number'));
+      await user.type(screen.getByLabelText('Account number'), '54322');
+
+      expect(first.cancelled).toBe(true);
+    });
+
+    it('AC-MANAGE-07 asks nothing for a number that is not 5 digits', async () => {
+      const { user, http } = await renderForm();
+
+      await user.type(screen.getByLabelText('Account number'), '543');
+      vi.advanceTimersByTime(300);
+
+      http.expectNone(checkUrl);
+    });
+  });
+
+  describe('Save and Cancel', () => {
+    const checkUrl = (req: { url: string }) => req.url === '/api/accounts/check-unique';
+
+    async function fillValidForm(view: View, { unique }: { unique: boolean } = { unique: true }) {
+      const { user, http, fixture } = view;
+      await fill(user, 'Account name', '  Acme Corp ');
+      await fill(user, 'Account number', '54321');
+      vi.advanceTimersByTime(300);
+      http.expectOne(checkUrl).flush({ unique });
+      fixture.detectChanges();
+      await choose(user, 'Segment', 'Mid-Market');
+      await choose(user, 'Line', 'Property');
+      await choose(user, 'Broker', 'Marsh');
+      await choose(user, 'Underwriter', 'Dana Lee');
+      await choose(user, 'Status', 'Active');
+      await choose(user, 'Appetite', 'High');
+      await choose(user, 'Winnability', 'Strong');
+      fireEvent.input(screen.getByLabelText('Renewal date'), { target: { value: '2099-01-31' } });
+      await fill(user, 'Premium', '125000');
+      await fill(user, 'Triage', '42');
+      await fill(user, 'Address line 1', '1 Main St');
+      await fill(user, 'Address line 2', 'Springfield');
+    }
+
+    it('AC-MANAGE-05 emits the form’s value on Save, with the name trimmed and the optional fields null', async () => {
+      const view = await renderForm();
+      await fillValidForm(view);
+
+      await view.user.click(screen.getByRole('button', { name: 'Save' }));
+
+      expect(view.saved).toEqual([
+        {
+          name: 'Acme Corp',
+          accountNumber: '54321',
+          segment: 'Mid-Market',
+          line: 'Property',
+          broker: 'Marsh',
+          underwriter: 'Dana Lee',
+          status: 'Active',
+          appetite: 'High',
+          winnability: 'Strong',
+          stage: 'Submitted',
+          renewalDate: '2099-01-31',
+          premium: 125000,
+          ratedPremium: null,
+          lossRatio: null,
+          triage: 42,
+          address: { line1: '1 Main St', line2: 'Springfield' },
+        },
+      ]);
+    });
+
+    it('AC-MANAGE-05 emits the edited account’s fields with the changes', async () => {
+      const view = await renderForm(EXISTING);
+      await fill(view.user, 'Premium', '200000');
+      await choose(view.user, 'Stage', 'Bind');
+
+      await view.user.click(screen.getByRole('button', { name: 'Save' }));
+
+      expect(view.saved).toHaveLength(1);
+      expect(view.saved[0]).toMatchObject({
+        name: 'Acme Corp',
+        accountNumber: '12345',
+        stage: 'Bind',
+        premium: 200000,
+        ratedPremium: 130000,
+        lossRatio: 22.5,
+        renewalDate: '2020-01-31',
+      });
+    });
+
+    it('AC-MANAGE-07 does not emit while the account number is taken', async () => {
+      const view = await renderForm();
+      await fillValidForm(view, { unique: false });
+
+      await view.user.click(screen.getByRole('button', { name: 'Save' }));
+
+      expect(view.saved).toEqual([]);
+      expect(await screen.findByText('This account number is already in use')).toBeTruthy();
+    });
+
+    it('AC-MANAGE-07 does not emit while the account number is still being checked', async () => {
+      const view = await renderForm();
+      await fillValidForm(view);
+      await fill(view.user, 'Account number', '54322');
+
+      await view.user.click(screen.getByRole('button', { name: 'Save' }));
+
+      expect(view.saved).toEqual([]);
+    });
+
+    it('AC-MANAGE-05 does not emit an invalid form', async () => {
+      const view = await renderForm();
+      await fillValidForm(view);
+      await fill(view.user, 'Triage', '1000');
+
+      await view.user.click(screen.getByRole('button', { name: 'Save' }));
+
+      expect(view.saved).toEqual([]);
+    });
+
+    it('AC-MANAGE-05 emits a cancel event on Cancel, without validating', async () => {
+      const view = await renderForm();
+
+      await view.user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(view.cancelled).toEqual([true]);
+      expect(view.saved).toEqual([]);
+      expect(screen.queryByText('Enter the account name.')).toBeNull();
     });
   });
 });
