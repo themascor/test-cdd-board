@@ -1,3 +1,5 @@
+import type { ViewTransitionsFeature } from '@angular/router';
+
 import type { PageTransitionInfo, RouteNode } from './models/page-transition.model';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -25,4 +27,9 @@ function pageComponent(root: RouteNode): RouteNode['component'] {
     component = node.component ?? component;
   }
   return component;
+}
+
+/** The router feature that turns on view transitions with the page transition's skips. */
+export function withPageTransition(): ViewTransitionsFeature {
+  throw new Error('not implemented');
 }
