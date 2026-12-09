@@ -1,8 +1,15 @@
 import { DIALOG_DATA } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  inject,
+  signal,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PolicyFormComponent } from '../policy-form/policy-form.component';
+import type { PolicyFormValue } from '../policy-form/models/policy-form.model';
 import type { PolicyDialogData } from './models/policy-dialog.model';
 import { POLICY_DIALOG_TITLE_ID, POLICY_DIALOG_TITLE_KEYS } from './policy-dialog.constants';
 
@@ -20,6 +27,13 @@ import { POLICY_DIALOG_TITLE_ID, POLICY_DIALOG_TITLE_KEYS } from './policy-dialo
 })
 export class PolicyDialog {
   protected readonly data = inject<PolicyDialogData>(DIALOG_DATA);
+
+  /** The form has been saved, and the answer hasn't come yet (AC-POL-07). */
+  protected readonly saving = signal(false);
+
+  protected onSaved(_value: PolicyFormValue): Promise<void> {
+    throw new Error('not implemented');
+  }
 
   protected readonly titleId = POLICY_DIALOG_TITLE_ID;
   protected readonly titleKey =
