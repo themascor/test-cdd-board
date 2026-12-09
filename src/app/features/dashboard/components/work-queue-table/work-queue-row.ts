@@ -21,7 +21,7 @@ export function toRow(item: WorkQueueItem): WorkQueueRow {
     line: item.line,
     type: item.type,
     status: item.status,
-    statusColor: STATUS_COLORS[item.status] ?? 'primary',
+    statusColor: STATUS_COLORS[item.status],
     created: item.created,
   };
 }

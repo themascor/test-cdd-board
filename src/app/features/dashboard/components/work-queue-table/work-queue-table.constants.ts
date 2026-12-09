@@ -1,3 +1,4 @@
+import type { WorkQueueStatus } from '../../../../api/generated';
 import type { MenuItem } from '../../../../shared/components/menu/models/menu.model';
 import type { StatusDotColor } from '../../../../shared/components/status-dot/models/status-dot.model';
 import type { WorkQueueColumn } from '../../models/work-queue.model';
@@ -6,7 +7,7 @@ import type { WorkQueueColumn } from '../../models/work-queue.model';
 export const ROW_HEIGHT_PX = 60;
 
 /** The status dot's colour role per status (AC-DASH-03). */
-export const STATUS_COLORS: Readonly<Record<string, StatusDotColor>> = {
+export const STATUS_COLORS: Readonly<Record<WorkQueueStatus, StatusDotColor>> = {
   New: 'primary',
   'Pending Review': 'warning',
   Completed: 'success',
@@ -31,4 +32,4 @@ export const ROW_MENU_ITEMS: readonly MenuItem[] = [
 
 /** The look of a row's actions button: a round outlined icon button, as drawn in the design. */
 export const ACTIONS_BUTTON_CLASS =
-  'inline-flex cursor-pointer rounded-full text-text hover:text-primary';
+  'inline-flex cursor-pointer rounded-full text-text transition-opacity hover:opacity-80';

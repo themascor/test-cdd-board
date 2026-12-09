@@ -84,4 +84,13 @@ test.describe('Work Queue table', () => {
     await expectColor(rows.nth(1).locator('[data-dot]'), 'background-color', '#3B82F6');
     await expect(rows.nth(1).getByRole('cell').nth(4)).toHaveText(/^\d{2}\/\d{2}\/\d{4}$/);
   });
+
+  test('AC-UI-06 the actions button transitions only its opacity, with the soft easing', async ({
+    page,
+  }) => {
+    const button = page.getByRole('row').nth(1).getByRole('button');
+
+    await expect(button).toHaveCSS('transition-property', 'opacity');
+    await expect(button).toHaveCSS('transition-timing-function', 'cubic-bezier(0.22, 1, 0.36, 1)');
+  });
 });

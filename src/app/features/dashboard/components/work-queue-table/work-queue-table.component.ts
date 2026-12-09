@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import type { WorkQueueItem } from '../../../../api/generated';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import type { MenuItem } from '../../../../shared/components/menu/models/menu.model';
 import { MenuComponent } from '../../../../shared/components/menu/menu.component';
 import { StatusDot } from '../../../../shared/components/status-dot/status-dot.component';
 import { PaddedDate } from '../../../../shared/pipes/padded-date/padded-date';
@@ -17,6 +18,7 @@ import { toRow } from './work-queue-row';
 import {
   ACTIONS_BUTTON_CLASS,
   COLUMNS,
+  OPEN_ACCOUNT_ID,
   ROW_HEIGHT_PX,
   ROW_MENU_ITEMS,
 } from './work-queue-table.constants';
@@ -58,8 +60,10 @@ export class WorkQueueTable {
   /** Tracks a row by its item's id (AC-PERF-03). */
   protected readonly trackById = (_index: number, row: WorkQueueRow): number => row.id;
 
-  /** Opens the account the row is about (DEC-20). */
-  protected openAccount(row: WorkQueueRow): void {
-    void this.router.navigate(['/accounts', row.accountId]);
+  /** Acts on the menu item chosen for a row: "Open account" opens the account the row is about (DEC-20). */
+  protected onChosen(item: MenuItem, row: WorkQueueRow): void {
+    if (item.id === OPEN_ACCOUNT_ID) {
+      void this.router.navigate(['/accounts', row.accountId]);
+    }
   }
 }
