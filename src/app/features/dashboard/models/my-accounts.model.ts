@@ -36,3 +36,42 @@ export interface MyAccountRow {
   /** The winnability level's name. */
   readonly winnability: string;
 }
+
+/** The column ids and API fields the accounts can be sorted by (AC-DASH-14). */
+export const ACCOUNT_SORT_FIELDS = [
+  'name',
+  'renewalDate',
+  'premium',
+  'lossRatio',
+  'triage',
+] as const;
+
+/** One field the accounts can be sorted by: the API's `_sort` value, which is also its column id. */
+export type AccountSortField = (typeof ACCOUNT_SORT_FIELDS)[number];
+
+/** The API's `_order` values. */
+export type SortOrder = 'asc' | 'desc';
+
+/** The accounts' sort: one field in one direction. */
+export interface AccountSort {
+  readonly field: AccountSortField;
+  readonly order: SortOrder;
+}
+
+/** The statuses the Status filter offers beside "All" (AC-DASH-13). */
+export const STATUS_FILTERS = ['Active', 'Under review'] as const;
+
+/** A status the accounts can be filtered by. */
+export type StatusFilter = (typeof STATUS_FILTERS)[number];
+
+/** What the person asked of the list: search term, filters and sort. `null` is "All" or unsorted. */
+export interface MyAccountsQuery {
+  /** The trimmed search term; empty when there is none. */
+  readonly q: string;
+  readonly status: StatusFilter | null;
+  readonly appetite: Appetite | null;
+  readonly sort: AccountSort | null;
+}
+
+/** The query before the person has asked for anything. */
+export const EMPTY_QUERY: MyAccountsQuery = { q: '', status: null, appetite: null, sort: null };

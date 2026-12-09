@@ -2,7 +2,8 @@ import { computed, inject, Injectable } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
 import { AccountsService } from '../../../api/generated';
-import type { Account } from '../../../api/generated';
+import type { Account, Appetite } from '../../../api/generated';
+import type { AccountSortField, SortOrder, StatusFilter } from '../models/my-accounts.model';
 
 /** The accounts the My accounts table shows per page (AC-DASH-10). */
 export const MY_ACCOUNTS_PAGE_SIZE = 10;
@@ -27,6 +28,26 @@ export class MyAccountsStore {
   readonly loading = this.page.isLoading;
   /** The accounts failed to load. */
   readonly failed = computed(() => this.page.status() === 'error');
+
+  /** Searches the accounts for a term. */
+  setSearch(_term: string): void {
+    throw new Error('not implemented');
+  }
+
+  /** Filters by status; `null` shows every status. */
+  setStatus(_status: StatusFilter | null): void {
+    throw new Error('not implemented');
+  }
+
+  /** Filters by appetite; `null` shows every appetite. */
+  setAppetite(_appetite: Appetite | null): void {
+    throw new Error('not implemented');
+  }
+
+  /** Sorts by a field in a direction. */
+  setSort(_field: AccountSortField, _order: SortOrder): void {
+    throw new Error('not implemented');
+  }
 
   /** Fetches the page again, after a failure. */
   reload(): void {

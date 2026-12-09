@@ -92,3 +92,100 @@ describe('MyAccountsStore', () => {
     expect(store.accounts()).toHaveLength(1);
   });
 });
+
+/** The accounts requests, whatever their query params, that are still open. */
+function listRequests(http: HttpTestingController) {
+  return http.match((request) => request.url === '/api/accounts');
+}
+
+/** Expects exactly one accounts request with exactly these query params. */
+function expectList(http: HttpTestingController, params: Record<string, string>) {
+  const request = http.expectOne((r) => r.url === '/api/accounts');
+  const actual: Record<string, string> = {};
+  for (const key of request.request.params.keys()) {
+    actual[key] = request.request.params.get(key) ?? '';
+  }
+  expect(actual).toEqual({ _page: '1', _limit: '10', ...params });
+  return request;
+}
+
+describe('MyAccountsStore query', () => {
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  it('AC-DASH-12 AC-PERF-04 a search term refetches with q, and clearing it drops q', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectList(http, {}).flush([]);
+    await settle();
+
+    store.setSearch('nam');
+    TestBed.tick();
+    expectList(http, { q: 'nam' }).flush([account(1, 'NAMEX Tech Solutions')]);
+    await settle();
+    expect(store.accounts().map((a) => a.name)).toEqual(['NAMEX Tech Solutions']);
+
+    store.setSearch('');
+    TestBed.tick();
+    expectList(http, {}).flush([]);
+  });
+
+  it('AC-DASH-13 AC-PERF-04 a status and an appetite choice refetch with status and appetite, and "All" drops them', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectList(http, {}).flush([]);
+    await settle();
+
+    store.setStatus('Under review');
+    TestBed.tick();
+    expectList(http, { status: 'Under review' }).flush([]);
+    await settle();
+
+    store.setAppetite('High');
+    TestBed.tick();
+    expectList(http, { status: 'Under review', appetite: 'High' }).flush([]);
+    await settle();
+
+    store.setStatus(null);
+    store.setAppetite(null);
+    TestBed.tick();
+    expectList(http, {}).flush([]);
+  });
+
+  it('AC-DASH-14 AC-PERF-04 a sort choice refetches with _sort and _order, and keeps the filters', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectList(http, {}).flush([]);
+    await settle();
+
+    store.setStatus('Active');
+    store.setSort('lossRatio', 'desc');
+    TestBed.tick();
+    expectList(http, { status: 'Active', _sort: 'lossRatio', _order: 'desc' }).flush([]);
+  });
+
+  it('AC-DATA-10 AC-DASH-12 a new query cancels the request in flight and only the latest response is rendered', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectList(http, {}).flush([account(1, 'Before')]);
+    await settle();
+
+    store.setSearch('a');
+    TestBed.tick();
+    const first = expectList(http, { q: 'a' });
+    store.setSearch('ab');
+    TestBed.tick();
+    const second = expectList(http, { q: 'ab' });
+
+    expect(first.cancelled).toBe(true);
+    expect(second.cancelled).toBe(false);
+    expect(store.loading()).toBe(true);
+    second.flush([account(2, 'Latest')]);
+    await settle();
+
+    expect(store.loading()).toBe(false);
+    expect(store.accounts().map((a) => a.name)).toEqual(['Latest']);
+    expect(listRequests(http)).toHaveLength(0);
+  });
+});
