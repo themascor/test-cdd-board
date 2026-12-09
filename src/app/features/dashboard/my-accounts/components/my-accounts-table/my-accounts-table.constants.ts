@@ -1,5 +1,6 @@
 import type { MenuItem } from '../../../../../shared/components/menu/models/menu.model';
 import type { StatusDotColor } from '../../../../../shared/components/status-dot/models/status-dot.model';
+import { APPETITE_CHOICES, STATUS_CHOICES } from '../../my-accounts.constants';
 import type { MyAccountsColumn } from '../../models/my-accounts.model';
 
 /**
@@ -66,3 +67,13 @@ export const ROW_MENU_ITEMS: readonly MenuItem[] = [
 /** The look of a row's actions button: a round outlined icon button, as drawn in the design. */
 export const ACTIONS_BUTTON_CLASS =
   'inline-flex cursor-pointer rounded-full text-text transition-opacity hover:opacity-80';
+
+/** The translation key of each status and appetite a group can be named after (AC-DASH-15). */
+export const GROUP_LABEL_KEYS: Readonly<Record<string, string | undefined>> = Object.fromEntries(
+  [...STATUS_CHOICES, ...APPETITE_CHOICES].flatMap((choice) =>
+    choice.value === null ? [] : [[choice.value, choice.labelKey]],
+  ),
+);
+
+/** The id of the one group that holds rows which are not grouped. */
+export const UNGROUPED_ID = 'all';

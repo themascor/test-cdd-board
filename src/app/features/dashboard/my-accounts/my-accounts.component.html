@@ -11,8 +11,11 @@
       [sortOptions]="sortOptions"
       [groupOptions]="groupOptions"
       showNew
+      [term]="store.query().q"
       (termChanged)="store.setSearch($event)"
       (sortChosen)="onSort($event)"
+      (groupChosen)="onGroup($event)"
+      (newClicked)="notAvailable()"
     >
       <div toolbarFilters class="flex flex-col gap-4">
         <div class="flex flex-col gap-1.5">
@@ -44,6 +47,7 @@
     class="mt-[22px]"
     [loading]="firstLoad()"
     [error]="store.failed()"
+    [empty]="noMatch()"
     [skeletonHeight]="tableAreaHeight"
     (retry)="store.reload()"
   >
@@ -51,8 +55,27 @@
       [attr.aria-busy]="store.loading()"
       class="transition-opacity"
       [class.opacity-60]="store.loading()"
-      [rows]="store.accounts()"
+      [groups]="store.groups()"
       [sort]="store.query().sort"
     />
+    <app-paginator
+      class="mt-4"
+      [page]="store.query().page"
+      [pageCount]="store.pageCount()"
+      (pageChange)="store.setPage($event)"
+    />
+    <div
+      empty-state
+      class="flex min-h-[300px] flex-col items-center justify-center gap-4 text-center"
+    >
+      <p class="text-lg text-text-muted">{{ 'dashboard.myAccounts.empty.title' | translate }}</p>
+      <button
+        type="button"
+        class="cursor-pointer rounded-button bg-primary-strong px-5 py-2 text-sm font-semibold text-text-on-primary transition-opacity hover:opacity-90"
+        (click)="store.clearFilters()"
+      >
+        {{ 'dashboard.myAccounts.empty.clear' | translate }}
+      </button>
+    </div>
   </app-data-state>
 </section>
