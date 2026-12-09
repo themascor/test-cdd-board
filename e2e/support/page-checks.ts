@@ -32,6 +32,15 @@ export async function checkPage(
   await (options.ready ?? page.locator('h1').first()).waitFor();
   await scanForViolations(page, path);
   await checkNoHorizontalScroll(page, path);
+  await checkBadges(page, path);
+}
+
+/**
+ * Fails when the icon of a badge (an element marked `data-check="badge"`, AD-28) has its centre
+ * more than 1 px from the badge's centre, at each of BADGE_WIDTHS (AC-TEST-06).
+ */
+export function checkBadges(_page: Page, _path: string): Promise<void> {
+  return Promise.reject(new Error('not implemented'));
 }
 
 async function scanForViolations(page: Page, path: string): Promise<void> {
