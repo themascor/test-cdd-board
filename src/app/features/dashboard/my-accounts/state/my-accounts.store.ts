@@ -152,6 +152,8 @@ export class MyAccountsStore {
 
   /** The address's query params, which change when anything else navigates (AC-DASH-17). */
   private readonly addressParams = toSignal(this.route.queryParamMap, { requireSync: true });
+  /** Whether a card is showing the list, or none has been asked yet (AD-20). */
+  private readonly following = signal(true);
   /** The query last written to the address, which the address answers with in a moment. */
   private lastWritten = this.queryState();
 
@@ -160,7 +162,9 @@ export class MyAccountsStore {
     // header search or a link to `/dashboard#my-accounts`, sets the query it holds.
     effect(() => {
       const fromAddress = queryOfParams(this.addressParams());
+      const following = this.following();
       untracked(() => {
+        if (!following) return;
         // The address answering an earlier write isn't news, and it must not undo a newer change.
         if (
           !sameQuery(fromAddress, this.queryState()) &&
@@ -175,7 +179,9 @@ export class MyAccountsStore {
     effect(() => {
       const query = this.queryState();
       const queryParams = paramsOfQuery(query);
+      const following = this.following();
       untracked(() => {
+        if (!following) return;
         this.lastWritten = query;
         void this.router.navigate([], {
           relativeTo: this.route,
@@ -196,8 +202,14 @@ export class MyAccountsStore {
    * lives. The store lives with the Dashboard route, so between two cards it leaves the address
    * alone (AD-20). The query is the address's again each time a card comes back.
    */
-  followAddress(_card: DestroyRef): void {
-    throw new Error('not implemented');
+  followAddress(card: DestroyRef): void {
+    const fromAddress = queryOfParams(this.route.snapshot.queryParamMap);
+    if (!sameQuery(fromAddress, this.queryState())) this.queryState.set(fromAddress);
+    this.lastWritten = this.queryState();
+    this.following.set(true);
+    card.onDestroy(() => {
+      this.following.set(false);
+    });
   }
 
   /** What the person asked of the list. */
