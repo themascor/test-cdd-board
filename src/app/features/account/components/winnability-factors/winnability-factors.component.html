@@ -1,0 +1,58 @@
+<app-data-state
+  [loading]="store.winnabilityLoading()"
+  [error]="store.winnabilityFailed()"
+  [skeletonHeight]="height"
+  (retry)="store.reloadWinnability()"
+>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(434px,1fr))] gap-2 pr-2.5 pl-2">
+    <section class="min-h-[384px] rounded-inner-card bg-surface-raised pt-[26px] pl-6">
+      <h3 class="flex items-center gap-2.5 text-2xl leading-8 font-normal text-text">
+        <span class="inline-flex text-success [--icon-size:28px]"
+          ><app-icon name="arrow-up-circle"
+        /></span>
+        {{ 'account.winnabilityFactors.increasing' | translate }}
+      </h3>
+      @if (increasing().bars.length === 0) {
+        <p class="mt-[41px] text-lg text-text-muted">
+          {{ 'account.winnabilityFactors.empty' | translate }}
+        </p>
+      } @else {
+        <app-bar-chart
+          class="mt-[41px]"
+          variant="factor"
+          tone="success"
+          [bars]="increasing().bars"
+          [max]="increasing().max"
+          [caption]="'account.winnabilityFactors.increasing' | translate"
+          [labelHeader]="'account.winnabilityFactors.factor' | translate"
+          [valueHeader]="'account.winnabilityFactors.impact' | translate"
+        />
+      }
+    </section>
+
+    <section class="min-h-[384px] rounded-inner-card bg-surface-raised pt-[26px] pl-6">
+      <h3 class="flex items-center gap-2.5 text-2xl leading-8 font-normal text-text">
+        <span class="inline-flex text-warning [--icon-size:28px]"
+          ><app-icon name="arrow-down-circle"
+        /></span>
+        {{ 'account.winnabilityFactors.decreasing' | translate }}
+      </h3>
+      @if (decreasing().bars.length === 0) {
+        <p class="mt-[41px] text-lg text-text-muted">
+          {{ 'account.winnabilityFactors.empty' | translate }}
+        </p>
+      } @else {
+        <app-bar-chart
+          class="mt-[41px]"
+          variant="factor"
+          tone="warning"
+          [bars]="decreasing().bars"
+          [max]="decreasing().max"
+          [caption]="'account.winnabilityFactors.decreasing' | translate"
+          [labelHeader]="'account.winnabilityFactors.factor' | translate"
+          [valueHeader]="'account.winnabilityFactors.impact' | translate"
+        />
+      }
+    </section>
+  </div>
+</app-data-state>

@@ -12,6 +12,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { WinnabilityStore } from '../../state/winnability.store';
+import { Recommendations } from '../recommendations/recommendations.component';
+import { WinnabilityFactors } from '../winnability-factors/winnability-factors.component';
 import { WinnabilitySummary } from '../winnability-summary/winnability-summary.component';
 import { DETAILS_NAV, NOT_AVAILABLE_TOAST_KEY, WINNABILITY_ID } from './account-details.constants';
 import { buildDetailsNav } from './account-details.view';
@@ -19,12 +21,12 @@ import type { DetailsTab } from './models/details-nav.model';
 
 /**
  * Account Details: the heading, the side navigation as a vertical `tablist` (AC-ACCT-11,
- * AC-A11Y-07) and the one panel, Winnability, which fills it. Provides the winnability store the
- * panel's sections read (AD-06).
+ * AC-A11Y-07) and the one panel, Winnability, which fills it with its summary, factors and
+ * recommendations. Provides the winnability store the panel's sections read (AD-06).
  */
 @Component({
   selector: 'app-account-details',
-  imports: [TranslatePipe, WinnabilitySummary],
+  imports: [Recommendations, TranslatePipe, WinnabilityFactors, WinnabilitySummary],
   templateUrl: './account-details.component.html',
   providers: [WinnabilityStore],
   host: { class: 'block' },
