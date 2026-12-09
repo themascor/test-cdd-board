@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { STEP_BUTTON_CLASS } from './paginator.constants';
 
 /**
  * The paginator below a list: "Page X of Y" with Previous and Next buttons, each disabled where
@@ -7,7 +10,9 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
  */
 @Component({
   selector: 'app-paginator',
-  template: '',
+  imports: [TranslatePipe],
+  templateUrl: './paginator.component.html',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Paginator {
@@ -18,4 +23,6 @@ export class Paginator {
 
   /** Emits the page the Previous or Next button asks for. */
   readonly pageChange = output<number>();
+
+  protected readonly stepButtonClass = STEP_BUTTON_CLASS;
 }

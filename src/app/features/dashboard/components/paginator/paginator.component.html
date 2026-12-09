@@ -1,0 +1,24 @@
+<nav
+  [attr.aria-label]="'dashboard.myAccounts.paginator.label' | translate"
+  class="flex items-center justify-end gap-3"
+>
+  <button
+    type="button"
+    [class]="stepButtonClass"
+    [disabled]="page() <= 1"
+    (click)="pageChange.emit(page() - 1)"
+  >
+    {{ 'dashboard.myAccounts.paginator.previous' | translate }}
+  </button>
+  <span aria-live="polite" class="text-base text-text-muted">{{
+    'dashboard.myAccounts.paginator.page' | translate: { page: page(), pageCount: pageCount() }
+  }}</span>
+  <button
+    type="button"
+    [class]="stepButtonClass"
+    [disabled]="page() >= pageCount()"
+    (click)="pageChange.emit(page() + 1)"
+  >
+    {{ 'dashboard.myAccounts.paginator.next' | translate }}
+  </button>
+</nav>
