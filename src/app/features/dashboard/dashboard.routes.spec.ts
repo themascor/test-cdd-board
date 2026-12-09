@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideLocationMocks } from '@angular/common/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -57,6 +58,7 @@ function setup(role: Role) {
   const show = vi.fn<ToastService['show']>().mockReturnValue(1);
   TestBed.configureTestingModule({
     providers: [
+      provideLocationMocks(),
       provideRouter([{ path: 'dashboard', loadChildren: () => routes }]),
       provideTestTranslations(),
       provideHttpClient(),
@@ -77,10 +79,13 @@ function setup(role: Role) {
       { provide: IconFiles, useValue: { load: () => of('<svg></svg>') } },
     ],
   });
+  const router = TestBed.inject(Router);
+  // The router follows the browser's Back button, as it does once the app has started.
+  router.setUpLocationChangeListener();
   return {
     show,
     http: TestBed.inject(HttpTestingController),
-    router: TestBed.inject(Router),
+    router,
     harness: RouterTestingHarness.create(),
   };
 }
@@ -164,8 +169,8 @@ describe('dashboard routes', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Cancel' }));
 
     await vi.waitFor(() => {
-      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(router.url).toBe('/dashboard?page=2&q=nam');
     });
-    expect(router.url).toBe('/dashboard?page=2&q=nam');
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

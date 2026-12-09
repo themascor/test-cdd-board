@@ -9,6 +9,8 @@ import { ReferenceDataService } from '@core/data/reference-data.service';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 
+import { MyAccountsStore } from '@features/dashboard/my-accounts/state/my-accounts.store';
+
 import { DashboardPage } from './dashboard-page.component';
 
 const ITEMS: readonly WorkQueueItem[] = [
@@ -30,6 +32,7 @@ const ITEMS: readonly WorkQueueItem[] = [
 async function renderPage(workQueue$: Observable<readonly WorkQueueItem[]> = NEVER) {
   return render(DashboardPage, {
     providers: [
+      MyAccountsStore,
       provideTestTranslations(),
       provideHttpClient(),
       provideHttpClientTesting(),

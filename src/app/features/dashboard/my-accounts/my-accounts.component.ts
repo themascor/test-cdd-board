@@ -56,7 +56,6 @@ import { MyAccountsStore } from './state/my-accounts.store';
     SelectComponent,
     TranslatePipe,
   ],
-  providers: [MyAccountsStore],
   templateUrl: './my-accounts.component.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,

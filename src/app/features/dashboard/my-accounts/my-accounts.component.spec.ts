@@ -13,6 +13,7 @@ import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 
 import { MyAccounts } from './my-accounts.component';
+import { MyAccountsStore } from './state/my-accounts.store';
 
 const ACCOUNTS_URL = '/api/accounts?_page=1&_limit=10';
 
@@ -52,6 +53,7 @@ async function renderCard(role: Role = 'underwriter') {
   const show = vi.fn<ToastService['show']>().mockReturnValue(1);
   const view = await render(MyAccounts, {
     providers: [
+      MyAccountsStore,
       provideTestTranslations(),
       { provide: ToastService, useValue: { show } },
       { provide: RoleStore, useValue: { role: signal(role).asReadonly() } },
