@@ -1,0 +1,130 @@
+import { ActivatedRoute } from '@angular/router';
+import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { defer, of, throwError, type Observable } from 'rxjs';
+
+import { provideTestTranslations } from '../../../../../testing';
+import {
+  PoliciesService,
+  WinnabilityScoresService,
+  WinnabilityService,
+  type Winnability,
+} from '../../../../api/generated';
+import { MARITIME_LOGISTICS } from '../../data/account.fixture';
+import { AccountStore } from '../../state/account.store';
+import { WinnabilityStore } from '../../state/winnability.store';
+import { WinnabilityFactors } from './winnability-factors.component';
+
+const WINNABILITY: Winnability = {
+  id: 3,
+  score: 82,
+  level: 'Very Strong',
+  position: { yourScore: 82, marketAvg: 68, topCompetitor: 88 },
+  increasing: [
+    { factor: 'Brokers relationship', impact: 28 },
+    { factor: 'Loss history', impact: 14 },
+  ],
+  decreasing: [
+    { factor: 'Premium pricing', impact: -24 },
+    { factor: 'Total exposure', impact: -12 },
+  ],
+};
+
+async function renderFactors(winnability: Observable<Winnability> = of(WINNABILITY)) {
+  return render(WinnabilityFactors, {
+    providers: [
+      provideTestTranslations(),
+      { provide: ActivatedRoute, useValue: { data: of({ account: MARITIME_LOGISTICS }) } },
+      { provide: PoliciesService, useValue: { listPolicies: () => of([]) } },
+      { provide: WinnabilityService, useValue: { getWinnability: () => winnability } },
+      { provide: WinnabilityScoresService, useValue: { listWinnabilityScores: () => of([]) } },
+      AccountStore,
+      WinnabilityStore,
+    ],
+  });
+}
+
+/** The card a heading titles, by the heading's name. */
+async function card(name: string): Promise<HTMLElement> {
+  const heading = await screen.findByRole('heading', { name });
+  const section = heading.closest('section');
+  if (!section) throw new Error(`${name} is not in a card`);
+  return section;
+}
+
+/** The rows of a card's drawn bars: number, label and signed value. */
+function rows(root: HTMLElement): string[][] {
+  return [...root.querySelectorAll('[data-bar]')].map((row) => [
+    row.querySelector('[data-bar-number]')?.textContent.trim() ?? '',
+    row.querySelector('[data-bar-label]')?.textContent.trim() ?? '',
+    row.querySelector('[data-bar-value]')?.textContent.trim() ?? '',
+  ]);
+}
+
+describe('WinnabilityFactors', () => {
+  it('AC-ACCT-13 lists the increasing factors, numbered, each with its signed impact', async () => {
+    await renderFactors();
+
+    expect(rows(await card('Increasing Winnability'))).toEqual([
+      ['1', 'Brokers relationship', '+28%'],
+      ['2', 'Loss history', '+14%'],
+    ]);
+  });
+
+  it('AC-ACCT-13 lists the decreasing factors, numbered, each with its signed impact', async () => {
+    await renderFactors();
+
+    expect(rows(await card('Decreasing Winnability'))).toEqual([
+      ['1', 'Premium pricing', '-24%'],
+      ['2', 'Total exposure', '-12%'],
+    ]);
+  });
+
+  it("AC-ACCT-13 draws each bar as long as its impact's share of the card's largest impact", async () => {
+    await renderFactors();
+
+    const widths = async (name: string) =>
+      [...(await card(name)).querySelectorAll('[data-bar] svg')].map((svg) =>
+        svg.getAttribute('width'),
+      );
+    expect(await widths('Increasing Winnability')).toEqual(['274', '137']);
+    expect(await widths('Decreasing Winnability')).toEqual(['274', '137']);
+  });
+
+  it('AC-ACCT-13 draws the increasing factors in the success colour and the decreasing ones in the warning colour', async () => {
+    await renderFactors();
+
+    const increasing = await card('Increasing Winnability');
+    const decreasing = await card('Decreasing Winnability');
+    expect(increasing.querySelector('[data-bar-number]')?.classList).toContain('text-success');
+    expect(decreasing.querySelector('[data-bar-number]')?.classList).toContain('text-warning');
+  });
+
+  it('AC-ACCT-13 AC-CHART-02 gives each list a text alternative with its signed values', async () => {
+    await renderFactors();
+
+    const table = await screen.findByRole('table', { name: 'Increasing Winnability' });
+    const cells = [...table.querySelectorAll('tbody tr')].map((row) =>
+      [...row.querySelectorAll('th, td')].map((cell) => cell.textContent.trim()),
+    );
+    expect(cells).toEqual([
+      ['Brokers relationship', '+28%'],
+      ['Loss history', '+14%'],
+    ]);
+  });
+
+  it('AC-ACCT-13 shows a failed load with a Retry that asks again', async () => {
+    let calls = 0;
+    await renderFactors(
+      defer(() => {
+        calls++;
+        return calls === 1 ? throwError(() => new Error('boom')) : of(WINNABILITY);
+      }),
+    );
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+
+    expect(rows(await card('Increasing Winnability'))).toHaveLength(2);
+    expect(calls).toBe(2);
+  });
+});
