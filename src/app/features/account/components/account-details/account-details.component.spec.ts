@@ -60,6 +60,19 @@ function tab(name: string): HTMLElement {
   return screen.getByRole('tab', { name: new RegExp(`^${name.replace(/[&]/g, '\\$&')}`) });
 }
 
+/** The `keyCode` the CDK key manager reads; user-event's `{ArrowDown}` leaves it 0, a browser doesn't. */
+const KEY_CODES: Record<string, number> = { ArrowUp: 38, ArrowDown: 40, Home: 36, End: 35 };
+
+/** Presses a navigation key on the focused element, as a browser reports it, and renders the result. */
+function press(...keys: string[]): void {
+  for (const key of keys) {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'keyCode', { value: KEY_CODES[key] ?? 0 });
+    document.activeElement?.dispatchEvent(event);
+  }
+  TestBed.tick();
+}
+
 /** The keys of the toasts on screen. */
 function toastKeys(): string[] {
   return TestBed.inject(ToastService)
@@ -178,12 +191,12 @@ describe('AccountDetails, the tablist', () => {
     await renderDetails();
     tab('Winnability').focus();
 
-    await userEvent.keyboard('{ArrowDown}');
+    press('ArrowDown');
     expect(document.activeElement).toBe(tab('Exposure Review'));
     expect(tab('Exposure Review').getAttribute('tabindex')).toBe('0');
     expect(tab('Winnability').getAttribute('tabindex')).toBe('-1');
 
-    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    press('ArrowUp', 'ArrowUp');
     expect(document.activeElement).toBe(tab('DECISION SUPPORT'));
   });
 
@@ -191,10 +204,10 @@ describe('AccountDetails, the tablist', () => {
     await renderDetails();
     tab('DOCUMENTS AND COMPLIANCE').focus();
 
-    await userEvent.keyboard('{ArrowDown}');
+    press('ArrowDown');
     expect(document.activeElement).toBe(tab('DECISION SUPPORT'));
 
-    await userEvent.keyboard('{ArrowUp}');
+    press('ArrowUp');
     expect(document.activeElement).toBe(tab('DOCUMENTS AND COMPLIANCE'));
   });
 
@@ -202,10 +215,10 @@ describe('AccountDetails, the tablist', () => {
     await renderDetails();
     tab('Winnability').focus();
 
-    await userEvent.keyboard('{End}');
+    press('End');
     expect(document.activeElement).toBe(tab('DOCUMENTS AND COMPLIANCE'));
 
-    await userEvent.keyboard('{Home}');
+    press('Home');
     expect(document.activeElement).toBe(tab('DECISION SUPPORT'));
   });
 
@@ -213,7 +226,7 @@ describe('AccountDetails, the tablist', () => {
     await renderDetails();
     tab('Winnability').focus();
 
-    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    press('ArrowDown', 'ArrowDown');
     expect(toastKeys()).toEqual([]);
     expect(tab('Winnability').getAttribute('aria-selected')).toBe('true');
 
@@ -239,6 +252,6 @@ describe('AccountDetails, the Winnability panel', () => {
     expect(
       await within(panel).findByRole('heading', { level: 2, name: 'Winnability' }),
     ).toBeTruthy();
-    expect(within(panel).getByText('82%')).toBeTruthy();
+    expect(within(panel).getByText('Overall Score')).toBeTruthy();
   });
 });

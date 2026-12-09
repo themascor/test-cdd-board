@@ -123,6 +123,21 @@
       "broker": "Broker",
       "underwriter": "Underwriter"
     },
+    "details": {
+      "title": "Account Details",
+      "navLabel": "Account Details sections",
+      "sections": {
+        "decisionSupport": "DECISION SUPPORT",
+        "riskAssessment": "RISK ASSESSMENT",
+        "documentsCompliance": "DOCUMENTS AND COMPLIANCE"
+      },
+      "items": {
+        "winnability": "Winnability",
+        "exposureReview": "Exposure Review & Suggested Coverage",
+        "portfolioStrategy": "Portfolio Strategy Alignment",
+        "brokerAnalytics": "Broker Analytics"
+      }
+    },
     "winnabilitySummary": {
       "title": "Winnability",
       "overallScore": "Overall Score",
