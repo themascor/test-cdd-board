@@ -57,6 +57,13 @@
   --spacing-content-x: var(--layout-content-x);
   --spacing-nav-tab: var(--layout-nav-tab-height);
 
+  /*
+    The content column (AD-30): the most the header's content, the navigation bar and the page
+    content may span. Above it they stay centred in the window. It is a layout limit, not a
+    design token, so tokens.css doesn't change. `max-w-column`.
+  */
+  --container-column: 1920px;
+
   --font-sans: var(--font-family), ui-sans-serif, system-ui, sans-serif;
 }
 
