@@ -78,6 +78,13 @@ async function choose(user: ReturnType<typeof userEvent.setup>, label: string, o
   await user.click(await screen.findByRole('option', { name: option }));
 }
 
+/** Submits the form as pressing Enter would, which a disabled Save doesn't stop in the test's DOM. */
+function submitForm(container: HTMLElement): void {
+  const form = container.querySelector('form');
+  if (!form) throw new Error('The policy form has no <form>');
+  fireEvent.submit(form);
+}
+
 /** The text of the elements a control's `aria-describedby` names. */
 function describedBy(control: HTMLElement): string {
   return (control.getAttribute('aria-describedby') ?? '')
@@ -181,9 +188,10 @@ describe('PolicyFormComponent', () => {
     });
 
     it('AC-POL-06 shows every invalid field’s message after a submit attempt', async () => {
-      const { user, saved, container } = await renderForm();
+      const { saved, container } = await renderForm();
 
-      await user.click(screen.getByRole('button', { name: 'Save' }));
+      // Save is disabled while the form is invalid (AC-POL-07), so a submit attempt is the submit event itself.
+      submitForm(container);
 
       expect(await screen.findByText('Enter a policy number.')).toBeTruthy();
       expect(screen.getByText('Choose a line.')).toBeTruthy();
@@ -198,8 +206,8 @@ describe('PolicyFormComponent', () => {
     });
 
     it('AC-POL-06 clears the message and the invalid mark when the field is fixed', async () => {
-      const { user } = await renderForm();
-      await user.click(screen.getByRole('button', { name: 'Save' }));
+      const { user, container } = await renderForm();
+      submitForm(container);
       await screen.findByText('Enter a policy number.');
 
       await user.type(screen.getByLabelText('Policy number'), 'PL-1');
@@ -414,6 +422,61 @@ describe('PolicyFormComponent', () => {
       expect(view.cancelled).toEqual([true]);
       expect(view.saved).toEqual([]);
       expect(within(document.body).queryByText('Enter a policy number.')).toBeNull();
+    });
+  });
+
+  describe('saving', () => {
+    const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Sav/ });
+
+    it('AC-POL-07 disables Save while the form is invalid', async () => {
+      const { user } = await renderForm();
+
+      expect(saveButton().disabled).toBe(true);
+      await fill(user, 'Policy number', 'PL-2025-0001');
+      expect(saveButton().disabled).toBe(true);
+    });
+
+    it('AC-POL-07 disables Save while the policy number is being checked, and enables it once the form is valid', async () => {
+      const view = await renderForm();
+      await fill(view.user, 'Policy number', 'PL-2025-0001');
+      await choose(view.user, 'Line', 'Property');
+      await fill(view.user, 'Renewal premium', '1500');
+
+      expect(saveButton().disabled).toBe(true);
+      vi.advanceTimersByTime(300);
+      view.http
+        .expectOne((req) => req.url === '/api/policies/check-unique')
+        .flush({ unique: true });
+      view.fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        expect(saveButton().disabled).toBe(false);
+      });
+    });
+
+    it('AC-POL-07 shows a loading state on Save, and disables it, while the policy is saving', async () => {
+      const view = await renderForm(EXISTING);
+      expect(saveButton().disabled).toBe(false);
+
+      view.fixture.componentRef.setInput('saving', true);
+      view.fixture.detectChanges();
+
+      expect(saveButton().disabled).toBe(true);
+      expect(saveButton().getAttribute('aria-busy')).toBe('true');
+      expect(saveButton().textContent.trim()).toBe('Saving…');
+    });
+
+    it('AC-POL-08 marks the policy number as taken once the server has refused it', async () => {
+      const view = await renderForm(EXISTING);
+
+      view.fixture.componentInstance.markPolicyNumberTaken();
+      view.fixture.detectChanges();
+
+      const field = screen.getByLabelText('Policy number');
+      expect(await screen.findByText('This policy number is already in use')).toBeTruthy();
+      expect(field.getAttribute('aria-invalid')).toBe('true');
+      expect(describedBy(field)).toBe('This policy number is already in use');
+      expect(saveButton().disabled).toBe(true);
     });
   });
 });

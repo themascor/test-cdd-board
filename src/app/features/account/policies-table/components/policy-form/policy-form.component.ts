@@ -55,6 +55,8 @@ export class PolicyFormComponent {
   readonly policy = input<Policy | null>(null);
   /** Emits the form's value when Save is pressed on a valid form. */
   readonly saved = output<PolicyFormValue>();
+  /** The policy is being saved: Save shows its loading state and can't be pressed again (AC-POL-07). */
+  readonly saving = input(false);
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
 
@@ -114,6 +116,11 @@ export class PolicyFormComponent {
     return (
       this.invalid(this.form.controls.expiration) || (shown && this.form.hasError('dateRange'))
     );
+  }
+
+  /** Marks the policy number as one another policy has, after the server refused it (AC-POL-08). */
+  markPolicyNumberTaken(): void {
+    throw new Error('not implemented');
   }
 
   protected save(): void {
