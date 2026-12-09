@@ -170,6 +170,17 @@ describe('ReferenceDataService', () => {
       expect(later).toEqual(queue);
     });
 
+    it('AC-MANAGE-14 a reload that fails before the first value arrived reaches the readers as an error', () => {
+      let failure: unknown;
+      data.workQueue$.subscribe({ error: (e: unknown) => (failure = e) });
+      http.expectOne('/api/workQueue');
+
+      data.reloadWorkQueue();
+      http.expectOne('/api/workQueue').flush('boom', { status: 500, statusText: 'Server Error' });
+
+      expect(failure).toBeDefined();
+    });
+
     it('AC-MANAGE-14 a reload before anyone has read the work queue costs no extra request', () => {
       data.reloadWorkQueue();
       http.expectNone('/api/workQueue');
