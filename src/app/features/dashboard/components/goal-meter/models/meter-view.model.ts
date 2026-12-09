@@ -16,6 +16,8 @@ export interface MarkerView {
   valueMax: number;
   segments: BarSegment[];
   valuePosition: number;
+  /** The text colour utility that reads on the stretch of the bar the value label sits on. */
+  valueLabelClass: string;
   targetPosition: number;
   actualText: string;
   targetText: string;
@@ -35,6 +37,8 @@ export interface BandView {
   valueMax: number;
   segments: BarSegment[];
   valuePosition: number;
+  /** The text colour utility that reads on the stretch of the bar the value label sits on. */
+  valueLabelClass: string;
   /** The middle of the target range. */
   targetPosition: number;
   actualText: string;

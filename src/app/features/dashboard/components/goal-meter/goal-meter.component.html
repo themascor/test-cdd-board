@@ -38,23 +38,15 @@
       @case ('marker') {
         <span
           data-target-marker
-          class="absolute top-[19.5px] flex -translate-x-1/2 flex-col items-center"
+          class="absolute top-[19.5px] -translate-x-1/2 text-[10px] leading-3 whitespace-nowrap text-text-muted/50"
           [style.left.%]="v.targetPosition"
+          >{{ 'dashboard.portfolioGoals.targetMarker' | translate: { target: v.targetText } }}</span
         >
-          <span class="text-[10px] leading-3 whitespace-nowrap text-text-muted/50">{{
-            'dashboard.portfolioGoals.targetMarker' | translate: { target: v.targetText }
-          }}</span>
-          <svg
-            viewBox="0 0 19 11"
-            class="mt-[1.5px] h-[11px] w-[19px] text-primary"
-            aria-hidden="true"
-          >
-            <path
-              fill="currentColor"
-              d="M2 1H17Q19 1 17.8 2.6L10.7 10Q9.5 11 8.3 10L1.2 2.6Q0 1 2 1Z"
-            />
-          </svg>
-        </span>
+        <app-icon
+          name="marker-down"
+          class="absolute top-[27.5px] -translate-x-1/2 text-primary [--icon-size:22px]"
+          [style.left.%]="v.targetPosition"
+        />
       }
       @case ('band') {
         <span
@@ -80,24 +72,20 @@
       }
     </div>
     <span
-      class="absolute top-12 flex h-[25px] -translate-x-1/2 items-center text-xs font-semibold whitespace-nowrap text-text"
+      data-value-label
+      class="absolute top-12 flex h-[25px] -translate-x-1/2 items-center text-xs font-semibold whitespace-nowrap"
+      [class]="v.valueLabelClass"
       [style.left.%]="labelPosition()"
       >{{ v.actualText }}</span
     >
 
-    <span
+    <app-icon
       data-value-marker
-      class="absolute top-[73px] flex -translate-x-1/2 flex-col items-center"
+      name="marker-up"
+      class="absolute top-[67.5px] -translate-x-1/2 [--icon-size:22px]"
       [class]="toneClasses[v.tone]"
       [style.left.%]="v.valuePosition"
-    >
-      <svg viewBox="0 0 19 11" class="h-[11px] w-[19px] rotate-180" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M2 1H17Q19 1 17.8 2.6L10.7 10Q9.5 11 8.3 10L1.2 2.6Q0 1 2 1Z"
-        />
-      </svg>
-    </span>
+    />
     @switch (v.kind) {
       @case ('marker') {
         <span

@@ -10,31 +10,52 @@ import {
   MARKER_SCALE_MAX,
   MONEY,
   PERCENT,
-  PLAIN_NUMBER,
+  VALUE_LABEL_CLASSES,
 } from './goal-meter.constants';
 import { BandGoal, Goal, MarkerGoal, MeterTone, ProgressGoal } from './models/goal.model';
-import { BandView, MarkerView, MeterView, ProgressView } from './models/meter-view.model';
+import {
+  BandView,
+  BarSegment,
+  MarkerView,
+  MeterView,
+  ProgressView,
+} from './models/meter-view.model';
 
 /** Keeps `value` between `min` and `max`. */
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
+/** The text colour for a value label at `position` (a percentage) over a bar of `segments`. */
+function valueLabelClassAt(segments: BarSegment[], position: number): string {
+  let end = 0;
+  for (const segment of segments) {
+    end += segment.width;
+    if (position <= end) {
+      return VALUE_LABEL_CLASSES[segment.tone];
+    }
+  }
+  return VALUE_LABEL_CLASSES.success;
+}
+
 function markerView(goal: MarkerGoal): MarkerView {
   const delta = goal.actual - goal.target;
   const good = delta <= 0;
+  const segments: BarSegment[] = [
+    { id: 'low', tone: 'success', width: WARNING_FROM },
+    { id: 'mid', tone: 'warning', width: DANGER_FROM - WARNING_FROM },
+    { id: 'high', tone: 'danger', width: MARKER_SCALE_MAX - DANGER_FROM },
+  ];
+  const valuePosition = clamp(goal.actual, 0, MARKER_SCALE_MAX);
   const deltaText = `${delta > 0 ? '+' : ''}${PERCENT.transform(delta)}`;
   return {
     kind: 'marker',
     valueNow: clamp(goal.actual, 0, MARKER_SCALE_MAX),
     valueMin: 0,
     valueMax: MARKER_SCALE_MAX,
-    segments: [
-      { id: 'low', tone: 'success', width: WARNING_FROM },
-      { id: 'mid', tone: 'warning', width: DANGER_FROM - WARNING_FROM },
-      { id: 'high', tone: 'danger', width: MARKER_SCALE_MAX - DANGER_FROM },
-    ],
-    valuePosition: clamp(goal.actual, 0, MARKER_SCALE_MAX),
+    segments,
+    valuePosition,
+    valueLabelClass: valueLabelClassAt(segments, valuePosition),
     targetPosition: clamp(goal.target, 0, MARKER_SCALE_MAX),
     actualText: PERCENT.transform(goal.actual),
     targetText: PERCENT.transform(goal.target),
@@ -54,6 +75,14 @@ function markerView(goal: MarkerGoal): MarkerView {
   };
 }
 
+type BandStatus = 'on' | 'below' | 'above';
+
+const BAND_TONES: Record<BandStatus, MeterTone> = {
+  on: 'success',
+  below: 'danger',
+  above: 'warning',
+};
+
 function bandView(goal: BandGoal): BandView {
   const { actual, targetMin, targetMax } = goal;
   const scaleMin = targetMin - BAND_SCALE_BELOW;
@@ -62,9 +91,16 @@ function bandView(goal: BandGoal): BandView {
   const share = (from: number, to: number) => ((to - from) / span) * 100;
   const position = (value: number) => clamp(share(scaleMin, value), 0, 100);
 
-  const status = actual < targetMin ? 'below' : actual > targetMax ? 'above' : 'on';
+  const status: BandStatus = actual < targetMin ? 'below' : actual > targetMax ? 'above' : 'on';
+  const segments: BarSegment[] = [
+    { id: 'red', tone: 'danger', width: share(scaleMin, targetMin - BAND_RED_BELOW) },
+    { id: 'amber-low', tone: 'warning', width: share(targetMin - BAND_RED_BELOW, targetMin) },
+    { id: 'green', tone: 'success', width: share(targetMin, targetMax) },
+    { id: 'amber-high', tone: 'warning', width: share(targetMax, scaleMax) },
+  ];
+  const valuePosition = position(actual);
   const actualText = PERCENT.transform(actual);
-  const targetMinText = PLAIN_NUMBER.format(targetMin);
+  const targetMinText = PERCENT.transform(targetMin).replace('%', '');
   const targetMaxText = PERCENT.transform(targetMax);
   const targetText = `${targetMinText}-${targetMaxText}`;
   return {
@@ -72,13 +108,9 @@ function bandView(goal: BandGoal): BandView {
     valueNow: clamp(actual, 0, BAND_VALUE_MAX),
     valueMin: 0,
     valueMax: BAND_VALUE_MAX,
-    segments: [
-      { id: 'red', tone: 'danger', width: share(scaleMin, targetMin - BAND_RED_BELOW) },
-      { id: 'amber-low', tone: 'warning', width: share(targetMin - BAND_RED_BELOW, targetMin) },
-      { id: 'green', tone: 'success', width: share(targetMin, targetMax) },
-      { id: 'amber-high', tone: 'warning', width: share(targetMax, scaleMax) },
-    ],
-    valuePosition: position(actual),
+    segments,
+    valuePosition,
+    valueLabelClass: valueLabelClassAt(segments, valuePosition),
     targetPosition: (position(targetMin) + position(targetMax)) / 2,
     actualText,
     targetMinText,
@@ -95,7 +127,7 @@ function bandView(goal: BandGoal): BandView {
       above: 'dashboard.portfolioGoals.name.bandAbove',
     }[status],
     nameValues: { actual: actualText, target: targetText },
-    tone: { on: 'success', below: 'danger', above: 'warning' }[status] as MeterTone,
+    tone: BAND_TONES[status],
   };
 }
 

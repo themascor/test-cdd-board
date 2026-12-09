@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import {
   HEIGHT_CLASSES,
   LABEL_MAX_POSITION,
@@ -17,7 +18,7 @@ import { Goal } from './models/goal.model';
  */
 @Component({
   selector: 'app-goal-meter',
-  imports: [TranslatePipe],
+  imports: [IconComponent, TranslatePipe],
   templateUrl: './goal-meter.component.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,

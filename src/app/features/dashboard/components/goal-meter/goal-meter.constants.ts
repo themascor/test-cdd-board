@@ -16,9 +16,6 @@ export const HEIGHT_CLASSES: Record<Goal['kind'], string> = {
   progress: 'h-[88px]',
 };
 
-/** Formats a plain number with at most one decimal and no unit: `85`. */
-export const PLAIN_NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
-
 /**
  * The retention bar's scale, read from the design (D-DASH.portfolio-goals): it starts this many
  * points below the target range and ends this many above it, so the range keeps its place in the bar.
@@ -44,6 +41,13 @@ export const TONE_TEXT_CLASSES: Record<MeterTone, string> = {
   success: 'text-success',
   warning: 'text-warning',
   danger: 'text-danger',
+};
+
+/** The value label's text colour on a bar stretch of each tone: dark on amber, light elsewhere. */
+export const VALUE_LABEL_CLASSES: Record<MeterTone, string> = {
+  success: 'text-text',
+  warning: 'text-text-on-success',
+  danger: 'text-text',
 };
 
 /** The value label sits at the value but keeps this clear of both bar ends, in percent of the bar. */
