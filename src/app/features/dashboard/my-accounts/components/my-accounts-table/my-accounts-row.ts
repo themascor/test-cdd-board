@@ -1,4 +1,4 @@
-import type { Account } from '../../../../api/generated';
+import type { Account } from '../../../../../api/generated';
 import type { MyAccountRow } from '../../models/my-accounts.model';
 import { STATUS_COLORS } from './my-accounts-table.constants';
 

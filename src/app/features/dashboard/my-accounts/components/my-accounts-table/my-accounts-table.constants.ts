@@ -1,5 +1,5 @@
-import type { MenuItem } from '../../../../shared/components/menu/models/menu.model';
-import type { StatusDotColor } from '../../../../shared/components/status-dot/models/status-dot.model';
+import type { MenuItem } from '../../../../../shared/components/menu/models/menu.model';
+import type { StatusDotColor } from '../../../../../shared/components/status-dot/models/status-dot.model';
 import type { MyAccountsColumn } from '../../models/my-accounts.model';
 
 /**

@@ -156,7 +156,7 @@ test.describe('keyboard', () => {
     await expect(tab(page, 'Admin')).toBeVisible();
     // The header comes first in visual order: the search field, then the avatar button.
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('searchbox', { name: 'Search' })).toBeFocused();
+    await expect(page.getByRole('searchbox', { name: 'Search', exact: true })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'AR, account menu' })).toBeFocused();
     for (const name of TAB_NAMES) {

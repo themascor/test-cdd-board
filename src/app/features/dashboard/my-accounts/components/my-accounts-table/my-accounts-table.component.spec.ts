@@ -3,8 +3,9 @@ import { Router } from '@angular/router';
 import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import type { Account } from '../../../../api/generated';
-import { provideTestTranslations } from '../../../../../testing';
+import type { Account } from '../../../../../api/generated';
+import { provideTestTranslations } from '../../../../../../testing';
+import type { AccountSort } from '../../models/my-accounts.model';
 import { MyAccountsTable } from './my-accounts-table.component';
 
 function account(overrides: Partial<Account> & Pick<Account, 'id' | 'name'>): Account {
@@ -80,11 +81,11 @@ const greenfield = account({
 @Component({ selector: 'app-test-account', template: '' })
 class TestAccount {}
 
-async function renderTable(rows: readonly Account[]) {
+async function renderTable(rows: readonly Account[], sort: AccountSort | null = null) {
   return render(MyAccountsTable, {
     providers: [provideTestTranslations()],
     routes: [{ path: 'accounts/:id', component: TestAccount }],
-    inputs: { rows },
+    inputs: { rows, sort },
   });
 }
 
@@ -227,5 +228,28 @@ describe('MyAccountsTable', () => {
     await waitFor(() => {
       expect(fixture.debugElement.injector.get(Router).url).toBe('/accounts/2');
     });
+  });
+
+  it('AC-DASH-14 only the sorted column header carries aria-sort, ascending or descending', async () => {
+    const view = await renderTable([namex], { field: 'premium', order: 'desc' });
+
+    const sorted = screen.getAllByRole('columnheader').filter((th) => th.hasAttribute('aria-sort'));
+    expect(sorted.map((th) => th.textContent.trim())).toEqual(['Premium']);
+    expect(sorted[0]?.getAttribute('aria-sort')).toBe('descending');
+
+    await view.rerender({ inputs: { rows: [namex], sort: { field: 'name', order: 'asc' } } });
+    const resorted = screen
+      .getAllByRole('columnheader')
+      .filter((th) => th.hasAttribute('aria-sort'));
+    expect(resorted.map((th) => th.textContent.trim())).toEqual(['Account name/type']);
+    expect(resorted[0]?.getAttribute('aria-sort')).toBe('ascending');
+  });
+
+  it('AC-DASH-14 no column header carries aria-sort while the accounts are unsorted', async () => {
+    await renderTable([namex]);
+
+    expect(screen.getAllByRole('columnheader').some((th) => th.hasAttribute('aria-sort'))).toBe(
+      false,
+    );
   });
 });
