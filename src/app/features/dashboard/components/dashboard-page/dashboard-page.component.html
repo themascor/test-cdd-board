@@ -1,0 +1,28 @@
+<div
+  class="mx-auto w-full max-w-content px-6 pt-3 pb-12 min-[1920px]:ml-content-x min-[1920px]:px-0"
+>
+  <!--
+    Top row: from 1280 px Work queue, Portfolio goals and a column of Quick actions over Market
+    intelligence, as in the design; below that Work queue takes the full width and the other
+    three share the next row (DEC-28).
+  -->
+  <div
+    class="grid max-w-[1640px] grid-cols-3 gap-x-4 gap-y-[13px] xl:grid-cols-[minmax(0,1036fr)_minmax(0,286fr)_minmax(0,286fr)]"
+  >
+    <div data-slot="work-queue" class="col-span-3 h-[551px] min-w-0 xl:col-span-1 xl:row-span-2">
+      <!-- slot: work-queue -->
+    </div>
+    <div
+      data-slot="portfolio-goals"
+      class="row-start-2 h-[551px] min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1"
+    >
+      <!-- slot: portfolio-goals -->
+    </div>
+    <app-quick-actions class="row-start-2 min-w-0 xl:col-start-3 xl:row-start-1" />
+    <app-market-intelligence class="row-start-2 min-w-0 xl:col-start-3 xl:row-start-2" />
+  </div>
+
+  <div id="my-accounts" data-slot="my-accounts" class="mt-[41px] h-[395px] min-w-0">
+    <!-- slot: my-accounts -->
+  </div>
+</div>

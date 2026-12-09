@@ -134,7 +134,7 @@ test.describe('theme and global styles', () => {
 
 test.describe('page checks', () => {
   test('AC-A11Y-10 AC-A11Y-11 AC-UI-03 the Not built page passes checkPage', async ({ page }) => {
-    await checkPage(page, '/dashboard');
+    await checkPage(page, '/brokers');
   });
 
   test('AC-A11Y-10 checkPage fails on a critical axe violation', async ({ page }) => {

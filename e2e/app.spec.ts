@@ -2,11 +2,10 @@ import { expect, test } from '@playwright/test';
 
 import { expectCssVariable } from './support/tokens';
 
-test('the default route shows the Not built page', async ({ page }) => {
+test('the default route redirects to the Dashboard', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Not built yet' })).toBeVisible();
-  await expect(page.getByRole('main').getByText('Dashboard', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Quick actions' })).toBeVisible();
 });
 
 // One row per token in the Spec's Design tokens table (specs/spec.md § 3.1).
