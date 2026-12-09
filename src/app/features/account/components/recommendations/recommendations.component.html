@@ -1,0 +1,52 @@
+<app-data-state
+  [loading]="store.loading()"
+  [error]="store.failed()"
+  [skeletonHeight]="height"
+  (retry)="store.reload()"
+>
+  <section
+    aria-labelledby="recommendations-title"
+    class="mr-2.5 ml-2 min-h-[300px] rounded-inner-card bg-surface-raised pt-[17px] pr-[42px] pb-6 pl-[29px]"
+  >
+    <h3
+      id="recommendations-title"
+      class="flex items-center gap-2.5 text-[28px] leading-10 font-normal text-success"
+    >
+      <app-icon class="[--icon-size:28px]" name="recommendation" />
+      {{ 'account.recommendations.title' | translate }}
+    </h3>
+
+    @if (store.items().length === 0) {
+      <p class="mt-4 text-xl text-text-muted">{{ 'account.recommendations.empty' | translate }}</p>
+    } @else {
+      <ul aria-labelledby="recommendations-title" class="mt-2 flex flex-col gap-[14px]">
+        @for (item of store.items(); track item.id) {
+          <li class="flex items-center justify-between gap-6">
+            <div class="max-w-[860px] min-w-0">
+              <p class="text-xl leading-6 text-text">{{ item.title }}</p>
+              <p class="text-xl leading-[26px] text-text-subtle">{{ item.detail }}</p>
+            </div>
+            <button
+              type="button"
+              class="h-[58px] w-[177px] shrink-0 cursor-pointer rounded-button-large bg-success text-xl text-text-on-success transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-60 disabled:hover:opacity-60"
+              [disabled]="item.status === 'applied'"
+              [attr.aria-label]="
+                item.status === 'applied'
+                  ? null
+                  : ('account.recommendations.applyLabel' | translate: { title: item.title })
+              "
+              (click)="store.apply(item.id)"
+            >
+              {{
+                (item.status === 'applied'
+                  ? 'account.recommendations.applied'
+                  : 'account.recommendations.apply'
+                ) | translate
+              }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</app-data-state>
