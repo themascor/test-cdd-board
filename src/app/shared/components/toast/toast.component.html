@@ -1,0 +1,14 @@
+<span
+  aria-hidden="true"
+  class="mt-1.5 size-2 shrink-0 rounded-full"
+  [class]="accent[toast().kind]"
+></span>
+<p class="min-w-0 flex-1 wrap-break-word">{{ toast().messageKey | translate }}</p>
+<button
+  type="button"
+  class="-my-0.5 -mr-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-button text-xl leading-none text-text-muted hover:text-text"
+  [attr.aria-label]="'common.toast.close' | translate"
+  (click)="dismissed.emit()"
+>
+  <span aria-hidden="true">×</span>
+</button>
