@@ -41,4 +41,9 @@ export class ReferenceDataService {
   readonly workQueue$ = this.workQueueApi
     .listWorkQueueItems()
     .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+
+  /** Fetches the work queue again and replays the new value to every reader (AD-23). */
+  reloadWorkQueue(): void {
+    throw new Error('not implemented');
+  }
 }

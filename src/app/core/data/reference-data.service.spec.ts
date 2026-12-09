@@ -131,4 +131,51 @@ describe('ReferenceDataService', () => {
       expect(retried).toEqual(body);
     });
   });
+
+  describe('the work queue reload', () => {
+    const afterDelete: WorkQueueItem[] = [];
+
+    it('AC-MANAGE-14 fetches the work queue again and gives the new value to current and later readers', () => {
+      const current: unknown[] = [];
+      data.workQueue$.subscribe((value) => current.push(value));
+      http.expectOne('/api/workQueue').flush(queue);
+
+      data.reloadWorkQueue();
+      http.expectOne('/api/workQueue').flush(afterDelete);
+
+      let later: unknown;
+      data.workQueue$.subscribe((value) => (later = value));
+      http.expectNone('/api/workQueue');
+      expect(current).toEqual([queue, afterDelete]);
+      expect(later).toEqual(afterDelete);
+    });
+
+    it('AC-MANAGE-14 keeps the old value for its readers while the reload is in flight, and when it fails', () => {
+      const current: unknown[] = [];
+      let failure: unknown;
+      data.workQueue$.subscribe({
+        next: (value) => current.push(value),
+        error: (e: unknown) => (failure = e),
+      });
+      http.expectOne('/api/workQueue').flush(queue);
+
+      data.reloadWorkQueue();
+      expect(current).toEqual([queue]);
+      http.expectOne('/api/workQueue').flush('boom', { status: 500, statusText: 'Server Error' });
+
+      expect(failure).toBeUndefined();
+      let later: unknown;
+      data.workQueue$.subscribe((value) => (later = value));
+      http.expectNone('/api/workQueue');
+      expect(later).toEqual(queue);
+    });
+
+    it('AC-MANAGE-14 a reload before anyone has read the work queue costs no extra request', () => {
+      data.reloadWorkQueue();
+      http.expectNone('/api/workQueue');
+
+      data.workQueue$.subscribe();
+      http.expectOne('/api/workQueue').flush(queue);
+    });
+  });
 });
