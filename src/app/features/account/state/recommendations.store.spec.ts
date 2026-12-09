@@ -115,4 +115,15 @@ describe('RecommendationsStore', () => {
     http.expectNone('/api/recommendations/7');
     http.expectNone('/api/recommendations/99');
   });
+
+  it('AC-DATA-12 cancels a pending change and shows nothing when the store is destroyed', async () => {
+    const { store, http, toasts } = await setup();
+
+    store.apply(7);
+    const request = http.expectOne('/api/recommendations/7');
+    TestBed.resetTestingModule();
+
+    expect(request.cancelled).toBe(true);
+    expect(toasts.toasts()).toEqual([]);
+  });
 });

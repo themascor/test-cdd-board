@@ -1,5 +1,5 @@
 import { ActivatedRoute } from '@angular/router';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { defer, of, throwError, type Observable } from 'rxjs';
 
@@ -9,6 +9,7 @@ import {
   WinnabilityScoresService,
   WinnabilityService,
   type Winnability,
+  type WinnabilityScore,
 } from '../../../../api/generated';
 import { MARITIME_LOGISTICS } from '../../data/account.fixture';
 import { AccountStore } from '../../state/account.store';
@@ -30,14 +31,17 @@ const WINNABILITY: Winnability = {
   ],
 };
 
-async function renderFactors(winnability: Observable<Winnability> = of(WINNABILITY)) {
+async function renderFactors(
+  winnability: Observable<Winnability> = of(WINNABILITY),
+  scores: Observable<WinnabilityScore[]> = of([]),
+) {
   return render(WinnabilityFactors, {
     providers: [
       provideTestTranslations(),
       { provide: ActivatedRoute, useValue: { data: of({ account: MARITIME_LOGISTICS }) } },
       { provide: PoliciesService, useValue: { listPolicies: () => of([]) } },
       { provide: WinnabilityService, useValue: { getWinnability: () => winnability } },
-      { provide: WinnabilityScoresService, useValue: { listWinnabilityScores: () => of([]) } },
+      { provide: WinnabilityScoresService, useValue: { listWinnabilityScores: () => scores } },
       AccountStore,
       WinnabilityStore,
     ],
@@ -126,5 +130,26 @@ describe('WinnabilityFactors', () => {
 
     expect(rows(await card('Increasing Winnability'))).toHaveLength(2);
     expect(calls).toBe(2);
+  });
+
+  it('AC-DATA-11 AC-ACCT-13 says so in a card whose list is empty, and still charts the other', async () => {
+    await renderFactors(of({ ...WINNABILITY, decreasing: [] }));
+
+    const decreasing = await card('Decreasing Winnability');
+    expect(within(decreasing).getByText('No factors to show.')).toBeTruthy();
+    expect(rows(decreasing)).toEqual([]);
+    const increasing = await card('Increasing Winnability');
+    expect(within(increasing).queryByText('No factors to show.')).toBeNull();
+    expect(rows(increasing)).toHaveLength(2);
+  });
+
+  it('AC-ACCT-13 shows the factors although the score history fails to load', async () => {
+    await renderFactors(
+      of(WINNABILITY),
+      throwError(() => new Error('boom')),
+    );
+
+    expect(rows(await card('Increasing Winnability'))).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 });

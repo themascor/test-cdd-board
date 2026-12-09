@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { NEVER, of, throwError, type Observable } from 'rxjs';
+import { defer, NEVER, of, throwError, type Observable } from 'rxjs';
 
 import { provideTestTranslations } from '../../../../../testing';
 import {
@@ -115,5 +115,20 @@ describe('Recommendations', () => {
     await renderRecommendations({ list: of([]) });
 
     expect(await screen.findByText('No recommendations right now.')).toBeTruthy();
+  });
+
+  it('AC-ACCT-14 shows a failed load with a Retry that asks again', async () => {
+    let calls = 0;
+    await renderRecommendations({
+      list: defer(() => {
+        calls++;
+        return calls === 1 ? throwError(() => new Error('boom')) : of([DISCOUNT]);
+      }),
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByText(DISCOUNT.title)).toBeTruthy();
+    expect(calls).toBe(2);
   });
 });
