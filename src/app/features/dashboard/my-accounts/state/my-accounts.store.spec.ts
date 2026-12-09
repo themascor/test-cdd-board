@@ -1,6 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef } from '@angular/core';
+import {
+  ApplicationRef,
+  DestroyRef,
+  EnvironmentInjector,
+  createEnvironmentInjector,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
@@ -717,5 +722,54 @@ describe('MyAccountsStore clearing', () => {
       page: 1,
     });
     expectList(http, { _sort: 'premium', _order: 'desc' }).flush([account(1, 'Back')], pageOf(1));
+  });
+});
+
+describe('MyAccountsStore following the address', () => {
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  /** A card that follows the address until the returned injector is destroyed. */
+  function showCard(store: MyAccountsStore): EnvironmentInjector {
+    const card = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+    store.followAddress(card.get(DestroyRef));
+    return card;
+  }
+
+  it('AC-DASH-17 stops reading and writing the address once the card is gone, and takes the address again when a card returns', async () => {
+    const { store, router, http } = await setupAt('/?page=2');
+    TestBed.tick();
+    expectList(http, { _page: '2' }).flush([], pageOf(30));
+    await settle();
+    showCard(store).destroy();
+
+    // A navigation to another page of the app, which holds other params.
+    await router.navigateByUrl('/?q=nam');
+    TestBed.tick();
+    await settle();
+
+    expect(store.query().page).toBe(2);
+    expect(store.query().q).toBe('');
+    expect(queryParamsOf(router)).toEqual({ q: 'nam' });
+
+    showCard(store);
+    TestBed.tick();
+    expect(store.query().q).toBe('nam');
+    expect(store.query().page).toBe(1);
+    expectList(http, { q: 'nam' }).flush([], pageOf(1));
+    await settle();
+  });
+
+  it('AC-DASH-17 a card that comes first keeps the query the address holds, without a second request', async () => {
+    const { store, http } = await setupAt('/?status=Active');
+    TestBed.tick();
+
+    showCard(store);
+    TestBed.tick();
+
+    expect(store.query().status).toBe('Active');
+    expectList(http, { status: 'Active' }).flush([], pageOf(1));
+    await settle();
   });
 });

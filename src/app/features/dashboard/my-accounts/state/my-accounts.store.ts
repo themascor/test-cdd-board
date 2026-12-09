@@ -1,6 +1,7 @@
 import { HttpContext } from '@angular/common/http';
 import {
   computed,
+  DestroyRef,
   effect,
   inject,
   Injectable,
@@ -188,6 +189,15 @@ export class MyAccountsStore {
         });
       });
     });
+  }
+
+  /**
+   * Follows the address, and writes the query to it, for as long as the card that calls this
+   * lives. The store lives with the Dashboard route, so between two cards it leaves the address
+   * alone (AD-20). The query is the address's again each time a card comes back.
+   */
+  followAddress(_card: DestroyRef): void {
+    throw new Error('not implemented');
   }
 
   /** What the person asked of the list. */
