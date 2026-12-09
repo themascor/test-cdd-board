@@ -574,6 +574,61 @@ describe('MyAccountsStore query params', () => {
     expectAnyList(http).flush([], pageOf(55));
   });
 
+  it('AC-DASH-17 follows the address while the card stays on screen: a new q and page refetch', async () => {
+    const { store, router, http } = await setupAt('/?status=Active');
+    TestBed.tick();
+    expectList(http, { status: 'Active' }).flush([], pageOf(30));
+    await settle();
+
+    await router.navigateByUrl('/?q=x&page=2');
+    TestBed.tick();
+
+    expect(store.query()).toEqual({
+      q: 'x',
+      status: null,
+      appetite: null,
+      sort: null,
+      group: 'none',
+      page: 2,
+    });
+    expectList(http, { _page: '2', q: 'x' }).flush([account(11, 'Found')], pageOf(30));
+    await settle();
+    expect(store.accounts().map((a) => a.name)).toEqual(['Found']);
+  });
+
+  it('AC-DASH-17 an address that drops the params, such as the Accounts tab link, shows the unfiltered first page', async () => {
+    const { store, router, http } = await setupAt('/?page=2&group=status');
+    TestBed.tick();
+    expectList(http, { _page: '2' }).flush([], pageOf(30));
+    await settle();
+
+    await router.navigateByUrl('/#my-accounts');
+    TestBed.tick();
+
+    expect(store.query().page).toBe(1);
+    expect(store.query().group).toBe('none');
+    expectList(http, {}).flush([], pageOf(30));
+  });
+
+  it('AC-DASH-17 its own writes to the address do not restart the query', async () => {
+    const { store, http } = await setupAt('/');
+    TestBed.tick();
+    expectList(http, {}).flush([], pageOf(30));
+    await settle();
+
+    store.setSearch('a');
+    TestBed.tick();
+    store.setSearch('ab');
+    TestBed.tick();
+    await settle();
+
+    expect(store.query().q).toBe('ab');
+    const open = http.match((r) => r.url === '/api/accounts').filter((r) => !r.cancelled);
+    expect(open).toHaveLength(1);
+    expect(open[0]?.request.params.get('q')).toBe('ab');
+    open[0]?.flush([], pageOf(0));
+  });
+
   it('AC-DASH-17 a filter change resets page in the address too', async () => {
     const { store, router, http } = await setupAt('/?page=3');
     TestBed.tick();

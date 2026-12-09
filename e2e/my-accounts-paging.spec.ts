@@ -140,6 +140,34 @@ test.describe('My accounts paging and query params', () => {
     expect(addressParams(page)['wq']).toBe('pending');
   });
 
+  test('AC-DASH-17 the header search, which changes the address of the open Dashboard, searches My accounts', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard?status=Active');
+    await expect(names(page).first()).toBeVisible();
+
+    const header = page.getByRole('banner').getByRole('searchbox', { name: 'Search' });
+    await header.fill('Maritime');
+    await header.press('Enter');
+
+    await expect(names(page)).toHaveText(['Maritime Logistics Corp']);
+    await expect(page.getByRole('searchbox', { name: 'Search my accounts' })).toHaveValue(
+      'Maritime',
+    );
+    expect(addressParams(page)).toEqual({ q: 'Maritime' });
+  });
+
+  test('AC-DASH-17 the Accounts tab link from a later page shows the first page again', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard?page=2');
+    await expect(page.getByText(/^Page 2 of /)).toBeVisible();
+
+    await page.getByRole('link', { name: 'Accounts' }).first().click();
+
+    await expect(page.getByText(/^Page 1 of /)).toBeVisible();
+  });
+
   test('AC-DASH-16 turning the page leaves the card where it is instead of scrolling the page to the top', async ({
     page,
   }) => {
