@@ -1,4 +1,7 @@
-import { render, screen, within } from '@testing-library/angular';
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { render, screen, waitFor, within } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 
 import type { Account } from '../../../../api/generated';
 import { provideTestTranslations } from '../../../../../testing';
@@ -73,9 +76,14 @@ const greenfield = account({
   winnability: 'Medium',
 });
 
+/** Stands in for the Account page, which the name and "Open account" lead to. */
+@Component({ selector: 'app-test-account', template: '' })
+class TestAccount {}
+
 async function renderTable(rows: readonly Account[]) {
   return render(MyAccountsTable, {
     providers: [provideTestTranslations()],
+    routes: [{ path: 'accounts/:id', component: TestAccount }],
     inputs: { rows },
   });
 }
@@ -198,5 +206,26 @@ describe('MyAccountsTable', () => {
     const dots = cell?.querySelectorAll('[data-dot]');
     expect(dots).toHaveLength(4);
     expect([...(dots ?? [])].every((dot) => dot.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
+
+  it('AC-DASH-18 links the account name to /accounts/<id>', async () => {
+    await renderTable([namex, alliance]);
+
+    const link = screen.getByRole('link', { name: /Alliance Healthcare Systems/ });
+    expect(link.getAttribute('href')).toBe('/accounts/2');
+  });
+
+  it('AC-DASH-18 the actions menu of a row offers "Open account", which opens that account', async () => {
+    const { fixture } = await renderTable([namex, alliance]);
+    const user = userEvent.setup();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Actions for Alliance Healthcare Systems' }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: 'Open account' }));
+
+    await waitFor(() => {
+      expect(fixture.debugElement.injector.get(Router).url).toBe('/accounts/2');
+    });
   });
 });
