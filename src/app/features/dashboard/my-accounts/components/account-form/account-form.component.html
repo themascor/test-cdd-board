@@ -11,7 +11,7 @@
         aria-required="true"
         formControlName="name"
         [id]="idPrefix + '-name'"
-        [attr.aria-invalid]="invalid(form.controls.name) ? 'true' : null"
+        [attr.aria-invalid]="showError().name ? 'true' : null"
         [attr.aria-describedby]="nameError.id"
       />
       <app-field-error
@@ -33,7 +33,7 @@
         aria-required="true"
         formControlName="accountNumber"
         [id]="idPrefix + '-accountNumber'"
-        [attr.aria-invalid]="invalid(form.controls.accountNumber) ? 'true' : null"
+        [attr.aria-invalid]="showError().accountNumber ? 'true' : null"
         [attr.aria-describedby]="
           checking() ? accountNumberError.id + ' ' + idPrefix + '-checking' : accountNumberError.id
         "
@@ -63,7 +63,7 @@
           [options]="select.options"
           [labelledBy]="idPrefix + '-' + select.field.id + '-label'"
           [describedBy]="selectError.id"
-          [invalid]="invalid(form.controls[select.field.id])"
+          [invalid]="showError()[select.field.id]"
           [placeholder]="select.field.placeholderKey | translate"
         />
         <app-field-error
@@ -84,7 +84,7 @@
         aria-required="true"
         formControlName="renewalDate"
         [id]="idPrefix + '-renewalDate'"
-        [attr.aria-invalid]="invalid(form.controls.renewalDate) ? 'true' : null"
+        [attr.aria-invalid]="showError().renewalDate ? 'true' : null"
         [attr.aria-describedby]="renewalDateError.id"
       />
       <app-field-error
@@ -107,7 +107,7 @@
           [formControlName]="field.id"
           [id]="idPrefix + '-' + field.id"
           [attr.aria-required]="field.required ? 'true' : null"
-          [attr.aria-invalid]="invalid(form.controls[field.id]) ? 'true' : null"
+          [attr.aria-invalid]="showError()[field.id] ? 'true' : null"
           [attr.aria-describedby]="numberError.id"
         />
         <app-field-error
@@ -130,7 +130,7 @@
           class="min-h-10 w-full rounded-toolbar border border-border bg-surface px-3 text-text aria-invalid:border-danger"
           [formControlName]="field.id"
           [id]="idPrefix + '-' + field.id"
-          [attr.aria-invalid]="invalid(form.controls[field.id]) ? 'true' : null"
+          [attr.aria-invalid]="showError()[field.id] ? 'true' : null"
           [attr.aria-describedby]="addressError.id"
         />
         <app-field-error

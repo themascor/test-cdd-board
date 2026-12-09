@@ -10,12 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  type AbstractControl,
-  FormResetEvent,
-  FormSubmittedEvent,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormResetEvent, FormSubmittedEvent, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { type Account, AccountsService } from '@api/index';
@@ -37,7 +32,7 @@ import {
   toOption,
 } from './account-form.utils';
 import { accountNumberUniqueValidator } from './account-number.validator';
-import type { AccountFormValue } from './models/account-form.model';
+import type { AccountFormControls, AccountFormValue } from './models/account-form.model';
 
 /**
  * The account form (AC-MANAGE-05 to AC-MANAGE-08): a Reactive Form for an optional `account` to
@@ -118,11 +113,18 @@ export class AccountFormComponent {
     });
   }
 
-  /** Whether a control shows its error: invalid, and touched or the form was submitted (AC-MANAGE-08). */
-  protected invalid(control: AbstractControl): boolean {
+  /** Whether each control shows its error: invalid, and touched or the form was submitted (AC-MANAGE-08). */
+  protected readonly showError = computed(() => {
     this.revision();
-    return control.invalid && (control.touched || this.submitted());
-  }
+    const submitted = this.submitted();
+    const controls = this.form.controls;
+    return Object.fromEntries(
+      (Object.keys(controls) as (keyof AccountFormControls)[]).map((id) => [
+        id,
+        controls[id].invalid && (controls[id].touched || submitted),
+      ]),
+    ) as Record<keyof AccountFormControls, boolean>;
+  });
 
   protected save(): void {
     // An invalid form shows its messages through the submit event; a pending one waits for its check.
