@@ -1,0 +1,19 @@
+<nav [attr.aria-label]="'shell.nav.label' | translate" class="flex items-center gap-3">
+  <ul class="tab-row -mx-1 flex min-w-0 flex-1 list-none gap-2 overflow-x-auto px-1 py-2">
+    @for (tab of tabs; track tab.id) {
+      <li class="shrink-0">
+        <a
+          [routerLink]="tab.link"
+          [fragment]="tab.fragment"
+          [attr.aria-current]="isCurrent(tab) ? 'page' : null"
+          class="group flex h-nav-tab items-center gap-3 rounded-nav-tab border border-border bg-surface-sunken px-4 text-base font-medium whitespace-nowrap text-text-tab hover:border-primary aria-[current=page]:border-primary-strong aria-[current=page]:bg-primary-strong aria-[current=page]:text-text-on-primary"
+        >
+          <span class="flex text-primary group-aria-[current=page]:text-text-on-primary">
+            <app-icon [name]="tab.icon" />
+          </span>
+          {{ tab.labelKey | translate }}
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

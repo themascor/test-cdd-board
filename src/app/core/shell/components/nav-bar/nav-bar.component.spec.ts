@@ -1,11 +1,11 @@
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
+import { RouterOutlet } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 
+import { of } from 'rxjs';
+
+import { IconFiles } from '../../../../shared/components/icon/icon-files.service';
 import { provideTestTranslations } from '../../../../../testing';
 import { NavBarComponent } from './nav-bar.component';
 
@@ -23,22 +23,21 @@ const TAB_NAMES = [
 ] as const;
 
 async function renderNavAt(url: string) {
-  const view = await render(NavBarComponent, {
+  const view = await render('<app-nav-bar /><router-outlet />', {
+    imports: [NavBarComponent, RouterOutlet],
+    routes: [
+      { path: 'dashboard', component: BlankPage },
+      { path: 'accounts/:id', component: BlankPage },
+      { path: ':section', component: BlankPage },
+    ],
     providers: [
-      provideRouter([
-        { path: 'dashboard', component: BlankPage },
-        { path: 'accounts/:id', component: BlankPage },
-        { path: ':section', component: BlankPage },
-      ]),
-      provideHttpClient(),
-      provideHttpClientTesting(),
+      // The icon files are served by the dev server; the nav only needs an icon to be drawn.
+      { provide: IconFiles, useValue: { load: () => of('<svg></svg>') } },
       provideTestTranslations(),
     ],
   });
-  const harness = await RouterTestingHarness.create();
-  await harness.navigateByUrl(url);
-  await view.fixture.whenStable();
-  return { ...view, harness };
+  await view.navigate(url);
+  return view;
 }
 
 /** The names of the tabs marked as the current page. */
@@ -97,9 +96,8 @@ describe('NavBarComponent', () => {
   });
 
   it('AC-SHELL-04 moves the mark when the page changes', async () => {
-    const { fixture, harness } = await renderNavAt('/dashboard');
-    await harness.navigateByUrl('/admin');
-    await fixture.whenStable();
+    const { navigate } = await renderNavAt('/dashboard');
+    await navigate('/admin');
     expect(currentTabs()).toEqual(['Admin']);
   });
 });

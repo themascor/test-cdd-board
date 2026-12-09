@@ -1,0 +1,8 @@
+/* The tab row scrolls with the arrow buttons, so its own scrollbar is hidden. */
+.tab-row {
+  scrollbar-width: none;
+}
+
+.tab-row::-webkit-scrollbar {
+  display: none;
+}
