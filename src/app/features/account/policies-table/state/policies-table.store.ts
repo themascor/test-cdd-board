@@ -14,6 +14,7 @@ import {
 
 import { PoliciesService, type Policy } from '@api/index';
 import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
+import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
 
 import { AccountStore } from '../../state/account.store';
 import type { PolicyFormValue } from '../components/policy-form/models/policy-form.model';
@@ -192,14 +193,24 @@ export class PoliciesTableStore {
    * `editing`. The rows show the change at once, so the totals follow; the answer replaces it,
    * or, when the request fails, the rows go back to what they were.
    */
-  async save(value: PolicyFormValue, _editing: Policy | null): Promise<PolicySaveOutcome> {
+  async save(value: PolicyFormValue, editing: Policy | null): Promise<PolicySaveOutcome> {
     const fields = { ...value, accountId: this.account().id };
-    const pendingId = this.nextPendingId--;
-    this.current.update((policies) => [...policies, { ...fields, id: pendingId, version: 0 }]);
-    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
-    const saved = await firstValueFrom(this.api.createPolicy(fields, 'body', { context }));
+    const shownId = editing?.id ?? this.nextPendingId--;
+    const shown: Policy = { ...fields, id: shownId, version: editing?.version ?? 0 };
     this.current.update((policies) =>
-      policies.map((policy) => (policy.id === pendingId ? saved : policy)),
+      editing
+        ? policies.map((policy) => (policy.id === shownId ? shown : policy))
+        : [...policies, shown],
+    );
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
+    const request = editing
+      ? this.api.updatePolicy(editing.id, fields, 'body', {
+          context: context.set(RESOURCE_VERSION, editing.version),
+        })
+      : this.api.createPolicy(fields, 'body', { context });
+    const saved = await firstValueFrom(request);
+    this.current.update((policies) =>
+      policies.map((policy) => (policy.id === shownId ? saved : policy)),
     );
     return 'saved';
   }
