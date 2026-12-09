@@ -43,17 +43,16 @@ describe('createPolicyFormGroup', () => {
     expect(validForm().valid).toBe(true);
   });
 
-  it('AC-POL-04 needs only the policy number, line, status and renewal premium', () => {
+  it('AC-POL-04 needs only the policy number, line and renewal premium, the status starting Active', () => {
     const group = createPolicyFormGroup(() => of(null));
     const names = Object.keys(group.controls) as (keyof typeof group.controls)[];
     expect(names.filter((name) => group.controls[name].invalid)).toEqual([
       'policyNo',
       'lob',
-      'status',
       'premium',
     ]);
 
-    group.patchValue({ policyNo: 'ABCD', lob: 'Property', status: 'Pending', premium: 0 });
+    group.patchValue({ policyNo: 'ABCD', lob: 'Property', premium: 0 });
 
     expect(group.valid).toBe(true);
   });
