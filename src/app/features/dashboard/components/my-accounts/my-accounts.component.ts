@@ -62,10 +62,8 @@ export class MyAccounts {
   protected readonly statusOptions = computed(() => this.options(STATUS_CHOICES));
   protected readonly appetiteOptions = computed(() => this.options(APPETITE_CHOICES));
 
-  /** The first load has no rows to keep on screen, so it shows the skeleton. */
-  protected readonly firstLoad = computed(
-    () => this.store.loading() && this.store.accounts().length === 0,
-  );
+  /** Until the first response has arrived there are no rows to keep on screen: a skeleton shows. */
+  protected readonly firstLoad = computed(() => this.store.loading() && !this.store.hasLoaded());
 
   protected onSort(choice: ToolbarSortChoice): void {
     // The Sort menu's ids are the fields the toolbar was given: the API's sortable fields.

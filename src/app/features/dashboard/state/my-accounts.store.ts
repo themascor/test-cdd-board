@@ -25,9 +25,11 @@ type Progress =
 interface PageState {
   readonly progress: Progress['kind'];
   readonly rows: readonly Account[];
+  /** A request has ended, in success or failure, since the store started. */
+  readonly loaded: boolean;
 }
 
-const INITIAL_STATE: PageState = { progress: 'loading', rows: [] };
+const INITIAL_STATE: PageState = { progress: 'loading', rows: [], loaded: false };
 
 /**
  * The state of the Dashboard's My accounts card (AD-06): the accounts of the first page for the
@@ -50,6 +52,7 @@ export class MyAccountsStore {
       scan(
         (previous: PageState, progress): PageState => ({
           progress: progress.kind,
+          loaded: previous.loaded || progress.kind !== 'loading',
           rows:
             progress.kind === 'loaded'
               ? progress.accounts
@@ -74,7 +77,7 @@ export class MyAccountsStore {
   /** The page is waiting for its accounts. */
   readonly loading = computed(() => this.page().progress === 'loading');
   /** The first response, a failure included, has arrived. */
-  readonly hasLoaded = computed(() => false);
+  readonly hasLoaded = computed(() => this.page().loaded);
   /** The accounts failed to load. */
   readonly failed = computed(() => this.page().progress === 'failed');
 
@@ -97,7 +100,11 @@ export class MyAccountsStore {
 
   /** Sorts by a field in a direction. */
   setSort(field: AccountSortField, order: SortOrder): void {
-    this.queryState.update((query) => ({ ...query, sort: { field, order } }));
+    this.queryState.update((query) =>
+      query.sort?.field === field && query.sort.order === order
+        ? query
+        : { ...query, sort: { field, order } },
+    );
   }
 
   /** Fetches the page again, after a failure. */
