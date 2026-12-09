@@ -160,6 +160,38 @@ export class MessagesStore {
   /** The replies sent from this page, by the id of the message they answer, oldest first (AC-ACCT-18). */
   readonly replies: Signal<ReadonlyMap<number, readonly Reply[]>> = this.sentReplies.asReadonly();
 
+  /**
+   * The reply forms that are open, by the id of the message, with the text typed in each. They live
+   * here, not in the cards: a reply moves its message to another group, which makes a new card
+   * (AC-ACCT-18).
+   */
+  readonly composing: Signal<ReadonlyMap<number, string>> = signal(
+    new Map<number, string>(),
+  ).asReadonly();
+
+  /** The message whose Reply button takes the focus back, once its card shows it (AC-ACCT-18). */
+  readonly focusRequest: Signal<number | null> = signal<number | null>(null).asReadonly();
+
+  /** Opens a message's reply form, empty. */
+  openReply(_messageId: number): void {
+    throw new Error('not implemented');
+  }
+
+  /** Keeps what has been typed in a message's open reply form. */
+  setDraft(_messageId: number, _text: string): void {
+    throw new Error('not implemented');
+  }
+
+  /** Closes a message's reply form, discarding the draft, and asks for the focus on its Reply button. */
+  closeReply(_messageId: number): void {
+    throw new Error('not implemented');
+  }
+
+  /** The card has taken the focus back to the Reply button. */
+  acknowledgeFocus(): void {
+    throw new Error('not implemented');
+  }
+
   /** The ids of the messages whose reply is being sent (AC-ACCT-18). */
   readonly sending: Signal<ReadonlySet<number>> = this.sendingIds.asReadonly();
 

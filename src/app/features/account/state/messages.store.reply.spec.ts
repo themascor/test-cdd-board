@@ -121,7 +121,11 @@ describe('MessagesStore reply', () => {
       version: 5,
     });
     expect(store.sending().size).toBe(0);
-    expect(toasts.toasts()).toEqual([]);
+    expect(toasts.toasts()).toHaveLength(1);
+    expect(toasts.toasts()[0]).toMatchObject({
+      messageKey: 'account.communication.replySent',
+      kind: 'success',
+    });
   });
 
   it('AC-ACCT-18 puts everything back with one error toast and sends no patch when the post fails', async () => {
@@ -160,5 +164,84 @@ describe('MessagesStore reply', () => {
     expect(store.sending().size).toBe(0);
     expect(toasts.toasts()).toHaveLength(1);
     expect(toasts.toasts()[0]).toMatchObject({ kind: 'error' });
+  });
+
+  it('AC-ACCT-18 keeps the open reply forms and their drafts, and closing one asks for the focus on its Reply button', async () => {
+    const { store } = await setup();
+
+    store.openReply(1);
+    store.setDraft(1, 'Thanks');
+    store.openReply(2);
+
+    expect(store.composing()).toEqual(
+      new Map([
+        [1, 'Thanks'],
+        [2, ''],
+      ]),
+    );
+
+    store.closeReply(1);
+
+    expect(store.composing()).toEqual(new Map([[2, '']]));
+    expect(store.focusRequest()).toBe(1);
+    store.acknowledgeFocus();
+    expect(store.focusRequest()).toBeNull();
+  });
+
+  it('AC-ACCT-18 AC-A11Y-08 closes the form, announces the reply with a success toast and asks for the focus once it is sent', async () => {
+    const { store, http, toasts } = await setup();
+    store.openReply(1);
+    store.setDraft(1, 'Thanks, Michael.');
+
+    const result = store.reply(1, 'Thanks, Michael.');
+    expect(store.composing().has(1)).toBe(true);
+    http.expectOne('/api/messages/1/replies').flush(SAVED_REPLY);
+    http.expectOne('/api/messages/1').flush({ ...NEW_MESSAGE, status: 'responded', version: 5 });
+    await result;
+
+    expect(store.composing().has(1)).toBe(false);
+    expect(store.focusRequest()).toBe(1);
+    expect(toasts.toasts().map((toast) => toast.kind)).toEqual(['success']);
+  });
+
+  it('AC-ACCT-18 keeps the form open with its draft when the reply fails', async () => {
+    const { store, http } = await setup();
+    store.openReply(1);
+    store.setDraft(1, 'Thanks, Michael.');
+
+    const result = store.reply(1, 'Thanks, Michael.');
+    http
+      .expectOne('/api/messages/1/replies')
+      .flush({ error: 'boom' }, { status: 500, statusText: 'Server Error' });
+    await result;
+
+    expect(store.composing()).toEqual(new Map([[1, 'Thanks, Michael.']]));
+    expect(store.focusRequest()).toBeNull();
+  });
+
+  it('AC-ACCT-18 does not report a reply as sent when the store is destroyed while it is on its way', async () => {
+    const { store } = await setup();
+
+    const result = store.reply(1, 'Thanks, Michael.');
+    TestBed.resetTestingModule();
+
+    expect(await result).toBe(false);
+  });
+
+  it('AC-ACCT-18 a failed reply leaves the message to the server: a reload shows its newer state', async () => {
+    const { store, http } = await setup();
+    const result = store.reply(1, 'Thanks, Michael.');
+    http
+      .expectOne('/api/messages/1/replies')
+      .flush({ error: 'boom' }, { status: 500, statusText: 'Server Error' });
+    await result;
+
+    store.reload();
+    http
+      .expectOne((r) => r.url === '/api/messages')
+      .flush([{ ...NEW_MESSAGE, status: 'read', version: 8 }, OTHER_MESSAGE]);
+    await settle();
+
+    expect(store.messages().find((m) => m.id === 1)).toMatchObject({ status: 'read', version: 8 });
   });
 });
