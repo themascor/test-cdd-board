@@ -163,3 +163,120 @@ test.describe('Communication', () => {
     await expect(message.getByRole('listitem')).toHaveCount(0);
   });
 });
+
+test.describe('Communication replies', () => {
+  const MESSAGE_ID = 1;
+  const SUBJECT = SUBJECTS[0] ?? '';
+  const REPLY_TEXT = 'Thanks, Michael. I will call you on Monday.';
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto(ACCOUNT_PATH);
+    await page
+      .locator('[data-placeholder="communication"], [data-slot="communication"]')
+      .scrollIntoViewIfNeeded();
+    await expect(cards(page)).toHaveCount(4);
+  });
+
+  async function openReply(page: Page): Promise<Locator> {
+    const message = card(page, SUBJECT);
+    await message.getByRole('button', { name: `Reply: ${SUBJECT}` }).click();
+    return message.getByRole('textbox', { name: 'Your reply' });
+  }
+
+  test('AC-ACCT-18 Reply opens a form under the message; Send needs text of at most 2000 characters', async ({
+    page,
+  }) => {
+    const field = await openReply(page);
+    const message = card(page, SUBJECT);
+    const send = message.getByRole('button', { name: 'Send' });
+
+    await expect(field).toBeFocused();
+    await expect(send).toBeDisabled();
+
+    await field.focus();
+    await field.blur();
+    await expect(message.getByText('Enter a message.')).toBeVisible();
+
+    await field.fill('a'.repeat(2000));
+    await expect(send).toBeEnabled();
+    await field.fill('a'.repeat(2001));
+    await expect(message.getByText('Use at most 2000 characters.')).toBeVisible();
+    await expect(send).toBeDisabled();
+
+    await message.getByRole('button', { name: 'Cancel' }).click();
+    await expect(field).toHaveCount(0);
+    await expect(message.getByRole('button', { name: `Reply: ${SUBJECT}` })).toBeFocused();
+  });
+
+  test('AC-ACCT-18 Send posts the reply and patches the message to responded, then shows both', async ({
+    page,
+    request,
+  }) => {
+    const field = await openReply(page);
+    const message = card(page, SUBJECT);
+    await field.fill(REPLY_TEXT);
+
+    const posted = page.waitForRequest(
+      (r) =>
+        r.method() === 'POST' && r.url().endsWith(`/api/messages/${String(MESSAGE_ID)}/replies`),
+    );
+    const patched = page.waitForRequest(
+      (r) => r.method() === 'PATCH' && r.url().endsWith(`/api/messages/${String(MESSAGE_ID)}`),
+    );
+    await message.getByRole('button', { name: 'Send' }).click();
+
+    try {
+      expect((await posted).postDataJSON()).toMatchObject({ author: 'Arthur', body: REPLY_TEXT });
+      const patch = await patched;
+      expect(patch.postDataJSON()).toEqual({ status: 'responded' });
+      expect(patch.headers()['if-match']).toBe('1');
+
+      await expect(field).toHaveCount(0);
+      await expect(message.getByRole('list', { name: 'Replies' })).toContainText(REPLY_TEXT);
+      await expect(message.getByRole('list', { name: 'Replies' })).toContainText('Arthur //');
+      await expect(message.locator('[data-message-tag]')).toHaveText('Responded');
+      await expect(message.getByRole('status')).toHaveText('Reply sent.');
+    } finally {
+      // The Mock API is shared by every test: put its data back.
+      const replies = (await (
+        await request.get(`/api/messages/${String(MESSAGE_ID)}/replies`)
+      ).json()) as { id: number; body: string }[];
+      for (const reply of replies.filter((r) => r.body === REPLY_TEXT)) {
+        await request.delete(`/api/replies/${String(reply.id)}`);
+      }
+      await request.patch(`/api/messages/${String(MESSAGE_ID)}`, { data: { status: 'new' } });
+    }
+  });
+
+  test('AC-ACCT-18 shows the reply and Responded at once, and puts both back with one error toast when Send fails', async ({
+    page,
+  }) => {
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(`**/api/messages/${String(MESSAGE_ID)}/replies`, async (route) => {
+      await gate;
+      await route.fulfill({ status: 400, json: { error: 'rejected' } });
+    });
+    const field = await openReply(page);
+    const message = card(page, SUBJECT);
+    await field.fill(REPLY_TEXT);
+
+    await message.getByRole('button', { name: 'Send' }).click();
+
+    // Nothing has been answered yet.
+    await expect(message.getByRole('list', { name: 'Replies' })).toContainText(REPLY_TEXT);
+    await expect(message.locator('[data-message-tag]')).toHaveText('Responded');
+    await expect(message.getByRole('button', { name: 'Send' })).toBeDisabled();
+
+    release();
+
+    await expect(message.getByRole('list', { name: 'Replies' })).toHaveCount(0);
+    await expect(message.locator('[data-message-tag]')).toHaveText('NEW');
+    await expect(page.getByRole('alert')).toHaveCount(1);
+    await expect(page.getByRole('alert')).toContainText("We couldn't send your reply");
+    await expect(field).toHaveValue(REPLY_TEXT);
+    await expect(message.getByRole('button', { name: 'Send' })).toBeEnabled();
+  });
+});
