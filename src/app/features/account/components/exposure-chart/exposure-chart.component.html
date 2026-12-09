@@ -1,0 +1,53 @@
+<app-data-state
+  [loading]="store.policiesLoading()"
+  [error]="store.policiesFailed()"
+  [empty]="bars().length === 0"
+  [skeletonHeight]="height"
+  (retry)="store.reloadPolicies()"
+>
+  <section
+    aria-labelledby="exposure-title"
+    class="h-[178px] rounded-card border border-border bg-surface pt-[30px] pl-[26px]"
+  >
+    <h3 id="exposure-title" class="text-2xl leading-8 font-normal text-text">
+      {{ 'account.performanceMetrics.exposure.title' | translate }}
+    </h3>
+    <ul class="mt-2.5 flex flex-col gap-3">
+      @for (bar of bars(); track bar.id) {
+        <li data-bar class="flex items-center gap-[23px] text-lg leading-[22px] text-text">
+          <span
+            aria-hidden="true"
+            class="h-[22px] w-[234px] shrink-0 overflow-hidden rounded-full bg-track"
+          >
+            <span
+              data-fill
+              class="block h-full rounded-full bg-linear-to-r from-primary-strong to-primary"
+              [style.width]="bar.shareText"
+            ></span>
+          </span>
+          <span class="whitespace-nowrap" aria-hidden="true"
+            >{{ bar.line }}: <strong class="font-semibold">{{ bar.shareText }}</strong></span
+          >
+        </li>
+      }
+    </ul>
+    <app-chart-table
+      [caption]="'account.performanceMetrics.exposure.title' | translate"
+      [labelHeader]="'account.performanceMetrics.exposure.line' | translate"
+      [valueHeader]="'account.performanceMetrics.exposure.share' | translate"
+      [rows]="rows()"
+    />
+  </section>
+  <section
+    empty-state
+    aria-labelledby="exposure-empty-title"
+    class="h-[178px] rounded-card border border-border bg-surface pt-[30px] pl-[26px]"
+  >
+    <h3 id="exposure-empty-title" class="text-2xl leading-8 font-normal text-text">
+      {{ 'account.performanceMetrics.exposure.title' | translate }}
+    </h3>
+    <p class="mt-2.5 text-lg text-text-subtle">
+      {{ 'account.performanceMetrics.exposure.empty' | translate }}
+    </p>
+  </section>
+</app-data-state>
