@@ -1,9 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
 
 import { BASE_PATH_DEFAULT, type Account } from '../../../api/generated';
 import { DESIGN_POLICIES, MARITIME_LOGISTICS } from '../data/account.fixture';
@@ -13,19 +11,19 @@ import { PoliciesTableStore } from './policies-table.store';
 const POLICIES_URL = '/api/policies?accountId=3';
 
 function setup() {
-  const data = new BehaviorSubject<{ account: Account }>({ account: MARITIME_LOGISTICS });
+  // The page's account store also fetches the unfiltered policies; it is faked here to its account.
+  const account = signal<Account>(MARITIME_LOGISTICS);
   TestBed.configureTestingModule({
     providers: [
-      AccountStore,
+      { provide: AccountStore, useValue: { account } },
       PoliciesTableStore,
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: BASE_PATH_DEFAULT, useValue: '/api' },
-      { provide: ActivatedRoute, useValue: { data } },
     ],
   });
   return {
-    data,
+    account,
     http: TestBed.inject(HttpTestingController),
     store: TestBed.inject(PoliciesTableStore),
   };
