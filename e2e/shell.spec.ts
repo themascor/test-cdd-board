@@ -119,15 +119,15 @@ test.describe('Coming soon pages', () => {
 });
 
 test.describe('landmarks', () => {
-  // The greeting is the h1 on /dashboard (AD-17) and comes with the header Ticket (T-13); until then
-  // the Dashboard page has no h1, so only the pages that name themselves are held to exactly one.
+  // The greeting is the h1 on /dashboard (AD-17); the Account page and the Coming soon pages name
+  // themselves.
   const pages = [
-    { path: '/dashboard', h1s: 0 },
-    { path: '/accounts/1', h1s: 1 },
-    { path: '/admin', h1s: 1 },
+    { path: '/dashboard', h1s: 1, h1sInMain: 0 },
+    { path: '/accounts/1', h1s: 1, h1sInMain: 1 },
+    { path: '/admin', h1s: 1, h1sInMain: 1 },
   ];
-  for (const { path, h1s } of pages) {
-    test(`AC-A11Y-01 ${path} has header, nav and main landmarks and ${String(h1s)} h1 so far`, async ({
+  for (const { path, h1s, h1sInMain } of pages) {
+    test(`AC-A11Y-01 ${path} has header, nav and main landmarks and ${String(h1s)} h1`, async ({
       page,
     }) => {
       await page.goto(path);
@@ -135,8 +135,11 @@ test.describe('landmarks', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(h1s);
       await expect(page.getByRole('banner')).toHaveCount(1);
       await expect(page.getByRole('navigation')).toHaveCount(1);
-      // The page sits inside main, and the nav sits outside it.
-      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveCount(h1s);
+      // The page sits inside main, and the nav sits outside it. The Dashboard's h1 is the header's
+      // greeting, so it sits outside main.
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveCount(
+        h1sInMain,
+      );
       await expect(page.getByRole('main').getByRole('navigation')).toHaveCount(0);
     });
   }
@@ -148,6 +151,11 @@ test.describe('keyboard', () => {
   }) => {
     await page.goto('/dashboard');
     await expect(tab(page, 'Admin')).toBeVisible();
+    // The header comes first in visual order: the search field, then the avatar button.
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('searchbox', { name: 'Search' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'AR, account menu' })).toBeFocused();
     for (const name of TAB_NAMES) {
       await page.keyboard.press('Tab');
       const focused = page.locator(':focus');
