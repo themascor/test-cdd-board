@@ -6,6 +6,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { BASE_PATH_DEFAULT } from '@api/index';
 import { API_INTERCEPTORS } from '@core/http/api-interceptors';
+import { withPageTransition } from '@core/navigation/page-transition';
 
 import { APP_ROUTES } from './app.routes';
 
@@ -17,6 +18,8 @@ export const APP_CONFIG: ApplicationConfig = {
       withComponentInputBinding(),
       // AD-16: `/dashboard#my-accounts` and in-page targets scroll into view.
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
+      // AD-29: fade and slide the page content when the page changes.
+      withPageTransition(),
     ),
     // AD-12: the five interceptors, in the order the list gives; they act on `/api` only.
     provideHttpClient(withInterceptors([...API_INTERCEPTORS])),
