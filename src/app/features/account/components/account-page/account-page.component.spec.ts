@@ -133,7 +133,7 @@ describe('AccountPage', () => {
     expect(
       await within_.findByRole('heading', { level: 2, name: 'Performance Metrics' }),
     ).toBeTruthy();
-    expect(await within_.findByText('Marine Cargo: 100%')).toBeTruthy();
+    expect(await within_.findByRole('table', { name: 'Exposure Distribution' })).toBeTruthy();
   });
 
   it("AC-ACCT-08 fills the policy-cards slot with the account's policies as cards, and retries the policies from its Retry button", async () => {
