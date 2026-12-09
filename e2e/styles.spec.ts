@@ -134,7 +134,7 @@ test.describe('theme and global styles', () => {
 
 test.describe('page checks', () => {
   test('AC-A11Y-10 AC-A11Y-11 AC-UI-03 the Not built page passes checkPage', async ({ page }) => {
-    await checkPage(page, '/brokers');
+    await checkPage(page, '/brokers', { noCards: true });
   });
 
   test('AC-A11Y-10 checkPage fails on a critical axe violation', async ({ page }) => {
@@ -164,7 +164,7 @@ test.describe('page checks', () => {
         body: '<!doctype html><html lang="en"><head><title>t</title></head><body><main><h1 style="color:#777;background:#888">Low contrast</h1></main></body></html>',
       }),
     );
-    await checkPage(page, '/__fixture/contrast');
+    await checkPage(page, '/__fixture/contrast', { noCards: true });
   });
 
   test('AC-UI-03 checkPage fails when a page scrolls horizontally', async ({ page }) => {

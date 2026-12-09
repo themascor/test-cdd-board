@@ -114,7 +114,7 @@ test.describe('Coming soon pages', () => {
   test('AC-SHELL-06 AC-A11Y-10 AC-UI-03 a Coming soon page passes the page checks', async ({
     page,
   }) => {
-    await checkPage(page, '/brokers');
+    await checkPage(page, '/brokers', { noCards: true });
   });
 });
 

@@ -12,7 +12,7 @@
     <div
       class="mt-6 grid grid-cols-1 items-start min-[900px]:grid-cols-2 gap-2 pr-2.5 pl-2 min-[1700px]:grid-cols-[359fr_352fr_455fr]"
     >
-      <section class="h-[151px] rounded-inner-card bg-surface-raised pl-[27px]">
+      <section data-check="card" class="h-[151px] rounded-inner-card bg-surface-raised pl-[27px]">
         <h3 class="pt-6 text-2xl leading-8 font-medium text-text">
           {{ 'account.winnabilitySummary.overallScore' | translate }}
         </h3>
@@ -31,7 +31,7 @@
         </div>
       </section>
 
-      <section class="h-[151px] rounded-inner-card bg-surface-raised pl-5">
+      <section data-check="card" class="h-[151px] rounded-inner-card bg-surface-raised pl-5">
         <h3 class="pt-6 text-2xl leading-8 font-medium text-text">
           {{ 'account.winnabilitySummary.historicalTrend' | translate }}
         </h3>
@@ -51,6 +51,7 @@
       </section>
 
       <section
+        data-check="card"
         class="min-[900px]:col-span-2 h-[151px] rounded-inner-card bg-surface-raised pl-6 min-[1700px]:col-span-1 min-[1700px]:mt-[5.5px]"
       >
         <h3 class="pt-6 text-2xl leading-8 font-medium text-text">

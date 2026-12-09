@@ -1,9 +1,11 @@
 // Page checks every page Ticket calls from its own e2e spec: an axe scan, a check that the
 // page doesn't scroll horizontally at the widths it names, and a check that each badge's icon
-// is centred in it.
+// is centred in it, and a check that each text and icon stays inside its card.
 
 import AxeBuilder from '@axe-core/playwright';
 import { type Locator, type Page } from '@playwright/test';
+
+import { type CardItem, collectCardItemsSource, findOverflows } from './card-check';
 
 /** The viewport widths at which no page may scroll horizontally. */
 export const CHECKED_WIDTHS = [1920, 1280, 1024, 768] as const;
@@ -15,6 +17,9 @@ const BADGE_WIDTHS = [1920, 1280, 768] as const;
 
 /** The icon centre may be this far from the badge centre. */
 const BADGE_TOLERANCE_PX = 1;
+
+/** The widths at which text and icons must stay inside their card (DEC-52). */
+const CARD_WIDTHS = [1920, 1280, 768] as const;
 
 /** How long to wait for the icons of the marked badges, which load after the page renders. */
 const BADGE_ICON_TIMEOUT_MS = 5000;
@@ -28,10 +33,12 @@ const FAILING_IMPACTS = new Set(['serious', 'critical']);
 /**
  * Opens `path`, fails on a serious or critical axe violation, then
  * fails when the page scrolls horizontally at any of CHECKED_WIDTHS, then
- * fails when a marked badge's icon is off its centre (see `checkBadges`).
+ * fails when a marked badge's icon is off its centre (see `checkBadges`), then
+ * fails when a text or icon extends past its marked card (see `checkCards`).
  *
  * `options.ready` is the element that shows the page has rendered (default: its first h1);
- * the scan starts once it is visible.
+ * the scan starts once it is visible. `options.noCards` is for a page that has no card (a Coming
+ * soon page): without it, a page with no marked card fails (AD-28).
  *
  * `color-contrast` is off (DEC-34: the designs' own colours are kept) and
  * `label-content-name-mismatch` is on: an accessible name contains the visible text.
@@ -39,7 +46,7 @@ const FAILING_IMPACTS = new Set(['serious', 'critical']);
 export async function checkPage(
   page: Page,
   path: string,
-  options: { ready?: Locator } = {},
+  options: { ready?: Locator; noCards?: boolean } = {},
 ): Promise<void> {
   await page.goto(path);
   // Every page has one h1; a page whose data loads later passes its own `ready`.
@@ -47,6 +54,7 @@ export async function checkPage(
   await scanForViolations(page, path);
   await checkNoHorizontalScroll(page, path);
   await checkBadges(page, path);
+  if (!options.noCards) await checkCards(page, path);
 }
 
 /**
@@ -71,6 +79,28 @@ export async function checkBadges(page: Page, path: string): Promise<void> {
     if (offenders.length > 0) {
       throw new Error(
         `${path} has badges whose icon is off centre at ${String(width)} px:\n  ${offenders.join('\n  ')}`,
+      );
+    }
+  }
+}
+
+/**
+ * Fails when the visible part of a text or an icon inside a card (an element marked
+ * `data-check="card"`, AD-28) extends past the card's border box, at each of CARD_WIDTHS (DEC-52).
+ * Also fails when the page has no marked card.
+ */
+export async function checkCards(page: Page, path: string): Promise<void> {
+  await revealDeferredSections(page);
+  if ((await page.locator('[data-check="card"]').count()) === 0) {
+    throw new Error(`${path} has no marked card (data-check="card")`);
+  }
+  for (const width of CARD_WIDTHS) {
+    await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
+    const items = await page.evaluate<CardItem[]>(collectCardItemsSource());
+    const offenders = findOverflows(items);
+    if (offenders.length > 0) {
+      throw new Error(
+        `${path} has text or icons outside their card at ${String(width)} px:\n  ${offenders.join('\n  ')}`,
       );
     }
   }
