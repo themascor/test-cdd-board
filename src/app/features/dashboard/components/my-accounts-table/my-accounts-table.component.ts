@@ -12,7 +12,7 @@ import { StatusDot } from '../../../../shared/components/status-dot/status-dot.c
 import { WinnabilityChip } from '../../../../shared/components/winnability-chip/winnability-chip.component';
 import { CompactMoney } from '../../../../shared/pipes/compact-money/compact-money';
 import { PaddedDate } from '../../../../shared/pipes/padded-date/padded-date';
-import type { MyAccountRow } from '../../models/my-accounts.model';
+import type { AccountSort, MyAccountRow } from '../../models/my-accounts.model';
 import { toRow } from './my-accounts-row';
 import {
   ACTIONS_BUTTON_CLASS,
@@ -50,6 +50,8 @@ export class MyAccountsTable {
 
   /** The accounts to show, in order. */
   readonly rows = input.required<readonly Account[]>();
+  /** The sort the rows are in, which the sorted column's header announces (AC-DASH-14). */
+  readonly sort = input<AccountSort | null>(null);
 
   protected readonly viewRows = computed(() => this.rows().map(toRow));
 
