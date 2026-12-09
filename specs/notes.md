@@ -229,3 +229,54 @@ The code works, but it's hard to read. These rules apply from now on, and one cl
 
 ## The code already merged
 - One Ticket with no behaviour change brings all merged code within these rules, before the README Ticket. The existing tests pass unchanged.
+## Account page: sections overlap instead of pushing each other down
+
+On the Account page (`/accounts/:id`), at some widths the Account Details section runs over the sections below it instead of pushing them down. On a laptop-sized window it covers the top of Communication. On iPad sizes it reaches down to the Policies table, so Communication is partly or fully hidden behind it. The other sections can do the same whenever their content is taller than in the design (policy cards wrapping, more table rows, long text).
+
+The cause is that each section's slot on the page has a fixed height taken from the 1920 px design (Account Details 1138 px, Communication 818 px, Policies table 553 px, and so on). Below 1280 px, Account Details stacks into one column and grows taller than 1138 px, but its slot doesn't grow with it. The extra content spills out of the slot and is drawn over the sections that follow.
+
+What I expect:
+- Every section on the Account page is as tall as its content. A section never draws over another one, and the sections below it move down.
+- This holds at every width from 768 px to 2560 px, including iPad sizes in both orientations: 768×1024, 820×1180, 1024×1366, 1180×820 and 1366×1024. It also holds with long text and with more rows than the seed data has.
+- The heights from the design are only a minimum. They also stay as the size of a section's placeholder while it loads, so the page doesn't jump when a section appears.
+- At 1920 px the page still matches the design.
+- Check the Dashboard for the same problem and fix it the same way.
+
+How to test it:
+- Add an automatic page check that fails when any two sections on a page overlap. Run it on `/dashboard` and `/accounts/:id` at 768, 1024, 1280 and 1920 px and at the iPad sizes above, after scrolling so every lazily loaded section has rendered.
+- The failure message names the page, the width and the two sections that overlap.
+- The existing check that text stays inside its card doesn't catch this, because here the whole card spills past its section.
+
+## Make the app a Progressive Web App
+
+I want the app to work as a Progressive Web App (PWA): installable on desktop, Android and iPad, with the app's frame still loading when the network is gone.
+
+What I expect:
+- **Installable.**
+  - The app has a web app manifest with name "Underwriting Workbench", short name "Workbench", start URL `/dashboard`, display `standalone`, theme and background colours taken from the design tokens, and icons in 192, 512 and maskable 512 px.
+  - Make the icons from the app's logo.
+  - The page title is "Underwriting Workbench" too; today it is "TestCddBoard".
+  - Chrome and Edge offer "Install app", and on iPad "Add to Home Screen" gives the right icon and name (apple-touch-icon and the iOS meta tags).
+- **Service worker.**
+  - Use Angular's own service worker (`@angular/service-worker`, as `ng add @angular/pwa` sets up). It is registered only in production builds, so development is unchanged.
+  - The app frame (HTML, JS, CSS, fonts, icons) is cached when installed, so the app opens offline.
+- **Data while offline.**
+  - API GET requests use a network-first strategy with a short timeout, then fall back to the last cached response.
+  - Writes (POST, PUT, PATCH, DELETE) are never cached or replayed.
+  - While offline, a clear banner says "You're offline: showing the last loaded data", and actions that change data are disabled, with a tooltip explaining why.
+  - The banner goes away when the connection comes back.
+- **Updates.** When a new version is deployed, the app shows "A new version is available" with a Reload button, instead of silently staying on the old version.
+- **Nothing else changes.**
+  - Behaviour and look online stay the same, and at 1920 px the pages still match the design.
+  - The initial bundle must not grow by more than a few kB because of this.
+
+How to test it:
+- Add e2e tests that run against a production build served over HTTP. The dev server doesn't run the service worker.
+- The tests check:
+  - the manifest is linked and has the fields and icon sizes listed above;
+  - the service worker registers and takes control of the page;
+  - after one online visit, going offline and reloading `/dashboard` and `/accounts/:id` shows the app frame, the last loaded data and the offline banner;
+  - a write while offline is blocked;
+  - when the service worker reports a new version, the "new version" prompt appears and Reload loads it.
+- Unit test the offline banner and the update prompt.
+- Make sure CI runs these tests.

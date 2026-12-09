@@ -1,6 +1,6 @@
 ---
 spec: underwriting-workbench
-version: 0.3
+version: 0.4
 status: in-review
 brief:
   - path: specs/🧪 Test Assignment Frontend.pdf
@@ -12,7 +12,7 @@ brief:
   - path: specs/note.md
     sha256: 8ca6c5276c26feeb699d932efcd3ce80cc72fc27882d9a2e33f6c592681ae99f
   - path: specs/notes.md
-    sha256: df0de20a15495017f8dddd74d9cb1a694f7816c009f3769f4fc78ffee99fe3ea
+    sha256: 2206248606f46c684bcb03f23f6b70a060561d51d0aab6dac66027ddab073a77
 approval:
   approved_by: themascor
   approved_at: 2026-12-09
@@ -24,7 +24,7 @@ open_questions: 0
 
 ## 1. Summary
 
-An Angular single-page app for commercial insurance underwriters, built from two dark-theme designs: a **Dashboard** (work queue, portfolio goals, quick actions, market news and a filterable My accounts table, where underwriters add, edit and delete accounts) and an **Account page** (account header, performance metrics, policies, status and compliance, winnability analysis, communication and a policies table with an add/edit policy form). All data comes from a json-server Mock API described by one OpenAPI file. The audience is the reviewers of a frontend test assignment, who score layout fidelity, Angular practice, data layer, forms, accessibility, tests and CI.
+An Angular single-page app for commercial insurance underwriters, built from two dark-theme designs: a **Dashboard** (work queue, portfolio goals, quick actions, market news and a filterable My accounts table, where underwriters add, edit and delete accounts) and an **Account page** (account header, performance metrics, policies, status and compliance, winnability analysis, communication and a policies table with an add/edit policy form). It installs as a Progressive Web App that opens offline with the last loaded data. All data comes from a json-server Mock API described by one OpenAPI file. The audience is the reviewers of a frontend test assignment, who score layout fidelity, Angular practice, data layer, forms, accessibility, tests and CI.
 
 ## 2. Scope
 
@@ -39,6 +39,8 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - The Mock API (json-server `0.17.4`), its seed data and one OpenAPI file, with an Angular client generated from it.
 - Engineering rules from the Brief, `note.md` and `notes.md`: architecture, code organisation by page section, path aliases, data layer, state, forms, styling, motion, i18n, accessibility, performance, charts, tests and README.
 - From `notes.md`: layout fixes on the Account page (Exposure Distribution, badge icons) with shared e2e checks that guard them, a centred content column above 1920 px, animated route transitions, and readable-code rules with their lint limits.
+- From `notes.md`: sections that grow with their content on the Dashboard and the Account page, with a shared e2e check that no two sections overlap.
+- From `notes.md`: the app as a Progressive Web App: web app manifest and app icon, Angular's service worker, offline reading of the last loaded data with an offline banner, and a new-version prompt.
 
 **Out of scope:**
 
@@ -61,6 +63,9 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - How the path aliases reach the unit-test and e2e runners, and how the lint rule against `../../../` imports is written.
 - Bringing the code already on `main` within the readable-code rules (AC-CODE-01 – AC-CODE-09): one Ticket with no behaviour change, whose existing tests pass unchanged, placed before the README Ticket (`notes.md` readable code, "The code already merged").
 - How the shared page checks find cards and badges (AC-TEST-05, AC-TEST-06), how the member-order rule is written (DEC-54), and where the reduced-motion and unsupported-browser fallbacks of the route transition live.
+- How the overlap check finds sections and measures them (AC-TEST-07, DEC-63), and how the stretched-data test builds its responses (AC-TEST-08, DEC-64).
+- PWA build and test set-up: `ng add @angular/pwa` or a hand-written equivalent, the `ngsw-config.json` cache sizes and ages, how the PWA e2e tests build the app and serve it over HTTP (for example with `hosting/server.mjs`, which then needs the `.webmanifest` content type), how they make the service worker report a new version, and the CI step that runs them (AC-TEST-09).
+- How the "UW" icon set and the favicon are produced from one source file (DEC-72).
 
 ## 3. Design references
 
@@ -154,6 +159,9 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - **Card**: a bordered surface that holds one section or one block of a section (the Work Queue card, the Exposure Distribution card). The layout checks measure text and icons against the card's border.
 - **Badge**: a round or square shape that holds one icon (the 24 px line-of-business circle in the Policies table).
 - **Content column**: the strip, at most 1920 px wide and centred in the window, that holds the header's content, the navigation bar's content and the page content.
+- **Section box**: the area a section paints on the page: its own box together with every visible descendant's box, so a card that spills past its section's slot counts (DEC-63).
+- **Offline**: the browser reports no network (`navigator.onLine` is false); the app is online again when it fires `online` (DEC-67).
+- **App frame**: the files the app needs to start without the network: `index.html`, the JS and CSS bundles (lazy chunks included), fonts, icons, images, translations and the manifest.
 - **Page transition**: the animation that runs when navigation changes which page is shown (Dashboard, Account page, a Coming soon page). Query-param changes and routed dialogs don't change the page.
 
 ## 5. Requirements and acceptance criteria
@@ -307,6 +315,8 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-UI-13 | The router shall be provided with view transitions (`withViewTransitions()`), and a page transition shall fade the outgoing and incoming page content with a short upward slide, animating only `opacity` and `transform`, in 150–300 ms with `cubic-bezier(0.22, 1, 0.36, 1)`. | unit, review | notes.md route transitions; AC-UI-06 |
 | AC-UI-14 | The header and navigation bar shall not animate during a page transition; opening or closing a routed dialog (policy form, account form) and query-param-only navigation shall not run the page transition, and routed dialogs keep their own dialog animation. | e2e, review | notes.md route transitions; DEC-58 |
 | AC-UI-15 | With `prefers-reduced-motion: reduce` the page transition shall be skipped and pages switch at once, and in a browser without View Transitions pages shall switch with no error; navigating Dashboard → Account page → Dashboard shall work with reduced motion on and off. | e2e | notes.md route transitions; AC-UI-09 |
+| AC-UI-16 | On `/dashboard` and `/accounts/:id` every section shall be as tall as its content and no section's box shall overlap another's: a section that grows pushes the sections below it down, at every width from 768 to 2560 px (768×1024, 820×1180, 1024×1366, 1180×820 and 1366×1024 included), with long text and with more rows than the seed has. | e2e | notes.md section overlap; DEC-62; DEC-63 |
+| AC-UI-17 | The height of a section's Design Region crop (Account Details 1138 px, Communication 818 px, Policies table 553 px, and so on for every section) shall be only the section's minimum height, never a fixed height; at 1920 px with the seed data the pages still match the designs (AC-DASH-21, AC-ACCT-23). | e2e, visual, review | notes.md section overlap; DEC-62 |
 
 ### 5.9 Internationalisation (`I18N`)
 
@@ -335,11 +345,13 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 
 | ID | Criterion | Verify | Source |
 |---|---|---|---|
-| AC-PERF-01 | The Account page's Account Details, Communication and Policies table shall be in `@defer (on viewport; prefetch on idle)` blocks whose `@placeholder` has the block's final height. | unit, review | note §8 Deferrable Views |
+| ~~AC-PERF-01~~ | ~~The Account page's Account Details, Communication and Policies table shall be in `@defer (on viewport; prefetch on idle)` blocks whose `@placeholder` has the block's final height.~~ superseded by AC-PERF-06 | unit, review | note §8 Deferrable Views |
 | AC-PERF-02 | The Work Queue rows shall render through `cdk-virtual-scroll-viewport` with a fixed `itemSize`; the other lists are bounded by server pagination or by one account's records. | review | note §8 Virtual Scrolling; DEC-30 |
 | AC-PERF-03 | Every `@for` shall track by the item's `id` (and `cdkVirtualForTrackBy` likewise), and templates shall call no component methods, using `computed()` signals or pure pipes. | lint, review | note §8 Stable Tracking; PDF §E trackBy |
 | AC-PERF-04 | Sorting, filtering and paging of lists shall be done by the Mock API through query params, not in the client. | unit, review | note §8 Off-Main-Thread; DEC-30 |
 | AC-PERF-05 | The account logo shall use `NgOptimizedImage` with `width`, `height` and `priority`. | review | note §8 Image Optimization |
+| AC-PERF-06 | The Account page's Account Details, Communication and Policies table shall be in `@defer (on viewport; prefetch on idle)` blocks whose `@placeholder` has the section's design height (1138, 818 and 553 px), the same as its minimum height (AC-UI-17), so the page doesn't jump when the section appears. | unit, review | note §8 Deferrable Views; notes.md section overlap |
+| AC-PERF-07 | The PWA work (AC-PWA-*) shall add at most 5 kB to the initial bundle's estimated transfer size that `ng build` reports, compared with the production build of `main` before it. | review | notes.md PWA "Nothing else changes"; DEC-71 |
 
 ### 5.12 Charts (`CHART`)
 
@@ -358,6 +370,9 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-TEST-04 | A Playwright test as a viewer shall find no "+ New" on My accounts and no "Edit" or "Delete" in a row's actions menu, and opening `/dashboard/accounts/new` by URL shall land on `/dashboard` with the toast "Only underwriters can edit accounts". | e2e | notes.md account management §5 |
 | AC-TEST-05 | The shared page checks (`checkPage`) shall fail when any visible text or icon on `/dashboard` or `/accounts/:id` extends outside the border of the card that contains it, at 768, 1280 and 1920 px wide. | e2e | notes.md layout defects, "A check that catches this class of defect"; DEC-52 |
 | AC-TEST-06 | The shared page checks shall fail when a badge icon's centre on `/dashboard` or `/accounts/:id` is more than 1 px from its badge's centre, at 768, 1280 and 1920 px wide. | e2e | notes.md layout defects, "A check that catches this class of defect"; DEC-61 |
+| AC-TEST-07 | The shared page checks shall fail when the section boxes of two sections overlap on `/dashboard` or `/accounts/:id`, at 768, 1024, 1280, 1920 and 2560 px wide (1080 px high) and at 768×1024, 820×1180, 1024×1366, 1180×820 and 1366×1024, measured after scrolling so every deferred section has rendered; the failure message shall name the page, the viewport size and the two sections. | e2e | notes.md section overlap, "How to test it"; DEC-63; DEC-65 |
+| AC-TEST-08 | An e2e test shall run the overlap check of AC-TEST-07 on `/dashboard` and `/accounts/:id` with stretched API responses: long text in names, titles and bodies, and more rows than the seed in every list the page shows. | e2e | notes.md section overlap "long text and more rows"; DEC-64 |
+| AC-TEST-09 | The PWA e2e tests (AC-PWA-01 – AC-PWA-12) shall run against a production build served over HTTP, not the dev server, and CI shall run them on every PR. | e2e, ci | notes.md PWA "How to test it" |
 
 ### 5.14 README (`DOC`)
 
@@ -406,6 +421,24 @@ These rules hold for every TypeScript file the lint run covers except `*.spec.ts
 | AC-CODE-07 | Each flow shall keep its state in signals; RxJS shall appear only for HTTP and time-based operators, inside one clearly named pipeline per flow. | review | notes.md readable code, Structure |
 | AC-CODE-08 | Names shall say what a thing is or does, with no abbreviations other than common ones (`id`, `url`, `api`). | review | notes.md readable code, Structure |
 | AC-CODE-09 | Comments shall explain why, not what; AC IDs shall appear in test names only, never in code comments. | review | notes.md readable code, Structure |
+
+### 5.17 Progressive Web App (`PWA`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-PWA-01 | `index.html` shall link a web app manifest with `name` "Underwriting Workbench", `short_name` "Workbench", `start_url` `/dashboard`, `display` `standalone`, `theme_color` and `background_color` `#121622` (`color.page`), and PNG icons of 192×192 and 512×512 (purpose `any`) and 512×512 (purpose `maskable`). | e2e | notes.md PWA Installable; DEC-66 |
+| AC-PWA-02 | The app icon shall be a bold Manrope "UW" in `color.text-on-primary` on `color.primary-strong`; every manifest icon, the apple-touch-icon and the favicon shall show it, and the maskable icon shall keep it inside the central 80 % safe zone. | visual, review | notes.md PWA Installable "icons from the app's logo"; DEC-72 |
+| AC-PWA-03 | The document title shall be "Underwriting Workbench". | e2e | notes.md PWA Installable |
+| AC-PWA-04 | `index.html` shall carry a 180×180 `apple-touch-icon`, `apple-mobile-web-app-capable` `yes`, `apple-mobile-web-app-title` "Workbench", `apple-mobile-web-app-status-bar-style` `black` and `theme-color` `#121622`, so iPad "Add to Home Screen" shows the app's icon and name. | e2e, review | notes.md PWA Installable; DEC-66 |
+| AC-PWA-05 | Chrome and Edge shall offer "Install app" for the production build: the manifest (AC-PWA-01) and a service worker that controls the page meet their install criteria. | e2e, review | notes.md PWA Installable |
+| AC-PWA-06 | The app shall use `@angular/service-worker` (`ngsw-worker.js` with `ngsw-config.json`), registered through `provideServiceWorker` only in production builds; `npm start` and the dev-server e2e tests run without a service worker. In a production build the service worker shall register and take control of the page. | unit, e2e | notes.md PWA Service worker |
+| AC-PWA-07 | The service worker shall prefetch the app frame (Domain terms) when installed, so that after one online visit `/dashboard` and `/accounts/:id` open with the network off. | e2e | notes.md PWA Service worker |
+| AC-PWA-08 | `GET` requests to `/api` shall use a network-first data group (`freshness`) with a 3 s timeout, falling back to the last cached response; after one online visit to `/dashboard` and `/accounts/:id` (every deferred section scrolled into view), reloading each offline shall show its last loaded data. | e2e | notes.md PWA Data while offline; DEC-69 |
+| AC-PWA-09 | `POST`, `PUT`, `PATCH` and `DELETE` requests shall never be cached or replayed, and while offline the app shall send none. | e2e, review | notes.md PWA Data while offline |
+| AC-PWA-10 | While offline, a banner below the navigation bar shall read "You're offline: showing the last loaded data" in a `role="status"` region, and it shall go away when the connection comes back; online the banner isn't rendered. | unit, e2e | notes.md PWA Data while offline; DEC-67 |
+| AC-PWA-11 | While offline, the controls that start or send a change (DEC-68) shall be disabled with `aria-disabled="true"`, stay focusable, and show the tooltip "You're offline. Reconnect to make changes." on hover and focus, linked by `aria-describedby`; they're enabled again when the connection comes back. | unit, e2e | notes.md PWA Data while offline; DEC-68 |
+| AC-PWA-12 | When the service worker reports a new version (`VERSION_READY`), the app shall show the prompt "A new version is available" with a Reload button, which activates the update and reloads the page onto the new version; the prompt stays until Reload or its close button. | unit, e2e | notes.md PWA Updates; DEC-70 |
+| AC-PWA-13 | Online, the app's behaviour and look shall be unchanged by the PWA work: no banner or prompt, and at 1920 px the pages still match the designs (AC-DASH-21, AC-ACCT-23). | e2e, visual | notes.md PWA "Nothing else changes" |
 
 ## 6. Data contract
 
@@ -529,6 +562,17 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 
 **Answer:** Map level, sync on edit (Recommended)
 
+### Q-10: The app icon · `resolved` → DEC-72
+
+> "Make the icons from the app's logo" (notes.md PWA, Installable). The app has no logo: D-DASH.header shows only the greeting, search and avatar, the only logo in the Brief is the Maritime Logistics account's PNG, and the favicon is Angular's default.
+
+- **A. (Recommended)** A bold Manrope "UW" monogram in white on `color.primary-strong` (`#1E40AF`), a rounded square; the maskable icon keeps it inside the safe zone, and the favicon becomes the same icon.
+- **B.** The Dashboard tab's icon (`nav-dashboard.svg`) in white on `#1E40AF`.
+- **C.** The human adds an app logo to `specs/` as a new Brief file.
+- **Defer:** build with A.
+
+**Answer:** "UW" monogram (Recommended)
+
 ## 8. Decisions
 
 - **DEC-01** (agent: typos and leaked entities in design text): the app shows "Property" (design "Prorerty"), "Medium" ("Meduim"), "DECISION SUPPORT" ("DESICION SUPPORT"), "Risk Models" ("Risks Models"), "Assigned to me (12)" ("Assigned to me(12)"), "Review details" ("Review details link"), "client's" ("client&#39;s"), and month-first dates ("3/13/2026", "3/13/2027") for the design's day-first "13/03/2026" and "13/03/2027".
@@ -592,6 +636,17 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 - **DEC-59** (agent: notes.md readable code puts types in `models/` and extends the one-class rule to services and stores): AC-ARCH-04 and AC-ARCH-13 are superseded by AC-CODE-05; the `types/` folder AC-ARCH-04 allowed isn't used (none exists in the code).
 - **DEC-60** (agent: in D-DASH.header the header has a full-width divider, and in D-DASH.nav the navigation bar has no fill of its own): above 1920 px the header's background and divider span the window, the navigation bar's content moves into the content column, and the page background (`color.page` with its glow) fills the window.
 - **DEC-61** (agent: notes.md gives the badge check's tolerance but not its pages or widths): the badge check runs on `/dashboard` and `/accounts/:id` at 768, 1280 and 1920 px, as the overflow check does. Initials avatars hold text, not an icon, so they aren't badges.
+- **DEC-62** (agent: AC-DASH-05, AC-ACCT-08, AC-ACCT-19 and AC-UI-05 ask for scrolling inside a section, which "as tall as its content" must not undo): a section may keep the inner scroll container its AC asks for (the Work Queue rows, the policy cards row, the Policies table body under its sticky header, wide tables at tablet widths); the section itself grows to hold that container, its toolbar and its other content, so nothing spills out of it.
+- **DEC-63** (agent: notes.md says the card check misses this because "the whole card spills past its section", so a section's slot alone can't be measured): a section's box (Domain terms) is the union of the border boxes of the section's element and its visible descendants, each clipped by any scroll container inside the section; overlays (menus, dialogs, toasts, tooltips) aren't counted. Two sections overlap when their boxes intersect by more than 1 px both horizontally and vertically. The sections are the ones AC-ARCH-08 names, and the failure message names them that way (`account-details`, `communication`).
+- **DEC-64** (agent: notes.md asks that the layout hold "with long text and with more rows than the seed data has", and the Mock API and seed stay as T-01 left them): the stretched-data test replaces the page's API responses in Playwright (`page.route`) instead of changing the seed: at least three times the seed's rows in each list, and names, titles and message bodies several times their seed length.
+- **DEC-65** (agent: notes.md requires no overlap "at every width from 768 px to 2560 px" but its test list stops at 1920 px): the overlap check also runs at 2560 px, and the plain widths use a 1080 px high viewport, as the existing page checks do.
+- **DEC-66** (agent: notes.md takes the manifest colours "from the design tokens" without naming them, and the app's header and page are `color.page`): `theme_color` and `background_color` are `color.page` (`#121622`), as is the `theme-color` meta tag, and the iOS status bar style is `black`, which leaves the page below the status bar.
+- **DEC-67** (agent: notes.md doesn't say how the app knows it is offline): the app is offline while `navigator.onLine` is false, following the `online` and `offline` events; a failed request alone doesn't show the banner. The banner sits below the navigation bar inside the content column, styled from tokens like Needs Attention (`color.warning` border on `color.surface`), and pushes the page content down.
+- **DEC-68** (agent: notes.md says "actions that change data are disabled" without listing them): the controls disabled offline are My accounts "+ New" and the row menu's "Edit" and "Delete", the Policies toolbar "+ New" and the row menu's "Edit", the Recommendations "Apply", the Communication "Reply" and "Send", and the Save buttons of the account and policy forms and the delete dialog's Delete. A form dialog already open stays open with Save disabled. `aria-disabled` (not `disabled`) keeps them focusable, so keyboard users reach the tooltip.
+- **DEC-69** (agent: notes.md asks for "a short timeout" without a number): the `/api` data group uses `strategy: freshness` with `timeout: 3s`; its cache size and age are left to /plan.
+- **DEC-70** (agent: notes.md names only the Reload button, and a prompt with no way to close it blocks the toast area): the new-version prompt sits where toasts appear (AC-UI-08) but doesn't auto-dismiss; it has a close button, named "Dismiss", that hides it until the next new version.
+- **DEC-71** (agent: notes.md allows growth of "a few kB" without a number or a measure): at most 5 kB of the initial bundle's estimated transfer size as `ng build` reports it.
+- **DEC-72** (from Q-10 (answered)): the app icon is a bold Manrope "UW" monogram in `color.text-on-primary` (`#FFFFFF`) on `color.primary-strong` (`#1E40AF`), a rounded square; the maskable icon keeps the monogram inside the safe zone, and the favicon, the apple-touch-icon and every manifest icon show it.
 
 ## 9. Brief coverage
 
@@ -734,6 +789,31 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 | notes.md readable code · Comments explain why; AC IDs in test names only | AC-CODE-09 |
 | notes.md readable code · Review: blocking in the PR's own changes, a note elsewhere | AC-CODE-01 – AC-CODE-09, DEC-57 |
 | notes.md readable code · Cleanup Ticket for merged code, before the README Ticket | Flagged for /plan: bringing the merged code within the readable-code rules |
+| notes.md section overlap · Every Account page section as tall as its content; no section draws over another; sections below move down | AC-UI-16, DEC-62 |
+| notes.md section overlap · Holds from 768 to 2560 px, iPad sizes in both orientations, long text and more rows | AC-UI-16, AC-TEST-07, AC-TEST-08, DEC-64, DEC-65 |
+| notes.md section overlap · Design heights are only a minimum and stay the placeholder size | AC-UI-17, AC-PERF-06 |
+| notes.md section overlap · At 1920 px the page still matches the design | AC-UI-17, AC-ACCT-23 |
+| notes.md section overlap · Check the Dashboard and fix it the same way | AC-UI-16, AC-UI-17, AC-TEST-07, AC-DASH-21 |
+| notes.md section overlap · Page check fails on overlapping sections at the listed sizes after deferred sections render | AC-TEST-07, DEC-63 |
+| notes.md section overlap · Failure message names page, width and the two sections | AC-TEST-07 |
+| notes.md section overlap · The card check doesn't catch this | AC-TEST-07, DEC-63 |
+| notes.md PWA · Installable on desktop, Android and iPad; frame loads offline | AC-PWA-01 – AC-PWA-07 |
+| notes.md PWA Installable · Manifest name, short name, start URL, display, colours, icons | AC-PWA-01, DEC-66 |
+| notes.md PWA Installable · Icons from the app's logo | AC-PWA-02, DEC-72 |
+| notes.md PWA Installable · Page title "Underwriting Workbench" | AC-PWA-03 |
+| notes.md PWA Installable · Chrome and Edge "Install app"; iPad apple-touch-icon and iOS meta tags | AC-PWA-04, AC-PWA-05 |
+| notes.md PWA Service worker · `@angular/service-worker`, production builds only | AC-PWA-06 |
+| notes.md PWA Service worker · App frame cached, opens offline | AC-PWA-07 |
+| notes.md PWA Data while offline · Network-first GET with short timeout, cached fallback | AC-PWA-08, DEC-69 |
+| notes.md PWA Data while offline · Writes never cached or replayed | AC-PWA-09 |
+| notes.md PWA Data while offline · Offline banner; write actions disabled with a tooltip; banner goes away online | AC-PWA-10, AC-PWA-11, DEC-67, DEC-68 |
+| notes.md PWA Updates · "A new version is available" with Reload | AC-PWA-12, DEC-70 |
+| notes.md PWA Nothing else changes · Online behaviour and look unchanged, 1920 px match | AC-PWA-13 |
+| notes.md PWA Nothing else changes · Initial bundle grows by at most a few kB | AC-PERF-07, DEC-71 |
+| notes.md PWA How to test it · e2e against a production build over HTTP | AC-TEST-09; Flagged for /plan: PWA build and test set-up |
+| notes.md PWA How to test it · Manifest, registration, offline reload, blocked write, new-version prompt | AC-PWA-01, AC-PWA-06, AC-PWA-07, AC-PWA-08, AC-PWA-09, AC-PWA-10, AC-PWA-12 |
+| notes.md PWA How to test it · Unit tests of the offline banner and update prompt | AC-PWA-10, AC-PWA-12 |
+| notes.md PWA How to test it · CI runs these tests | AC-TEST-09 |
 | Designs · DASHBOARD.svg | D-DASH.header, D-DASH.nav, D-DASH.work-queue, D-DASH.portfolio-goals, D-DASH.quick-actions, D-DASH.market-intelligence, D-DASH.my-accounts; AC-DASH-21 |
 | Designs · ACCOUNT GENERAL.svg | D-ACCT.* regions; AC-ACCT-23 |
 
@@ -744,3 +824,4 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 | 0.1 | 2026-12-08 | First write-up from the Brief. |
 | 0.2 | 2026-12-09 | Amended for the new Brief file `notes.md`. Code organisation: AC-ARCH-02 superseded by AC-ARCH-08, AC-ARCH-03 superseded by AC-ARCH-12; added AC-ARCH-09 – AC-ARCH-17, DEC-39, DEC-48. Account management: AC-DASH-19 superseded by AC-MANAGE-01; added AC-MANAGE-01 – AC-MANAGE-18, AC-TEST-03, AC-TEST-04; DEC-05 superseded by DEC-36, DEC-20 superseded by DEC-37; added DEC-38, DEC-40 – DEC-47, DEC-49, DEC-50, DEC-51 (from Q-09). Data contract: `accounts` gain `POST`, `PUT`, `DELETE` and `version`, and `ratedPremium` and `lossRatio` may be null; added `accounts (check)`, `accounts (write rules)`, `accounts (delete)` and `accountOptions`; `concurrency` covers `/accounts/:id`. Scope: new-account creation moved in scope; two Flagged for /plan lines. Domain terms: Role, Section, Account options. |
 | 0.3 | 2026-12-09 | Amended for the new sections of `notes.md`. Layout defects: added AC-ACCT-24, AC-UI-11, AC-TEST-05, AC-TEST-06, DEC-52, DEC-53, DEC-61. Wide screens: added AC-UI-12, DEC-60. Route transitions: added AC-UI-13 – AC-UI-15, DEC-58 (AC-UI-06 unchanged, made concrete by them). Readable code: new area `CODE` with AC-CODE-01 – AC-CODE-09; AC-ARCH-04 and AC-ARCH-13 superseded by AC-CODE-05; added DEC-54 – DEC-57, DEC-59. Scope: one In scope line, two Flagged for /plan lines. Domain terms: Card, Badge, Content column, Page transition. |
+| 0.4 | 2026-12-10 | Amended for the new sections of `notes.md`. Section overlap: added AC-UI-16, AC-UI-17, AC-TEST-07, AC-TEST-08; AC-PERF-01 superseded by AC-PERF-06 (the placeholder takes the section's design height, now a minimum); added DEC-62 – DEC-65. PWA: new area `PWA` with AC-PWA-01 – AC-PWA-13; added AC-PERF-07, AC-TEST-09; added DEC-66 – DEC-71, DEC-72 (from Q-10). Scope: two In scope lines, two Flagged for /plan lines. Domain terms: Section box, Offline, App frame. |
