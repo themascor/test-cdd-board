@@ -1,6 +1,13 @@
 import type { HttpInterceptorFn } from '@angular/common/http';
 
-/** Sends `X-Correlation-ID`, a new UUID per logical request, outermost so retries share it (AC-DATA-06). */
-export const correlationIdInterceptor: HttpInterceptorFn = (_req, _next) => {
-  throw new Error('not implemented');
-};
+import { isApiUrl } from './api-url';
+import { CORRELATION_ID_HEADER } from './http.constants';
+
+/**
+ * Sends `X-Correlation-ID`, a new UUID per logical request (AC-DATA-06). It is the outermost
+ * interceptor (AD-12), so every retry of the request carries the same ID.
+ */
+export const correlationIdInterceptor: HttpInterceptorFn = (req, next) =>
+  isApiUrl(req.url)
+    ? next(req.clone({ setHeaders: { [CORRELATION_ID_HEADER]: crypto.randomUUID() } }))
+    : next(req);
