@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { AccountStore } from '../../state/account.store';
+import { AccountDetails } from '../account-details/account-details.component';
 import { AccountHeader } from '../account-header/account-header.component';
 import { AccountStatus } from '../account-status/account-status.component';
 import { Compliance } from '../compliance/compliance.component';
 import { NeedsAttention } from '../needs-attention/needs-attention.component';
+import { PerformanceMetrics } from '../performance-metrics/performance-metrics.component';
+import { PolicyCards } from '../policy-cards/policy-cards.component';
 import { SLOT_HEIGHTS_PX } from './account-page.constants';
 
 /**
@@ -15,7 +18,15 @@ import { SLOT_HEIGHTS_PX } from './account-page.constants';
  */
 @Component({
   selector: 'app-account-page',
-  imports: [AccountHeader, AccountStatus, Compliance, NeedsAttention],
+  imports: [
+    AccountDetails,
+    AccountHeader,
+    AccountStatus,
+    Compliance,
+    NeedsAttention,
+    PerformanceMetrics,
+    PolicyCards,
+  ],
   templateUrl: './account-page.component.html',
   providers: [AccountStore],
   host: { class: 'block' },

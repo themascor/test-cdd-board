@@ -185,9 +185,69 @@
       "broker": "Broker",
       "underwriter": "Underwriter"
     },
+    "details": {
+      "title": "Account Details",
+      "navLabel": "Account Details sections",
+      "sections": {
+        "decisionSupport": "DECISION SUPPORT",
+        "riskAssessment": "RISK ASSESSMENT",
+        "documentsCompliance": "DOCUMENTS AND COMPLIANCE"
+      },
+      "items": {
+        "winnability": "Winnability",
+        "exposureReview": "Exposure Review & Suggested Coverage",
+        "portfolioStrategy": "Portfolio Strategy Alignment",
+        "brokerAnalytics": "Broker Analytics"
+      }
+    },
+    "winnabilitySummary": {
+      "title": "Winnability",
+      "overallScore": "Overall Score",
+      "historicalTrend": "Historical trend",
+      "position": "Position",
+      "yourScore": "Your score",
+      "marketAvg": "Market Avg",
+      "topCompetitor": "Top competitor",
+      "now": "Now",
+      "month": "Month",
+      "meanScore": "Mean score",
+      "measure": "Measure",
+      "score": "Score"
+    },
     "needsAttention": {
       "title": "Needs Attention",
       "empty": "Nothing needs attention right now."
+    },
+    "performanceMetrics": {
+      "title": "Performance Metrics",
+      "winnability": {
+        "title": "Winnability",
+        "seeAllFactors": "See all factors"
+      },
+      "lossRatio": {
+        "title": "Loss Ratio",
+        "vsTarget": "vs {{target}} target",
+        "viewHistory": "View history"
+      },
+      "premiumGrowth": {
+        "title": "Premium Growth",
+        "yoyIncrease": "YoY increase",
+        "writtenVsTarget": "{{written}} vs {{target}} Target",
+        "viewTrend": "View trend"
+      },
+      "exposure": {
+        "title": "Exposure Distribution",
+        "line": "Line",
+        "share": "Share",
+        "empty": "No policy premium to show."
+      }
+    },
+    "policyCards": {
+      "title": "Policies",
+      "premium": "Premium: {{amount}}",
+      "effectiveDate": "Eff.Date: {{date}}",
+      "noDate": "---",
+      "empty": "This account has no policies."
     },
     "accountStatus": {
       "title": "Account Status",
@@ -208,6 +268,21 @@
       "done": "Done",
       "notDone": "Not done",
       "empty": "No compliance items."
+    },
+    "winnabilityFactors": {
+      "increasing": "Increasing Winnability",
+      "decreasing": "Decreasing Winnability",
+      "factor": "Factor",
+      "impact": "Impact",
+      "empty": "No factors to show."
+    },
+    "recommendations": {
+      "title": "AI-Powered Recommendations",
+      "apply": "Apply",
+      "applied": "Applied",
+      "applyLabel": "Apply: {{title}}",
+      "empty": "No recommendations right now.",
+      "applyFailed": "Couldn't apply the recommendation. It was put back."
     }
   },
   "policy": {

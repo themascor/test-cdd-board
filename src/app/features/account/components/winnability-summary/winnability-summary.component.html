@@ -1,0 +1,63 @@
+<app-data-state
+  [loading]="store.loading()"
+  [error]="store.failed()"
+  [skeletonHeight]="height"
+  (retry)="store.reload()"
+>
+  <section class="min-w-0">
+    <h2 class="pt-2 pl-2 text-[56px] leading-[67px] font-normal text-text">
+      {{ 'account.winnabilitySummary.title' | translate }}
+    </h2>
+
+    <div
+      class="mt-6 grid grid-cols-1 items-start min-[900px]:grid-cols-2 gap-2 pr-2.5 pl-2 min-[1700px]:grid-cols-[359fr_352fr_455fr]"
+    >
+      <section class="h-[151px] rounded-inner-card bg-surface-raised pl-[27px]">
+        <h3 class="pt-6 text-2xl leading-8 font-medium text-text">
+          {{ 'account.winnabilitySummary.overallScore' | translate }}
+        </h3>
+        <div class="mt-2 flex items-center gap-2.5">
+          <p class="text-[56px] leading-[56px] font-medium text-text">{{ scoreText() }}</p>
+          <span
+            class="inline-flex h-[39px] shrink-0 items-center whitespace-nowrap gap-2 rounded-full border border-primary px-4 text-base font-semibold text-primary"
+          >
+            <span class="flex gap-[2px]" aria-hidden="true">
+              @for (dot of dots; track dot.id) {
+                <span class="size-[11px] rounded-full bg-primary"></span>
+              }
+            </span>
+            {{ store.winnability()?.level }}
+          </span>
+        </div>
+      </section>
+
+      <section class="h-[151px] rounded-inner-card bg-surface-raised pl-5">
+        <h3 class="pt-6 text-2xl leading-8 font-medium text-text">
+          {{ 'account.winnabilitySummary.historicalTrend' | translate }}
+        </h3>
+        <app-line-chart
+          class="mt-1.5 -ml-1.5"
+          [points]="trendPoints()"
+          [caption]="'account.winnabilitySummary.historicalTrend' | translate"
+          [labelHeader]="'account.winnabilitySummary.month' | translate"
+          [valueHeader]="'account.winnabilitySummary.meanScore' | translate"
+        />
+      </section>
+
+      <section
+        class="min-[900px]:col-span-2 h-[151px] rounded-inner-card bg-surface-raised pl-6 min-[1700px]:col-span-1 min-[1700px]:mt-[5.5px]"
+      >
+        <h3 class="pt-6 text-2xl leading-8 font-medium text-text">
+          {{ 'account.winnabilitySummary.position' | translate }}
+        </h3>
+        <app-bar-chart
+          class="mt-2"
+          [bars]="positionBars()"
+          [caption]="'account.winnabilitySummary.position' | translate"
+          [labelHeader]="'account.winnabilitySummary.measure' | translate"
+          [valueHeader]="'account.winnabilitySummary.score' | translate"
+        />
+      </section>
+    </div>
+  </section>
+</app-data-state>
