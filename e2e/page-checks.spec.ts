@@ -85,4 +85,28 @@ test.describe('the badges of the pages', () => {
       await expect(page.locator(`${section} [data-check="badge"]`).first()).toBeAttached();
     });
   }
+
+  // The row-action buttons are round outlined icon buttons: each draws its icon in a circle.
+  for (const section of ['app-work-queue', 'app-my-accounts']) {
+    test(`AC-UI-11 AC-TEST-06 ${section} marks the badge of each row's actions button`, async ({
+      page,
+    }) => {
+      await page.goto('/dashboard');
+      await page.getByRole('heading', { name: 'Quick actions' }).waitFor();
+
+      await expect(page.locator(`${section} app-menu [data-check="badge"]`).first()).toBeAttached();
+    });
+  }
+
+  test("AC-UI-11 AC-TEST-06 app-policies-table marks the badge of each row's actions button", async ({
+    page,
+  }) => {
+    await page.goto('/accounts/3');
+    await page.getByRole('heading', { level: 1, name: 'Maritime Logistics Corp' }).waitFor();
+    await revealDeferredSections(page);
+
+    await expect(
+      page.locator('app-policies-table app-menu [data-check="badge"]').first(),
+    ).toBeAttached();
+  });
 });
