@@ -40,5 +40,8 @@ export interface PolicyFormControls {
 
 export type PolicyFormGroup = FormGroup<PolicyFormControls>;
 
+/** What the form's controls hold, as `getRawValue()` reads them. */
+export type PolicyFormRawValue = ReturnType<PolicyFormGroup['getRawValue']>;
+
 /** Asks the Mock API whether a policy number is free; `excludeId` is the policy being edited. */
 export type PolicyNumberCheck = (policyNo: string, excludeId?: number) => Observable<UniqueCheck>;
