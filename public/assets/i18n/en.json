@@ -15,7 +15,13 @@
       "retry": "Retry"
     }
   },
-  "errors": {},
+  "errors": {
+    "network": "Can't reach the server. Check your connection.",
+    "notFound": "We couldn't find that.",
+    "conflict": "This item was changed elsewhere. Reload to see the latest.",
+    "server": "Something went wrong. Try again.",
+    "other": "The request failed."
+  },
   "shell": {},
   "comingSoon": {},
   "dashboard": {},

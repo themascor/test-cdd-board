@@ -1,6 +1,42 @@
-import type { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { catchError, throwError } from 'rxjs';
 
-/** Turns a failed `/api` request into one error toast, unless the request opted out (AC-DATA-05). */
-export const errorToastInterceptor: HttpInterceptorFn = (_req, _next) => {
-  throw new Error('not implemented');
+import { ToastService } from '../../shared/components/toast/toast.service';
+import { isApiUrl } from './api-url';
+import { ERROR_TOAST_KEYS, SERVER_ERROR_STATUS } from './http.constants';
+import { SKIP_ERROR_TOAST } from './http.tokens';
+
+/** The translation key of the toast for a failed request's status (AC-DATA-05). */
+function toastKeyFor(status: number): string {
+  if (status === 0) {
+    return ERROR_TOAST_KEYS.network;
+  }
+  if (status === 404) {
+    return ERROR_TOAST_KEYS.notFound;
+  }
+  if (status === 409 || status === 412) {
+    return ERROR_TOAST_KEYS.conflict;
+  }
+  return status >= SERVER_ERROR_STATUS ? ERROR_TOAST_KEYS.server : ERROR_TOAST_KEYS.other;
+}
+
+/**
+ * Turns a failed `/api` request into one error toast (AC-DATA-05). It sits outside the retry
+ * (AD-12), so it sees only the last failure. A request that handles its own error sets
+ * `SKIP_ERROR_TOAST`. The error still reaches the caller.
+ */
+export const errorToastInterceptor: HttpInterceptorFn = (req, next) => {
+  const toasts = inject(ToastService);
+  if (!isApiUrl(req.url) || req.context.get(SKIP_ERROR_TOAST)) {
+    return next(req);
+  }
+  return next(req).pipe(
+    catchError((error: unknown) => {
+      if (error instanceof HttpErrorResponse) {
+        toasts.show(toastKeyFor(error.status), 'error');
+      }
+      return throwError(() => error);
+    }),
+  );
 };
