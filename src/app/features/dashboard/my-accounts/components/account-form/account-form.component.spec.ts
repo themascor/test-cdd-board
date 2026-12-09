@@ -509,4 +509,115 @@ describe('AccountFormComponent', () => {
       expect(screen.queryByText('Enter the account name.')).toBeNull();
     });
   });
+  describe('saving', () => {
+    const checkUrl = (req: { url: string }) => req.url === '/api/accounts/check-unique';
+    const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Sav/ });
+
+    it('AC-MANAGE-09 marks Save disabled while the form is invalid, yet leaves it pressable so a press shows what is missing', async () => {
+      const { user, saved } = await renderForm();
+
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+      expect(saveButton().disabled).toBe(false);
+      await user.click(saveButton());
+
+      expect(saved).toEqual([]);
+      expect(await screen.findByText('Enter the account name.')).toBeTruthy();
+    });
+
+    it('AC-MANAGE-09 leaves Save enabled for a valid form', async () => {
+      await renderForm(EXISTING);
+
+      expect(saveButton().getAttribute('aria-disabled')).toBeNull();
+      expect(saveButton().disabled).toBe(false);
+    });
+
+    it('AC-MANAGE-09 disables Save while the account number is being checked', async () => {
+      const { user, http, fixture } = await renderForm(EXISTING);
+
+      await fill(user, 'Account number', '54321');
+      expect(saveButton().disabled).toBe(true);
+      vi.advanceTimersByTime(300);
+      http.expectOne(checkUrl).flush({ unique: true });
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        expect(saveButton().disabled).toBe(false);
+      });
+    });
+
+    it('AC-MANAGE-09 shows a loading state on Save, and disables it and Cancel, while the account is saving', async () => {
+      const view = await renderForm(EXISTING);
+
+      view.fixture.componentRef.setInput('saving', true);
+      view.fixture.detectChanges();
+
+      expect(saveButton().disabled).toBe(true);
+      expect(saveButton().getAttribute('aria-busy')).toBe('true');
+      expect(saveButton().textContent.trim()).toBe('Saving…');
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' }).disabled).toBe(true);
+    });
+
+    it('AC-MANAGE-09 marks the account number as taken once the server has refused it', async () => {
+      const view = await renderForm(EXISTING);
+
+      view.fixture.componentInstance.markAccountNumberTaken();
+      view.fixture.detectChanges();
+
+      const field = screen.getByLabelText('Account number');
+      expect(await screen.findByText('This account number is already in use')).toBeTruthy();
+      expect(field.getAttribute('aria-invalid')).toBe('true');
+      expect(describedBy(field)).toBe('This account number is already in use');
+    });
+
+    it('AC-MANAGE-09 lets the person fix a number the server refused', async () => {
+      const view = await renderForm(EXISTING);
+      view.fixture.componentInstance.markAccountNumberTaken();
+      view.fixture.detectChanges();
+
+      await fill(view.user, 'Account number', '54321');
+      vi.advanceTimersByTime(300);
+      view.http.expectOne(checkUrl).flush({ unique: true });
+      view.fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        expect(screen.queryByText('This account number is already in use')).toBeNull();
+      });
+      expect(saveButton().getAttribute('aria-disabled')).toBeNull();
+    });
+
+    it('AC-MANAGE-09 marks the controls of the fields the server refused, an address line by its dotted name', async () => {
+      const view = await renderForm(EXISTING);
+
+      view.fixture.componentInstance.markRefusedFields({
+        premium: 'Premium must be whole dollars',
+        'address.line1': 'Address lines are required',
+        unknownField: 'ignored',
+      });
+      view.fixture.detectChanges();
+
+      expect(screen.getByLabelText('Premium', { exact: true }).getAttribute('aria-invalid')).toBe(
+        'true',
+      );
+      expect(screen.getByLabelText('Address line 1').getAttribute('aria-invalid')).toBe('true');
+      expect(screen.getByLabelText('Address line 2').getAttribute('aria-invalid')).toBeNull();
+      expect(describedBy(screen.getByLabelText('Premium', { exact: true }))).toBe(
+        'Check this value.',
+      );
+    });
+
+    it('AC-MANAGE-09 AC-A11Y-08 announces the message of a failed save as an alert, and shows none without one', async () => {
+      const view = await renderForm(EXISTING);
+      expect(screen.queryByRole('alert')).toBeNull();
+
+      view.fixture.componentRef.setInput(
+        'saveError',
+        'dashboard.myAccounts.accountForm.saveErrors.changedElsewhere',
+      );
+      view.fixture.detectChanges();
+
+      expect(screen.getByRole('alert').textContent.trim()).toBe(
+        'This account was changed elsewhere. Reload to see the latest.',
+      );
+    });
+  });
 });

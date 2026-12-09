@@ -52,6 +52,10 @@ export class AccountFormComponent {
   readonly account = input<Account | null>(null);
   /** Emits the form's value when Save is pressed on a valid form. */
   readonly saved = output<AccountFormValue>();
+  /** The account is being saved: Save shows its loading state and can't be pressed again (AC-MANAGE-09). */
+  readonly saving = input(false);
+  /** The translation key of the message the last save left, announced as an alert (AC-MANAGE-09). */
+  readonly saveError = input<string | null>(null);
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
 
@@ -125,6 +129,16 @@ export class AccountFormComponent {
       ]),
     ) as Record<keyof AccountFormControls, boolean>;
   });
+
+  /** Marks the account number as one another account has, after the server refused it (AC-MANAGE-09). */
+  markAccountNumberTaken(): void {
+    throw new Error('not implemented');
+  }
+
+  /** Marks the controls the server refused, by the names of its `fields` (AC-MANAGE-09). */
+  markRefusedFields(_fields: Readonly<Record<string, string>>): void {
+    throw new Error('not implemented');
+  }
 
   protected save(): void {
     // An invalid form shows its messages through the submit event; a pending one waits for its check.
