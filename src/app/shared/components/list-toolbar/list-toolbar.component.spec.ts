@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { provideTestTranslations } from '../../../../testing';
 import { SelectComponent } from '../select/select.component';
 import { ListToolbar } from './list-toolbar.component';
+import type { ToolbarOption } from './list-toolbar.model';
 
 const DEBOUNCE_MS = 300;
 
@@ -130,5 +131,115 @@ describe('ListToolbar filter panel', () => {
   it('AC-DASH-13 has no Filter button when the caller turns the filter off', async () => {
     await renderWithFilters(false);
     expect(screen.queryByRole('button', { name: 'Filter' })).toBeNull();
+  });
+});
+
+const SORT_OPTIONS: readonly ToolbarOption[] = [
+  { id: 'name', labelKey: 'dashboard.myAccounts.sort.name' },
+  { id: 'premium', labelKey: 'dashboard.myAccounts.sort.premium' },
+];
+
+const GROUP_OPTIONS: readonly ToolbarOption[] = [
+  { id: 'none', labelKey: 'dashboard.myAccounts.group.none' },
+  { id: 'status', labelKey: 'dashboard.myAccounts.group.status' },
+];
+
+async function renderWithMenus(options: { sort?: boolean; group?: boolean; showNew?: boolean }) {
+  const sortChosen = vi.fn();
+  const groupChosen = vi.fn();
+  const newClicked = vi.fn();
+  await render(
+    `<app-list-toolbar
+       [sortOptions]="sortOptions"
+       [groupOptions]="groupOptions"
+       [showNew]="showNew"
+       (sortChosen)="sortChosen($event)"
+       (groupChosen)="groupChosen($event)"
+       (newClicked)="newClicked()" />`,
+    {
+      imports: [ListToolbar],
+      providers: [provideTestTranslations()],
+      componentProperties: {
+        sortOptions: options.sort === false ? [] : SORT_OPTIONS,
+        groupOptions: options.group === false ? [] : GROUP_OPTIONS,
+        showNew: options.showNew ?? false,
+        sortChosen,
+        groupChosen,
+        newClicked,
+      },
+    },
+  );
+  return { sortChosen, groupChosen, newClicked, user: userEvent.setup() };
+}
+
+describe('ListToolbar sort and group menus', () => {
+  it('AC-DASH-14 the Sort menu offers every option ascending and descending and emits the choice', async () => {
+    const { user, sortChosen } = await renderWithMenus({});
+
+    await user.click(screen.getByRole('button', { name: 'Sort' }));
+
+    const menu = await screen.findByRole('menu', { name: 'Sort' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent.trim().replace(/\s+/g, ' ')),
+    ).toEqual([
+      'Account name Ascending',
+      'Account name Descending',
+      'Premium Ascending',
+      'Premium Descending',
+    ]);
+
+    await user.click(within(menu).getByRole('menuitem', { name: 'Premium Descending' }));
+    expect(sortChosen).toHaveBeenCalledWith({ field: 'premium', order: 'desc' });
+    await waitFor(() => {
+      expect(screen.queryByRole('menu')).toBeNull();
+    });
+  });
+
+  it('AC-DASH-14 choosing an ascending item emits order asc', async () => {
+    const { user, sortChosen } = await renderWithMenus({});
+
+    await user.click(screen.getByRole('button', { name: 'Sort' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Account name Ascending' }));
+
+    expect(sortChosen).toHaveBeenCalledWith({ field: 'name', order: 'asc' });
+  });
+
+  it("AC-DASH-14 the Group menu offers the caller's options and emits the chosen id", async () => {
+    const { user, groupChosen } = await renderWithMenus({});
+
+    await user.click(screen.getByRole('button', { name: 'Group' }));
+    const menu = await screen.findByRole('menu', { name: 'Group' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent.trim()),
+    ).toEqual(['None', 'Status']);
+
+    await user.click(within(menu).getByRole('menuitem', { name: 'Status' }));
+    expect(groupChosen).toHaveBeenCalledWith('status');
+  });
+
+  it('AC-DASH-14 a toolbar without sort or group options shows neither button', async () => {
+    await renderWithMenus({ sort: false, group: false });
+
+    expect(screen.queryByRole('button', { name: 'Sort' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Group' })).toBeNull();
+  });
+});
+
+describe('ListToolbar new button', () => {
+  it('AC-DASH-12 shows "+ New" only when the caller asks for it, and emits on a click', async () => {
+    const { user, newClicked } = await renderWithMenus({ showNew: true });
+
+    await user.click(screen.getByRole('button', { name: '+ New' }));
+    expect(newClicked).toHaveBeenCalledTimes(1);
+  });
+
+  it('AC-DASH-12 has no "+ New" button by default', async () => {
+    await renderWithMenus({});
+
+    expect(screen.queryByRole('button', { name: '+ New' })).toBeNull();
   });
 });
