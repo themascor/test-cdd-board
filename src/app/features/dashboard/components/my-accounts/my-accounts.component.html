@@ -1,13 +1,12 @@
 <section
   aria-labelledby="my-accounts-title"
-  class="min-h-[395px] rounded-card border border-border bg-surface pt-4 pr-[23px] pb-6 pl-[33px]"
+  class="min-h-[395px] rounded-card border border-border bg-surface pt-[13px] pr-[23px] pb-6 pl-[33px]"
 >
   <div class="flex flex-wrap items-center gap-x-7 gap-y-2">
     <h2 id="my-accounts-title" class="h-8 text-2xl leading-8 font-medium text-text">
       {{ 'dashboard.myAccounts.title' | translate }}
     </h2>
     <app-list-toolbar
-      searchLabelKey="dashboard.myAccounts.search"
       [sortOptions]="sortOptions"
       [groupOptions]="groupOptions"
       showNew
@@ -41,7 +40,7 @@
     </app-list-toolbar>
   </div>
   <app-data-state
-    class="mt-[19px]"
+    class="mt-[22px]"
     [loading]="firstLoad()"
     [error]="store.failed()"
     [skeletonHeight]="tableAreaHeight"
