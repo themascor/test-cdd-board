@@ -99,6 +99,7 @@ test.describe('Data contract: seed', () => {
       'stage',
       'compliance',
       'metrics',
+      'version',
     ]);
     for (const account of accounts) {
       expect(Object.keys(account['address'] as Row).sort()).toEqual(['line1', 'line2']);
@@ -449,5 +450,141 @@ test.describe('Data contract: custom endpoints and write rules', () => {
     expect(reply).toMatchObject({ messageId: 2, author: 'Arthur', body: 'Thanks, Sarah.' });
     expect(await getJson<Row[]>(request, '/api/messages/2/replies')).toContainEqual(reply);
     expect((await request.delete(`/api/replies/${String(reply['id'])}`)).status()).toBe(200);
+  });
+});
+
+// ── Account endpoints (T-35): AC-MANAGE-18 ──
+
+const STEPPER_STAGES = ['Submitted', 'Review', 'Quote', 'Bind', 'Issue', 'Renew'];
+
+/** Today plus `days`, as the YYYY-MM-DD the form sends (local time, like the form). */
+function isoDate(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return `${String(d.getFullYear())}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** A body the account form could send, with `over` applied on top. */
+function accountBody(over: Row = {}): Row {
+  return {
+    name: 'E2E Account',
+    accountNumber: '90001',
+    segment: 'Large Enterprise',
+    line: 'Property',
+    broker: 'Willis Towers',
+    underwriter: 'Kate Johnson',
+    status: 'Active',
+    appetite: 'High',
+    winnability: 'Strong',
+    stage: 'Submitted',
+    renewalDate: isoDate(30),
+    premium: 1_000_000,
+    ratedPremium: null,
+    lossRatio: null,
+    triage: 10,
+    address: { line1: '1 Test Street', line2: 'Testville, CA 90001' },
+    ...over,
+  };
+}
+
+/** Creates an account through the API and returns it; the caller deletes it at the end (AD-25). */
+async function createAccount(request: APIRequestContext, over: Row = {}): Promise<Row> {
+  const res = await request.post('/api/accounts', { data: accountBody(over) });
+  expect(res.status(), 'POST /api/accounts').toBe(201);
+  return (await res.json()) as Row;
+}
+
+async function deleteAccount(request: APIRequestContext, id: unknown): Promise<void> {
+  await request.delete(`/api/accounts/${String(id)}`);
+}
+
+test.describe('Data contract: account endpoints', () => {
+  test('AC-MANAGE-18 every seeded account has version 1 and nothing else changed', async ({
+    request,
+  }) => {
+    const accounts = await getJson<Row[]>(request, '/api/accounts');
+    expect(accounts).toHaveLength(27);
+    for (const account of accounts) expect(account['version'], String(account['id'])).toBe(1);
+    expect(await getJson<Row>(request, '/api/accounts/1')).toEqual({
+      id: 1,
+      name: 'NAMEX Tech Solutions',
+      segment: 'Large Enterprise',
+      status: 'Active',
+      owner: 1,
+      line: 'D&O Liability',
+      broker: 'Willis Towers',
+      renewalDate: '2025-04-16',
+      premium: 2300000,
+      ratedPremium: 2800000,
+      lossRatio: 32,
+      appetite: 'High',
+      triage: 180,
+      winnability: 'Very Strong',
+      address: { line1: '1200 Innovation Way', line2: 'San Jose, CA 95134' },
+      accountNumber: '48211',
+      underwriter: 'Kate Johnson',
+      logoUrl: null,
+      stage: 'Quote',
+      compliance: [
+        { id: 1, label: 'KYC verification', done: true },
+        { id: 2, label: 'Required Documentation', done: true },
+        { id: 3, label: 'Regulatory approval', done: true },
+        { id: 4, label: 'Financial Verification', done: false },
+      ],
+      metrics: {
+        lossRatioTarget: 50,
+        premiumGrowthPct: 5.7,
+        writtenPremium: 322000000,
+        premiumTarget: 386000000,
+      },
+      version: 1,
+    });
+  });
+
+  test('AC-MANAGE-18 GET /api/accountOptions lists the distinct sorted values of the seed and the six stages', async ({
+    request,
+  }) => {
+    const options = await getJson<Record<string, string[]>>(request, '/api/accountOptions');
+    expect(Object.keys(options).sort()).toEqual([
+      'brokers',
+      'lines',
+      'segments',
+      'stages',
+      'underwriters',
+    ]);
+    expect(options['stages']).toEqual(STEPPER_STAGES);
+    expect(options['lines']).toEqual([...LINES].sort((a, b) => a.localeCompare(b)));
+    expect(options['segments']).toContain('Large Enterprise');
+    expect(options['brokers']).toContain('Willis Towers');
+    expect(options['underwriters']).toContain('Kate Johnson');
+
+    // Each list is the distinct values of the seeded accounts, sorted alphabetically.
+    const accounts = await getJson<Row[]>(request, '/api/accounts');
+    for (const [list, field] of [
+      ['segments', 'segment'],
+      ['lines', 'line'],
+      ['brokers', 'broker'],
+      ['underwriters', 'underwriter'],
+    ] as const) {
+      const values = options[list] ?? [];
+      expect(values, list).toEqual([...new Set(values)].sort((a, b) => a.localeCompare(b)));
+      expect(new Set(values), list).toEqual(new Set(accounts.map((a) => a[field])));
+    }
+  });
+
+  test('AC-MANAGE-18 accountOptions is computed at start, so a new broker does not join it', async ({
+    request,
+  }) => {
+    const created = await createAccount(request, {
+      accountNumber: '90002',
+      broker: 'E2E Brand New Broker',
+    });
+    try {
+      const options = await getJson<Record<string, string[]>>(request, '/api/accountOptions');
+      expect(options['brokers']).not.toContain('E2E Brand New Broker');
+    } finally {
+      await deleteAccount(request, created['id']);
+    }
   });
 });
