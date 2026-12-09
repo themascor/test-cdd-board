@@ -8,7 +8,9 @@
   [attr.aria-valuemax]="v.valueMax"
   [attr.aria-label]="v.nameKey | translate: nameParams()"
 >
-  <p class="absolute top-0 text-xs leading-4 text-text-muted uppercase">{{ label() }}</p>
+  <p class="absolute top-0 text-xs leading-4 font-medium text-text-muted uppercase">
+    {{ label() }}
+  </p>
 
   @if (v.kind === 'progress') {
     <div class="absolute top-[18px] flex w-full items-center gap-[6px]">
@@ -22,12 +24,12 @@
             v.actualText
           }}</span>
           <span
-            class="absolute top-full right-1.5 mt-[2px] text-[10px] leading-3 text-text-muted/50"
+            class="absolute top-full right-2.5 mt-[0.5px] text-[10px] leading-3 text-text-muted/50"
             >{{ v.percentText }}</span
           >
         </div>
       </div>
-      <span class="shrink-0 text-base font-medium whitespace-nowrap text-text">{{
+      <span class="shrink-0 text-sm font-semibold whitespace-nowrap text-text">{{
         v.targetText
       }}</span>
     </div>
@@ -36,7 +38,7 @@
       @case ('marker') {
         <span
           data-target-marker
-          class="absolute top-[21px] flex -translate-x-1/2 flex-col items-center"
+          class="absolute top-[19.5px] flex -translate-x-1/2 flex-col items-center"
           [style.left.%]="v.targetPosition"
         >
           <span class="text-[10px] leading-3 whitespace-nowrap text-text-muted/50">{{
@@ -44,7 +46,7 @@
           }}</span>
           <svg
             viewBox="0 0 19 11"
-            class="mt-[3px] h-[11px] w-[19px] text-primary"
+            class="mt-[1.5px] h-[11px] w-[19px] text-primary"
             aria-hidden="true"
           >
             <path
@@ -57,7 +59,7 @@
       @case ('band') {
         <span
           data-target-marker
-          class="absolute top-[21px] -translate-x-1/2 text-[10px] leading-3 whitespace-nowrap text-text-muted/50"
+          class="absolute top-[27px] -translate-x-1/2 text-[10px] leading-3 whitespace-nowrap text-text-muted/50"
           [style.left.%]="v.targetPosition"
           >{{
             'dashboard.portfolioGoals.targetBand'
@@ -99,7 +101,7 @@
     @switch (v.kind) {
       @case ('marker') {
         <span
-          class="absolute top-[84px] -translate-x-1/2 text-xs leading-4 whitespace-nowrap"
+          class="absolute top-[85px] -translate-x-1/2 text-[10px] leading-3 font-medium whitespace-nowrap"
           [class]="toneClasses[v.tone]"
           [style.left.%]="labelPosition()"
           >{{ v.deltaText }} ({{ v.statusKey | translate }})</span
@@ -107,7 +109,7 @@
       }
       @case ('band') {
         <span
-          class="absolute top-[84px] -translate-x-1/2 text-xs leading-4 whitespace-nowrap"
+          class="absolute top-[85px] -translate-x-1/2 text-[10px] leading-3 font-medium whitespace-nowrap"
           [class]="toneClasses[v.tone]"
           [style.left.%]="labelPosition()"
           >{{ v.statusKey | translate }}</span
