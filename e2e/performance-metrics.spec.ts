@@ -90,6 +90,85 @@ test.describe('Performance Metrics', () => {
   });
 });
 
+/** The pixels the Exposure Distribution card's contents lie past its border box, at the right or bottom. */
+async function exposureOverflow(page: Page): Promise<{ right: number; bottom: number }> {
+  return page
+    .locator('app-exposure-chart section')
+    .first()
+    .evaluate((card) => {
+      const box = card.getBoundingClientRect();
+      const inner = { right: box.right - 1, bottom: box.bottom - 1 };
+      let right = 0;
+      let bottom = 0;
+      for (const part of card.querySelectorAll('[data-bar], [data-track], [data-label]')) {
+        const rect = part.getBoundingClientRect();
+        right = Math.max(right, rect.right - inner.right);
+        bottom = Math.max(bottom, rect.bottom - inner.bottom);
+      }
+      return { right, bottom };
+    });
+}
+
+test.describe('Exposure Distribution layout', () => {
+  for (const width of [768, 1280, 1920]) {
+    test(`AC-ACCT-24 every label and bar lies inside the card's border at ${String(width)} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 1080 });
+      await page.goto(ACCOUNT_PATH);
+      await expect(page.locator('[data-bar]')).toHaveCount(3);
+
+      const overflow = await exposureOverflow(page);
+
+      expect(overflow.right).toBeLessThanOrEqual(0);
+      expect(overflow.bottom).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test('AC-ACCT-24 a long line name ends with an ellipsis on one line, and its track keeps at least 80 px, at 768, 1280 and 1920 px', async ({
+    page,
+  }) => {
+    const longLine = 'Environmental Impairment Liability and Pollution Legal Expense';
+    await page.route('**/api/policies*', async (route) => {
+      const response = await route.fetch();
+      const policies = (await response.json()) as { lob: string }[];
+      const [first] = policies;
+      if (first) first.lob = longLine;
+      await route.fulfill({ response, json: policies });
+    });
+    for (const width of [768, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 1080 });
+      await page.goto(ACCOUNT_PATH);
+      await expect(page.locator('[data-bar]')).toHaveCount(3);
+
+      const overflow = await exposureOverflow(page);
+      const label = page.locator('[data-label]', { hasText: longLine });
+      const labelBox = await label.evaluate((el) => ({
+        clipped: el.scrollWidth > el.clientWidth,
+        lines: Math.round(
+          el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+        ),
+        textOverflow: getComputedStyle(el).textOverflow,
+      }));
+      const trackWidths = await page
+        .locator('[data-track]')
+        .evaluateAll((tracks) => tracks.map((t) => t.getBoundingClientRect().width));
+
+      expect(overflow.right, `at ${String(width)} px`).toBeLessThanOrEqual(0);
+      expect(labelBox, `at ${String(width)} px`).toEqual({
+        clipped: true,
+        lines: 1,
+        textOverflow: 'ellipsis',
+      });
+      for (const trackWidth of trackWidths) expect(trackWidth).toBeGreaterThanOrEqual(80);
+      // The card's table keeps the full name.
+      await expect(
+        page.getByRole('table', { name: 'Exposure Distribution' }).getByText(longLine),
+      ).toHaveCount(1);
+    }
+  });
+});
+
 test.describe('Policies', () => {
   test('AC-ACCT-08 shows one card per policy of the account, as in the seed', async ({ page }) => {
     await page.goto(ACCOUNT_PATH);
