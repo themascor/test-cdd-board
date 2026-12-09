@@ -20,8 +20,8 @@ export const SORT_OPTIONS: readonly ToolbarOption[] = ACCOUNT_SORT_FIELDS.map((f
   labelKey: `dashboard.myAccounts.sort.${field}`,
 }));
 
-/** The translation key of the info toast for a control without a screen (DEC-05). */
-export const NOT_AVAILABLE_TOAST_KEY = 'common.toast.notAvailable';
+/** The translation key of the success toast after an account is deleted (AC-MANAGE-13). */
+export const ACCOUNT_DELETED_TOAST_KEY = 'dashboard.myAccounts.deleted';
 
 /** The Group menu's options (AC-DASH-15 groups the rows by them). */
 export const GROUP_OPTIONS: readonly ToolbarOption[] = [

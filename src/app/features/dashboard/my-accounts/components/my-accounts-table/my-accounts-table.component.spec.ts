@@ -1,9 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import type { Account } from '@api/index';
+import { RoleStore } from '@core/auth/role.store';
+import type { Role } from '@core/auth/models/role.model';
 import { provideTestTranslations } from '@testing/index';
 
 import type { AccountGroup, AccountSort } from '../../models/my-accounts.model';
@@ -82,6 +84,15 @@ const greenfield = account({
 /** Stands in for the Account page, which the name and "Open account" lead to. */
 @Component({ selector: 'app-test-account', template: '' })
 class TestAccount {}
+
+/** Stands in for the routes of the account dialog (T-39), which "Edit" leads to. */
+@Component({ selector: 'app-test-dialog-route', template: '' })
+class TestDialogRoute {}
+
+/** The role store with a role, as the avatar menu would have set it. */
+function asRole(role: Role) {
+  return { provide: RoleStore, useValue: { role: signal(role).asReadonly() } };
+}
 
 async function renderTable(rows: readonly Account[], sort: AccountSort | null = null) {
   return render(MyAccountsTable, {
@@ -337,5 +348,75 @@ describe('MyAccountsTable groups', () => {
 
     expect(screen.queryAllByRole('rowheader')).toHaveLength(0);
     expect(rowLabels()).toEqual(['NAMEX Tech Solutions', 'Alliance Healthcare Systems']);
+  });
+
+  describe('the actions menu by role', () => {
+    async function renderFor(role: Role) {
+      const deleteRequested = vi.fn<(row: { id: number; name: string }) => void>();
+      const view = await render(MyAccountsTable, {
+        providers: [provideTestTranslations(), asRole(role)],
+        routes: [
+          { path: 'dashboard', component: TestDialogRoute },
+          { path: 'dashboard/accounts/:id/edit', component: TestDialogRoute },
+          { path: 'accounts/:id', component: TestAccount },
+        ],
+        inputs: { groups: [{ value: null, accounts: [namex, alliance] }] },
+        on: { deleteRequested },
+      });
+      return { ...view, deleteRequested, router: view.fixture.debugElement.injector.get(Router) };
+    }
+
+    async function openMenu(name: string) {
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: `Actions for ${name}` }));
+      const menu = await screen.findByRole('menu');
+      return {
+        user,
+        items: within(menu)
+          .getAllByRole('menuitem')
+          .map((item) => item.textContent.trim()),
+      };
+    }
+
+    it('AC-MANAGE-01 an underwriter\'s row menu offers "Open account", "Edit" and "Delete"', async () => {
+      await renderFor('underwriter');
+
+      const { items } = await openMenu('Alliance Healthcare Systems');
+
+      expect(items).toEqual(['Open account', 'Edit', 'Delete']);
+    });
+
+    it('AC-MANAGE-01 a viewer\'s row menu offers only "Open account"', async () => {
+      await renderFor('viewer');
+
+      const { items } = await openMenu('Alliance Healthcare Systems');
+
+      expect(items).toEqual(['Open account']);
+    });
+
+    it('AC-MANAGE-01 "Edit" opens /dashboard/accounts/<id>/edit and keeps the query params of My accounts', async () => {
+      const { router } = await renderFor('underwriter');
+      await router.navigateByUrl('/dashboard?q=all&status=Active&page=2');
+      const { user } = await openMenu('Alliance Healthcare Systems');
+
+      await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
+
+      await waitFor(() => {
+        expect(router.url).toBe('/dashboard/accounts/2/edit?q=all&status=Active&page=2');
+      });
+    });
+
+    it('AC-MANAGE-12 "Delete" asks for the row to be deleted, and changes nothing itself', async () => {
+      const { deleteRequested, router } = await renderFor('underwriter');
+      await router.navigateByUrl('/dashboard');
+      const { user } = await openMenu('Alliance Healthcare Systems');
+
+      await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
+
+      expect(deleteRequested).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ id: 2, name: 'Alliance Healthcare Systems' }),
+      );
+      expect(router.url).toBe('/dashboard');
+    });
   });
 });

@@ -91,7 +91,8 @@
             </td>
             <td class="border-b-2 border-divider">
               <app-menu
-                [items]="menuItems"
+                [attr.data-account-actions]="row.id"
+                [items]="menuItems()"
                 [triggerClass]="actionsButtonClass"
                 (chosen)="onChosen($event, row)"
               >

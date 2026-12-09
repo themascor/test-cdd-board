@@ -1,5 +1,14 @@
 import { inject, Injectable } from '@angular/core';
-import { shareReplay } from 'rxjs';
+import {
+  catchError,
+  EMPTY,
+  shareReplay,
+  startWith,
+  Subject,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
 
 import { NewsService, PortfolioGoalsService, SessionService, WorkQueueService } from '@api/index';
 
@@ -37,8 +46,34 @@ export class ReferenceDataService {
     .getPortfolioGoals()
     .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
-  /** Every work queue item, in the Mock API's order. */
-  readonly workQueue$ = this.workQueueApi
-    .listWorkQueueItems()
-    .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+  private readonly workQueueReloads = new Subject<void>();
+  /** The work queue has a value its readers hold, so a reload that fails has one to keep. */
+  private workQueueHeld = false;
+
+  /**
+   * Every work queue item, in the Mock API's order. A reload (AD-23) sends the new list to every
+   * reader, now and later. A reload that fails keeps the list the readers have, since the error
+   * toast has said so; while there is no list yet, its failure reaches the readers as the first
+   * fetch's would, so they can retry.
+   */
+  readonly workQueue$ = this.workQueueReloads.pipe(
+    startWith(undefined),
+    switchMap(() =>
+      this.workQueueApi.listWorkQueueItems().pipe(
+        tap(() => {
+          this.workQueueHeld = true;
+        }),
+        catchError((error: unknown) => {
+          if (!this.workQueueHeld) return throwError(() => error);
+          return EMPTY;
+        }),
+      ),
+    ),
+    shareReplay({ bufferSize: 1, refCount: false }),
+  );
+
+  /** Fetches the work queue again and replays the new value to every reader (AD-23). */
+  reloadWorkQueue(): void {
+    this.workQueueReloads.next();
+  }
 }

@@ -186,13 +186,6 @@ test.describe('My accounts paging and query params', () => {
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   });
 
-  test('AC-DASH-19 "+ New" shows the info toast "Not available in this demo"', async ({ page }) => {
-    await page.goto('/dashboard');
-    await page.getByRole('button', { name: '+ New' }).click();
-
-    await expect(page.getByText('Not available in this demo')).toBeVisible();
-  });
-
   test('AC-DASH-20 a search that matches nothing shows the message, and "Clear filters" brings the accounts back', async ({
     page,
   }) => {

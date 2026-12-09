@@ -1,10 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { BASE_PATH_DEFAULT } from '@api/index';
 import type { Account } from '@api/index';
+import type { Role } from '@core/auth/models/role.model';
+import { RoleStore } from '@core/auth/role.store';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 
@@ -40,19 +44,32 @@ function account(id: number, name: string, overrides: Partial<Account> = {}): Ac
   };
 }
 
-async function renderCard() {
+/** Stands in for the account dialog's routes (T-39), which "+ New" and "Edit" lead to. */
+@Component({ selector: 'app-test-dialog-route', template: '' })
+class TestDialogRoute {}
+
+async function renderCard(role: Role = 'underwriter') {
   const show = vi.fn<ToastService['show']>().mockReturnValue(1);
   const view = await render(MyAccounts, {
     providers: [
       provideTestTranslations(),
       { provide: ToastService, useValue: { show } },
+      { provide: RoleStore, useValue: { role: signal(role).asReadonly() } },
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: BASE_PATH_DEFAULT, useValue: '/api' },
     ],
-    routes: [],
+    routes: [
+      { path: 'dashboard/accounts/new', component: TestDialogRoute },
+      { path: 'dashboard/accounts/:id/edit', component: TestDialogRoute },
+    ],
   });
-  return { ...view, show, http: view.fixture.debugElement.injector.get(HttpTestingController) };
+  return {
+    ...view,
+    show,
+    http: view.fixture.debugElement.injector.get(HttpTestingController),
+    router: view.fixture.debugElement.injector.get(Router),
+  };
 }
 
 describe('MyAccounts', () => {
@@ -248,13 +265,187 @@ describe('MyAccounts', () => {
     );
   });
 
-  it('AC-DASH-19 the "+ New" button shows the info toast "Not available in this demo"', async () => {
-    const { http, show } = await renderCard();
+  it('AC-MANAGE-01 an underwriter has a "+ New" button, which opens /dashboard/accounts/new with the query params of My accounts', async () => {
+    const { http, router } = await renderCard('underwriter');
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Filter' }));
+    // The filter panel's status select is the first custom select.
+    const [statusSelect] = screen.getAllByRole('combobox');
+    if (!statusSelect) throw new Error('no status select');
+    await user.click(statusSelect);
+    await user.click(await screen.findByRole('option', { name: 'Active' }));
+    http.expectOne(`${ACCOUNTS_URL}&status=Active`).flush([account(1, 'NAMEX Tech Solutions')]);
+    await waitFor(() => {
+      expect(router.url).toContain('status=Active');
+    });
+
+    await user.click(screen.getByRole('button', { name: '+ New' }));
+
+    await waitFor(() => {
+      expect(router.url).toBe('/dashboard/accounts/new?status=Active');
+    });
+  });
+
+  it('AC-MANAGE-01 a viewer has no "+ New" button', async () => {
+    const { http } = await renderCard('viewer');
     http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
 
-    await userEvent.setup().click(await screen.findByRole('button', { name: '+ New' }));
+    expect(await screen.findByText('NAMEX Tech Solutions')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '+ New' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Filter' })).toBeTruthy();
+  });
 
-    expect(show).toHaveBeenCalledExactlyOnceWith('common.toast.notAvailable', 'info');
+  describe('deleting an account', () => {
+    async function openDeleteDialog() {
+      const view = await renderCard();
+      view.http
+        .expectOne(ACCOUNTS_URL)
+        .flush([
+          account(1, 'NAMEX Tech Solutions'),
+          account(2, 'Alliance Healthcare Systems', { version: 4 }),
+        ]);
+      const user = userEvent.setup();
+      await user.click(
+        await screen.findByRole('button', { name: 'Actions for Alliance Healthcare Systems' }),
+      );
+      await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+      const dialog = await screen.findByRole('alertdialog', {
+        name: 'Delete Alliance Healthcare Systems?',
+      });
+      return { ...view, user, dialog };
+    }
+
+    it('AC-MANAGE-12 "Delete" opens an alert dialog titled with the account, warning what else goes, with focus on Cancel and a danger Delete button', async () => {
+      const { dialog, http } = await openDeleteDialog();
+
+      expect(
+        within(dialog).getByText(
+          "This also deletes its policies, messages and work queue items. This can't be undone.",
+        ),
+      ).toBeTruthy();
+      const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+      await waitFor(() => {
+        expect(document.activeElement).toBe(cancel);
+      });
+      expect(within(dialog).getByRole('button', { name: 'Delete' }).classList).toContain(
+        'bg-danger',
+      );
+      expect(dialog.getAttribute('aria-modal')).toBe('true');
+      http.expectNone('/api/accounts/2');
+    });
+
+    it('AC-MANAGE-12 Cancel closes the dialog without deleting', async () => {
+      const { dialog, user, http } = await openDeleteDialog();
+
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).toBeNull();
+      });
+      http.expectNone('/api/accounts/2');
+      expect(screen.getByText('Alliance Healthcare Systems')).toBeTruthy();
+    });
+
+    it('AC-MANAGE-12 Escape closes the dialog without deleting', async () => {
+      const { user, http } = await openDeleteDialog();
+
+      await user.keyboard('{Escape}');
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).toBeNull();
+      });
+      http.expectNone('/api/accounts/2');
+      expect(screen.getByText('Alliance Healthcare Systems')).toBeTruthy();
+    });
+
+    it('AC-MANAGE-12 a click on the backdrop leaves the dialog open (DEC-49)', async () => {
+      const { user, http } = await openDeleteDialog();
+      const backdrop = document.querySelector('.cdk-overlay-backdrop');
+      expect(backdrop).not.toBeNull();
+
+      await user.click(backdrop as HTMLElement);
+
+      expect(screen.getByRole('alertdialog')).toBeTruthy();
+      http.expectNone('/api/accounts/2');
+    });
+
+    it('AC-MANAGE-12 AC-MANAGE-13 Delete closes the dialog, takes the row off at once and sends DELETE /accounts/2', async () => {
+      const { dialog, user, http, show } = await openDeleteDialog();
+
+      await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).toBeNull();
+      });
+      expect(screen.queryByText('Alliance Healthcare Systems')).toBeNull();
+      expect(screen.getByText('NAMEX Tech Solutions')).toBeTruthy();
+      const request = http.expectOne('/api/accounts/2');
+      expect(request.request.method).toBe('DELETE');
+      expect(show).not.toHaveBeenCalled();
+
+      request.flush(null);
+      await waitFor(() => {
+        expect(show).toHaveBeenCalledExactlyOnceWith('dashboard.myAccounts.deleted', 'success');
+      });
+      http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+    });
+
+    /** Page 2 of 11 accounts, with one row, and its Delete confirmed. */
+    async function confirmDeleteOfLastRow() {
+      const view = await renderCard();
+      view.http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')], {
+        headers: { 'X-Total-Count': '11' },
+      });
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: 'Next' }));
+      view.http
+        .expectOne('/api/accounts?_page=2&_limit=10')
+        .flush([account(11, 'Eleventh Holdings')], { headers: { 'X-Total-Count': '11' } });
+      await user.click(
+        await screen.findByRole('button', { name: 'Actions for Eleventh Holdings' }),
+      );
+      await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+      const dialog = await screen.findByRole('alertdialog');
+      await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).toBeNull();
+      });
+      return { ...view, user };
+    }
+
+    it('AC-MANAGE-13 AC-DASH-20 deleting the last row of a page never shows "No accounts match your filters" while the delete and the previous page are on their way', async () => {
+      const { http } = await confirmDeleteOfLastRow();
+      expect(screen.queryByText('No accounts match your filters')).toBeNull();
+
+      http.expectOne('/api/accounts/11').flush(null);
+      const previousPage = await waitFor(() => http.expectOne(ACCOUNTS_URL));
+      expect(screen.queryByText('No accounts match your filters')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+
+      previousPage.flush([account(1, 'NAMEX Tech Solutions')], {
+        headers: { 'X-Total-Count': '10' },
+      });
+      expect(await screen.findByText('NAMEX Tech Solutions')).toBeTruthy();
+    });
+
+    it('AC-MANAGE-13 AC-DASH-20 a failed delete of the last row of a page shows the row again and never the no-match message', async () => {
+      const { http } = await confirmDeleteOfLastRow();
+      expect(screen.queryByText('No accounts match your filters')).toBeNull();
+
+      http.expectOne('/api/accounts/11').flush('boom', { status: 500, statusText: 'Server Error' });
+
+      expect(await screen.findByText('Eleventh Holdings')).toBeTruthy();
+      expect(screen.queryByText('No accounts match your filters')).toBeNull();
+    });
+
+    it('AC-MANAGE-13 when the request fails the row comes back', async () => {
+      const { dialog, user, http } = await openDeleteDialog();
+      await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+      http.expectOne('/api/accounts/2').flush('boom', { status: 500, statusText: 'Server Error' });
+
+      expect(await screen.findByText('Alliance Healthcare Systems')).toBeTruthy();
+    });
   });
 
   it('AC-DASH-20 with no match it says so and "Clear filters" resets the search, the filters and the page', async () => {

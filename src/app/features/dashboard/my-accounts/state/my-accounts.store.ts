@@ -1,8 +1,10 @@
+import { HttpContext } from '@angular/common/http';
 import {
   computed,
   effect,
   inject,
   Injectable,
+  linkedSignal,
   signal,
   untracked,
   type Signal,
@@ -13,6 +15,9 @@ import { catchError, map, of, scan, startWith, switchMap, tap, type Observable }
 
 import { AccountsService } from '@api/index';
 import type { Account, Appetite } from '@api/index';
+import { ReferenceDataService } from '@core/data/reference-data.service';
+import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
+import { ToastService } from '@shared/components/toast/toast.service';
 
 import {
   APPETITE_FILTERS,
@@ -28,6 +33,7 @@ import {
   type SortOrder,
   type StatusFilter,
 } from '../models/my-accounts.model';
+import { ACCOUNT_DELETED_TOAST_KEY } from '../my-accounts.constants';
 import { paramsOfQuery, queryOfParams, sameQuery } from '../my-accounts-query-params.utils';
 
 /** The accounts the My accounts table shows per page (AC-DASH-10). */
@@ -97,6 +103,8 @@ export class MyAccountsStore {
   private readonly api = inject(AccountsService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly toasts = inject(ToastService);
+  private readonly referenceData = inject(ReferenceDataService);
 
   /** The query starts as the address holds it, so a reload restores the state (AC-DASH-17). */
   private readonly queryState = signal<MyAccountsQuery>(
@@ -133,6 +141,13 @@ export class MyAccountsStore {
     ),
     { initialValue: INITIAL_STATE },
   );
+
+  // Writable so that a delete can take its row off before the server answers. The page's rows
+  // replace it only when they are new rows: while the page loads again it keeps what it holds.
+  private readonly current = linkedSignal<readonly Account[], readonly Account[]>({
+    source: () => this.page().rows,
+    computation: (rows, previous) => (previous?.source === rows ? previous.value : rows),
+  });
 
   /** The address's query params, which change when anything else navigates (AC-DASH-17). */
   private readonly addressParams = toSignal(this.route.queryParamMap, { requireSync: true });
@@ -182,9 +197,17 @@ export class MyAccountsStore {
    * The accounts of the current page, in the Mock API's order. While a new query is loading they
    * are still the previous query's, and a failure empties them.
    */
-  readonly accounts = computed(() => this.page().rows);
-  /** The page is waiting for its accounts. */
-  readonly loading = computed(() => this.page().progress === 'loading');
+  readonly accounts: Signal<readonly Account[]> = this.current.asReadonly();
+  /**
+   * A delete has taken the last row off a page the server still shows rows for: the page is
+   * empty only until the delete fails (the row comes back) or the previous page arrives, so it
+   * isn't a page without matches (AC-MANAGE-13).
+   */
+  readonly emptiedByDelete = computed(
+    () => this.current().length === 0 && this.page().rows.length > 0,
+  );
+  /** The page is waiting for its accounts, or for the page that replaces an emptied one. */
+  readonly loading = computed(() => this.page().progress === 'loading' || this.emptiedByDelete());
   /** The first response, a failure included, has arrived. */
   readonly hasLoaded = computed(() => this.page().loaded);
   /** The accounts failed to load. */
@@ -254,6 +277,49 @@ export class MyAccountsStore {
   readonly groups: Signal<readonly AccountGroup[]> = computed(() =>
     groupAccounts(this.accounts(), this.queryState().group),
   );
+
+  /**
+   * Takes the account off the page at once and deletes it with the version it was read at
+   * (AC-MANAGE-13). On success the page is fetched again, the previous page when this one has no
+   * rows left, and the shared work queue is too (AC-MANAGE-14, DEC-46). On failure the row comes
+   * back, and the central error toast says why. An account that isn't on the page is left alone.
+   */
+  deleteAccount(id: number): void {
+    const target = this.current().find((account) => account.id === id);
+    if (!target) return;
+    const source = this.page().rows;
+    this.current.update((rows) => rows.filter((account) => account.id !== id));
+    this.api
+      .deleteAccount(id, 'body', {
+        context: new HttpContext().set(RESOURCE_VERSION, target.version),
+      })
+      .subscribe({
+        next: () => {
+          this.afterDelete();
+        },
+        error: () => {
+          this.restore(source, id);
+        },
+      });
+  }
+
+  private afterDelete(): void {
+    this.toasts.show(ACCOUNT_DELETED_TOAST_KEY, 'success');
+    this.referenceData.reloadWorkQueue();
+    const { page } = this.queryState();
+    if (this.current().length === 0 && page > FIRST_PAGE) {
+      this.setPage(page - 1);
+    } else {
+      this.reload();
+    }
+  }
+
+  /** Puts a row back in its place, unless the page it was on has been replaced meanwhile. */
+  private restore(source: readonly Account[], id: number): void {
+    if (this.page().rows !== source) return;
+    const present = new Set(this.current().map((account) => account.id)).add(id);
+    this.current.set(source.filter((account) => present.has(account.id)));
+  }
 
   /** Fetches the page again, after a failure. */
   reload(): void {
