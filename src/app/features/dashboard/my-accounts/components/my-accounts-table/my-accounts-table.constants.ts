@@ -57,12 +57,24 @@ export const STATUS_COLORS: Readonly<Record<string, StatusDotColor | undefined>>
   'Under review': 'primary-strong',
 };
 
-/** The item id of "Open account" in a row's actions menu (DEC-20). */
+/** The item ids of a row's actions menu (DEC-37). */
 export const OPEN_ACCOUNT_ID = 'open-account';
+export const EDIT_ACCOUNT_ID = 'edit-account';
+export const DELETE_ACCOUNT_ID = 'delete-account';
 
-/** A row's actions menu (DEC-20). */
-export const ROW_MENU_ITEMS: readonly MenuItem[] = [
-  { id: OPEN_ACCOUNT_ID, labelKey: 'dashboard.myAccounts.openAccount' },
+const OPEN_ACCOUNT_ITEM: MenuItem = {
+  id: OPEN_ACCOUNT_ID,
+  labelKey: 'dashboard.myAccounts.openAccount',
+};
+
+/** A viewer's row menu: "Open account" only (AC-MANAGE-01). */
+export const VIEWER_MENU_ITEMS: readonly MenuItem[] = [OPEN_ACCOUNT_ITEM];
+
+/** An underwriter's row menu: "Open account", "Edit" and "Delete" (AC-MANAGE-01). */
+export const UNDERWRITER_MENU_ITEMS: readonly MenuItem[] = [
+  OPEN_ACCOUNT_ITEM,
+  { id: EDIT_ACCOUNT_ID, labelKey: 'dashboard.myAccounts.editAccount' },
+  { id: DELETE_ACCOUNT_ID, labelKey: 'dashboard.myAccounts.deleteAccount' },
 ];
 
 /** The look of a row's actions button: a round outlined icon button, as drawn in the design. */
