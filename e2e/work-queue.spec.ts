@@ -26,7 +26,10 @@ test.describe('Work Queue table', () => {
     const [first] = await workQueue(page);
     if (!first) throw new Error('the seed has no work queue item');
 
-    await page.getByRole('button', { name: `Actions for ${first.account}` }).click();
+    await page
+      .getByRole('table', { name: 'Work Queue items' })
+      .getByRole('button', { name: `Actions for ${first.account}` })
+      .click();
     await page.getByRole('menuitem', { name: 'Open account' }).click();
 
     await expect(page).toHaveURL(new RegExp(`/accounts/${String(first.accountId)}$`));
