@@ -283,6 +283,18 @@
       "applyLabel": "Apply: {{title}}",
       "empty": "No recommendations right now.",
       "applyFailed": "Couldn't apply the recommendation. It was put back."
+    },
+    "communication": {
+      "title": "Communication",
+      "search": "Search messages",
+      "tag": {
+        "new": "NEW",
+        "responded": "Responded"
+      },
+      "attachmentsOne": "{{count}} attachment",
+      "attachmentsMany": "{{count}} attachments",
+      "reply": "Reply",
+      "replyLabel": "Reply: {{subject}}"
     }
   },
   "policy": {

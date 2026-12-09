@@ -1,0 +1,61 @@
+<article [class]="isNew() ? newCardClass : otherCardClass">
+  <div class="flex items-center gap-2.5">
+    @if (tagKey(); as key) {
+      <span
+        data-message-tag
+        class="inline-flex h-7 shrink-0 items-center rounded-[14px] bg-primary-strong px-3.5 text-base font-medium text-text"
+      >
+        {{ key | translate }}
+      </span>
+    }
+    <h3 class="min-w-0 text-2xl leading-8 font-normal text-text">{{ message().subject }}</h3>
+  </div>
+
+  <p class="mt-2.5 text-lg leading-6 text-text-subtle">
+    {{ message().sender }} // {{ message().sentAt | date: sentDateFormat : 'UTC' }}
+  </p>
+
+  <p
+    class="mt-[7px] text-lg leading-[25px] text-text"
+    [class]="isNew() ? newBodyClass : otherBodyClass"
+  >
+    {{ message().body }}
+  </p>
+
+  @if (message().attachments.length > 0) {
+    <button
+      type="button"
+      class="mt-2 inline-flex h-7 cursor-pointer items-center gap-2 rounded-[14px] bg-success/40 px-3.5 text-base text-text"
+      [attr.aria-expanded]="attachmentsOpen()"
+      [attr.aria-controls]="attachmentsId()"
+      (click)="toggleAttachments()"
+    >
+      <app-icon class="[--icon-size:16px]" name="paperclip" />
+      {{
+        (message().attachments.length === 1
+          ? 'account.communication.attachmentsOne'
+          : 'account.communication.attachmentsMany'
+        ) | translate: { count: message().attachments.length }
+      }}
+    </button>
+    @if (attachmentsOpen()) {
+      <ul [id]="attachmentsId()" class="mt-2 flex flex-col gap-1 pl-1 text-base text-text">
+        @for (attachment of attachmentItems(); track attachment.id) {
+          <li>{{ attachment.name }}</li>
+        }
+      </ul>
+    }
+  }
+
+  <div>
+    <button
+      type="button"
+      class="mt-2 h-10 w-[121px] cursor-pointer rounded-button bg-primary text-base font-medium text-text-on-primary transition-opacity hover:opacity-90"
+      [attr.aria-label]="
+        'account.communication.replyLabel' | translate: { subject: message().subject }
+      "
+    >
+      {{ 'account.communication.reply' | translate }}
+    </button>
+  </div>
+</article>
