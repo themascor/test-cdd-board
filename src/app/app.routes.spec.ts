@@ -9,13 +9,14 @@ import {
 } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { provideTestTranslations } from '../testing';
-import { BASE_PATH_DEFAULT } from './api/generated';
+import { BASE_PATH_DEFAULT } from '@api/index';
+import { MARITIME_LOGISTICS } from '@features/account/data/account.fixture';
+import { AccountPage } from '@features/account/page/account-page.component';
+import { ComingSoonComponent } from '@features/coming-soon/page/coming-soon-page.component';
+import { DashboardPage } from '@features/dashboard/page/dashboard-page.component';
+import { provideTestTranslations } from '@testing/index';
+
 import { routes } from './app.routes';
-import { AccountPage } from './features/account/components/account-page/account-page.component';
-import { MARITIME_LOGISTICS } from './features/account/data/account.fixture';
-import { ComingSoonComponent } from './features/coming-soon/components/coming-soon/coming-soon.component';
-import { DashboardPage } from './features/dashboard/components/dashboard-page/dashboard-page.component';
 
 /** The deepest route of the current navigation, where inherited `data` ends up. */
 function deepestRoute(router: Router): ActivatedRouteSnapshot {

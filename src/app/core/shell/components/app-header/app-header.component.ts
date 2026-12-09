@@ -4,15 +4,12 @@ import { NavigationEnd, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
 
-import { WorkQueueStatus } from '../../../../api/generated';
-import { AvatarMenuComponent } from '../avatar-menu/avatar-menu.component';
-import { ReferenceDataService } from '../../../data/reference-data.service';
-import { DASHBOARD_PATH } from './app-header.constants';
+import { WorkQueueStatus } from '@api/index';
+import { ReferenceDataService } from '@core/data/reference-data.service';
 
-/** The path of a URL: no query string, no fragment. */
-function pathOf(url: string): string {
-  return url.split(/[?#]/)[0] ?? '';
-}
+import { AvatarMenuComponent } from '../avatar-menu/avatar-menu.component';
+import { DASHBOARD_PATH } from './app-header.constants';
+import { pathOf } from './app-header.utils';
 
 /**
  * The page's `header` landmark, 96 px tall as in the designs: the greeting with the number of

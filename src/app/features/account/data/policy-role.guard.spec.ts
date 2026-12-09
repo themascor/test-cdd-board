@@ -3,13 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
-
-import { RoleStore } from '../../../core/auth/role.store';
-import type { Role } from '../../../core/auth/models/role.model';
-import { ToastService } from '../../../shared/components/toast/toast.service';
-import { provideTestTranslations } from '../../../../testing';
-import { policyRoleGuard } from './policy-role.guard';
 import { Component } from '@angular/core';
+
+import type { Role } from '@core/auth/models/role.model';
+import { RoleStore } from '@core/auth/role.store';
+import { ToastService } from '@shared/components/toast/toast.service';
+import { provideTestTranslations } from '@testing/index';
+
+import { policyRoleGuard } from './policy-role.guard';
 
 @Component({ template: '' })
 class Page {}

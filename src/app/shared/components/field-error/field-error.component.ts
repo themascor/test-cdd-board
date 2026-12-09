@@ -8,9 +8,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { merge } from 'rxjs';
 
-import { FieldErrorMessage } from './field-error.model';
-
-let nextId = 0;
+import { FieldErrorMessage } from './models/field-error.model';
 
 /**
  * The validation message of one form control (AC-UI-07): the first error the control has that
@@ -31,6 +29,8 @@ let nextId = 0;
   },
 })
 export class FieldErrorComponent {
+  private static nextId = 0;
+
   /**
    * The control whose errors are shown. It must already belong to its form when it is bound: the
    * form's submit and reset are read from the control's root at that moment.
@@ -40,7 +40,7 @@ export class FieldErrorComponent {
   readonly messages = input.required<Readonly<Record<string, string>>>();
 
   /** The DOM id of this element, which the control's `aria-describedby` points at. */
-  readonly id = `app-field-error-${String(nextId++)}`;
+  readonly id = `app-field-error-${String(FieldErrorComponent.nextId++)}`;
 
   private readonly touched = signal(false);
   private readonly errors = signal<ValidationErrors | null>(null);

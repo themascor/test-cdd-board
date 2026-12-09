@@ -8,6 +8,19 @@ const angular = require('angular-eslint');
 const comments = require('@eslint-community/eslint-plugin-eslint-comments/configs');
 const local = require('./eslint-rules');
 
+const IMPORT_PATTERNS = [
+  {
+    regex: '^(\\.\\./){3,}',
+    message:
+      'Do not climb three or more levels with `../`: use the alias of the folder (AC-ARCH-17).',
+  },
+  {
+    regex: '^\\.\\.?/(.*/)?(core|shared|features|api)(/|$)',
+    message:
+      'Import from `core`, `shared`, `features` or `api` with its alias (`@core/*`, `@shared/*`, `@features/*`, `@api/*`), not a relative path (AC-ARCH-16).',
+  },
+];
+
 module.exports = defineConfig([
   {
     ignores: [
@@ -60,6 +73,28 @@ module.exports = defineConfig([
       '@angular-eslint/prefer-standalone': 'error',
       // AC-ARCH-07: every component is OnPush.
       '@angular-eslint/prefer-on-push-component-change-detection': 'error',
+    },
+  },
+  {
+    // AC-ARCH-17 and AC-ARCH-16 (AD-19): an import climbs at most two levels, and a path into
+    // another area (`core`, `shared`, `features`, `api`) uses its alias from `tsconfig.json`.
+    files: ['**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: IMPORT_PATTERNS }] },
+  },
+  {
+    // Only spec files import `@testing/*` (AD-19).
+    files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...IMPORT_PATTERNS,
+            { regex: '^@testing/', message: 'Only spec files import `@testing/*`.' },
+          ],
+        },
+      ],
     },
   },
   {

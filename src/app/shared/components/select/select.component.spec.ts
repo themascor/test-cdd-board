@@ -5,9 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { of } from 'rxjs';
 
 import { IconFiles } from '../icon/icon-files.service';
-
+import { SelectOption } from './models/select.model';
 import { SelectComponent } from './select.component';
-import { SelectOption } from './select.model';
 
 const STATUSES: readonly SelectOption<string>[] = [
   { value: 'all', label: 'All' },

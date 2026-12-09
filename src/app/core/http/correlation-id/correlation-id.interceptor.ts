@@ -1,6 +1,6 @@
 import type { HttpInterceptorFn } from '@angular/common/http';
 
-import { isApiUrl } from '../api-url';
+import { isApiUrl } from '../api-url.utils';
 import { CORRELATION_ID_HEADER } from './correlation-id.constants';
 
 /**

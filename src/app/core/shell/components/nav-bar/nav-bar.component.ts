@@ -14,16 +14,15 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
 
-import { IconComponent } from '../../../../shared/components/icon/icon.component';
-import { NAV_TABS, SCROLL_STEP_RATIO, SCROLL_TOLERANCE_PX } from './nav-bar.constants';
+import { IconComponent } from '@shared/components/icon/icon.component';
 
-/** How far the tab row reaches past the bar on each side, in px: the room the focus ring needs. */
-const ROW_BLEED_PX = 4;
-
-/** The path of a URL: no query string, no fragment. */
-function pathOf(url: string): string {
-  return url.split(/[?#]/)[0] ?? '';
-}
+import {
+  NAV_TABS,
+  ROW_BLEED_PX,
+  SCROLL_STEP_RATIO,
+  SCROLL_TOLERANCE_PX,
+} from './nav-bar.constants';
+import { pathOf } from './nav-bar.utils';
 
 /**
  * The navigation bar: a tab for each section, the current one marked with `aria-current="page"`

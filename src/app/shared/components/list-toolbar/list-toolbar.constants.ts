@@ -1,4 +1,4 @@
-import type { ToolbarSortOrder } from './list-toolbar.model';
+import type { ToolbarSortOrder } from './models/list-toolbar.model';
 
 /** How long the search field waits after the last keystroke before it emits (AC-DASH-12). */
 export const SEARCH_DEBOUNCE_MS = 300;

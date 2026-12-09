@@ -3,9 +3,9 @@ import { inject } from '@angular/core';
 import { RedirectCommand, Router, type ResolveFn } from '@angular/router';
 import { catchError, of } from 'rxjs';
 
-import { AccountsService, type Account } from '../../../api/generated';
-import { SKIP_ERROR_TOAST } from '../../../core/http/error-toast/error-toast.tokens';
-import { ToastService } from '../../../shared/components/toast/toast.service';
+import { AccountsService, type Account } from '@api/index';
+import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
+import { ToastService } from '@shared/components/toast/toast.service';
 
 const NOT_FOUND_STATUS = 404;
 const NO_RESPONSE_STATUS = 0;

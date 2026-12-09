@@ -6,12 +6,13 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 
-import { BASE_PATH_DEFAULT } from '../../../api/generated';
-import { SKIP_ERROR_TOAST } from '../../../core/http/error-toast/error-toast.tokens';
-import { ToastService } from '../../../shared/components/toast/toast.service';
-import { provideTestTranslations } from '../../../../testing';
-import { accountResolver } from './account.resolver';
+import { BASE_PATH_DEFAULT } from '@api/index';
+import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
+import { ToastService } from '@shared/components/toast/toast.service';
+import { provideTestTranslations } from '@testing/index';
+
 import { MARITIME_LOGISTICS } from './account.fixture';
+import { accountResolver } from './account.resolver';
 
 @Component({ template: '' })
 class Page {}

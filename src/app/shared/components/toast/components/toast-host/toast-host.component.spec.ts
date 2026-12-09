@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { provideTestTranslations } from '@testing/index';
+
 import { ToastService } from '../../toast.service';
-import { provideTestTranslations } from '../../../../../../testing';
 import { ToastHostComponent } from './toast-host.component';
 
 describe('ToastHostComponent', () => {

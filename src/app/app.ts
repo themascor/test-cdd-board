@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { ShellComponent } from './core/shell/components/shell/shell.component';
+import { ShellComponent } from '@core/shell/shell.component';
 
 @Component({
   selector: 'app-root',

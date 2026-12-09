@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { MenuComponent } from '../../../../shared/components/menu/menu.component';
-import type { MenuItem } from '../../../../shared/components/menu/models/menu.model';
-import { ROLES } from '../../../auth/auth.constants';
-import { RoleStore } from '../../../auth/role.store';
+import { ROLES } from '@core/auth/auth.constants';
+import { RoleStore } from '@core/auth/role.store';
+import { MenuComponent } from '@shared/components/menu/menu.component';
+import type { MenuItem } from '@shared/components/menu/models/menu.model';
+
 import { AVATAR_MENU_ITEMS, AVATAR_TRIGGER_CLASS } from './avatar-menu.constants';
 
 /**

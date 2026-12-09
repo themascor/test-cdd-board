@@ -2,7 +2,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { provideTestTranslations } from '../../../../testing';
+import { provideTestTranslations } from '@testing/index';
+
 import { MenuComponent } from './menu.component';
 import type { MenuItem } from './models/menu.model';
 

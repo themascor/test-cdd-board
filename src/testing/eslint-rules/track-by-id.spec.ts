@@ -1,4 +1,4 @@
-import { rules } from '../../../eslint-rules';
+import { rules } from './local-rules';
 import { templateRuleTester } from './template-rule-tester';
 
 const rule = rules['track-by-id'];

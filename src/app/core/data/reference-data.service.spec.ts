@@ -3,8 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import type { Observable } from 'rxjs';
 
-import { BASE_PATH_DEFAULT } from '../../api/generated';
-import type { NewsItem, PortfolioGoals, Session, WorkQueueItem } from '../../api/generated';
+import { BASE_PATH_DEFAULT } from '@api/index';
+import type { NewsItem, PortfolioGoals, Session, WorkQueueItem } from '@api/index';
+
 import { ReferenceDataService } from './reference-data.service';
 
 const session: Session = { id: 1, name: 'Arthur', initials: 'AR' };

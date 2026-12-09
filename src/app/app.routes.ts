@@ -7,7 +7,7 @@ import { Route, Routes } from '@angular/router';
 function comingSoon(path: string, section: string): Route {
   return {
     path,
-    loadChildren: () => import('./features/coming-soon/coming-soon.routes').then((m) => m.routes),
+    loadChildren: () => import('@features/coming-soon/coming-soon.routes').then((m) => m.routes),
     data: { section },
   };
 }
@@ -16,11 +16,11 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'dashboard',
-    loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.routes),
+    loadChildren: () => import('@features/dashboard/dashboard.routes').then((m) => m.routes),
   },
   {
     path: 'accounts/:id',
-    loadChildren: () => import('./features/account/account.routes').then((m) => m.routes),
+    loadChildren: () => import('@features/account/account.routes').then((m) => m.routes),
   },
   comingSoon('brokers', 'brokers'),
   comingSoon('submissions', 'submissions'),

@@ -1,5 +1,5 @@
-import { ROLES } from '../../../auth/auth.constants';
-import type { MenuItem } from '../../../../shared/components/menu/models/menu.model';
+import { ROLES } from '@core/auth/auth.constants';
+import type { MenuItem } from '@shared/components/menu/models/menu.model';
 
 /** One menu item per role; an item's id is the role it switches to. */
 export const AVATAR_MENU_ITEMS: readonly MenuItem[] = ROLES.map((role) => ({

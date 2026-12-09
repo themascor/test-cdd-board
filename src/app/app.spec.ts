@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
-import { IconFiles } from './shared/components/icon/icon-files.service';
+import { IconFiles } from '@shared/components/icon/icon-files.service';
+import { ToastService } from '@shared/components/toast/toast.service';
+import { provideTestTranslations } from '@testing/index';
 
-import { ToastService } from './shared/components/toast/toast.service';
-import { provideTestTranslations } from '../testing';
 import { App } from './app';
 
 describe('App', () => {

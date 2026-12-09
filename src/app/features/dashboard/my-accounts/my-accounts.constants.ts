@@ -1,8 +1,9 @@
 import type { TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 
-import type { Appetite } from '../../../api/generated';
-import type { ToolbarOption } from '../../../shared/components/list-toolbar/list-toolbar.model';
+import type { Appetite } from '@api/index';
+import type { ToolbarOption } from '@shared/components/list-toolbar/models/list-toolbar.model';
+
 import {
   ACCOUNT_SORT_FIELDS,
   type FilterChoice,

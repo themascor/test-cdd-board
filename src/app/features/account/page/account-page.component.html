@@ -1,0 +1,90 @@
+<div
+  class="mx-auto w-full max-w-content px-6 pt-[17px] pb-12 min-[1920px]:ml-content-x min-[1920px]:px-0"
+>
+  <!--
+    Header row: from 1280 px the header and Needs Attention sit side by side, as in the design;
+    below that Needs Attention goes under the header (DEC-28).
+  -->
+  <div class="grid min-h-[185px] items-start xl:grid-cols-[minmax(0,933fr)_minmax(0,724fr)]">
+    <app-account-header class="min-w-0" />
+    <div
+      data-slot="needs-attention"
+      class="mt-4 min-w-0 xl:mt-[17px]"
+      [style.height.px]="heights.needsAttention"
+    >
+      <app-needs-attention />
+    </div>
+  </div>
+
+  <!-- The metric cards wrap below 1920 px (AC-UI-05), so this slot has the crop's height as a minimum. -->
+  <div
+    data-slot="performance-metrics"
+    class="mt-[15px] min-w-0"
+    [style.min-height.px]="heights.performanceMetrics"
+  >
+    <app-performance-metrics />
+  </div>
+
+  <div data-slot="policy-cards" class="mt-[58px] min-w-0" [style.height.px]="heights.policyCards">
+    <app-policy-cards />
+  </div>
+
+  <!-- Account status and Compliance share a row from 1280 px and wrap below it (AC-UI-05). -->
+  <div class="mt-5 grid gap-y-4 xl:grid-cols-[minmax(0,975fr)_minmax(0,690fr)] xl:gap-y-0">
+    <div data-slot="account-status" class="min-w-0" [style.height.px]="heights.accountStatus">
+      <app-account-status />
+    </div>
+    <div data-slot="compliance" class="min-w-0" [style.height.px]="heights.compliance">
+      <app-compliance />
+    </div>
+  </div>
+
+  <!--
+    The three tall sections load when they near the viewport and are fetched while the browser is
+    idle (AC-PERF-01); each placeholder has its slot's height.
+  -->
+  @defer (on viewport; prefetch on idle) {
+    <div
+      data-slot="account-details"
+      class="mt-[50px] min-w-0"
+      [style.height.px]="heights.accountDetails"
+    >
+      <app-account-details />
+    </div>
+  } @placeholder {
+    <div
+      data-placeholder="account-details"
+      class="mt-[50px]"
+      [style.height.px]="heights.accountDetails"
+    ></div>
+  }
+
+  @defer (on viewport; prefetch on idle) {
+    <!-- Grouping and the empty state change the section's height, so the crop's is a minimum. -->
+    <div
+      data-slot="communication"
+      class="mt-3 min-w-0"
+      [style.min-height.px]="heights.communication"
+    >
+      <app-communication />
+    </div>
+  } @placeholder {
+    <div
+      data-placeholder="communication"
+      class="mt-3"
+      [style.height.px]="heights.communication"
+    ></div>
+  }
+
+  @defer (on viewport; prefetch on idle) {
+    <div data-slot="policies-table" class="mt-3 min-w-0" [style.height.px]="heights.policiesTable">
+      <app-policies-table />
+    </div>
+  } @placeholder {
+    <div
+      data-placeholder="policies-table"
+      class="mt-3"
+      [style.height.px]="heights.policiesTable"
+    ></div>
+  }
+</div>

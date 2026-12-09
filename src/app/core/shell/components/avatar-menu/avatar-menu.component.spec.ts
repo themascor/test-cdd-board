@@ -2,11 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { ROLE_STORAGE_KEY } from '../../../auth/auth.constants';
-import { ROLE_STORAGE } from '../../../auth/auth.tokens';
-import type { RoleStorage } from '../../../auth/models/role.model';
-import { RoleStore } from '../../../auth/role.store';
-import { provideTestTranslations } from '../../../../../testing';
+import { ROLE_STORAGE_KEY } from '@core/auth/auth.constants';
+import { ROLE_STORAGE } from '@core/auth/auth.tokens';
+import type { RoleStorage } from '@core/auth/models/role.model';
+import { RoleStore } from '@core/auth/role.store';
+import { provideTestTranslations } from '@testing/index';
+
 import { AvatarMenuComponent } from './avatar-menu.component';
 
 /** A `localStorage` stand-in that remembers what it holds and lets a test read it back. */
