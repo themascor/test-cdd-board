@@ -7,7 +7,7 @@
 >
   <section
     aria-labelledby="exposure-title"
-    class="h-[178px] rounded-card border border-border bg-surface pt-[30px] pl-[26px]"
+    class="rounded-card border border-border bg-surface pt-[30px] pr-[26px] pb-3.5 pl-[26px]"
   >
     <h3 id="exposure-title" class="text-2xl leading-8 font-normal text-text">
       {{ 'account.performanceMetrics.exposure.title' | translate }}
@@ -15,9 +15,11 @@
     <ul class="mt-2.5 flex flex-col gap-3">
       @for (bar of bars(); track bar.id) {
         <li data-bar class="flex items-center gap-5 text-base leading-[22px] text-text">
+          <!-- The track takes what is left beside the label: 80 px at least, 234 px at most (DEC-53). -->
           <span
+            data-track
             aria-hidden="true"
-            class="h-[22px] w-[234px] shrink-0 overflow-hidden rounded-full bg-track"
+            class="h-[22px] max-w-[234px] min-w-20 flex-1 overflow-hidden rounded-full bg-track"
           >
             <span
               data-fill
@@ -25,7 +27,7 @@
               [style.width]="bar.shareText"
             ></span>
           </span>
-          <span class="whitespace-nowrap" aria-hidden="true"
+          <span data-label aria-hidden="true" class="min-w-0 truncate"
             >{{ bar.line }}: <strong class="font-semibold">{{ bar.shareText }}</strong></span
           >
         </li>
@@ -41,7 +43,7 @@
   <section
     empty-state
     aria-labelledby="exposure-empty-title"
-    class="h-[178px] rounded-card border border-border bg-surface pt-[30px] pl-[26px]"
+    class="min-h-[178px] rounded-card border border-border bg-surface pt-[30px] pl-[26px]"
   >
     <h3 id="exposure-empty-title" class="text-2xl leading-8 font-normal text-text">
       {{ 'account.performanceMetrics.exposure.title' | translate }}
