@@ -1,6 +1,7 @@
 import type { Observable } from 'rxjs';
 import type { TranslateService } from '@ngx-translate/core';
 
+import type { MenuItem } from '../../../../shared/components/menu/models/menu.model';
 import type { ToolbarOption } from '../../../../shared/components/list-toolbar/list-toolbar.model';
 import type { StatusDotColor } from '../../../../shared/components/status-dot/models/status-dot.model';
 import type { PolicyGrouping } from '../../models/policy-row.model';
@@ -105,3 +106,11 @@ export function labelsOf(translate: TranslateService): Observable<LabelsByKey> {
     STATUS_CHOICES.map((choice) => choice.labelKey),
   ) as Observable<LabelsByKey>;
 }
+
+/** The row menu's one item: opening the policy in the edit dialog (AC-POL-01). */
+export const ROW_ITEMS: readonly MenuItem[] = [
+  { id: 'edit', labelKey: 'account.policiesTable.edit' },
+];
+
+/** The look of a row's actions button: the icon alone (the policy number is its hidden name). */
+export const ACTIONS_BUTTON_CLASS = 'inline-flex cursor-pointer rounded-full text-text';

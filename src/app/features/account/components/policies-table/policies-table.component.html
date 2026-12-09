@@ -9,8 +9,10 @@
       searchLabelKey="account.policiesTable.search"
       searchPlaceholderKey="common.listToolbar.search"
       [groupOptions]="groupOptions"
+      [showNew]="canEdit()"
       (termChanged)="store.setSearch($event)"
       (groupChosen)="onGroupChosen($event)"
+      (newClicked)="openNew()"
     >
       <div toolbarFilters class="flex flex-col gap-4">
         <div class="flex flex-col gap-1.5">
@@ -157,17 +159,19 @@
                     </div>
                   </td>
                   <td class="border-b-2 border-divider pt-6 pl-5 align-top">
-                    <button
-                      type="button"
-                      disabled
-                      class="inline-flex rounded-full text-text"
-                      [attr.aria-label]="
-                        'account.policiesTable.actionsFor'
-                          | translate: { policyNo: view.row.policyNo }
-                      "
-                    >
-                      <app-icon name="row-actions" />
-                    </button>
+                    @if (canEdit()) {
+                      <app-menu
+                        [items]="rowItems"
+                        [triggerClass]="actionsButtonClass"
+                        (chosen)="onRowAction(view.row.id)"
+                      >
+                        <app-icon name="row-actions" />
+                        <span class="sr-only">{{
+                          'account.policiesTable.actionsFor'
+                            | translate: { policyNo: view.row.policyNo }
+                        }}</span>
+                      </app-menu>
+                    }
                   </td>
                 </tr>
               }
