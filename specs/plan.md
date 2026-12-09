@@ -1,8 +1,8 @@
 ---
 plan: underwriting-workbench
-version: 2
+version: 3
 status: in-review
-spec_version: 0.2
+spec_version: 0.3
 approval:
   approved_by: themascor
   approved_at: 2026-12-09
@@ -16,7 +16,9 @@ spec_gaps: 0
 
 40 Tickets in 14 waves; T-01 to T-30 are merged. T-01 scaffolded the app, the Mock API for the whole Data contract with its seed, every route as a lazy page, and every dependency the Plan names (AD-03). Wave 2 laid the foundations: the Tailwind theme, motion and page checks (T-02), translations and lint rules (T-03), the icon set (T-04), and hosting on Render (T-05). Wave 3 added the shared building blocks: toasts, menus and block states (T-06), the generated API client and cached reference data (T-07), the custom select and field errors (T-08), and formatting pipes and badges (T-09). Then came the HTTP interceptors (T-10), the shell (T-11, T-13), the Dashboard (T-12, T-14 to T-20), the Account page (T-21 to T-28) and the policy form (T-29, T-30).
 
-Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to the section layout and switches imports to path aliases in one PR (AD-18, AD-19); nothing else touching `src/app/` runs beside it, and every later Ticket builds in that layout. **Account management:** T-35 adds the account endpoints to the Mock API (it touches no app code, so it can run now, beside T-34); T-36 regenerates the client and shows "N/A" for null values; T-37 builds the account form, T-38 the role-based controls and delete, T-39 the routed dialog by role (shared with the policy dialog, AD-21), and T-40 saving. T-31 finishes the policy form in the new layout. The Account page's design pass (T-32) comes after every Account page change, and the README (T-33) comes last, after the move, so its `file:line` links point at the final paths.
+Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to the section layout and switches imports to path aliases in one PR (AD-18, AD-19); nothing else touching `src/app/` runs beside it, and every later Ticket builds in that layout. **Account management:** T-35 adds the account endpoints to the Mock API (it touches no app code, so it can run now, beside T-34); T-36 regenerates the client and shows "N/A" for null values; T-37 builds the account form, T-38 the role-based controls and delete, T-39 the routed dialog by role (shared with the policy dialog, AD-21), and T-40 saving. T-31 finishes the policy form in the new layout. The Account page's design pass (T-32) comes after every Account page change.
+
+Spec 0.3 adds four things, all as Follow-up Tickets on merged work (46 Tickets in 18 waves; T-01 to T-32 and T-34 to T-40 are merged). **Readable code:** T-41 adds the lint limits, naming and member-order rules and brings the merged code within AC-CODE-01 – AC-CODE-09 in one PR, with no behaviour change (AD-26, AD-27). Like T-34, it runs alone, and every later Ticket builds under its lint rules. **Layout defects:** T-42 fits the Exposure Distribution labels and bars inside their card; T-43 centres badge icons and adds the badge check to `checkPage`; T-44 adds the card-overflow check and fixes what it finds. The checks find cards and badges by marker attributes (AD-28). **Wide screens:** T-45 puts the header, navigation bar and page content in one centred content column (AD-30). **Route transitions:** T-46 adds the page transition with its skips and fallbacks (AD-29). The README (T-33) comes last, after the move and the cleanup, so its `file:line` links point at the final paths.
 
 ## 2. Architecture decisions
 
@@ -37,7 +39,7 @@ Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to
 - **AD-15** (agent: AC-UI-02 with DEC-18 and DEC-10): menus use `@angular/cdk/menu`, the policy dialog `@angular/cdk/dialog`, the filter panels and the select `@angular/cdk/overlay`, keyboard handling `@angular/cdk/a11y` key managers, and the Work Queue rows `@angular/cdk/scrolling`. Neither `@angular/aria` nor Angular Material is used.
 - **AD-16** (agent: AC-SHELL-05 and AC-ACCT-05 scroll to targets on a page): T-01 enables `withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' })`. The Accounts tab and the breadcrumb link to `/dashboard#my-accounts`, and the My accounts card has `id="my-accounts"`. The Winnability panel has `id="winnability"` and `tabindex="-1"`, so "See all factors" can focus it.
 - **AD-17** (agent: AC-A11Y-01 allows one `h1` per page): the header greeting is the `h1` on `/dashboard` only. Elsewhere it renders as a paragraph, and the page's own title is the `h1`.
-- **AD-18** (agent: the flagged move of the merged code, notes.md code organisation §4): T-34 moves every merged file to the layout of AC-ARCH-08 – AC-ARCH-14 in one PR, with `git mv`, changing no behaviour and no test name. Every Ticket after it builds in that layout from the start. A dialog and the form it holds sit side by side in the `components/` folder of the section that opens them: `policies-table/components/policy-dialog/` and `policy-form/`, and `my-accounts/components/account-dialog/` and `account-form/`, matching where AC-MANAGE-17 puts the account form. A file that is neither a component nor a model follows AC-ARCH-13 and AC-ARCH-04: helper functions go in `<name>.utils.ts`, constants in `<name>.constants.ts`, and types in `models/`.
+- ~~**AD-18** (agent: the flagged move of the merged code, notes.md code organisation §4): T-34 moves every merged file to the layout of AC-ARCH-08 – AC-ARCH-14 in one PR, with `git mv`, changing no behaviour and no test name. Every Ticket after it builds in that layout from the start. A dialog and the form it holds sit side by side in the `components/` folder of the section that opens them: `policies-table/components/policy-dialog/` and `policy-form/`, and `my-accounts/components/account-dialog/` and `account-form/`, matching where AC-MANAGE-17 puts the account form. A file that is neither a component nor a model follows AC-ARCH-13 and AC-ARCH-04: helper functions go in `<name>.utils.ts`, constants in `<name>.constants.ts`, and types in `models/`.~~ superseded by AD-26
 - **AD-19** (agent: the flagged alias resolution and import lint rule): the aliases of AC-ARCH-15 are defined once, as `compilerOptions.paths` in the root `tsconfig.json`, without `baseUrl`. `tsconfig.app.json`, `tsconfig.spec.json` and `e2e/tsconfig.json` extend it and don't redefine `paths`, so `ng build`, the `@angular/build:unit-test` runner and Playwright all read the same map. `eslint.config.js` adds core `no-restricted-imports` with two `regex` patterns: one for any path that starts by climbing three or more levels, `^(\.\./){3,}` (AC-ARCH-17), and one for a relative path that reaches into a `core/`, `shared/`, `features/` or `api/` folder (AC-ARCH-16). The rest of AC-ARCH-16 is a review item. Only spec files import `@testing/*`.
 - **AD-20** (agent: AC-ARCH-09 keeps stores out of page components, and a routed dialog opens outside its section's injector): a store is an `@Injectable()` class without `providedIn`, holding signals. A store only its section uses is provided in `providers` of the section component. Two kinds are provided in the feature route's `providers` instead, and stay feature-scoped (AC-STATE-01): a store several sections read (the account store), and a store a routed dialog writes through (the policies-table store, the My accounts store), which the section component injects from there. Server data enters through `rxResource` or `toSignal` over the generated client; queries driven by user input go through one `switchMap` pipeline per store. Query-param state is read from and written to the router by the store, never by templates. Migrate: T-34 (the account store), T-31 (the policies-table store), T-39 (the My accounts store).
 - **AD-21** (agent: AC-MANAGE-02 styles the account dialog like the policy dialog, and AC-ARCH-10 puts what two features use in `shared/`): the route-driven dialog of T-30 becomes one shared module in `src/app/shared/components/routed-dialog/`, together with the dialog panel's styling. This is `PolicyDialogRouting`: it opens the dialog while the router is at a route whose `data` names it, closes it when the route is left, sends Cancel, Escape and the backdrop back, and restores focus. Each use gives it the data key, the dialog component, how to load the record (or no record) and the URL to go back to. T-39 extracts it, moves the policy dialog onto it with AC-POL-02's tests unchanged, and builds the account dialog on it. The delete dialog has no route (AC-MANAGE-12): it opens the CDK dialog directly, with the same panel styling.
@@ -45,7 +47,12 @@ Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to
 - **AD-23** (agent: DEC-46 refetches the shared work queue after a delete, and AC-DATA-09 shares it through `shareReplay`): the cached work queue in `src/app/core/data/` gains a reload. A reload fetches the work queue again and replays the new value to every current and later reader, so the Work Queue tabs and rows and the greeting update without fetching it themselves. T-38 builds it.
 - **AD-24** (agent: AC-MANAGE-10, AC-MANAGE-11 and AC-MANAGE-13 change My accounts' rows): every account write (create, update, delete) goes through the My accounts store, as policy writes go through the policies-table store. Dialogs call the store, never the generated service. Update and delete send `RESOURCE_VERSION` (AD-12). Create and update send `SKIP_ERROR_TOAST` and report their errors to the dialog (DEC-44); delete keeps the central error toast.
 - **AD-25** (agent: account-management e2e tests share one in-memory Mock API with every other e2e test): an e2e test that creates, edits or deletes an account touches only accounts it created itself (through the UI or `POST /api/accounts`), and deletes them at the end, so the seeded data other tests read never changes.
-- **Cross-cutting ACs:** AC-DATA-01 (owner T-07), AC-DATA-11 (owner T-06), AC-DATA-12 (owner T-07), AC-DATA-10 (owner T-18), AC-STATE-01 (owner T-16), AC-STATE-02 (owner T-16), AC-ARCH-01 (owner T-03), AC-ARCH-04 (owner T-03), AC-ARCH-09 (owner T-34), AC-ARCH-10 (owner T-34), AC-ARCH-11 (owner T-34), AC-ARCH-12 (owner T-34), AC-ARCH-13 (owner T-34), AC-ARCH-14 (owner T-34), AC-ARCH-16 (owner T-34), AC-ARCH-07 (owner T-03), AC-UI-01 (owner T-02), AC-UI-02 (owner T-06), AC-UI-03 (owner T-02), AC-UI-04 (owner T-08), AC-UI-06 (owner T-02), AC-UI-09 (owner T-02), AC-I18N-01 (owner T-03), AC-A11Y-02 (owner T-02), AC-A11Y-03 (owner T-04), AC-A11Y-04 (owner T-08), AC-A11Y-08 (owner T-06), AC-A11Y-09 (owner T-17), AC-A11Y-10 (owner T-02), AC-A11Y-11 (owner T-02), AC-PERF-03 (owner T-03), AC-PERF-04 (owner T-18), AC-CHART-01 (owner T-14), AC-CHART-02 (owner T-23)
+- **AD-26** (agent: AC-CODE-05 supersedes AC-ARCH-04 and AC-ARCH-13, which AD-18 cited): the layout of AD-18 stands: every merged file is in the section layout of AC-ARCH-08 – AC-ARCH-14, and a dialog and the form it holds sit side by side in the `components/` folder of the section that opens them (`policies-table/components/policy-dialog/` and `policy-form/`, `my-accounts/components/account-dialog/` and `account-form/`). A component, service or store file holds only its class (AC-CODE-05): pure helper functions go in `<name>.utils.ts` beside it, constants in `<name>.constants.ts`, and `interface` and `type` declarations in a `models/` folder; no `types/` folder is used (DEC-59). Migrate: T-41.
+- **AD-27** (agent: the flagged member-order rule and the lint limits of AC-CODE-01 – AC-CODE-05): one block in `eslint.config.js` applies the readable-code rules to `**/*.ts` except `**/*.spec.ts` (DEC-56; `src/app/api/generated/` is already ignored, and `mock-api/`, `hosting/`, `scripts/` and `eslint-rules/` hold no TypeScript it covers). Core rules: `max-lines` 250, `max-lines-per-function` 40, `complexity` 10, `max-depth` 3, `max-params` 4, `no-nested-ternary`. `@typescript-eslint/explicit-module-boundary-types` covers exported functions and public methods. `@typescript-eslint/naming-convention` follows DEC-55, telling function-valued module constants (camelCase) from the others (UPPER_CASE) with its `types: ['function']` filter. `@typescript-eslint/member-ordering` orders fields, constructor, public methods (protected counted as public), private methods, and a local rule `member-kind-order` in `eslint-rules/` orders the fields: `inject()`, then state, then `computed()` (DEC-54). A second local rule, `no-declaration-between-functions`, reports a module-level declaration after the first module-level function, and the `no-restricted-syntax` block that keeps types out of component and service files also covers `*.store.ts` and reports module-level functions and non-import constants there. Each local rule has `RuleTester` cases in `src/testing/eslint-rules/`, as T-03's do. A rule may be disabled on one line only with the written reason `eslint-comments/require-description` asks for, and only where the rule can't tell a valid case (a function-valued constant typed through an alias, say).
+- **AD-28** (asked): the shared page checks find cards and badges by marker attributes. Every card element carries `data-check="card"` and every badge `data-check="badge"`; `checkPage` measures only marked elements and fails when a checked page has no marked card. T-43 marks the badges and T-44 the cards on `/dashboard` and `/accounts/:id`. A Ticket that later adds a card or a badge to those pages marks it, and review holds it to that.
+- **AD-29** (agent: the flagged reduced-motion and unsupported-browser fallbacks of the route transition): `provideRouter` gets `withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated })`, with the callback a function in `src/app/core/navigation/page-transition.ts`. It calls `transition.skipTransition()` when the deepest primary route's component is the same before and after (so query-param changes and the routed dialogs, which are child routes of their page, skip it, DEC-58), or when `prefers-reduced-motion: reduce` matches. Where `document.startViewTransition` is missing, the router already navigates without a transition, so no fallback code is written; e2e removes it with `page.addInitScript` to prove that. The CSS sits in `src/styles/page-transition.css`, imported by `src/styles.css`: `:root` gets `view-transition-name: none`, and only the shell's page-content wrapper gets `view-transition-name: page`, so the header and navigation bar aren't captured or animated. `::view-transition-old(page)` and `::view-transition-new(page)` fade and slide up with the motion values of AD-09 (200 ms, `--ease-soft`), on `opacity` and `transform` only.
+- **AD-30** (agent: AC-UI-12 with DEC-60): `src/styles/theme.css` adds `--container-content: 1920px` to `@theme`. It is a layout limit, not a design token, so `tokens.css` doesn't change. The shell keeps the `header` element (background and divider) full width, and puts the header's content, the navigation bar's content and the page content each in a wrapper with `mx-auto w-full max-w-content`. The page background (`color.page` with its glow) stays on `body`, which already fills the window. At 1920 px and below the wrappers change nothing, so the design e2e of T-20 and T-32 stay green unchanged.
+- **Cross-cutting ACs:** AC-DATA-01 (owner T-07), AC-DATA-11 (owner T-06), AC-DATA-12 (owner T-07), AC-DATA-10 (owner T-18), AC-STATE-01 (owner T-16), AC-STATE-02 (owner T-16), AC-ARCH-01 (owner T-03), AC-ARCH-09 (owner T-34), AC-ARCH-10 (owner T-34), AC-ARCH-11 (owner T-34), AC-ARCH-12 (owner T-34), AC-ARCH-14 (owner T-34), AC-CODE-01 (owner T-41), AC-CODE-02 (owner T-41), AC-CODE-03 (owner T-41), AC-CODE-04 (owner T-41), AC-CODE-05 (owner T-41), AC-CODE-06 (owner T-41), AC-CODE-07 (owner T-41), AC-CODE-08 (owner T-41), AC-CODE-09 (owner T-41), AC-UI-11 (owner T-43), AC-TEST-05 (owner T-44), AC-TEST-06 (owner T-43), AC-ARCH-16 (owner T-34), AC-ARCH-07 (owner T-03), AC-UI-01 (owner T-02), AC-UI-02 (owner T-06), AC-UI-03 (owner T-02), AC-UI-04 (owner T-08), AC-UI-06 (owner T-02), AC-UI-09 (owner T-02), AC-I18N-01 (owner T-03), AC-A11Y-02 (owner T-02), AC-A11Y-03 (owner T-04), AC-A11Y-04 (owner T-08), AC-A11Y-08 (owner T-06), AC-A11Y-09 (owner T-17), AC-A11Y-10 (owner T-02), AC-A11Y-11 (owner T-02), AC-PERF-03 (owner T-03), AC-PERF-04 (owner T-18), AC-CHART-01 (owner T-14), AC-CHART-02 (owner T-23)
 
 ### 2.1 Shared building blocks
 
@@ -82,6 +89,11 @@ Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to
 | Chart text alternative (visually hidden value table) | `src/app/shared/components/chart-table/` | T-23 |
 | Line chart and horizontal bar chart | `src/app/shared/components/line-chart/`, `src/app/shared/components/bar-chart/` | T-23 |
 | Routed dialog and dialog panel styling (AD-21) | `src/app/shared/components/routed-dialog/` | T-39 |
+| Readable-code lint rules and their local rules (AD-27) | `eslint.config.js`, `eslint-rules/` | T-41 |
+| Badge check in the page checks, and badge markers (AD-28) | `e2e/support/page-checks.ts` | T-43 |
+| Card-overflow check in the page checks, and card markers (AD-28) | `e2e/support/page-checks.ts` | T-44 |
+| Content column (AD-30) | `src/styles/theme.css`, `src/app/core/shell/` | T-45 |
+| Page transition (AD-29) | `src/app/core/navigation/`, `src/styles/page-transition.css` | T-46 |
 
 ## 3. Build order
 
@@ -98,7 +110,11 @@ Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to
 - **Wave 11:** T-37, T-38
 - **Wave 12:** T-39
 - **Wave 13:** T-32, T-40
-- **Wave 14:** T-33
+- **Wave 14:** T-41
+- **Wave 15:** T-42, T-45
+- **Wave 16:** T-43, T-46
+- **Wave 17:** T-44
+- **Wave 18:** T-33
 
 ## 4. Tickets
 
@@ -524,7 +540,7 @@ Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to
 ### T-33 · write the readme
 
 - **Commit:** `docs(readme)`
-- **Blocked by:** T-05, T-20, T-32, T-40
+- **Blocked by:** T-05, T-20, T-32, T-40, T-41, T-44, T-46
 - **Implements:** AC-DOC-01, AC-DOC-02, AC-DOC-03, AC-DOC-04, AC-TEST-02
 - **Design Regions:** none
 - **Areas:** `README.md`
@@ -533,7 +549,8 @@ Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to
   - The folder map shows the section layout of AC-ARCH-08 and the path aliases of AC-ARCH-15.
   - The traceability table maps each Brief item in Spec § 9 Brief coverage, the `notes.md` items included, to one `file:line` link that exists on the PR's head.
   - The known gaps include the designs' colour contrast (DEC-34).
-- **Notes:** runs last, after the move (T-34) and account management (T-40), so every link points at a final path.
+  - The README says how the code is kept readable: the lint limits and rules of AD-27 and the page checks of AD-28.
+- **Notes:** runs last, after the move (T-34), account management (T-40), the readable-code cleanup (T-41) and the Spec 0.3 Tickets (T-42 to T-46), so every link points at a final path.
 
 ### T-34 · move the code to the section layout
 
@@ -644,6 +661,98 @@ Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to
   - Errors show in the dialog (DEC-44): a 409 marks the account number, a 412 shows its message, a 400's `fields` mark their controls, and any other failure shows a general error message. The save result is announced (AC-A11Y-08).
   - `e2e/manage-accounts.spec.ts` runs AC-TEST-03 against the real Mock API and follows AD-25.
 
+### T-41 · enforce the readable-code rules
+
+- **Commit:** `refactor(app)`
+- **Blocked by:** T-03, T-32, T-40
+- **Implements:** AC-CODE-01, AC-CODE-02, AC-CODE-03, AC-CODE-04, AC-CODE-05, AC-CODE-06, AC-CODE-07, AC-CODE-08, AC-CODE-09
+- **Design Regions:** none
+- **Areas:** `eslint.config.js`, `eslint-rules/`, `src/`, `e2e/support/`, `e2e/select-host/`, `playwright.config.ts`, `ng-openapi.config.ts`
+- **Seams:** ESLint run with the project config on small fixture sources, for the core rules; `RuleTester` for the local rules; the existing suite, unchanged, for the cleanup.
+- **Done when:**
+  - The rules are set up as AD-27 says, and `npm run lint` passes on the whole repo.
+  - A spec in `src/testing/eslint-rules/` lints fixture sources with the project's config and shows each rule of AC-CODE-01 – AC-CODE-05 reporting a breaking case and passing a clean one; the two local rules have `RuleTester` cases.
+  - The merged code meets the rules with no behaviour change. Module constants are renamed as DEC-55 says (`routes` → `APP_ROUTES`, `DASHBOARD_ROUTES`, `ACCOUNT_ROUTES`, `COMING_SOON_ROUTES`; `appConfig` → `APP_CONFIG`). The stores over 250 lines (`my-accounts.store.ts`, `messages.store.ts`, `policies-table.store.ts`) are split by concern (AC-CODE-06), keeping each store's public interface, so components and dialogs don't change. Over-long functions and nested ternaries are split into named helpers in `<name>.utils.ts`.
+  - Every AC ID in a code comment is gone (AC-CODE-09): a comment that only named an AC is removed, and one that explained why keeps the why. AD and DEC references may stay.
+  - `npm run lint`, `npm test`, `npm run build` and `npm run e2e` pass. Test names and assertions are unchanged; spec files change only their imports, to follow renames and splits.
+- **Notes:** the Spec asks for this as one Ticket (Flagged for /plan), and the lint rules can't land without the cleanup, because CI would fail on `main`. Nine ACs, but all are lint or review checks of one mechanical change. A trial run of the core rules on 2026-12-09 found 23 findings in 15 files (8 long functions, 6 nested ternaries, 6 over complexity, 3 long files) and 7 constants to rename. Member order wasn't measured. The code comments hold 265 AC IDs: script that sweep. No other Ticket runs beside it (every Spec 0.3 Ticket is blocked by it), so later Tickets build under its rules from the start.
+- **Follows:** T-03
+
+### T-42 · fit exposure labels in the card
+
+- **Commit:** `fix(account)`
+- **Blocked by:** T-25, T-41
+- **Implements:** AC-ACCT-24
+- **Design Regions:** `D-ACCT.performance-metrics`
+- **Areas:** `src/app/features/account/performance-metrics/`, `e2e/performance-metrics.spec.ts`
+- **Seams:** the exposure chart with long and short line names as input; the card's and bars' boxes in e2e at 768, 1280 and 1920 px.
+- **Done when:**
+  - Each bar row is a flex row: the label takes its content width up to what's left after the 80 px minimum track (DEC-53), stays on one line with an ellipsis, and the track takes the rest. The chart's `<app-chart-table>` keeps the full labels.
+  - The Exposure Distribution card has no fixed height, so it grows with its content, and its row of metric cards still wraps at tablet widths (AC-UI-05).
+  - The e2e test seeds nothing new: it reads Maritime Logistics Corp's page and checks every label and bar is inside the card's border at the three widths. A long-label case comes from a unit test with a long line name as input.
+  - `visual-check` still judges `D-ACCT.performance-metrics` `match` or `minor` at 1920 px (AC-ACCT-23).
+- **Follows:** T-25
+
+### T-43 · centre icons in their badges
+
+- **Commit:** `fix(ui)`
+- **Blocked by:** T-02, T-04, T-42
+- **Implements:** AC-UI-11, AC-TEST-06
+- **Design Regions:** `D-ACCT.policies-table`
+- **Areas:** `e2e/support/page-checks.ts`, `src/app/shared/components/icon/`, `src/app/features/dashboard/`, `src/app/features/account/`, `e2e/page-checks.spec.ts`
+- **Seams:** `checkPage` on `/dashboard` and `/accounts/:id`; the badge measurement on a `page.setContent` fixture.
+- **Done when:**
+  - Every badge on `/dashboard` and `/accounts/:id` (a round or square shape holding one icon: the line-of-business circles, the metric card, Needs Attention, step and compliance icons, and any other) carries `data-check="badge"` (AD-28). Initials avatars are not badges (DEC-61).
+  - `checkPage` gains the badge check: at 768, 1280 and 1920 px, it fails when a marked badge's icon centre is more than 1 px from the badge's centre, naming the page, width and badge. `e2e/page-checks.spec.ts` proves it on a `page.setContent` fixture: it fails for an icon offset by 2 px and passes for a centred one.
+  - The fix is made once where the cause is shared (such as `<app-icon>`'s host display, which leaves a baseline gap under an inline SVG), and per badge only where a badge's own markup is off. The icon component's existing tests stay green.
+  - The `checkPage` calls already in `e2e/dashboard.spec.ts` and `e2e/account.spec.ts` pass with the new check.
+- **Notes:** blocked by T-42 because both touch `performance-metrics/`.
+- **Follows:** T-04
+
+### T-44 · check text stays inside its card
+
+- **Commit:** `test(e2e)`
+- **Blocked by:** T-02, T-43
+- **Implements:** AC-TEST-05
+- **Design Regions:** none
+- **Areas:** `e2e/support/page-checks.ts`, `src/app/features/dashboard/`, `src/app/features/account/`, `src/app/shared/components/`, `e2e/page-checks.spec.ts`
+- **Seams:** `checkPage` on `/dashboard` and `/accounts/:id`; the card measurement on `page.setContent` fixtures.
+- **Done when:**
+  - Every card on `/dashboard` and `/accounts/:id` carries `data-check="card"` (AD-28): the section cards, the Exposure Distribution and other metric cards, the policy cards, the Account Details inner cards and the message cards.
+  - `checkPage` gains the card check: at 768, 1280 and 1920 px it measures each text node (through a `Range`) and each icon inside a marked card by its visible box, as DEC-52 says. The box is cut to every clipping ancestor (`overflow` other than `visible`) between it and the card, and to the text's own box when it ends in an ellipsis. The check fails when that box extends past the card's border box, naming the page, width, card and text. Text outside any card and overlays aren't checked.
+  - `e2e/page-checks.spec.ts` proves it on `page.setContent` fixtures: it fails for a label that overflows its card, and passes for text clipped by a scroll container inside the card and for text cut with an ellipsis.
+  - Whatever the check finds on the two pages is fixed in the section that holds it, without changing behaviour. `visual-check` still judges each region it touches `match` or `minor` at 1920 px.
+- **Notes:** blocked by T-43 because both edit `page-checks.ts` and section markup. A defect it finds in the shell is outside its Areas: report it as a Deviation.
+- **Follows:** T-02
+
+### T-45 · centre the content on wide screens
+
+- **Commit:** `feat(shell)`
+- **Blocked by:** T-11, T-13, T-41
+- **Implements:** AC-UI-12
+- **Design Regions:** `D-DASH.header`, `D-DASH.nav`
+- **Areas:** `src/styles/theme.css`, `src/app/core/shell/`, `e2e/wide-screen.spec.ts`
+- **Seams:** the header, nav and `main` content boxes in e2e at 1920 and 2560 px.
+- **Done when:**
+  - The content column is built as AD-30 says.
+  - `e2e/wide-screen.spec.ts`, at 2560 px on `/dashboard` and `/accounts/:id`: the header's background and divider span the window; the header's content, the navigation bar's content and the page content are each at most 1920 px wide, with left and right margins equal within 1 px. At 1920 px every one of those boxes is where it is today: the existing design e2e (`e2e/dashboard-design.spec.ts`, `e2e/account-design.spec.ts`) pass unchanged.
+- **Follows:** T-11
+
+### T-46 · animate page transitions
+
+- **Commit:** `feat(shell)`
+- **Blocked by:** T-01, T-45
+- **Implements:** AC-UI-13, AC-UI-14, AC-UI-15
+- **Design Regions:** none
+- **Areas:** `src/app/app.config.ts`, `src/app/core/navigation/`, `src/app/core/shell/shell.component.*`, `src/styles.css`, `src/styles/page-transition.css`, `e2e/page-transition.spec.ts`
+- **Seams:** the `onViewTransitionCreated` callback as a function, with fake transition and route snapshots and a stubbed `matchMedia`; the router config read in a unit test; in e2e, a spy on `document.startViewTransition` through `page.addInitScript`.
+- **Done when:**
+  - The page transition is built as AD-29 says.
+  - Unit tests show the callback skips a query-param-only change, a routed dialog's opening and closing, and any change under reduced motion, and lets a page change run.
+  - `e2e/page-transition.spec.ts` checks that Dashboard → Account page starts a transition and runs it to the end. It checks that a My accounts filter change and opening the account dialog skip it (AC-UI-14), and that the header and navigation bar have no `view-transition-name`. It navigates Dashboard → Account page → Dashboard with reduced motion on and off, and again with `document.startViewTransition` removed, with no console error (AC-UI-15).
+  - The routed dialogs keep their own open and close animation, unchanged.
+- **Follows:** T-01
+
 ## 5. Spec gaps
 
 None.
@@ -654,3 +763,4 @@ None.
 |---|---|---|---|
 | 1 | 2026-12-08 | 0.1 | First Plan. |
 | 2 | 2026-12-09 | 0.1 → 0.2 | AC-ARCH-02 → AC-ARCH-08, AC-ARCH-03 → AC-ARCH-12, AC-ARCH-09 – AC-ARCH-17, DEC-39, DEC-48; AC-DASH-19 → AC-MANAGE-01, AC-MANAGE-01 – AC-MANAGE-18, AC-TEST-03, AC-TEST-04, DEC-36, DEC-37, DEC-38, DEC-40 – DEC-47, DEC-49 – DEC-51, the accounts rows of the Data contract. AD-06 superseded by AD-20; added AD-18, AD-19, AD-21 – AD-25. edited: T-31, T-32, T-33; added: T-34 (follows T-01), T-35 (follows T-01), T-36 (follows T-07), T-37, T-38 (follows T-19), T-39 (follows T-30), T-40. |
+| 3 | 2026-12-09 | 0.2 → 0.3 | AC-ACCT-24, DEC-53; AC-UI-11, AC-TEST-05, AC-TEST-06, DEC-52, DEC-61; AC-UI-12, DEC-60; AC-UI-13 – AC-UI-15, DEC-58; AC-CODE-01 – AC-CODE-09, AC-ARCH-04 and AC-ARCH-13 → AC-CODE-05, DEC-54 – DEC-57, DEC-59. AD-18 superseded by AD-26; added AD-27, AD-28 (asked), AD-29, AD-30; cross-cutting ACs updated. edited: T-33; added: T-41 (follows T-03), T-42 (follows T-25), T-43 (follows T-04), T-44 (follows T-02), T-45 (follows T-11), T-46 (follows T-01). |
