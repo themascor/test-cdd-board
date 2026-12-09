@@ -1,9 +1,13 @@
 <app-app-header />
-<div class="mx-auto mt-2 w-full max-w-content px-6 min-[1920px]:ml-content-x min-[1920px]:px-0">
-  <app-nav-bar />
+<div data-content-column="nav" class="mx-auto mt-2 w-full max-w-column">
+  <div class="mx-auto w-full max-w-content px-6 min-[1920px]:ml-content-x min-[1920px]:px-0">
+    <app-nav-bar />
+  </div>
 </div>
 <!-- Each page frames its own content (the Dashboard page does), so main adds no margin. -->
 <main>
-  <router-outlet />
+  <div data-content-column="page" class="mx-auto w-full max-w-column">
+    <router-outlet />
+  </div>
 </main>
 <app-toast-host />
