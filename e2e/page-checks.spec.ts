@@ -199,6 +199,22 @@ test.describe('the card check', () => {
   });
 });
 
+test.describe('a page with no card', () => {
+  test('AC-TEST-05 checkPage fails for it, unless the page says it has no card', async ({
+    page,
+  }) => {
+    await page.route('**/__fixture/plain', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><html lang="en"><head><title>t</title></head><body><main><h1>t</h1></main></body></html>',
+      }),
+    );
+
+    await expect(checkPage(page, '/__fixture/plain')).rejects.toThrow(/no marked card/);
+    await checkPage(page, '/__fixture/plain', { noCards: true });
+  });
+});
+
 test.describe('the cards of the pages', () => {
   test('AC-TEST-05 every text and icon on /dashboard stays inside its card at 768, 1280 and 1920 px', async ({
     page,

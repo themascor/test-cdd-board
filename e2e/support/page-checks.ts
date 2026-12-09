@@ -37,7 +37,8 @@ const FAILING_IMPACTS = new Set(['serious', 'critical']);
  * fails when a text or icon extends past its marked card (see `checkCards`).
  *
  * `options.ready` is the element that shows the page has rendered (default: its first h1);
- * the scan starts once it is visible.
+ * the scan starts once it is visible. `options.noCards` is for a page that has no card (a Coming
+ * soon page): without it, a page with no marked card fails (AD-28).
  *
  * `color-contrast` is off (DEC-34: the designs' own colours are kept) and
  * `label-content-name-mismatch` is on: an accessible name contains the visible text.
@@ -45,7 +46,7 @@ const FAILING_IMPACTS = new Set(['serious', 'critical']);
 export async function checkPage(
   page: Page,
   path: string,
-  options: { ready?: Locator } = {},
+  options: { ready?: Locator; noCards?: boolean } = {},
 ): Promise<void> {
   await page.goto(path);
   // Every page has one h1; a page whose data loads later passes its own `ready`.
@@ -53,7 +54,7 @@ export async function checkPage(
   await scanForViolations(page, path);
   await checkNoHorizontalScroll(page, path);
   await checkBadges(page, path);
-  await checkCards(page, path);
+  if (!options.noCards) await checkCards(page, path);
 }
 
 /**
