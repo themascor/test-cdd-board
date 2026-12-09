@@ -10,12 +10,12 @@
       searchLabelKey="dashboard.myAccounts.search"
       [sortOptions]="sortOptions"
       [groupOptions]="groupOptions"
-      showNew
+      [showNew]="canAdd()"
       [term]="store.query().q"
       (termChanged)="store.setSearch($event)"
       (sortChosen)="onSort($event)"
       (groupChosen)="onGroup($event)"
-      (newClicked)="notAvailable()"
+      (newClicked)="addAccount()"
     >
       <div toolbarFilters class="flex flex-col gap-4">
         <div class="flex flex-col gap-1.5">
@@ -57,6 +57,7 @@
       [class.opacity-60]="store.loading()"
       [groups]="store.groups()"
       [sort]="store.query().sort"
+      (deleteRequested)="confirmDelete($event)"
     />
     <app-paginator
       class="mt-4"
