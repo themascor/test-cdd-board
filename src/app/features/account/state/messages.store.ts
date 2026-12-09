@@ -11,7 +11,12 @@ import {
   type Observable,
 } from 'rxjs';
 
-import { MessagesService, type Message, type MessageStatus } from '../../../api/generated';
+import {
+  MessagesService,
+  type Message,
+  type MessageStatus,
+  type Reply,
+} from '../../../api/generated';
 import {
   EMPTY_QUERY,
   type MessageGroup,
@@ -125,6 +130,24 @@ export class MessagesStore {
     this.queryState.update((query) =>
       query.grouping === grouping ? query : { ...query, grouping },
     );
+  }
+
+  /** The replies sent from this page, by the id of the message they answer, oldest first (AC-ACCT-18). */
+  readonly replies: Signal<ReadonlyMap<number, readonly Reply[]>> = signal(
+    new Map<number, readonly Reply[]>(),
+  ).asReadonly();
+
+  /** The ids of the messages whose reply is being sent (AC-ACCT-18). */
+  readonly sending: Signal<ReadonlySet<number>> = signal(new Set<number>()).asReadonly();
+
+  /**
+   * Replies to a message (AC-ACCT-18). The reply and the "Responded" status show at once; the
+   * reply is posted, then the message is patched with the version it was read at. When either
+   * request fails, both are put back and one error toast is shown. Resolves `true` once both
+   * have succeeded and `false` otherwise.
+   */
+  reply(_messageId: number, _body: string): Promise<boolean> {
+    throw new Error('not implemented');
   }
 
   /** Fetches the messages again, after a failure. */
