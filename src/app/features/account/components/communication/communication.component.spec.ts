@@ -12,6 +12,7 @@ import { provideTestTranslations } from '../../../../../testing';
 import { BASE_PATH_DEFAULT, type Message } from '../../../../api/generated';
 import { MARITIME_LOGISTICS } from '../../data/account.fixture';
 import { AccountStore } from '../../state/account.store';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { Communication } from './communication.component';
 
 function message(id: number, status: Message['status'], sentAt: string): Message {
@@ -181,5 +182,64 @@ describe('Communication', () => {
 
     expect(screen.queryByRole('group')).toBeNull();
     expect(subjects()).toEqual(['Subject 1', 'Subject 2', 'Subject 3', 'Subject 4']);
+  });
+});
+
+describe('Communication replies in groups', () => {
+  /** Groups by status, then opens the reply form of the first, new, message and types a reply. */
+  async function startReply() {
+    const view = await renderLoaded();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Group' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Status' }));
+    await user.click(await screen.findByRole('button', { name: 'Reply: Subject 1' }));
+    await user.type(screen.getByRole('textbox', { name: 'Your reply' }), 'Thanks');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    view.http.expectOne('/api/session').flush({ id: 1, name: 'Arthur', initials: 'AR' });
+    return { ...view, toasts: view.fixture.debugElement.injector.get(ToastService) };
+  }
+
+  it('AC-ACCT-18 AC-A11Y-08 a reply that moves its message to the Responded group is announced and gives the focus to the new card', async () => {
+    const { http, toasts } = await startReply();
+
+    http.expectOne('/api/messages/1/replies').flush({
+      id: 9,
+      messageId: 1,
+      author: 'Arthur',
+      body: 'Thanks',
+      sentAt: '2025-04-06T08:00:00.000Z',
+    });
+    http.expectOne('/api/messages/1').flush({ ...NEW_LATE, status: 'responded', version: 2 });
+
+    const responded = await screen.findByRole('group', { name: 'Responded' });
+    await waitFor(() => {
+      expect(within(responded).getByRole('heading', { name: 'Subject 1' })).toBeTruthy();
+    });
+    expect(screen.queryByRole('textbox', { name: 'Your reply' })).toBeNull();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(responded).getByRole('button', { name: 'Reply: Subject 1' }),
+      );
+    });
+    expect(toasts.toasts().map((toast) => [toast.messageKey, toast.kind])).toEqual([
+      ['account.communication.replySent', 'success'],
+    ]);
+  });
+
+  it('AC-ACCT-18 a reply that fails keeps its form and the text, in the card the message goes back to', async () => {
+    const { http, toasts } = await startReply();
+
+    http
+      .expectOne('/api/messages/1/replies')
+      .flush({ error: 'rejected' }, { status: 400, statusText: 'Bad Request' });
+
+    const fresh = await screen.findByRole('group', { name: 'New' });
+    await waitFor(() => {
+      expect(
+        within(fresh).getByRole<HTMLTextAreaElement>('textbox', { name: 'Your reply' }).value,
+      ).toBe('Thanks');
+    });
+    expect(within(fresh).getByRole('heading', { name: 'Subject 1' })).toBeTruthy();
+    expect(toasts.toasts().map((toast) => toast.kind)).toEqual(['error']);
   });
 });

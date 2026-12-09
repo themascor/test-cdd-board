@@ -50,6 +50,8 @@
   @if (replies().length > 0) {
     <ul
       class="mt-3 flex flex-col gap-3 border-t border-border pt-3"
+      animate.enter="reply-enter"
+      animate.leave="reply-leave"
       [attr.aria-label]="'account.communication.replies' | translate"
     >
       @for (reply of replies(); track reply.id) {
@@ -80,19 +82,14 @@
   </div>
 
   @if (replyOpen()) {
-    <div [id]="replyFormId()">
+    <div [id]="replyFormId()" animate.enter="reply-enter" animate.leave="reply-leave">
       <app-reply-form
-        [messageId]="message().id"
-        (sent)="closeReply(true)"
-        (cancelled)="closeReply(false)"
+        [draft]="draft() ?? ''"
+        [sending]="sending()"
+        (draftChange)="keepDraft($event)"
+        (submitted)="sendReply($event)"
+        (cancelled)="cancelReply()"
       />
     </div>
   }
-
-  <!-- Always in the page, so that the text that appears in it is read out (AC-A11Y-08). -->
-  <p class="sr-only" role="status">
-    @if (announcementKey(); as key) {
-      {{ key | translate }}
-    }
-  </p>
 </article>

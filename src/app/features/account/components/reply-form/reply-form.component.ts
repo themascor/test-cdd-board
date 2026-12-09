@@ -4,12 +4,14 @@ import {
   ElementRef,
   afterNextRender,
   computed,
-  inject,
+  effect,
   input,
   output,
+  signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormControl,
   FormGroup,
@@ -20,7 +22,6 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { FieldErrorComponent } from '../../../../shared/components/field-error/field-error.component';
-import { MessagesStore } from '../../state/messages.store';
 import { REPLY_FIELD_MESSAGES, REPLY_MAX_LENGTH } from './reply-form.constants';
 
 let nextId = 0;
@@ -31,9 +32,9 @@ const notBlank: ValidatorFn = (control) =>
 
 /**
  * The inline reply form under a message (AC-ACCT-18): a Reactive Form with the reply's text
- * (required, at most 2000 characters). Send hands the text to the messages store and emits `sent`
- * once the reply has gone through; Send is disabled while the form is invalid or the reply is
- * being sent. `cancelled` fires on Cancel.
+ * (required, at most 2000 characters). It knows nothing of where the reply goes: `draftChange`
+ * reports the text as it is typed, `submitted` hands it over when Send is pressed on a valid form,
+ * and `cancelled` fires on Cancel. Send is disabled while the form is invalid or `sending`.
  */
 @Component({
   selector: 'app-reply-form',
@@ -42,11 +43,7 @@ const notBlank: ValidatorFn = (control) =>
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReplyForm {
-  /** The id of the message being answered. */
-  readonly messageId = input.required<number>();
-  /** Emits once the reply has been sent. */
-  readonly sent = output();
-  /** The text the field holds when the form opens, such as a draft kept from before. */
+  /** The text the field holds, such as a draft kept from before the form was made again. */
   readonly draft = input('');
   /** The reply is on its way: Send and Cancel are disabled. */
   readonly sending = input(false);
@@ -57,7 +54,6 @@ export class ReplyForm {
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
 
-  private readonly store = inject(MessagesStore);
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
 
   protected readonly form = new FormGroup({
@@ -71,22 +67,38 @@ export class ReplyForm {
   protected readonly messages = REPLY_FIELD_MESSAGES;
   protected readonly fieldId = `app-reply-form-${String(nextId++)}`;
 
-  private readonly status = toSignal(this.form.statusChanges, { initialValue: this.form.status });
-
-  /** This message's reply is on its way to the server. */
-  protected readonly storeSending = computed(() => this.store.sending().has(this.messageId()));
-  protected readonly canSend = computed(() => this.status() === 'VALID' && !this.storeSending());
+  /** Changes with every event of the form, so that the template reads its validity again. */
+  private readonly revision = signal(0);
+  protected readonly canSend = computed(() => {
+    this.revision();
+    return this.form.valid && !this.sending();
+  });
 
   constructor() {
+    this.form.events.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.revision.update((n) => n + 1);
+    });
+    this.form.controls.body.valueChanges.pipe(takeUntilDestroyed()).subscribe((text) => {
+      this.draftChange.emit(text);
+    });
+    // The draft fills the field without reporting it back: it is the text the field has.
+    effect(() => {
+      const draft = this.draft();
+      untracked(() => {
+        if (this.form.controls.body.value !== draft) {
+          this.form.controls.body.setValue(draft, { emitEvent: false });
+          this.revision.update((n) => n + 1);
+        }
+      });
+    });
     // The form opens when the person asks to reply, so the cursor goes into it.
     afterNextRender(() => {
       this.field().nativeElement.focus();
     });
   }
 
-  protected async send(): Promise<void> {
+  protected send(): void {
     if (!this.canSend()) return;
-    const sent = await this.store.reply(this.messageId(), this.form.controls.body.value);
-    if (sent) this.sent.emit();
+    this.submitted.emit(this.form.controls.body.value);
   }
 }

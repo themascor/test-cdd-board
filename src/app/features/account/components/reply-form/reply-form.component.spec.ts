@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { provideTestTranslations } from '../../../../../testing';
-import { MessagesStore } from '../../state/messages.store';
 import { ReplyForm } from './reply-form.component';
 
 async function renderForm(draft = '') {
@@ -10,13 +9,9 @@ async function renderForm(draft = '') {
   const submitted = vi.fn();
   const cancelled = vi.fn();
   const view = await render(ReplyForm, {
-    inputs: { messageId: 7, draft, sending: false },
+    inputs: { draft, sending: false },
     on: { draftChange, submitted, cancelled },
-    // The form is a plain input module: the store is only here for the stub that is still being replaced.
-    providers: [
-      provideTestTranslations(),
-      { provide: MessagesStore, useValue: { sending: () => new Set<number>(), reply: vi.fn() } },
-    ],
+    providers: [provideTestTranslations()],
   });
   return { ...view, user: userEvent.setup(), draftChange, submitted, cancelled };
 }
