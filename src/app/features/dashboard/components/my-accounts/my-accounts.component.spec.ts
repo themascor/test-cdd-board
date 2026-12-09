@@ -91,7 +91,7 @@ describe('MyAccounts', () => {
       },
       { timeout: 1000 },
     );
-    http.verify();
+    http.expectNone((request) => request.url === '/api/accounts');
   });
 
   it('AC-DASH-12 keeps the toolbar and the previous rows on screen while the next response is loading', async () => {

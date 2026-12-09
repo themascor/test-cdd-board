@@ -1,16 +1,58 @@
-<app-data-state
-  [loading]="store.loading()"
-  [error]="store.failed()"
-  [skeletonHeight]="cardHeight"
-  (retry)="store.reload()"
+<section
+  aria-labelledby="my-accounts-title"
+  class="min-h-[395px] rounded-card border border-border bg-surface pt-4 pr-[23px] pb-6 pl-[33px]"
 >
-  <section
-    aria-labelledby="my-accounts-title"
-    class="min-h-[395px] rounded-card border border-border bg-surface pt-4 pr-[23px] pb-6 pl-[33px]"
-  >
+  <div class="flex flex-wrap items-center gap-x-7 gap-y-2">
     <h2 id="my-accounts-title" class="h-8 text-2xl leading-8 font-medium text-text">
       {{ 'dashboard.myAccounts.title' | translate }}
     </h2>
-    <app-my-accounts-table class="mt-[19px]" [rows]="store.accounts()" />
-  </section>
-</app-data-state>
+    <app-list-toolbar
+      searchLabelKey="dashboard.myAccounts.search"
+      [sortOptions]="sortOptions"
+      [groupOptions]="groupOptions"
+      showNew
+      (termChanged)="store.setSearch($event)"
+      (sortChosen)="onSort($event)"
+    >
+      <div toolbarFilters class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <span id="my-accounts-status-label" class="text-sm text-text-muted">{{
+            'dashboard.myAccounts.filters.status' | translate
+          }}</span>
+          <app-select
+            labelledBy="my-accounts-status-label"
+            [options]="statusOptions()"
+            [ngModel]="store.query().status"
+            (ngModelChange)="store.setStatus($event)"
+          />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <span id="my-accounts-appetite-label" class="text-sm text-text-muted">{{
+            'dashboard.myAccounts.filters.appetite' | translate
+          }}</span>
+          <app-select
+            labelledBy="my-accounts-appetite-label"
+            [options]="appetiteOptions()"
+            [ngModel]="store.query().appetite"
+            (ngModelChange)="store.setAppetite($event)"
+          />
+        </div>
+      </div>
+    </app-list-toolbar>
+  </div>
+  <app-data-state
+    class="mt-[19px]"
+    [loading]="firstLoad()"
+    [error]="store.failed()"
+    [skeletonHeight]="tableAreaHeight"
+    (retry)="store.reload()"
+  >
+    <app-my-accounts-table
+      [attr.aria-busy]="store.loading()"
+      class="transition-opacity"
+      [class.opacity-60]="store.loading()"
+      [rows]="store.accounts()"
+      [sort]="store.query().sort"
+    />
+  </app-data-state>
+</section>

@@ -35,15 +35,16 @@ export class MyAccountsStore {
   /** Counts the retries, so that the same query can be asked again after a failure. */
   private readonly attempt = signal(0);
   private readonly progress = signal<Progress>({ kind: 'loading' });
+  private readonly rows = signal<readonly Account[]>([]);
 
   /** What the person asked of the list. */
   readonly query = this.queryState.asReadonly();
 
-  /** The accounts of the current page, in the Mock API's order. */
-  readonly accounts = computed<readonly Account[]>(() => {
-    const progress = this.progress();
-    return progress.kind === 'loaded' ? progress.accounts : [];
-  });
+  /**
+   * The accounts of the current page, in the Mock API's order. While a new query is loading they
+   * are still the previous query's, and a failure empties them.
+   */
+  readonly accounts = this.rows.asReadonly();
   /** The page is waiting for its accounts. */
   readonly loading = computed(() => this.progress().kind === 'loading');
   /** The accounts failed to load. */
@@ -58,6 +59,8 @@ export class MyAccountsStore {
       )
       .subscribe((progress) => {
         this.progress.set(progress);
+        if (progress.kind === 'loaded') this.rows.set(progress.accounts);
+        if (progress.kind === 'failed') this.rows.set([]);
       });
   }
 

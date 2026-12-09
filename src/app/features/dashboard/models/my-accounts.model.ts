@@ -75,3 +75,9 @@ export interface MyAccountsQuery {
 
 /** The query before the person has asked for anything. */
 export const EMPTY_QUERY: MyAccountsQuery = { q: '', status: null, appetite: null, sort: null };
+
+/** One choice of a filter select: its value (`null` is "All") and the translation key of its label. */
+export interface FilterChoice<T> {
+  readonly value: T;
+  readonly labelKey: string;
+}
