@@ -355,7 +355,8 @@
         "none": "None",
         "status": "Status",
         "line": "Line"
-      }
+      },
+      "edit": "Edit"
     }
   },
   "policy": {
@@ -387,6 +388,11 @@
         "max": "Enter {{max}} or less.",
         "dateRange": "Expiration must be after the effective date."
       }
+    },
+    "dialog": {
+      "newTitle": "New policy",
+      "editTitle": "Edit policy",
+      "underwritersOnly": "Only underwriters can edit policies"
     }
   }
 }
