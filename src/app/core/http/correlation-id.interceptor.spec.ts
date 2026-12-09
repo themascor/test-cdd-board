@@ -19,6 +19,10 @@ describe('correlationIdInterceptor', () => {
     controller = TestBed.inject(HttpTestingController);
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('AC-DATA-06 sends X-Correlation-ID with the UUID that crypto.randomUUID returns', () => {
     vi.spyOn(crypto, 'randomUUID').mockReturnValue('11111111-2222-3333-4444-555555555555');
 
