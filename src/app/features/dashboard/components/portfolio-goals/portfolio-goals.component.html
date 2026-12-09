@@ -1,0 +1,23 @@
+<app-data-state
+  [loading]="loading()"
+  [error]="failed()"
+  [skeletonHeight]="cardHeight"
+  (retry)="retry()"
+>
+  <section
+    aria-labelledby="portfolio-goals-title"
+    class="h-[551px] rounded-card border border-border bg-surface px-[22px] pt-[18px]"
+  >
+    <h2 id="portfolio-goals-title" class="text-2xl leading-8 font-medium text-text">
+      {{ 'dashboard.portfolioGoals.title' | translate }}
+    </h2>
+    <div class="mt-[26px]">
+      @for (meter of meters(); track meter.id) {
+        <app-goal-meter
+          [label]="'dashboard.portfolioGoals.' + meter.labelKey | translate"
+          [goal]="meter.goal"
+        />
+      }
+    </div>
+  </section>
+</app-data-state>
