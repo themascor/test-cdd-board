@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
 
-import { NotBuilt } from '../../shared/not-built/not-built';
+import { ComingSoonComponent } from './coming-soon.component';
 
-export const routes: Routes = [{ path: '', component: NotBuilt, data: { feature: 'Coming soon' } }];
+export const routes: Routes = [{ path: '', component: ComingSoonComponent }];

@@ -1,9 +1,14 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
-/** The page of a nav section the Brief doesn't design (DEC-05): it names the section. */
+/**
+ * The page of a nav section the Brief doesn't design (DEC-05): the section's name as the page's
+ * `h1` (AC-A11Y-01), over a note that it is coming soon. The name is the section's nav tab label.
+ */
 @Component({
   selector: 'app-coming-soon',
-  template: '',
+  imports: [TranslatePipe],
+  templateUrl: './coming-soon.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComingSoonComponent {
