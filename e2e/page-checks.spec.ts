@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { checkBadges, checkPage } from './support/page-checks';
+import { checkBadges, checkPage, revealDeferredSections } from './support/page-checks';
 
 const ICON_SVG =
   '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>';
@@ -63,8 +63,26 @@ test.describe('the badges of the pages', () => {
   }) => {
     await page.goto('/accounts/3');
     await page.getByRole('heading', { level: 1, name: 'Maritime Logistics Corp' }).waitFor();
-    await page.getByRole('heading', { name: 'Policies' }).first().waitFor();
 
     await checkBadges(page, '/accounts/3');
   });
+
+  // The sections of /accounts/3 that hold a round or square shape with one icon (AD-28).
+  for (const section of [
+    'app-needs-attention',
+    'app-policy-cards',
+    'app-account-status',
+    'app-compliance',
+    'app-recommendations',
+    'app-winnability-factors',
+    'app-policies-table',
+  ]) {
+    test(`AC-UI-11 AC-TEST-06 ${section} marks its badges`, async ({ page }) => {
+      await page.goto('/accounts/3');
+      await page.getByRole('heading', { level: 1, name: 'Maritime Logistics Corp' }).waitFor();
+      await revealDeferredSections(page);
+
+      await expect(page.locator(`${section} [data-check="badge"]`).first()).toBeAttached();
+    });
+  }
 });

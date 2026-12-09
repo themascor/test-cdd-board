@@ -50,6 +50,7 @@ export async function checkPage(
  * A page with no marked badge passes.
  */
 export async function checkBadges(page: Page, path: string): Promise<void> {
+  await revealDeferredSections(page);
   await page
     .waitForFunction(
       () =>
@@ -68,6 +69,23 @@ export async function checkBadges(page: Page, path: string): Promise<void> {
       );
     }
   }
+}
+
+/**
+ * Scrolls each `@defer` placeholder (`data-placeholder`) into view, so its section renders and
+ * loads its data, then waits for the network to settle.
+ */
+export async function revealDeferredSections(page: Page): Promise<void> {
+  const placeholders = page.locator('[data-placeholder]');
+  for (let left = await placeholders.count(); left > 0; left = await placeholders.count()) {
+    await placeholders.first().scrollIntoViewIfNeeded();
+    // The count drops when a section renders in its placeholder's place.
+    await page.waitForFunction(
+      (before) => document.querySelectorAll('[data-placeholder]').length < before,
+      left,
+    );
+  }
+  await page.waitForLoadState('networkidle');
 }
 
 /** Runs in the page: one line per marked badge whose icon is missing or off its centre. */
