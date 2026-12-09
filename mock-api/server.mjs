@@ -303,6 +303,52 @@ server.put('/api/accounts/:id', (req, res) => {
   res.json(updated);
 });
 
+// DELETE /accounts/:id: 404 { error } when absent; otherwise 200 {}, also deleting the account's
+// policies, messages and their replies, attentionItems, recommendations, winnability record,
+// winnabilityScores and workQueue items. If-Match is ignored.
+server.delete('/api/accounts/:id', (req, res) => {
+  const stored = db
+    .get('accounts')
+    .find((a) => String(a.id) === req.params.id)
+    .value();
+  if (!stored) {
+    res.status(404).json({ error: `Account ${req.params.id} not found` });
+    return;
+  }
+  const id = String(stored.id);
+  const messageIds = new Set(
+    db
+      .get('messages')
+      .filter((m) => String(m.accountId) === id)
+      .map('id')
+      .value()
+      .map(String),
+  );
+  db.get('replies')
+    .remove((r) => messageIds.has(String(r.messageId)))
+    .write();
+  const byAccount = [
+    'policies',
+    'messages',
+    'attentionItems',
+    'recommendations',
+    'winnabilityScores',
+    'workQueue',
+  ];
+  for (const name of byAccount) {
+    db.get(name)
+      .remove((row) => String(row.accountId) === id)
+      .write();
+  }
+  db.get('winnability')
+    .remove((w) => String(w.id) === id)
+    .write();
+  db.get('accounts')
+    .remove((a) => String(a.id) === id)
+    .write();
+  res.json({});
+});
+
 // ── End of custom endpoints. ──
 
 server.use('/api', router);
