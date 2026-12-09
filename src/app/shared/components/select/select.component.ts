@@ -19,8 +19,6 @@ import { IconComponent } from '../icon/icon.component';
 import { SelectItem, SelectOption } from './models/select.model';
 import { scrollOptionIntoView } from './select.utils';
 
-let nextId = 0;
-
 /**
  * A custom select (AC-UI-04): a combobox button that opens a listbox in a CDK overlay. It is a
  * `ControlValueAccessor`, so it works in Reactive and template-driven forms (AC-POL-09).
@@ -44,6 +42,8 @@ let nextId = 0;
   ],
 })
 export class SelectComponent<T = unknown> implements ControlValueAccessor {
+  private static nextId = 0;
+
   /** The choices, in the order shown. */
   readonly options = input.required<readonly SelectOption<T>[]>();
   /** The text shown while nothing is selected, already translated. */
@@ -59,7 +59,7 @@ export class SelectComponent<T = unknown> implements ControlValueAccessor {
   /** Marks the select as holding an invalid value (`aria-invalid`). */
   readonly invalid = input(false);
 
-  protected readonly listboxId = `app-select-${String(nextId++)}-listbox`;
+  protected readonly listboxId = `app-select-${String(SelectComponent.nextId++)}-listbox`;
   protected readonly value = signal<T | null>(null);
   protected readonly disabled = signal(false);
   protected readonly open = signal(false);

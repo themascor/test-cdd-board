@@ -2,7 +2,7 @@ import { of } from 'rxjs';
 
 import type { Policy } from '@api/index';
 
-import { createPolicyFormGroup, formValueToPolicy, policyToFormValue } from './policy-form.group';
+import { createPolicyFormGroup, formValueToPolicy, policyToFormValue } from './policy-form.utils';
 
 function validForm() {
   const group = createPolicyFormGroup(() => of(null));

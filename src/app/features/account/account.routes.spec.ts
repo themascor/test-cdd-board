@@ -42,7 +42,9 @@ async function visit(
   account: typeof MARITIME_LOGISTICS,
 ) {
   const navigation = harness.navigateByUrl(`/accounts/${String(account.id)}`);
-  (await vi.waitFor(() => http.expectOne(`/api/accounts/${String(account.id)}`))).flush(account);
+  (await vi.waitFor(() => http.expectOne(`/api/accounts/${String(account.id)}`))).flush({
+    ...account,
+  }); // a fresh object, as every response is
   await navigation;
   TestBed.tick();
 }

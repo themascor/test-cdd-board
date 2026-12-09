@@ -8,8 +8,8 @@ import { of } from 'rxjs';
 
 import { BASE_PATH_DEFAULT } from '@api/index';
 import { MARINE_CARGO_POLICY, MARITIME_LOGISTICS } from '@features/account/data/account.fixture';
-import { ROUTE_ACCOUNT } from '@features/account/data/account.tokens';
 import { AccountStore } from '@features/account/state/account.store';
+import { ROUTE_ACCOUNT } from '@features/account/state/account.tokens';
 import { provideTestTranslations } from '@testing/index';
 
 import { AccountPage } from './account-page.component';

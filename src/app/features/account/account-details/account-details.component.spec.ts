@@ -14,8 +14,8 @@ import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 
 import { MARITIME_LOGISTICS } from '../data/account.fixture';
-import { ROUTE_ACCOUNT } from '../data/account.tokens';
 import { AccountStore } from '../state/account.store';
+import { ROUTE_ACCOUNT } from '../state/account.tokens';
 import { AccountDetails } from './account-details.component';
 
 const WINNABILITY: Winnability = {

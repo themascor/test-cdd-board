@@ -4,7 +4,7 @@ import { catchError, throwError } from 'rxjs';
 
 import { ToastService } from '@shared/components/toast/toast.service';
 
-import { isApiUrl } from '../api-url';
+import { isApiUrl } from '../api-url.utils';
 import { SERVER_ERROR_STATUS } from '../http.constants';
 import { ERROR_TOAST_KEYS } from './error-toast.constants';
 import { SKIP_ERROR_TOAST } from './error-toast.tokens';

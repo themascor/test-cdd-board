@@ -29,11 +29,13 @@ import {
   POLICY_STATUSES,
   type PolicyFormValue,
 } from './models/policy-form.model';
-import { createPolicyFormGroup, formValueToPolicy, policyToFormValue } from './policy-form.group';
-import { toOption } from './policy-form.utils';
+import {
+  createPolicyFormGroup,
+  formValueToPolicy,
+  policyToFormValue,
+  toOption,
+} from './policy-form.utils';
 import { policyNumberUniqueValidator } from './policy-number.validator';
-
-let nextId = 0;
 
 /**
  * The policy form (AC-POL-04 to AC-POL-06): a Reactive Form for an optional `policy` to edit.
@@ -47,6 +49,8 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PolicyFormComponent {
+  private static nextId = 0;
+
   /** The policy to edit; `null` for a new one. */
   readonly policy = input<Policy | null>(null);
   /** Emits the form's value when Save is pressed on a valid form. */
@@ -70,7 +74,7 @@ export class PolicyFormComponent {
   protected readonly statusOptions = POLICY_STATUSES.map(toOption);
 
   /** Prefix of the DOM ids of this form's labels and messages. */
-  protected readonly idPrefix = `app-policy-form-${String(nextId++)}`;
+  protected readonly idPrefix = `app-policy-form-${String(PolicyFormComponent.nextId++)}`;
 
   private readonly submitted = signal(false);
   /** Changes with every event of the form, so the template re-reads the controls' state. */

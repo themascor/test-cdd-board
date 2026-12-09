@@ -25,14 +25,14 @@ const SEED_POLICIES: Policy[] = [
   policy(5, 'Umbrella', 275000, '2026-03-13'),
 ];
 
-interface Inputs {
+interface StoreState {
   policies?: Policy[];
   loading?: boolean;
   failed?: boolean;
   onRetry?: () => void;
 }
 
-async function renderCards(inputs: Inputs = {}) {
+async function renderCards(inputs: StoreState = {}) {
   const view = await render(PolicyCards, {
     providers: [
       provideTestTranslations(),

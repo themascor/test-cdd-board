@@ -2,9 +2,7 @@ import { type AsyncValidatorFn, type ValidatorFn, Validators } from '@angular/fo
 import { catchError, map, of, switchMap, timer } from 'rxjs';
 
 import type { PolicyNumberCheck } from './models/policy-form.model';
-
-/** The wait after the last keystroke before the policy number is checked. */
-export const POLICY_NUMBER_DEBOUNCE_MS = 300;
+import { POLICY_NUMBER_DEBOUNCE_MS } from './policy-number.constants';
 
 /** 4 to 20 capitals, digits or hyphens: the design's 8 digits and the seed's "PL-2025-0001". */
 const POLICY_NUMBER_PATTERN = /^[A-Z0-9-]{4,20}$/;

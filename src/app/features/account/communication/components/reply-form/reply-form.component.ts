@@ -20,8 +20,6 @@ import { FieldErrorComponent } from '@shared/components/field-error/field-error.
 import { REPLY_FIELD_MESSAGES, REPLY_MAX_LENGTH } from './reply-form.constants';
 import { notBlank } from './reply-form.utils';
 
-let nextId = 0;
-
 /**
  * The inline reply form under a message (AC-ACCT-18): a Reactive Form with the reply's text
  * (required, at most 2000 characters). It knows nothing of where the reply goes: `draftChange`
@@ -35,6 +33,8 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReplyForm {
+  private static nextId = 0;
+
   /** The text the field holds, such as a draft kept from before the form was made again. */
   readonly draft = input('');
   /** The reply is on its way: Send and Cancel are disabled. */
@@ -57,7 +57,7 @@ export class ReplyForm {
   });
 
   protected readonly messages = REPLY_FIELD_MESSAGES;
-  protected readonly fieldId = `app-reply-form-${String(nextId++)}`;
+  protected readonly fieldId = `app-reply-form-${String(ReplyForm.nextId++)}`;
 
   /** Changes with every event of the form, so that the template reads its validity again. */
   private readonly revision = signal(0);

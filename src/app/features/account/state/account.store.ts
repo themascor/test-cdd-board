@@ -3,7 +3,7 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 
 import { PoliciesService, type Account, type Policy } from '@api/index';
 
-import { ROUTE_ACCOUNT } from '../data/account.tokens';
+import { ROUTE_ACCOUNT } from './account.tokens';
 
 /**
  * The account the page shows and its policies, for the page's sections (AD-20). Provided by the
@@ -19,8 +19,9 @@ export class AccountStore {
   readonly account: Signal<Account> = toSignal(inject(ROUTE_ACCOUNT), { requireSync: true });
 
   private readonly policiesResource = rxResource({
-    params: () => this.account().id,
-    stream: ({ params: accountId }) => this.policiesApi.listPolicies(accountId),
+    // Keyed on the account object: every resolve gives a new one, so a revisit fetches again.
+    params: () => this.account(),
+    stream: ({ params: account }) => this.policiesApi.listPolicies(account.id),
   });
 
   /** The account's policies, unfiltered; empty until they load. */

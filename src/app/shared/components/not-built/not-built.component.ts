@@ -6,10 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-not-built',
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h1>{{ 'common.notBuilt.title' | translate }}</h1>
-    <p>{{ feature() }}</p>
-  `,
+  templateUrl: './not-built.component.html',
 })
 export class NotBuilt {
   /** The feature's name, bound from the route's `data.feature`. */

@@ -6,8 +6,8 @@ import { BehaviorSubject, map } from 'rxjs';
 import { BASE_PATH_DEFAULT, type Account } from '@api/index';
 
 import { MARINE_CARGO_POLICY, MARITIME_LOGISTICS } from '../data/account.fixture';
-import { ROUTE_ACCOUNT } from '../data/account.tokens';
 import { AccountStore } from './account.store';
+import { ROUTE_ACCOUNT } from './account.tokens';
 
 const GREENFIELD: Account = { ...MARITIME_LOGISTICS, id: 4, name: 'GreenField Energy Ltd' };
 

@@ -9,8 +9,8 @@ import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
 import { ToastService } from '@shared/components/toast/toast.service';
 
 import { MARITIME_LOGISTICS } from '../../data/account.fixture';
-import { ROUTE_ACCOUNT } from '../../data/account.tokens';
 import { AccountStore } from '../../state/account.store';
+import { ROUTE_ACCOUNT } from '../../state/account.tokens';
 import { RecommendationsStore } from './recommendations.store';
 
 const DISCOUNT: Recommendation = {

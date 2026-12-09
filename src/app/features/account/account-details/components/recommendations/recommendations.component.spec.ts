@@ -6,8 +6,8 @@ import { defer, NEVER, of, throwError, type Observable } from 'rxjs';
 
 import { PoliciesService, RecommendationsService, type Recommendation } from '@api/index';
 import { MARITIME_LOGISTICS } from '@features/account/data/account.fixture';
-import { ROUTE_ACCOUNT } from '@features/account/data/account.tokens';
 import { AccountStore } from '@features/account/state/account.store';
+import { ROUTE_ACCOUNT } from '@features/account/state/account.tokens';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 

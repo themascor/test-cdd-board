@@ -1,6 +1,6 @@
 import type { HttpInterceptorFn } from '@angular/common/http';
 
-import { isApiUrl } from '../api-url';
+import { isApiUrl } from '../api-url.utils';
 import { IF_MATCH_HEADER, IF_MATCH_METHODS } from './if-match.constants';
 import { RESOURCE_VERSION } from './if-match.tokens';
 

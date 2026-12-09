@@ -11,9 +11,6 @@ import {
 import { buildBarViews } from './bar-chart.utils';
 import type { BarChartTone, BarChartVariant, BarDatum } from './models/bar-chart.model';
 
-/** Gives each chart's gradients ids no other chart on the page shares. */
-let nextChartId = 1;
-
 /**
  * A horizontal bar chart drawn in SVG from the bars it is given (AC-CHART-01): each bar is its
  * value's share of `max`, with its label and value beside it. It renders `<app-chart-table>`, the
@@ -27,6 +24,9 @@ let nextChartId = 1;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BarChart {
+  /** Gives each chart's gradients ids no other chart on the page shares. */
+  private static nextChartId = 1;
+
   /** The bars, top to bottom. */
   readonly bars = input.required<readonly BarDatum[]>();
   /** The value a full bar stands for. */
@@ -42,7 +42,7 @@ export class BarChart {
   /** The text alternative's second column header, already translated. */
   readonly valueHeader = input.required<string>();
 
-  protected readonly chartId = nextChartId++;
+  protected readonly chartId = BarChart.nextChartId++;
   protected readonly trackWidth = TRACK_WIDTH;
   protected readonly barHeight = BAR_HEIGHT;
   protected readonly trackPath = TRACK_PATH;

@@ -11,8 +11,8 @@ import {
 } from '@api/index';
 
 import { MARITIME_LOGISTICS } from '../../data/account.fixture';
-import { ROUTE_ACCOUNT } from '../../data/account.tokens';
 import { AccountStore } from '../../state/account.store';
+import { ROUTE_ACCOUNT } from '../../state/account.tokens';
 import { WinnabilityStore } from './winnability.store';
 
 const GREENFIELD: Account = { ...MARITIME_LOGISTICS, id: 4, name: 'GreenField Energy Ltd' };
