@@ -7,6 +7,15 @@ import { expect, test, type Page } from '@playwright/test';
 interface TransitionRecord {
   skipped: boolean;
   finished: boolean;
+  /** The view-transition animations running when the transition became ready. */
+  animations: AnimationRecord[];
+}
+
+interface AnimationRecord {
+  pseudoElement: string;
+  properties: string[];
+  durationMs: number;
+  easing: string;
 }
 
 declare global {
@@ -25,7 +34,28 @@ async function spyOnTransitions(page: Page): Promise<void> {
     window.pageTransitions = records;
     document.startViewTransition = (update) => {
       const transition = original(update);
-      const record: TransitionRecord = { skipped: false, finished: false };
+      const record: TransitionRecord = { skipped: false, finished: false, animations: [] };
+      transition.ready.then(
+        () => {
+          const effects = document
+            .getAnimations()
+            .map((animation) => animation.effect)
+            .filter((effect) => effect instanceof KeyframeEffect)
+            .filter((effect) => effect.pseudoElement?.startsWith('::view-transition'));
+          record.animations = effects.map((effect) => {
+            const timing = effect.getTiming();
+            return {
+              pseudoElement: effect.pseudoElement ?? '',
+              properties: Object.keys(effect.getKeyframes()[0] ?? {}).filter(
+                (key) => !['offset', 'easing', 'composite', 'computedOffset'].includes(key),
+              ),
+              durationMs: Number(timing.duration),
+              easing: timing.easing ?? '',
+            };
+          });
+        },
+        () => undefined,
+      );
       const skip = transition.skipTransition.bind(transition);
       transition.skipTransition = () => {
         record.skipped = true;
@@ -100,6 +130,32 @@ test.describe('the page transition', () => {
     expect(others).toHaveLength(0);
   });
 
+  test('AC-UI-13 from a scrolled Dashboard only the old and new page images animate, on opacity and transform, in 200 ms', async ({
+    page,
+  }) => {
+    await spyOnTransitions(page);
+    await page.goto('/dashboard');
+    await expect(page.getByRole('link', { name: ACCOUNT_NAME })).toBeVisible();
+    await page.evaluate(() => {
+      window.scrollTo(0, 500);
+    });
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+    await openAccountPage(page);
+
+    await expect.poll(async () => (await transitions(page))[0]?.finished).toBe(true);
+    const animations = (await transitions(page))[0]?.animations ?? [];
+    expect(animations.map((animation) => animation.pseudoElement).sort()).toEqual([
+      '::view-transition-new(page)',
+      '::view-transition-old(page)',
+    ]);
+    for (const animation of animations) {
+      expect(animation.properties.sort()).toEqual(['opacity', 'transform']);
+      expect(animation.durationMs).toBe(200);
+      expect(animation.easing).toBe('cubic-bezier(0.22, 1, 0.36, 1)');
+    }
+  });
+
   test('AC-UI-14 a My accounts filter change skips the transition', async ({ page }) => {
     await spyOnTransitions(page);
     await page.goto('/dashboard');
@@ -129,7 +185,10 @@ test.describe('the page transition', () => {
   }) => {
     await page.goto('/dashboard');
 
-    for (const landmark of [page.getByRole('banner'), page.getByRole('navigation')]) {
+    for (const landmark of [
+      page.getByRole('banner'),
+      page.getByRole('navigation', { name: 'Main navigation' }),
+    ]) {
       const name = await landmark.first().evaluate((el) => getComputedStyle(el).viewTransitionName);
       expect(name).toBe('none');
     }

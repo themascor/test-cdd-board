@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
@@ -12,7 +12,7 @@ class DashboardPageStub {}
 class AccountPageStub {}
 
 /** A snapshot tree from the root down: each entry is the component of one route, or null for a route without one. */
-function route(...components: (typeof DashboardPageStub | null)[]): RouteNode {
+function route(...components: (Type<unknown> | null)[]): RouteNode {
   const [component, ...rest] = components;
   return {
     component: component ?? null,
@@ -114,7 +114,7 @@ describe('withPageTransition', () => {
         updateCallbackDone: Promise.resolve(),
       };
     });
-    vi.stubGlobal('document', Object.assign(document, { startViewTransition }));
+    Object.assign(document, { startViewTransition });
     TestBed.configureTestingModule({
       providers: [
         provideRouter(
@@ -160,7 +160,7 @@ describe('withPageTransition', () => {
     expect(skipTransition).toHaveBeenCalledTimes(1);
   });
 
-  it('AC-UI-15 the first navigation of the app starts no transition', async () => {
+  it('AD-29 the first navigation of the app starts no transition', async () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
