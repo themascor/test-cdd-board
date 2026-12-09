@@ -3,7 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 /**
  * The page of a nav section the Brief doesn't design (DEC-05): the section's name as the page's
- * `h1` (AC-A11Y-01), over a note that it is coming soon. The name is the section's nav tab label.
+ * `h1` (AC-A11Y-01), over a note that it is coming soon. The names are under `comingSoon.sections`.
  */
 @Component({
   selector: 'app-coming-soon',

@@ -33,7 +33,14 @@
     }
   },
   "comingSoon": {
-    "message": "Coming soon"
+    "message": "Coming soon",
+    "sections": {
+      "brokers": "Brokers",
+      "submissions": "Submissions",
+      "organizations": "Organizations",
+      "goalsRules": "Goals & Rules",
+      "admin": "Admin"
+    }
   },
   "dashboard": {},
   "account": {},

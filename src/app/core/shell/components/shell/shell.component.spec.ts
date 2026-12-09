@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { render, screen, within } from '@testing-library/angular';
 import { of } from 'rxjs';
 
-import { IconFiles } from '../../shared/components/icon/icon-files.service';
-import { provideTestTranslations } from '../../../testing';
+import { IconFiles } from '../../../../shared/components/icon/icon-files.service';
+import { provideTestTranslations } from '../../../../../testing';
 import { ShellComponent } from './shell.component';
 
 @Component({ template: '<h1 [textContent]="title"></h1>' })

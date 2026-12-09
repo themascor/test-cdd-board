@@ -82,7 +82,7 @@ test.describe('the navigation bar at 1920 px', () => {
     await page.goto('/dashboard');
     // D-DASH.nav: the first tab starts at x 137, y 112 and is 48 px tall.
     const first = tab(page, 'Dashboard');
-    await expectBox(first, { x: 137, y: 112, w: 149, h: NAV_TAB_HEIGHT_PX }, 12);
+    await expectBox(first, { x: 137, y: 112, w: 149, h: NAV_TAB_HEIGHT_PX });
   });
 
   test('AC-SHELL-04 the Accounts tab links to My accounts on the Dashboard', async ({ page }) => {

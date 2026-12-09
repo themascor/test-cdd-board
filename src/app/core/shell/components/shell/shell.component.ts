@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { ToastHostComponent } from '../../shared/components/toast/components/toast-host/toast-host.component';
-import { AppHeaderComponent } from './components/app-header/app-header.component';
-import { NavBarComponent } from './components/nav-bar/nav-bar.component';
+import { ToastHostComponent } from '../../../../shared/components/toast/components/toast-host/toast-host.component';
+import { AppHeaderComponent } from '../app-header/app-header.component';
+import { NavBarComponent } from '../nav-bar/nav-bar.component';
 
 /**
  * The frame of every page: the header, the navigation bar and the main landmark around the router

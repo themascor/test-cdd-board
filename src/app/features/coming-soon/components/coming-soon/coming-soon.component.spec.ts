@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/angular';
 
-import { provideTestTranslations } from '../../../testing';
+import { provideTestTranslations } from '../../../../../testing';
 import { ComingSoonComponent } from './coming-soon.component';
 
 describe('ComingSoonComponent', () => {

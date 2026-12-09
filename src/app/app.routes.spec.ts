@@ -9,7 +9,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { provideTestTranslations } from '../testing';
 import { routes } from './app.routes';
-import { ComingSoonComponent } from './features/coming-soon/coming-soon.component';
+import { ComingSoonComponent } from './features/coming-soon/components/coming-soon/coming-soon.component';
 import { NotBuilt } from './shared/not-built/not-built';
 
 /** The deepest route of the current navigation, where inherited `data` ends up. */

@@ -2,6 +2,7 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   inject,
@@ -15,7 +16,6 @@ import { filter, map } from 'rxjs';
 
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { NAV_TABS, SCROLL_STEP_RATIO, SCROLL_TOLERANCE_PX } from './nav-bar.constants';
-import type { NavTab } from './models/nav-tab.model';
 
 /** How far the tab row reaches past the bar on each side, in px: the room the focus ring needs. */
 const ROW_BLEED_PX = 4;
@@ -93,9 +93,10 @@ export class NavBarComponent {
     row.scrollBy({ left: direction * row.clientWidth * SCROLL_STEP_RATIO });
   }
 
-  /** A tab is current on its own path and on every path under it (DEC-06). */
-  protected isCurrent(tab: NavTab): boolean {
+  /** The id of the current tab: the first whose path the page is on or under (DEC-06). */
+  protected readonly currentTabId = computed(() => {
     const path = this.path();
-    return path === tab.activePath || path.startsWith(`${tab.activePath}/`);
-  }
+    return this.tabs.find((tab) => path === tab.activePath || path.startsWith(`${tab.activePath}/`))
+      ?.id;
+  });
 }
