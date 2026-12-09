@@ -603,3 +603,38 @@ describe('MyAccountsStore query params', () => {
     expectAnyList(http).flush([]);
   });
 });
+
+describe('MyAccountsStore clearing', () => {
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  it('AC-DASH-20 clearing the filters resets search, status, appetite and page, and keeps sort and grouping', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectList(http, {}).flush([], pageOf(0));
+    await settle();
+    store.setSearch('zzz');
+    store.setStatus('Active');
+    store.setAppetite('High');
+    store.setSort('premium', 'desc');
+    store.setGroup('status');
+    store.setPage(2);
+    TestBed.tick();
+    expectAnyList(http).flush([], pageOf(0));
+    await settle();
+
+    store.clearFilters();
+    TestBed.tick();
+
+    expect(store.query()).toEqual({
+      q: '',
+      status: null,
+      appetite: null,
+      sort: { field: 'premium', order: 'desc' },
+      group: 'status',
+      page: 1,
+    });
+    expectList(http, { _sort: 'premium', _order: 'desc' }).flush([account(1, 'Back')], pageOf(1));
+  });
+});

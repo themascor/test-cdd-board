@@ -212,6 +212,11 @@ export class MyAccountsStore {
     this.queryState.update((query) => (query.page === wanted ? query : { ...query, page: wanted }));
   }
 
+  /** Clears the search and both filters and shows the first page; sort and grouping stay (AC-DASH-20). */
+  clearFilters(): void {
+    throw new Error('not implemented');
+  }
+
   /** Groups the page's rows by status or appetite, or not at all (AC-DASH-15). */
   setGroup(group: GroupBy): void {
     this.queryState.update((query) => (query.group === group ? query : { ...query, group }));
