@@ -18,17 +18,20 @@ export const policyNumberValidators: readonly ValidatorFn[] = [
 
 /**
  * The async rule of the policy number (AC-POL-05): after `POLICY_NUMBER_DEBOUNCE_MS` it asks
- * `check` whether the number is free, ignoring the policy `excludeId()` returns. A newer value
+ * `check` whether the number is free, ignoring the policy `excludeId()` returns. The number the
+ * edited policy already has, `ownNumber()`, is not checked. A newer value
  * cancels the pending wait or request, because Angular unsubscribes the previous run. A failed
  * check leaves the number valid, since saving reports a taken number again.
  */
 export function policyNumberUniqueValidator(
   check: PolicyNumberCheck,
   excludeId: () => number | undefined,
-  _ownNumber: () => string | undefined = () => undefined,
+  ownNumber: () => string | undefined = () => undefined,
 ): AsyncValidatorFn {
   return (control) => {
     const policyNo = String(control.value ?? '');
+    // The number the edited policy already has is its own, so there is nothing to check.
+    if (policyNo === ownNumber()) return of(null);
     return timer(POLICY_NUMBER_DEBOUNCE_MS).pipe(
       switchMap(() => check(policyNo, excludeId())),
       map(({ unique }) => (unique ? null : { notUnique: true })),

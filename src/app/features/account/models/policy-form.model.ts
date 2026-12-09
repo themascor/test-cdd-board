@@ -45,3 +45,66 @@ export type PolicyFormRawValue = ReturnType<PolicyFormGroup['getRawValue']>;
 
 /** Asks the Mock API whether a policy number is free; `excludeId` is the policy being edited. */
 export type PolicyNumberCheck = (policyNo: string, excludeId?: number) => Observable<UniqueCheck>;
+
+/** The translation key of each message a field can show, by validator error (AC-POL-04, AC-POL-05). */
+export const POLICY_FIELD_MESSAGES = {
+  policyNo: {
+    required: 'policy.form.errors.policyNoRequired',
+    pattern: 'policy.form.errors.policyNoPattern',
+    notUnique: 'policy.form.errors.policyNoTaken',
+  },
+  lob: { required: 'policy.form.errors.lobRequired' },
+  status: {
+    required: 'policy.form.errors.statusRequired',
+    pattern: 'policy.form.errors.statusRequired',
+  },
+  /** A field with no rule of its own still shows its message slot (AC-UI-07). */
+  none: {},
+  dates: { dateRange: 'policy.form.errors.dateRange' },
+  premium: {
+    required: 'policy.form.errors.premiumRequired',
+    min: 'policy.form.errors.min',
+  },
+  amount: { min: 'policy.form.errors.min' },
+  lossRatio: { min: 'policy.form.errors.min', max: 'policy.form.errors.max' },
+} as const;
+
+/** The number fields shown in a grid, with the translation key of their label. */
+export const POLICY_NUMBER_FIELDS = [
+  {
+    name: 'premium',
+    label: 'policy.form.premium',
+    required: true,
+    messages: POLICY_FIELD_MESSAGES.premium,
+  },
+  {
+    name: 'expiringPremium',
+    label: 'policy.form.expiringPremium',
+    required: false,
+    messages: POLICY_FIELD_MESSAGES.amount,
+  },
+  {
+    name: 'expiringTech',
+    label: 'policy.form.expiringTech',
+    required: false,
+    messages: POLICY_FIELD_MESSAGES.amount,
+  },
+  {
+    name: 'renewalToTech',
+    label: 'policy.form.renewalToTech',
+    required: false,
+    messages: POLICY_FIELD_MESSAGES.amount,
+  },
+  {
+    name: 'renewalTech',
+    label: 'policy.form.renewalTech',
+    required: false,
+    messages: POLICY_FIELD_MESSAGES.amount,
+  },
+  {
+    name: 'lossRatio',
+    label: 'policy.form.lossRatio',
+    required: false,
+    messages: POLICY_FIELD_MESSAGES.lossRatio,
+  },
+] as const;
