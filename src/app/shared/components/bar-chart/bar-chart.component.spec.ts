@@ -10,7 +10,7 @@ function bar(id: string, label: string, value: number, highlighted = false): Bar
 async function renderChart(
   bars: readonly BarDatum[],
   max?: number,
-  extra: { variant?: 'position' | 'factor'; tone?: 'primary' | 'warning' } = {},
+  extra: { variant?: 'position' | 'factor'; tone?: 'primary' | 'success' | 'warning' } = {},
 ) {
   return render(BarChart, {
     inputs: {
@@ -152,17 +152,31 @@ describe('BarChart', () => {
       ]);
     });
 
-    it('AC-ACCT-13 draws the warning tone in the warning colour and the default in the primary one', async () => {
-      const warning = await renderChart(factors, 28, { variant: 'factor', tone: 'warning' });
-      const warningStop = warning.container.querySelector('linearGradient stop:last-child');
-      expect(warningStop?.classList.contains('[stop-color:var(--color-warning)]')).toBe(true);
-      expect(
-        warning.container.querySelector('[data-bar-number]')?.classList.contains('text-warning'),
-      ).toBe(true);
+    it('AC-ACCT-13 draws the warning tone in the warning colour', async () => {
+      const { container } = await renderChart(factors, 28, { variant: 'factor', tone: 'warning' });
 
-      const primary = await renderChart(factors, 28, { variant: 'factor' });
-      const primaryStop = primary.container.querySelector('linearGradient stop:last-child');
-      expect(primaryStop?.classList.contains('[stop-color:var(--color-primary)]')).toBe(true);
+      const stop = container.querySelector('linearGradient stop:last-child');
+      expect(stop?.classList.contains('[stop-color:var(--color-warning)]')).toBe(true);
+      expect(container.querySelector('[data-bar-number]')?.classList.contains('text-warning')).toBe(
+        true,
+      );
+    });
+
+    it('AC-ACCT-13 draws the success tone in the success colour', async () => {
+      const { container } = await renderChart(factors, 28, { variant: 'factor', tone: 'success' });
+
+      const stop = container.querySelector('linearGradient stop:last-child');
+      expect(stop?.classList.contains('[stop-color:var(--color-success)]')).toBe(true);
+      expect(container.querySelector('[data-bar-number]')?.classList.contains('text-success')).toBe(
+        true,
+      );
+    });
+
+    it('AC-ACCT-13 draws the default tone in the primary colour', async () => {
+      const { container } = await renderChart(factors, 28, { variant: 'factor' });
+
+      const stop = container.querySelector('linearGradient stop:last-child');
+      expect(stop?.classList.contains('[stop-color:var(--color-primary)]')).toBe(true);
     });
 
     it('AC-ACCT-13 AC-CHART-02 still lists every factor in the text alternative', async () => {

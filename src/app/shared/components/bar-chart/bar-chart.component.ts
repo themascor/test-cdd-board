@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { ChartTable } from '../chart-table/chart-table.component';
-import { BAR_HEIGHT, TRACK_PATH, TRACK_WIDTH } from './bar-chart.constants';
+import {
+  BAR_HEIGHT,
+  FACTOR_BAR_WIDTH,
+  TONE_CLASSES,
+  TRACK_PATH,
+  TRACK_WIDTH,
+} from './bar-chart.constants';
 import { buildBarViews } from './bar-chart.view';
 import type { BarChartTone, BarChartVariant, BarDatum } from './models/bar-chart.model';
 
@@ -27,7 +33,7 @@ export class BarChart {
   readonly max = input(100);
   /** `position`: label and value beside a track; `factor`: a numbered row, the label above its bar. */
   readonly variant = input<BarChartVariant>('position');
-  /** The bar's colour: the primary colour, or the warning colour. */
+  /** The bars' colour. */
   readonly tone = input<BarChartTone>('primary');
   /** The text alternative's name, already translated: what the chart shows. */
   readonly caption = input.required<string>();
@@ -41,7 +47,15 @@ export class BarChart {
   protected readonly barHeight = BAR_HEIGHT;
   protected readonly trackPath = TRACK_PATH;
 
-  protected readonly views = computed(() => buildBarViews(this.bars(), this.max()));
+  protected readonly views = computed(() =>
+    buildBarViews(
+      this.bars(),
+      this.max(),
+      this.variant() === 'factor' ? FACTOR_BAR_WIDTH : TRACK_WIDTH,
+    ),
+  );
+
+  protected readonly toneClasses = computed(() => TONE_CLASSES[this.tone()]);
 
   protected readonly rows = computed(() =>
     this.bars().map(({ id, label, valueText }) => ({ id, label, valueText })),

@@ -15,10 +15,18 @@ export interface BarDatum {
 /** What the template draws for one bar. */
 export interface BarView {
   id: string;
+  /** The bar's place in the chart, from 1. */
+  number: number;
+  /** What the bar measures. */
+  label: string;
+  /** The value as shown. */
+  valueText: string;
   /** `<label>: <value>`, shown beside the bar. */
   text: string;
   /** The `d` of the bar's fill; empty for a bar of no length. */
   fillPath: string;
+  /** The fill's length in pixels. */
+  width: number;
   highlighted: boolean;
 }
 
@@ -26,4 +34,4 @@ export interface BarView {
 export type BarChartVariant = 'position' | 'factor';
 
 /** The colour of a chart's bars. */
-export type BarChartTone = 'primary' | 'warning';
+export type BarChartTone = 'primary' | 'success' | 'warning';
