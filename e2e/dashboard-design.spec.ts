@@ -208,23 +208,51 @@ test.describe('AC-A11Y-02 keyboard', () => {
     /** The slack, in px, for controls of one row that don't share a centre line (a name link and its actions button). */
     const ROW_SLACK_PX = 20;
 
-    const focusable = await page.evaluate(
-      () =>
-        [
-          ...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'),
-        ].filter(
-          (el) =>
-            el.getAttribute('tabindex') !== '-1' &&
-            !(el as HTMLButtonElement).disabled &&
-            el.getClientRects().length > 0 &&
-            !el.closest('[aria-hidden="true"], [inert]'),
-        ).length,
-    );
+    // The nav's scroll arrows fade out while the row is measured: wait until they are gone (at 1920 px
+    // every tab fits), so the count below doesn't include a button that is leaving.
+    await expect(page.getByRole('button', { name: 'Scroll tabs left' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Scroll tabs right' })).toHaveCount(0);
+    // The page's focusable elements outside the Work Queue rows, kept in the page so each stop can be
+    // matched to one. The rows are a virtual list: they come and go as focus scrolls it, so they are
+    // counted apart, below.
+    const focusable = await page.evaluate(() => {
+      const list = [
+        ...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'),
+      ].filter(
+        (el) =>
+          el.getAttribute('tabindex') !== '-1' &&
+          !(el as HTMLButtonElement).disabled &&
+          el.getClientRects().length > 0 &&
+          !el.closest('[aria-hidden="true"], [inert], app-work-queue-table'),
+      );
+      (window as unknown as { focusableAtStart: Element[] }).focusableAtStart = list;
+      return list.length;
+    });
 
-    const stops: { part: string; label: string; ring: string; frame: string; centreY: number }[] =
-      [];
+    const stops: {
+      part: string;
+      label: string;
+      ring: string;
+      frame: string;
+      centreY: number;
+      index: number;
+      inRows: boolean;
+      scroller: boolean;
+    }[] = [];
     let leftThePage = false;
-    for (let step = 0; step < focusable + 20; step += 1) {
+    for (let step = 0; step < focusable + 100; step += 1) {
+      // Let the page settle before each key: the Work Queue's virtual list renders the rows below
+      // the one in view on the next frames, as it does for a person who tabs at human speed.
+      await page.evaluate(
+        () =>
+          new Promise<void>((done) => {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                done();
+              });
+            });
+          }),
+      );
       await page.keyboard.press('Tab');
       const stop = await page.evaluate(() => {
         const el = document.activeElement;
@@ -238,7 +266,15 @@ test.describe('AC-A11Y-02 keyboard', () => {
         if (!part && el.closest('nav')) part = 'nav';
         const style = getComputedStyle(el);
         const rect = el.getBoundingClientRect();
+        const known = (window as unknown as { focusableAtStart: Element[] }).focusableAtStart;
         return {
+          // Where the element sits in the page's focusable elements (-1: it isn't one, or it is in the Work Queue rows), and whether
+          // it is a scroll container, which Chromium puts in the Tab order when nothing in it is.
+          index: known.indexOf(el),
+          inRows: el.closest('app-work-queue-table') !== null,
+          scroller:
+            ['auto', 'scroll'].some((v) => [style.overflowX, style.overflowY].includes(v)) &&
+            (el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth),
           part: part || 'other',
           label: el.getAttribute('aria-label') ?? el.textContent.trim().slice(0, 40),
           ring: `${style.outlineStyle} ${style.outlineWidth}`,
@@ -272,7 +308,21 @@ test.describe('AC-A11Y-02 keyboard', () => {
 
     // Tab runs out at the end of the page, on exactly the page's focusable elements.
     expect(leftThePage, 'focus leaves the page after its last control').toBe(true);
-    expect(stops).toHaveLength(focusable);
+    // Every focusable element is visited once, in document order (which is the visual order the
+    // checks below confirm), and any other stop is a Work Queue row control or a scroll container.
+    const visited = stops.filter((s) => s.index >= 0).map((s) => s.index);
+    expect(visited).toEqual(Array.from({ length: focusable }, (_, i) => i));
+    expect(
+      stops.filter((s) => s.index < 0 && !s.inRows && !s.scroller).map((s) => s.label),
+      'stops that are neither focusable elements, row controls nor scroll containers',
+    ).toEqual([]);
+    // The Work Queue rows: the tab's count N is the number of rows, and each has an actions button.
+    const rowCount = Number(
+      /\((\d+)\)$/.exec(stops.find((s) => s.part === 'Work Queue')?.label ?? '')?.[1],
+    );
+    const rowButtons = stops.filter((s) => s.inRows && s.label.startsWith('Actions for'));
+    expect(rowButtons).toHaveLength(rowCount);
+    expect(new Set(rowButtons.map((s) => s.label)).size).toBe(rowCount);
     // The last stop is the My accounts paginator's Next button.
     expect(stops.at(-1)).toMatchObject({ part: 'My accounts', label: 'Next' });
     // Every stop sits in a known part, and the parts come in visual order.
