@@ -111,7 +111,7 @@ test.describe('the happy path', () => {
     await expect(total).toHaveText(before);
   });
 
-  test('AC-POL-07 Escape and the backdrop leave the dialog open while the policy is saving', async ({
+  test('AC-POL-07 keeps the dialog open while the policy is saving: Escape and the backdrop do nothing until the answer comes', async ({
     page,
   }) => {
     let answer: () => void = () => undefined;
