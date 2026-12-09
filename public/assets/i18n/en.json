@@ -388,6 +388,7 @@
       "statusPlaceholder": "Select a status",
       "checking": "Checking…",
       "save": "Save",
+      "saving": "Saving…",
       "cancel": "Cancel",
       "errors": {
         "policyNoRequired": "Enter a policy number.",

@@ -140,9 +140,11 @@
     </button>
     <button
       type="submit"
-      class="min-h-10 cursor-pointer rounded-button bg-primary px-5 font-semibold text-text-on-primary hover:bg-primary-strong"
+      class="min-h-10 cursor-pointer rounded-button bg-primary px-5 font-semibold text-text-on-primary hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-50"
+      [disabled]="!canSave()"
+      [attr.aria-busy]="saving() ? 'true' : null"
     >
-      {{ 'policy.form.save' | translate }}
+      {{ (saving() ? 'policy.form.saving' : 'policy.form.save') | translate }}
     </button>
   </div>
 </form>

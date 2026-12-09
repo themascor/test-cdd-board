@@ -88,6 +88,12 @@ export class PolicyFormComponent {
     return this.form.controls.policyNo.pending;
   });
 
+  /** Save works on a valid form that has no save in flight: not while invalid, pending or saving (AC-POL-07). */
+  protected readonly canSave = computed(() => {
+    this.revision();
+    return this.form.valid && !this.saving();
+  });
+
   constructor() {
     this.form.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof FormSubmittedEvent) this.submitted.set(true);
@@ -120,7 +126,9 @@ export class PolicyFormComponent {
 
   /** Marks the policy number as one another policy has, after the server refused it (AC-POL-08). */
   markPolicyNumberTaken(): void {
-    throw new Error('not implemented');
+    const control = this.form.controls.policyNo;
+    control.setErrors({ notUnique: true });
+    control.markAsTouched();
   }
 
   protected save(): void {
