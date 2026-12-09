@@ -244,3 +244,116 @@ describe('MyAccountsStore query', () => {
     expect(store.hasLoaded()).toBe(true);
   });
 });
+
+/** Expects exactly one accounts request, whatever its query params, and returns it. */
+function expectAnyList(http: HttpTestingController) {
+  return http.expectOne((r) => r.url === '/api/accounts');
+}
+
+/** The accounts the Mock API would send for a page of a total, with its `X-Total-Count`. */
+function pageOf(total: number) {
+  return { headers: { 'X-Total-Count': String(total) } };
+}
+
+describe('MyAccountsStore paging', () => {
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  it('AC-DASH-16 the page count comes from the X-Total-Count header, 10 accounts to a page', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expect(store.pageCount()).toBe(1);
+
+    expectAnyList(http).flush([account(1, 'First')], pageOf(23));
+    await settle();
+
+    expect(store.pageCount()).toBe(3);
+    expect(store.query().page).toBe(1);
+  });
+
+  it('AC-DASH-16 a response without a total is one page, and an empty list has one page too', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectAnyList(http).flush([], pageOf(0));
+    await settle();
+
+    expect(store.pageCount()).toBe(1);
+  });
+
+  it('AC-DASH-16 choosing a page fetches it with _page and keeps the page count while it loads', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectList(http, {}).flush([account(1, 'First')], pageOf(23));
+    await settle();
+
+    store.setPage(2);
+    TestBed.tick();
+    const request = http.expectOne((r) => r.url === '/api/accounts');
+    expect(request.request.params.get('_page')).toBe('2');
+    expect(store.query().page).toBe(2);
+    expect(store.pageCount()).toBe(3);
+    request.flush([account(11, 'Eleventh')], pageOf(23));
+    await settle();
+
+    expect(store.accounts().map((a) => a.name)).toEqual(['Eleventh']);
+  });
+
+  it('AC-DASH-17 a search, a filter or a sort change resets the page to 1', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectList(http, {}).flush([], pageOf(55));
+    await settle();
+
+    store.setPage(4);
+    TestBed.tick();
+    expectAnyList(http).flush([], pageOf(55));
+    await settle();
+    store.setSearch('a');
+    expect(store.query().page).toBe(1);
+
+    TestBed.tick();
+    expectAnyList(http).flush([], pageOf(55));
+    await settle();
+    store.setPage(3);
+    store.setStatus('Active');
+    expect(store.query().page).toBe(1);
+
+    TestBed.tick();
+    expectAnyList(http).flush([], pageOf(55));
+    await settle();
+    store.setPage(3);
+    store.setAppetite('High');
+    expect(store.query().page).toBe(1);
+
+    TestBed.tick();
+    expectAnyList(http).flush([], pageOf(55));
+    await settle();
+    store.setPage(3);
+    store.setSort('premium', 'asc');
+    expect(store.query().page).toBe(1);
+
+    TestBed.tick();
+    expectAnyList(http).flush([], pageOf(55));
+  });
+
+  it('AC-DASH-16 a page past the last one is replaced by the last page', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectList(http, {}).flush([], pageOf(23));
+    await settle();
+
+    store.setPage(9);
+    TestBed.tick();
+    expectAnyList(http).flush([], pageOf(23));
+    await settle();
+
+    expect(store.query().page).toBe(3);
+    TestBed.tick();
+    const request = expectAnyList(http);
+    expect(request.request.params.get('_page')).toBe('3');
+    request.flush([account(21, 'Last')], pageOf(23));
+    await settle();
+    expect(store.accounts()).toHaveLength(1);
+  });
+});

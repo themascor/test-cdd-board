@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal, type Signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, scan, startWith, switchMap, type Observable } from 'rxjs';
 
@@ -105,6 +105,16 @@ export class MyAccountsStore {
         ? query
         : { ...query, sort: { field, order } },
     );
+  }
+
+  /** The number of pages the query has, from the `X-Total-Count` of the response (AC-DASH-16). */
+  readonly pageCount: Signal<number> = computed(() => {
+    throw new Error('not implemented');
+  });
+
+  /** Shows a page, counted from 1. */
+  setPage(_page: number): void {
+    throw new Error('not implemented');
   }
 
   /** Fetches the page again, after a failure. */
