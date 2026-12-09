@@ -25,6 +25,7 @@ export const policyNumberValidators: readonly ValidatorFn[] = [
 export function policyNumberUniqueValidator(
   check: PolicyNumberCheck,
   excludeId: () => number | undefined,
+  _ownNumber: () => string | undefined = () => undefined,
 ): AsyncValidatorFn {
   return (control) => {
     const policyNo = String(control.value ?? '');

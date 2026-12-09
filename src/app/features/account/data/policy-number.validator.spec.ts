@@ -24,11 +24,17 @@ function reply(call: { answer: Subject<UniqueCheck> } | undefined, result: Uniqu
   call?.answer.complete();
 }
 
-function controlWith(check: PolicyNumberCheck, excludeId?: number) {
+function controlWith(check: PolicyNumberCheck, excludeId?: number, ownNumber?: string) {
   return new FormControl('', {
     nonNullable: true,
     validators: [...policyNumberValidators],
-    asyncValidators: [policyNumberUniqueValidator(check, () => excludeId)],
+    asyncValidators: [
+      policyNumberUniqueValidator(
+        check,
+        () => excludeId,
+        () => ownNumber,
+      ),
+    ],
   });
 }
 
@@ -138,6 +144,21 @@ describe('policyNumberUniqueValidator', () => {
     vi.advanceTimersByTime(300);
 
     expect(calls[0]?.excludeId).toBe(7);
+  });
+
+  it('AC-POL-05 asks nothing about the number the edited policy already has', () => {
+    const { check, calls } = fakeCheck();
+    const control = controlWith(check, 7, '17030212');
+
+    control.setValue('17030212');
+
+    expect(control.valid).toBe(true);
+    vi.advanceTimersByTime(300);
+    expect(calls).toHaveLength(0);
+
+    control.setValue('17030213');
+    vi.advanceTimersByTime(300);
+    expect(calls.map((call) => call.policyNo)).toEqual(['17030213']);
   });
 
   it('AC-POL-05 leaves the number valid when the check fails', () => {

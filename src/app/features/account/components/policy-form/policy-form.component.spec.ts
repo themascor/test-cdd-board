@@ -256,7 +256,6 @@ describe('PolicyFormComponent', () => {
   describe('the policy number check', () => {
     it('AC-POL-05 asks the Mock API 300 ms after the last keystroke, excluding the policy being edited', async () => {
       const { user, http } = await renderForm(EXISTING);
-      http.match(() => true); // The check for the number the form opens with is not under test.
 
       await user.clear(screen.getByLabelText('Policy number'));
       await user.type(screen.getByLabelText('Policy number'), 'PL-2025-0001');
@@ -268,6 +267,16 @@ describe('PolicyFormComponent', () => {
       expect(request.request.params.get('policyNo')).toBe('PL-2025-0001');
       expect(request.request.params.get('excludeId')).toBe('7');
       request.flush({ unique: true });
+    });
+
+    it('AC-POL-05 does not check the number the edited policy already has', async () => {
+      const { http, fixture } = await renderForm(EXISTING);
+
+      vi.advanceTimersByTime(300);
+      fixture.detectChanges();
+
+      http.expectNone(() => true);
+      expect(screen.queryByText('Checking…')).toBeNull();
     });
 
     it('AC-POL-05 shows "Checking…" while the check is pending, and removes it when it answers', async () => {
@@ -360,7 +369,6 @@ describe('PolicyFormComponent', () => {
       const view = await renderForm(EXISTING);
       await fill(view.user, 'Renewal premium', '700000');
       await choose(view.user, 'Status', 'Pending');
-      view.http.match(() => true);
 
       await view.user.click(screen.getByRole('button', { name: 'Save' }));
 
