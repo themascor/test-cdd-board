@@ -1,0 +1,36 @@
+<svg
+  aria-hidden="true"
+  focusable="false"
+  class="block"
+  [attr.width]="width"
+  [attr.height]="height"
+  [attr.viewBox]="'0 0 ' + width + ' ' + height"
+>
+  @if (view().path) {
+    <path
+      data-line
+      class="stroke-primary"
+      fill="none"
+      stroke-linecap="round"
+      [attr.stroke-width]="lineWidth"
+      [attr.d]="view().path"
+    />
+  }
+  @for (tick of view().ticks; track tick.id) {
+    <text
+      text-anchor="middle"
+      class="fill-text-subtle font-medium"
+      [attr.x]="tick.x"
+      [attr.y]="labelY"
+      [attr.font-size]="labelSize"
+    >
+      {{ tick.label }}
+    </text>
+  }
+</svg>
+<app-chart-table
+  [caption]="caption()"
+  [labelHeader]="labelHeader()"
+  [valueHeader]="valueHeader()"
+  [rows]="rows()"
+/>

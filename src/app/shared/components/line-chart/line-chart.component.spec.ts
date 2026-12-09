@@ -95,9 +95,12 @@ describe('LineChart', () => {
     await renderChart([point('a', 'Jan', 60), point('b', 'Now', 80)]);
 
     const table = screen.getByRole('table', { name: 'Historical trend' });
-    expect([...table.querySelectorAll('tbody tr')].map((row) => row.textContent.trim())).toEqual([
-      expect.stringMatching(/^Jan\s+60%$/),
-      expect.stringMatching(/^Now\s+80%$/),
+    const rows = [...table.querySelectorAll('tbody tr')].map((row) =>
+      [...row.querySelectorAll('th, td')].map((cell) => cell.textContent.trim()),
+    );
+    expect(rows).toEqual([
+      ['Jan', '60%'],
+      ['Now', '80%'],
     ]);
     expect(
       [...table.querySelectorAll('th[scope="col"]')].map((header) => header.textContent.trim()),
