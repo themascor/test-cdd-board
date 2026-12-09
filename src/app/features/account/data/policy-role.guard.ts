@@ -1,8 +1,6 @@
-import { inject } from '@angular/core';
-import { Router, type ActivatedRouteSnapshot, type CanActivateFn } from '@angular/router';
+import type { ActivatedRouteSnapshot, CanActivateFn } from '@angular/router';
 
-import { RoleStore } from '@core/auth/role.store';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { underwriterGuard } from '@core/auth/underwriter.guard';
 
 /** The translation key of the toast a viewer sees (AC-POL-03). */
 const UNDERWRITERS_ONLY_KEY = 'policy.dialog.underwritersOnly';
@@ -18,10 +16,9 @@ export function accountIdOf(route: ActivatedRouteSnapshot): string {
 
 /**
  * Lets an underwriter into the policy form routes and sends a viewer back to `/accounts/:id`
- * with a toast (AC-POL-03, DEC-09).
+ * with a toast (AC-POL-03, DEC-09, AD-22).
  */
-export const policyRoleGuard: CanActivateFn = (route) => {
-  if (inject(RoleStore).role() === 'underwriter') return true;
-  inject(ToastService).show(UNDERWRITERS_ONLY_KEY, 'error');
-  return inject(Router).createUrlTree(['/accounts', accountIdOf(route)]);
-};
+export const policyRoleGuard: CanActivateFn = underwriterGuard({
+  redirectTo: (route) => `/accounts/${accountIdOf(route)}`,
+  toastKey: UNDERWRITERS_ONLY_KEY,
+});
