@@ -63,12 +63,12 @@ describe('DashboardPage', () => {
     });
   });
 
-  it('AC-DASH-10 the my-accounts slot holds the My accounts card', async () => {
+  it('AC-DASH-10 the my-accounts slot holds the My accounts card, loading its accounts', async () => {
     const { container } = await renderPage();
 
     const slot = container.querySelector('[data-slot="my-accounts"]');
-    expect(within(slot as HTMLElement).getByRole('heading', { name: 'My accounts' })).toBeTruthy();
     expect(slot?.querySelector('app-my-accounts')).not.toBeNull();
+    expect(within(slot as HTMLElement).getByRole('status', { name: 'Loading' })).toBeTruthy();
   });
 
   it('AC-DASH-08 AC-DASH-09 leaves one slot each for work-queue, portfolio-goals and my-accounts (AD-05)', async () => {

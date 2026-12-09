@@ -57,7 +57,7 @@ describe('MyAccounts', () => {
       .expectOne(ACCOUNTS_URL)
       .flush([account(1, 'NAMEX Tech Solutions'), account(2, 'Alliance Healthcare Systems')]);
 
-    const card = screen.getByRole('region', { name: 'My accounts' });
+    const card = await screen.findByRole('region', { name: 'My accounts' });
     expect(within(card).getByRole('heading', { name: 'My accounts' })).toBeTruthy();
     await waitFor(() => {
       expect(within(card).getAllByRole('row')).toHaveLength(3);
