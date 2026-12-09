@@ -15,6 +15,7 @@ import { AccountsService } from '../../../api/generated';
 import type { Account, Appetite } from '../../../api/generated';
 import {
   APPETITE_FILTERS,
+  EMPTY_QUERY,
   STATUS_FILTERS,
   type AccountGroup,
   type GroupBy,
@@ -214,7 +215,13 @@ export class MyAccountsStore {
 
   /** Clears the search and both filters and shows the first page; sort and grouping stay (AC-DASH-20). */
   clearFilters(): void {
-    throw new Error('not implemented');
+    this.queryState.update((query) => ({
+      ...query,
+      q: EMPTY_QUERY.q,
+      status: EMPTY_QUERY.status,
+      appetite: EMPTY_QUERY.appetite,
+      page: EMPTY_QUERY.page,
+    }));
   }
 
   /** Groups the page's rows by status or appetite, or not at all (AC-DASH-15). */
