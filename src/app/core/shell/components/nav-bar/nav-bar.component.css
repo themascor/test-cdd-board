@@ -1,0 +1,38 @@
+/* The row's scrollbar is hidden: the arrow buttons scroll it (a pseudo-element, so not a utility). */
+.tab-row::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+  The arrow buttons fade and slide in and out (AC-UI-06): transform and opacity only, over
+  AD-09's motion values.
+*/
+.arrow-enter {
+  animation: arrow-in var(--duration-150) var(--ease-soft);
+}
+
+.arrow-leave {
+  animation: arrow-out var(--duration-150) var(--ease-soft) forwards;
+}
+
+@keyframes arrow-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes arrow-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-0.25rem);
+  }
+}

@@ -22,8 +22,32 @@
     "server": "Something went wrong. Try again.",
     "other": "The request failed."
   },
-  "shell": {},
-  "comingSoon": {},
+  "shell": {
+    "nav": {
+      "label": "Main navigation",
+      "scrollLeft": "Scroll tabs left",
+      "scrollRight": "Scroll tabs right",
+      "tabs": {
+        "dashboard": "Dashboard",
+        "accounts": "Accounts",
+        "brokers": "Brokers",
+        "submissions": "Submissions",
+        "organizations": "Organizations",
+        "goalsRules": "Goals & Rules",
+        "admin": "Admin"
+      }
+    }
+  },
+  "comingSoon": {
+    "message": "Coming soon",
+    "sections": {
+      "brokers": "Brokers",
+      "submissions": "Submissions",
+      "organizations": "Organizations",
+      "goalsRules": "Goals & Rules",
+      "admin": "Admin"
+    }
+  },
   "dashboard": {
     "quickActions": {
       "title": "Quick actions",
@@ -35,6 +59,20 @@
     "marketIntelligence": {
       "title": "Market intelligence",
       "empty": "No market news right now."
+    },
+    "workQueue": {
+      "title": "Work Queue",
+      "columns": {
+        "originator": "Originator",
+        "client": "Client/Line",
+        "type": "Type",
+        "status": "Status",
+        "created": "Created",
+        "actions": "Actions"
+      },
+      "openAccount": "Open account",
+      "actionsFor": "Actions for {{client}}",
+      "tableLabel": "Work Queue items"
     }
   },
   "account": {
