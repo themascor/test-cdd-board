@@ -1,8 +1,19 @@
+import { HttpContext } from '@angular/common/http';
 import { computed, inject, Injectable, linkedSignal, signal, type Signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of, scan, startWith, switchMap, type Observable } from 'rxjs';
+import {
+  catchError,
+  firstValueFrom,
+  map,
+  of,
+  scan,
+  startWith,
+  switchMap,
+  type Observable,
+} from 'rxjs';
 
 import { PoliciesService, type Policy } from '@api/index';
+import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
 
 import { AccountStore } from '../../state/account.store';
 import type { PolicyFormValue } from '../components/policy-form/models/policy-form.model';
@@ -99,6 +110,8 @@ export class PoliciesTableStore {
   private readonly groupingState = signal<PolicyGrouping>('none');
   /** Counts the retries, so that the same query can be asked again after a failure. */
   private readonly attempt = signal(0);
+  /** Ids of policies that are shown before the server has answered; they count down from -1. */
+  private nextPendingId = -1;
 
   private readonly page = toSignal(
     toObservable(
@@ -179,8 +192,16 @@ export class PoliciesTableStore {
    * `editing`. The rows show the change at once, so the totals follow; the answer replaces it,
    * or, when the request fails, the rows go back to what they were.
    */
-  save(_value: PolicyFormValue, _editing: Policy | null): Promise<PolicySaveOutcome> {
-    throw new Error('not implemented');
+  async save(value: PolicyFormValue, _editing: Policy | null): Promise<PolicySaveOutcome> {
+    const fields = { ...value, accountId: this.account().id };
+    const pendingId = this.nextPendingId--;
+    this.current.update((policies) => [...policies, { ...fields, id: pendingId, version: 0 }]);
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
+    const saved = await firstValueFrom(this.api.createPolicy(fields, 'body', { context }));
+    this.current.update((policies) =>
+      policies.map((policy) => (policy.id === pendingId ? saved : policy)),
+    );
+    return 'saved';
   }
 
   private fetch(accountId: number, query: PoliciesQuery): Observable<Progress> {
