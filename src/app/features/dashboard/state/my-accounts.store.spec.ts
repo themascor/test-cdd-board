@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { BASE_PATH_DEFAULT } from '../../../api/generated';
@@ -32,6 +33,11 @@ function account(id: number, name: string): Account {
   };
 }
 
+/** Lets the resource take in a response that was just flushed. */
+async function settle(): Promise<void> {
+  await TestBed.inject(ApplicationRef).whenStable();
+}
+
 function setup() {
   TestBed.configureTestingModule({
     providers: [
@@ -49,14 +55,14 @@ describe('MyAccountsStore', () => {
     TestBed.inject(HttpTestingController).verify();
   });
 
-  it('AC-DASH-10 loads the first page of 10 accounts and holds them in the Mock API order', () => {
+  it('AC-DASH-10 loads the first page of 10 accounts and holds them in the Mock API order', async () => {
     const { store, http } = setup();
     TestBed.tick();
 
     expect(store.loading()).toBe(true);
     const request = http.expectOne('/api/accounts?_page=1&_limit=10');
     request.flush([account(1, 'NAMEX Tech Solutions'), account(2, 'Alliance Healthcare Systems')]);
-    TestBed.tick();
+    await settle();
 
     expect(store.loading()).toBe(false);
     expect(store.failed()).toBe(false);
@@ -66,13 +72,13 @@ describe('MyAccountsStore', () => {
     ]);
   });
 
-  it('AC-DASH-10 reports a failed load, and a reload fetches the first page again', () => {
+  it('AC-DASH-10 reports a failed load, and a reload fetches the first page again', async () => {
     const { store, http } = setup();
     TestBed.tick();
     http
       .expectOne('/api/accounts?_page=1&_limit=10')
       .flush('boom', { status: 500, statusText: 'Server Error' });
-    TestBed.tick();
+    await settle();
 
     expect(store.failed()).toBe(true);
     expect(store.accounts()).toEqual([]);
@@ -80,7 +86,7 @@ describe('MyAccountsStore', () => {
     store.reload();
     TestBed.tick();
     http.expectOne('/api/accounts?_page=1&_limit=10').flush([account(1, 'NAMEX Tech Solutions')]);
-    TestBed.tick();
+    await settle();
 
     expect(store.failed()).toBe(false);
     expect(store.accounts()).toHaveLength(1);
