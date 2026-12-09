@@ -130,7 +130,7 @@ test.describe('Communication', () => {
     ] as const) {
       await expect(
         page.getByRole('group', { name: group }).getByRole('heading', { level: 3 }).first(),
-      ).toHaveText(subject);
+      ).toHaveText(subject ?? '');
     }
     expect(requests).toBe(0);
   });
