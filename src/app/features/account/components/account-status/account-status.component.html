@@ -1,0 +1,42 @@
+<section aria-labelledby="account-status-title">
+  <h2 id="account-status-title" class="mt-2 pl-[5px] text-[33px] leading-10 font-normal text-text">
+    {{ 'account.accountStatus.title' | translate }}
+  </h2>
+  <ol
+    aria-labelledby="account-status-title"
+    class="mt-[10px] flex h-[159px] items-start rounded-card border border-border bg-surface pt-[34px] pr-[28px] pl-[28px]"
+  >
+    @for (step of steps(); track step.id; let first = $first) {
+      <li
+        class="flex items-start"
+        [class.flex-1]="!first"
+        [attr.aria-current]="step.next ? 'step' : null"
+      >
+        @if (!first) {
+          <span
+            aria-hidden="true"
+            class="mt-5 mr-[12px] ml-[12px] h-0 min-w-4 flex-1 border-t border-dashed border-text-subtle"
+          ></span>
+        }
+        <div class="flex flex-col items-center">
+          <span
+            data-step-icon
+            class="[--icon-size:40px]"
+            [class]="step.done ? 'text-success' : 'text-text-subtle'"
+          >
+            <app-icon [name]="step.done ? 'step-complete' : 'step-pending'" />
+          </span>
+          <span data-step-label class="mt-[10px] text-lg leading-6 text-text">
+            {{ step.labelKey | translate }}
+          </span>
+          <span data-step-state class="sr-only">
+            {{
+              (step.done ? 'account.accountStatus.completed' : 'account.accountStatus.upcoming')
+                | translate
+            }}
+          </span>
+        </div>
+      </li>
+    }
+  </ol>
+</section>

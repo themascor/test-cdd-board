@@ -88,9 +88,20 @@ describe('AccountStatus', () => {
   it('AC-ACCT-09 names each step as completed or upcoming for a screen reader', async () => {
     await renderStatus('Bind');
 
-    const [, , , bind, issue] = screen.getAllByRole('listitem');
-    expect(bind?.textContent.replace(/\s+/g, ' ').trim()).toBe('Bind Completed');
-    expect(issue?.textContent.replace(/\s+/g, ' ').trim()).toBe('Issue Upcoming');
+    const states = screen
+      .getAllByRole('listitem')
+      .map((step) => [
+        step.querySelector('[data-step-label]')?.textContent.trim(),
+        step.querySelector('[data-step-state]')?.textContent.trim(),
+      ]);
+    expect(states).toEqual([
+      ['Submitted', 'Completed'],
+      ['Review', 'Completed'],
+      ['Quote', 'Completed'],
+      ['Bind', 'Completed'],
+      ['Issue', 'Upcoming'],
+      ['Renew', 'Upcoming'],
+    ]);
   });
 
   it('AC-ACCT-09 follows the account to another stage', async () => {

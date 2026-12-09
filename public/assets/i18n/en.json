@@ -117,6 +117,19 @@
     "needsAttention": {
       "title": "Needs Attention",
       "empty": "Nothing needs attention right now."
+    },
+    "accountStatus": {
+      "title": "Account Status",
+      "completed": "Completed",
+      "upcoming": "Upcoming",
+      "steps": {
+        "submitted": "Submitted",
+        "review": "Review",
+        "quote": "Quote",
+        "bind": "Bind",
+        "issue": "Issue",
+        "renew": "Renew"
+      }
     }
   },
   "policy": {
