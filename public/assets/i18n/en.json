@@ -95,6 +95,11 @@
     },
     "workQueue": {
       "title": "Work Queue",
+      "tabs": {
+        "assigned": "Assigned to me ({{count}})",
+        "pending": "Pending Review ({{count}})",
+        "referrals": "Referrals ({{count}})"
+      },
       "columns": {
         "originator": "Originator",
         "client": "Client/Line",

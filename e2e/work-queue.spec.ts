@@ -6,9 +6,13 @@ import { BOX_TOLERANCE_PX, expectColor } from './support/tokens';
 interface Item {
   account: string;
   accountId: number;
+  assigneeId: number;
 }
 
-/** Every work queue item, as the Mock API serves it: the table shows them all (T-15). */
+/** The session's user, whose items the default tab, Assigned to me, shows (DEC-14). */
+const SESSION_ID = 1;
+
+/** Every work queue item, as the Mock API serves it. */
 async function workQueue(page: Page): Promise<Item[]> {
   const response = await page.request.get('/api/workQueue');
   return (await response.json()) as Item[];
@@ -35,8 +39,9 @@ test.describe('Work Queue table', () => {
   test('AC-DASH-05 AC-PERF-02 the rows scroll inside the card under a header that stays in place', async ({
     page,
   }) => {
-    const items = await workQueue(page);
-    if (items.length < 20) throw new Error('the seed has too few work queue items');
+    // The default tab, Assigned to me, shows the session's items.
+    const items = (await workQueue(page)).filter((item) => item.assigneeId === SESSION_ID);
+    if (items.length < 10) throw new Error('the seed has too few assigned work queue items');
     // The last row's position: the header row is row 1.
     const lastRow = page.locator(`[role=row][aria-rowindex="${String(items.length + 1)}"]`);
     const card = page.getByRole('region', { name: 'Work Queue' });
