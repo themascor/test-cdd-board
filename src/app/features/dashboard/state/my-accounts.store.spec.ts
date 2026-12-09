@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 
 import { BASE_PATH_DEFAULT } from '../../../api/generated';
 import type { Account } from '../../../api/generated';
@@ -444,5 +445,160 @@ describe('MyAccountsStore grouping', () => {
       ['Active', ['Two']],
       ['Dormant', ['One']],
     ]);
+  });
+});
+
+/** A store over a router that is already at an address, as it is when the page is reloaded. */
+async function setupAt(url: string) {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      { provide: BASE_PATH_DEFAULT, useValue: '/api' },
+      MyAccountsStore,
+    ],
+  });
+  const router = TestBed.inject(Router);
+  await router.navigateByUrl(url);
+  return {
+    router,
+    store: TestBed.inject(MyAccountsStore),
+    http: TestBed.inject(HttpTestingController),
+  };
+}
+
+/** The query params of the router's address, as a plain object. */
+function queryParamsOf(router: Router): Record<string, unknown> {
+  return { ...router.parseUrl(router.url).queryParams };
+}
+
+describe('MyAccountsStore query params', () => {
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  it('AC-DASH-17 restores all seven query params on load, and fetches with them', async () => {
+    const { store, http } = await setupAt(
+      '/?q=nam&status=Under%20review&appetite=High&sort=premium&order=desc&group=status&page=2',
+    );
+    TestBed.tick();
+
+    expect(store.query()).toEqual({
+      q: 'nam',
+      status: 'Under review',
+      appetite: 'High',
+      sort: { field: 'premium', order: 'desc' },
+      group: 'status',
+      page: 2,
+    });
+    expectList(http, {
+      _page: '2',
+      q: 'nam',
+      status: 'Under review',
+      appetite: 'High',
+      _sort: 'premium',
+      _order: 'desc',
+    }).flush([], pageOf(30));
+  });
+
+  it('AC-DASH-17 ignores a query param it cannot read and uses the default instead', async () => {
+    const { store, http } = await setupAt(
+      '/?status=Bogus&appetite=Low&sort=nope&order=desc&group=colour&page=0',
+    );
+    TestBed.tick();
+
+    expect(store.query()).toEqual({
+      q: '',
+      status: null,
+      appetite: null,
+      sort: null,
+      group: 'none',
+      page: 1,
+    });
+    expectList(http, {}).flush([]);
+  });
+
+  it('AC-DASH-17 a sort without an order is ascending, and an order without a sort is nothing', async () => {
+    const first = await setupAt('/?sort=name');
+    TestBed.tick();
+    expect(first.store.query().sort).toEqual({ field: 'name', order: 'asc' });
+    expectList(first.http, { _sort: 'name', _order: 'asc' }).flush([]);
+    await settle();
+
+    TestBed.resetTestingModule();
+    const second = await setupAt('/?order=desc');
+    TestBed.tick();
+    expect(second.store.query().sort).toBeNull();
+    expectList(second.http, {}).flush([]);
+  });
+
+  it('AC-DASH-17 writes every change to the query params, and leaves out what is at its default', async () => {
+    const { store, router, http } = await setupAt('/');
+    TestBed.tick();
+    expectList(http, {}).flush([], pageOf(55));
+    await settle();
+    expect(queryParamsOf(router)).toEqual({});
+
+    store.setSearch('nam');
+    store.setStatus('Active');
+    store.setAppetite('Cautious');
+    store.setSort('lossRatio', 'asc');
+    store.setGroup('appetite');
+    TestBed.tick();
+    expectAnyList(http).flush([], pageOf(55));
+    await settle();
+    expect(queryParamsOf(router)).toEqual({
+      q: 'nam',
+      status: 'Active',
+      appetite: 'Cautious',
+      sort: 'lossRatio',
+      order: 'asc',
+      group: 'appetite',
+    });
+
+    store.setPage(3);
+    TestBed.tick();
+    expectAnyList(http).flush([], pageOf(55));
+    await settle();
+    expect(queryParamsOf(router)['page']).toBe('3');
+
+    store.setSearch('');
+    store.setStatus(null);
+    store.setAppetite(null);
+    store.setGroup('none');
+    TestBed.tick();
+    await settle();
+    expect(queryParamsOf(router)).toEqual({ sort: 'lossRatio', order: 'asc' });
+    expectAnyList(http).flush([], pageOf(55));
+  });
+
+  it('AC-DASH-17 a filter change resets page in the address too', async () => {
+    const { store, router, http } = await setupAt('/?page=3');
+    TestBed.tick();
+    expectList(http, { _page: '3' }).flush([], pageOf(55));
+    await settle();
+    expect(queryParamsOf(router)['page']).toBe('3');
+
+    store.setStatus('Active');
+    TestBed.tick();
+    await settle();
+
+    expect(queryParamsOf(router)).toEqual({ status: 'Active' });
+    expectAnyList(http).flush([], pageOf(15));
+  });
+
+  it('AC-DASH-17 keeps the query params of other cards, such as the work queue tab', async () => {
+    const { store, router, http } = await setupAt('/?wq=pending');
+    TestBed.tick();
+    expectList(http, {}).flush([]);
+    await settle();
+
+    store.setSearch('nam');
+    TestBed.tick();
+    await settle();
+
+    expect(queryParamsOf(router)).toEqual({ wq: 'pending', q: 'nam' });
+    expectAnyList(http).flush([]);
   });
 });
