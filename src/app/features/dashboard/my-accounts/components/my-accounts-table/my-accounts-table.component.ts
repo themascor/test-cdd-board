@@ -1,5 +1,5 @@
 import { UpperCasePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -63,6 +63,9 @@ export class MyAccountsTable {
   readonly groups = input.required<readonly AccountGroup[]>();
   /** The sort the rows are in, which the sorted column's header announces (AC-DASH-14). */
   readonly sort = input<AccountSort | null>(null);
+
+  /** Emits the row whose "Delete" was chosen; the card confirms it (AC-MANAGE-12). */
+  readonly deleteRequested = output<MyAccountRow>();
 
   protected readonly viewGroups = computed<readonly MyAccountRowGroup[]>(() =>
     this.groups().map((group) => ({
