@@ -65,8 +65,13 @@
   }
 
   @defer (on viewport; prefetch on idle) {
-    <div data-slot="communication" class="mt-3 min-w-0" [style.height.px]="heights.communication">
-      <!-- slot: communication -->
+    <!-- Grouping and the empty state change the section's height, so the crop's is a minimum. -->
+    <div
+      data-slot="communication"
+      class="mt-3 min-w-0"
+      [style.min-height.px]="heights.communication"
+    >
+      <app-communication />
     </div>
   } @placeholder {
     <div

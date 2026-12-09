@@ -4,6 +4,7 @@ import { AccountStore } from '../../state/account.store';
 import { AccountDetails } from '../account-details/account-details.component';
 import { AccountHeader } from '../account-header/account-header.component';
 import { AccountStatus } from '../account-status/account-status.component';
+import { Communication } from '../communication/communication.component';
 import { Compliance } from '../compliance/compliance.component';
 import { NeedsAttention } from '../needs-attention/needs-attention.component';
 import { PerformanceMetrics } from '../performance-metrics/performance-metrics.component';
@@ -22,6 +23,7 @@ import { SLOT_HEIGHTS_PX } from './account-page.constants';
     AccountDetails,
     AccountHeader,
     AccountStatus,
+    Communication,
     Compliance,
     NeedsAttention,
     PerformanceMetrics,

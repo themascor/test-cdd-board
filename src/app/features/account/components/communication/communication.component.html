@@ -1,0 +1,73 @@
+<section aria-labelledby="communication-title">
+  <h2
+    id="communication-title"
+    class="pt-[11px] pl-[5px] text-[32px] leading-10 font-normal text-text"
+  >
+    {{ 'account.communication.title' | translate }}
+  </h2>
+
+  <div
+    class="mt-[33px] mr-[7px] ml-[7px] min-h-[727px] rounded-card border border-border bg-surface px-[18px] pt-[23px] pb-6"
+  >
+    <app-list-toolbar
+      searchLabelKey="account.communication.search"
+      [groupOptions]="groupOptions"
+      (termChanged)="store.setSearch($event)"
+      (groupChosen)="onGroup($event)"
+    >
+      <div toolbarFilters class="flex flex-col gap-1.5">
+        <span id="communication-status-label" class="text-sm text-text-muted">{{
+          'account.communication.filters.status' | translate
+        }}</span>
+        <app-select
+          labelledBy="communication-status-label"
+          [options]="statusOptions()"
+          [ngModel]="store.query().status"
+          (ngModelChange)="store.setStatus($event)"
+        />
+      </div>
+    </app-list-toolbar>
+
+    <app-data-state
+      class="mt-10"
+      [loading]="firstLoad()"
+      [error]="store.failed()"
+      [empty]="empty()"
+      [skeletonHeight]="cardsAreaHeight"
+      (retry)="store.reload()"
+    >
+      <div
+        class="mx-[17px] transition-opacity"
+        [attr.aria-busy]="store.loading()"
+        [class.opacity-60]="store.loading()"
+      >
+        @for (group of store.groups(); track group.id) {
+          <div
+            [attr.role]="group.status ? 'group' : null"
+            [attr.aria-labelledby]="group.status ? 'communication-group-' + group.id : null"
+            class="mb-4"
+          >
+            @if (group.status; as status) {
+              <p
+                [id]="'communication-group-' + group.id"
+                class="mb-3 text-xl leading-7 font-medium text-text-muted"
+              >
+                {{ groupHeadingKey(status) | translate }}
+              </p>
+            }
+            <div class="columns-1 gap-x-[15px] xl:columns-2">
+              @for (message of group.messages; track message.id) {
+                <div class="mb-[17px] break-inside-avoid">
+                  <app-message-card [message]="message" />
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      <p empty-state class="py-10 text-center text-lg text-text-muted">
+        {{ 'account.communication.empty' | translate }}
+      </p>
+    </app-data-state>
+  </div>
+</section>

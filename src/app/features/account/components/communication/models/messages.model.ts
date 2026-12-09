@@ -26,7 +26,18 @@ export const EMPTY_QUERY: MessagesQuery = { q: '', status: null, grouping: 'none
 
 /** Messages shown together: under a heading when grouped by status, headingless otherwise. */
 export interface MessageGroup {
+  /** The status the group's messages share, or `all` for the one group of an ungrouped list. */
+  readonly id: string;
   /** The status the group's messages share; `null` for the one group of an ungrouped list. */
   readonly status: MessageStatus | null;
   readonly messages: readonly Message[];
 }
+
+/** One choice of the Filter's select: its value (`null` is "All") and the translation key of its label. */
+export interface StatusChoice {
+  readonly value: MessageStatusFilter | null;
+  readonly labelKey: string;
+}
+
+/** Translated labels by their translation key. */
+export type LabelsByKey = Readonly<Record<string, string>>;

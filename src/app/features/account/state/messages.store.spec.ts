@@ -160,7 +160,7 @@ describe('MessagesStore', () => {
     http.expectOne((r) => r.url === '/api/messages').flush(ALL);
     await settle();
 
-    expect(store.groups()).toEqual([{ status: null, messages: ALL }]);
+    expect(store.groups()).toEqual([{ id: 'all', status: null, messages: ALL }]);
   });
 
   it('AC-ACCT-16 groups by status, New then Responded then Read, keeping the newest-first order within a group, without refetching', async () => {

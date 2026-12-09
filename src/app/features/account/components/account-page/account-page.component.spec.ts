@@ -152,6 +152,35 @@ describe('AccountPage', () => {
     ).toBeTruthy();
   });
 
+  it("AC-ACCT-15 fills the communication slot with the account's messages once the deferred block renders", async () => {
+    const { container, http } = await renderPage({ deferred: DeferBlockState.Complete });
+    TestBed.tick();
+    http.expectOne('/api/messages?accountId=3&_sort=sentAt&_order=desc').flush([
+      {
+        id: 1,
+        accountId: 3,
+        subject: 'Policy Renewal - Auto Insurance 5/15/25',
+        sender: 'Michael Roberts',
+        sentAt: '2025-04-05T15:30:00Z',
+        body: 'Hello Arthur',
+        status: 'new',
+        attachments: [],
+        version: 1,
+      },
+    ]);
+
+    const slot = container.querySelector<HTMLElement>('[data-slot="communication"]');
+    expect(slot).not.toBeNull();
+    const within_ = within(slot ?? container);
+    expect(await within_.findByRole('heading', { level: 2, name: 'Communication' })).toBeTruthy();
+    expect(
+      await within_.findByRole('heading', {
+        level: 3,
+        name: 'Policy Renewal - Auto Insurance 5/15/25',
+      }),
+    ).toBeTruthy();
+  });
+
   it('AD-05 leaves one slot per section, in the order of the page, each the height of its region crop', async () => {
     const { container } = await renderPage({ deferred: DeferBlockState.Complete });
 

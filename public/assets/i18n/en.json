@@ -294,7 +294,23 @@
       "attachmentsOne": "{{count}} attachment",
       "attachmentsMany": "{{count}} attachments",
       "reply": "Reply",
-      "replyLabel": "Reply: {{subject}}"
+      "replyLabel": "Reply: {{subject}}",
+      "empty": "No messages to show.",
+      "filters": {
+        "status": "Status",
+        "all": "All",
+        "new": "New",
+        "responded": "Responded"
+      },
+      "groupOptions": {
+        "none": "None",
+        "status": "Status"
+      },
+      "groups": {
+        "new": "New",
+        "responded": "Responded",
+        "read": "Read"
+      }
     }
   },
   "policy": {
