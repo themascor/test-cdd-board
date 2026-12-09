@@ -11,7 +11,7 @@
     below that the navigation is on top (DEC-28).
   -->
   <div
-    class="relative mt-[26px] mr-[6px] ml-[5px] min-h-[1053px] rounded-card border border-border bg-surface px-[22px] pt-[33px] pb-6 xl:grid xl:grid-cols-[346px_minmax(0,1fr)] xl:items-start xl:gap-x-[44px]"
+    class="relative mt-[26px] mr-[6px] ml-[5px] min-h-[1053px] rounded-card border border-border bg-surface pl-[22px] pr-8 pt-[33px] pb-6 xl:grid xl:grid-cols-[346px_minmax(0,1fr)] xl:items-start xl:gap-x-[44px]"
   >
     <div
       aria-hidden="true"
@@ -28,7 +28,7 @@
           role="presentation"
           [class]="
             section.expanded
-              ? 'rounded-side-nav bg-surface-raised pt-[9.5px] pb-2'
+              ? 'rounded-side-nav bg-surface-raised pt-[9.5px] pb-[11px]'
               : 'mt-[38px] first:mt-0'
           "
         >
@@ -52,7 +52,7 @@
               >{{ section.count }}</span
             >
           </button>
-          @for (item of section.items; track item.id) {
+          @for (item of section.items; track item.id; let first = $first) {
             <button
               #tab
               type="button"
@@ -65,7 +65,10 @@
               (keydown)="keys.onKeydown($event)"
               (click)="choose(item)"
               class="block w-full cursor-pointer py-[15.5px] pr-[30px] pl-[59px] text-left text-lg leading-[21px] font-medium"
-              [class]="item.id === winnabilityId ? 'text-primary' : 'text-text'"
+              [class]="[
+                item.id === winnabilityId ? 'text-primary' : 'text-text',
+                first ? 'mt-[11.5px]' : '',
+              ]"
             >
               {{ item.labelKey | translate }}
             </button>
