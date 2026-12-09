@@ -94,7 +94,7 @@ function groupAccounts(accounts: readonly Account[], by: GroupBy): readonly Acco
 const TOTAL_COUNT_HEADER = 'X-Total-Count';
 
 /**
- * The state of the Dashboard's My accounts card (AD-06): one page of accounts for the person's
+ * The state of the Dashboard's My accounts card (AD-20): one page of accounts for the person's
  * query. Search, filters, sort and page go to the Mock API as query params (AC-PERF-04) through
  * one `switchMap` pipeline, so a new query cancels the request in flight and only the latest
  * response is rendered (AC-DATA-10). The pipeline enters the store through `toSignal`.

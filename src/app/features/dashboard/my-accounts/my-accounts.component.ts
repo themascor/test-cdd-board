@@ -1,5 +1,5 @@
 import { Dialog, DialogConfig, type DialogRef } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -102,6 +102,11 @@ export class MyAccounts {
     // The Group menu's ids are the groupings the toolbar was given.
     const group = GROUP_BYS.find((candidate) => candidate === id);
     if (group) this.store.setGroup(group);
+  }
+
+  constructor() {
+    // The Dashboard route keeps the store, so the store follows the address only while this card lives (AD-20).
+    this.store.followAddress(inject(DestroyRef));
   }
 
   /** Only an underwriter can add an account (AC-MANAGE-01). */
