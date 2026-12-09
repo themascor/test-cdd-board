@@ -13,6 +13,7 @@ import { provideTestTranslations } from '@testing/index';
 import { DESIGN_POLICIES, MARITIME_LOGISTICS } from '../data/account.fixture';
 import { AccountStore } from '../state/account.store';
 import { PoliciesTable } from './policies-table.component';
+import { PoliciesTableStore } from './state/policies-table.store';
 
 const POLICIES_URL = '/api/policies?accountId=3';
 
@@ -32,6 +33,8 @@ async function renderTable(role: Role = 'underwriter') {
       provideHttpClientTesting(),
       { provide: BASE_PATH_DEFAULT, useValue: '/api' },
       { provide: AccountStore, useValue: { account: signal(MARITIME_LOGISTICS) } },
+      // The Account routes provide it, so that the table and the policy dialog share one (AD-20).
+      PoliciesTableStore,
     ],
   });
   return { ...view, http: view.fixture.debugElement.injector.get(HttpTestingController) };

@@ -1,11 +1,32 @@
+import { HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, linkedSignal, signal, type Signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of, scan, startWith, switchMap, type Observable } from 'rxjs';
+import {
+  catchError,
+  firstValueFrom,
+  map,
+  of,
+  scan,
+  startWith,
+  switchMap,
+  type Observable,
+} from 'rxjs';
 
 import { PoliciesService, type Policy } from '@api/index';
+import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
+import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
+import { ToastService } from '@shared/components/toast/toast.service';
 
 import { AccountStore } from '../../state/account.store';
+import type { PolicyFormValue } from '../components/policy-form/models/policy-form.model';
+import type { PolicySaveOutcome } from '../models/policy-save.model';
 import { INITIAL_STATE, type PageState, type Progress } from '../models/policies-page.model';
+import {
+  HTTP_CONFLICT,
+  HTTP_NO_ANSWER,
+  HTTP_PRECONDITION_FAILED,
+} from '../policies-table.constants';
+import { toastKeyOf } from '../policies-table.utils';
 import {
   EMPTY_POLICIES_QUERY,
   type PoliciesQuery,
@@ -82,21 +103,25 @@ function groupRows(rows: readonly PolicyRow[], grouping: PolicyGrouping): readon
 }
 
 /**
- * The state of the Account page's Policies table (AD-06): the account's policies for the
+ * The state of the Account page's Policies table (AD-20): the account's policies for the
  * toolbar's search and status, their rows and the TOTAL row. Search and status go to the Mock API
  * as query params through one `switchMap` pipeline, so a new query cancels the request in flight
  * (AC-DATA-10); the rate changes and totals are `computed()` signals over the rows, so a change to
- * a row flows into them (AC-STATE-02). Provided by the Policies table.
+ * a row flows into them (AC-STATE-02). Provided by the Account routes, so the table and the policy
+ * dialog share it: a save through the dialog shows in the table (AD-20).
  */
 @Injectable()
 export class PoliciesTableStore {
   private readonly api = inject(PoliciesService);
+  private readonly toasts = inject(ToastService);
   private readonly account = inject(AccountStore).account;
 
   private readonly queryState = signal<PoliciesQuery>(EMPTY_POLICIES_QUERY);
   private readonly groupingState = signal<PolicyGrouping>('none');
   /** Counts the retries, so that the same query can be asked again after a failure. */
   private readonly attempt = signal(0);
+  /** Ids of policies that are shown before the server has answered; they count down from -1. */
+  private nextPendingId = -1;
 
   private readonly page = toSignal(
     toObservable(
@@ -170,6 +195,51 @@ export class PoliciesTableStore {
   /** Fetches the policies again, after a failure. */
   reload(): void {
     this.attempt.update((n) => n + 1);
+  }
+
+  /**
+   * Saves a policy (AC-POL-07, AC-POL-08): a new one when `editing` is `null`, else the changes to
+   * `editing`. The rows show the change at once, so the totals follow; the answer replaces it,
+   * or, when the request fails, the rows go back to what they were.
+   */
+  async save(value: PolicyFormValue, editing: Policy | null): Promise<PolicySaveOutcome> {
+    const fields = { ...value, accountId: this.account().id };
+    const shownId = editing?.id ?? this.nextPendingId--;
+    const shown: Policy = { ...fields, id: shownId, version: editing?.version ?? 0 };
+    this.current.update((policies) =>
+      editing
+        ? policies.map((policy) => (policy.id === shownId ? shown : policy))
+        : [...policies, shown],
+    );
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
+    const request = editing
+      ? this.api.updatePolicy(editing.id, fields, 'body', {
+          context: context.set(RESOURCE_VERSION, editing.version),
+        })
+      : this.api.createPolicy(fields, 'body', { context });
+    try {
+      const saved = await firstValueFrom(request);
+      this.current.update((policies) =>
+        policies.map((policy) => (policy.id === shownId ? saved : policy)),
+      );
+      return 'saved';
+    } catch (error) {
+      // Back to what the table showed: the new policy goes, an edited one is as it was.
+      this.current.update((policies) =>
+        editing
+          ? policies.map((policy) => (policy.id === shownId ? editing : policy))
+          : policies.filter((policy) => policy.id !== shownId),
+      );
+      return this.outcomeOf(error);
+    }
+  }
+
+  /** What a failed save was, and the toast that says so (a taken number is shown on the form). */
+  private outcomeOf(error: unknown): PolicySaveOutcome {
+    const status = error instanceof HttpErrorResponse ? error.status : HTTP_NO_ANSWER;
+    if (status === HTTP_CONFLICT) return 'numberTaken';
+    this.toasts.show(toastKeyOf(status), 'error');
+    return status === HTTP_PRECONDITION_FAILED ? 'changedElsewhere' : 'failed';
   }
 
   private fetch(accountId: number, query: PoliciesQuery): Observable<Progress> {

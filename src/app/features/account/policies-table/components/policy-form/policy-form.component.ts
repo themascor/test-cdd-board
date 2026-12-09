@@ -40,7 +40,8 @@ import { policyNumberUniqueValidator } from './policy-number.validator';
 /**
  * The policy form (AC-POL-04 to AC-POL-06): a Reactive Form for an optional `policy` to edit.
  * `saved` carries the form's value when Save is pressed on a valid form, `cancelled` fires on
- * Cancel. The dialog around it and the save itself come in T-30 and T-31.
+ * Cancel. The dialog around it saves the value (T-31): `saving` shows Save's loading state, and
+ * `markPolicyNumberTaken` shows the server's refusal of a number.
  */
 @Component({
   selector: 'app-policy-form',
@@ -55,6 +56,8 @@ export class PolicyFormComponent {
   readonly policy = input<Policy | null>(null);
   /** Emits the form's value when Save is pressed on a valid form. */
   readonly saved = output<PolicyFormValue>();
+  /** The policy is being saved: Save shows its loading state and can't be pressed again (AC-POL-07). */
+  readonly saving = input(false);
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
 
@@ -86,6 +89,23 @@ export class PolicyFormComponent {
     return this.form.controls.policyNo.pending;
   });
 
+  /** Save works on a valid form that has no save in flight (AC-POL-07). */
+  protected readonly canSave = computed(() => {
+    this.revision();
+    return this.form.valid && !this.saving();
+  });
+
+  /**
+   * Save can't be pressed while the policy number's check is pending or a save is in flight. While
+   * the form is invalid it only looks disabled (`aria-disabled`), so that pressing it is the submit
+   * attempt that shows every message (AC-POL-06): a natively disabled button takes no press and
+   * stops Enter from submitting.
+   */
+  protected readonly blocked = computed(() => {
+    this.revision();
+    return this.form.pending || this.saving();
+  });
+
   constructor() {
     this.form.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof FormSubmittedEvent) this.submitted.set(true);
@@ -114,6 +134,13 @@ export class PolicyFormComponent {
     return (
       this.invalid(this.form.controls.expiration) || (shown && this.form.hasError('dateRange'))
     );
+  }
+
+  /** Marks the policy number as one another policy has, after the server refused it (AC-POL-08). */
+  markPolicyNumberTaken(): void {
+    const control = this.form.controls.policyNo;
+    control.setErrors({ notUnique: true });
+    control.markAsTouched();
   }
 
   protected save(): void {

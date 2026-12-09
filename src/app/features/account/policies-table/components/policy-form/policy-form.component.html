@@ -133,16 +133,20 @@
   <div class="flex justify-end gap-3">
     <button
       type="button"
-      class="min-h-10 cursor-pointer rounded-button border border-border px-5 text-text hover:bg-row-active"
+      class="min-h-10 cursor-pointer rounded-button border border-border px-5 text-text hover:bg-row-active disabled:cursor-not-allowed disabled:opacity-50"
+      [disabled]="saving()"
       (click)="cancelled.emit()"
     >
       {{ 'policy.form.cancel' | translate }}
     </button>
     <button
       type="submit"
-      class="min-h-10 cursor-pointer rounded-button bg-primary px-5 font-semibold text-text-on-primary hover:bg-primary-strong"
+      class="min-h-10 cursor-pointer rounded-button bg-primary px-5 font-semibold text-text-on-primary hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+      [disabled]="blocked()"
+      [attr.aria-disabled]="canSave() ? null : 'true'"
+      [attr.aria-busy]="saving() ? 'true' : null"
     >
-      {{ 'policy.form.save' | translate }}
+      {{ (saving() ? 'policy.form.saving' : 'policy.form.save') | translate }}
     </button>
   </div>
 </form>

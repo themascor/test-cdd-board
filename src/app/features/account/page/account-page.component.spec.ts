@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 
 import { BASE_PATH_DEFAULT } from '@api/index';
 import { MARINE_CARGO_POLICY, MARITIME_LOGISTICS } from '@features/account/data/account.fixture';
+import { PoliciesTableStore } from '@features/account/policies-table/state/policies-table.store';
 import { AccountStore } from '@features/account/state/account.store';
 import { ROUTE_ACCOUNT } from '@features/account/state/account.tokens';
 import { provideTestTranslations } from '@testing/index';
@@ -48,6 +49,7 @@ async function renderPage(options: { deferred?: DeferBlockState } = {}) {
       { provide: BASE_PATH_DEFAULT, useValue: '/api' },
       // The Account routes provide the store the page's sections read (AD-20).
       AccountStore,
+      PoliciesTableStore,
       { provide: ROUTE_ACCOUNT, useValue: of(MARITIME_LOGISTICS) },
     ],
     deferBlockBehavior: DeferBlockBehavior.Manual,

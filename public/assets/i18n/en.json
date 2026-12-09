@@ -389,6 +389,7 @@
       "statusPlaceholder": "Select a status",
       "checking": "Checking…",
       "save": "Save",
+      "saving": "Saving…",
       "cancel": "Cancel",
       "errors": {
         "policyNoRequired": "Enter a policy number.",
@@ -401,6 +402,9 @@
         "max": "Enter {{max}} or less.",
         "dateRange": "Expiration must be after the effective date."
       }
+    },
+    "save": {
+      "changedElsewhere": "This policy was changed elsewhere. Reload to see the latest."
     },
     "dialog": {
       "newTitle": "New policy",

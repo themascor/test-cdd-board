@@ -183,6 +183,7 @@ describe('PolicyFormComponent', () => {
     it('AC-POL-06 shows every invalid field’s message after a submit attempt', async () => {
       const { user, saved, container } = await renderForm();
 
+      // Save looks disabled while the form is invalid (AC-POL-07), yet pressing it is a submit attempt.
       await user.click(screen.getByRole('button', { name: 'Save' }));
 
       expect(await screen.findByText('Enter a policy number.')).toBeTruthy();
@@ -414,6 +415,70 @@ describe('PolicyFormComponent', () => {
       expect(view.cancelled).toEqual([true]);
       expect(view.saved).toEqual([]);
       expect(within(document.body).queryByText('Enter a policy number.')).toBeNull();
+    });
+  });
+
+  describe('saving', () => {
+    const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Sav/ });
+    /** Save is unavailable: marked disabled to assistive technology, or natively disabled. */
+    const unavailable = () =>
+      saveButton().disabled || saveButton().getAttribute('aria-disabled') === 'true';
+
+    it('AC-POL-07 marks Save disabled while the form is invalid, yet leaves it pressable so a press shows what is missing', async () => {
+      const { user, saved } = await renderForm();
+
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+      expect(saveButton().disabled).toBe(false);
+      await fill(user, 'Policy number', 'PL-2025-0001');
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+      await user.click(saveButton());
+      expect(saved).toEqual([]);
+      expect(await screen.findByText('Choose a line.')).toBeTruthy();
+    });
+
+    it('AC-POL-07 disables Save while the policy number is being checked, and enables it once the form is valid', async () => {
+      const view = await renderForm();
+      await fill(view.user, 'Policy number', 'PL-2025-0001');
+      await choose(view.user, 'Line', 'Property');
+      await fill(view.user, 'Renewal premium', '1500');
+
+      expect(unavailable()).toBe(true);
+      expect(saveButton().disabled).toBe(true);
+      vi.advanceTimersByTime(300);
+      view.http
+        .expectOne((req) => req.url === '/api/policies/check-unique')
+        .flush({ unique: true });
+      view.fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        expect(unavailable()).toBe(false);
+      });
+    });
+
+    it('AC-POL-07 shows a loading state on Save, and disables it and Cancel, while the policy is saving', async () => {
+      const view = await renderForm(EXISTING);
+      expect(unavailable()).toBe(false);
+
+      view.fixture.componentRef.setInput('saving', true);
+      view.fixture.detectChanges();
+
+      expect(saveButton().disabled).toBe(true);
+      expect(saveButton().getAttribute('aria-busy')).toBe('true');
+      expect(saveButton().textContent.trim()).toBe('Saving…');
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' }).disabled).toBe(true);
+    });
+
+    it('AC-POL-08 marks the policy number as taken once the server has refused it', async () => {
+      const view = await renderForm(EXISTING);
+
+      view.fixture.componentInstance.markPolicyNumberTaken();
+      view.fixture.detectChanges();
+
+      const field = screen.getByLabelText('Policy number');
+      expect(await screen.findByText('This policy number is already in use')).toBeTruthy();
+      expect(field.getAttribute('aria-invalid')).toBe('true');
+      expect(describedBy(field)).toBe('This policy number is already in use');
+      expect(unavailable()).toBe(true);
     });
   });
 });
