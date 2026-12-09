@@ -32,5 +32,35 @@
     }
   },
   "account": {},
-  "policy": {}
+  "policy": {
+    "form": {
+      "policyNo": "Policy number",
+      "lob": "Line",
+      "status": "Status",
+      "effective": "Effective date",
+      "expiration": "Expiration date",
+      "premium": "Renewal premium",
+      "expiringPremium": "Expiring premium",
+      "expiringTech": "Expiring tech",
+      "renewalToTech": "Renewal to tech",
+      "renewalTech": "Renewal tech",
+      "lossRatio": "Loss ratio (%)",
+      "linePlaceholder": "Select a line",
+      "statusPlaceholder": "Select a status",
+      "checking": "Checking…",
+      "save": "Save",
+      "cancel": "Cancel",
+      "errors": {
+        "policyNoRequired": "Enter a policy number.",
+        "policyNoPattern": "Use 4 to 20 capital letters, digits or hyphens.",
+        "policyNoTaken": "This policy number is already in use",
+        "lobRequired": "Choose a line.",
+        "statusRequired": "Choose a status.",
+        "premiumRequired": "Enter the renewal premium.",
+        "min": "Enter {{min}} or more.",
+        "max": "Enter {{max}} or less.",
+        "dateRange": "Expiration must be after the effective date."
+      }
+    }
+  }
 }

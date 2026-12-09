@@ -1,0 +1,148 @@
+<form class="flex flex-col gap-6" novalidate [formGroup]="form" (ngSubmit)="save()">
+  <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-semibold text-text" [for]="idPrefix + '-policyNo'">
+        {{ 'policy.form.policyNo' | translate }}
+      </label>
+      <input
+        type="text"
+        class="min-h-10 w-full rounded-toolbar border border-border bg-surface px-3 text-text placeholder:text-placeholder aria-invalid:border-danger"
+        autocomplete="off"
+        aria-required="true"
+        formControlName="policyNo"
+        [id]="idPrefix + '-policyNo'"
+        [attr.aria-invalid]="invalid(form.controls.policyNo) ? 'true' : null"
+        [attr.aria-describedby]="
+          checking() ? policyNoError.id + ' ' + idPrefix + '-checking' : policyNoError.id
+        "
+      />
+      @if (checking()) {
+        <p class="text-sm text-text-muted" role="status" [id]="idPrefix + '-checking'">
+          {{ 'policy.form.checking' | translate }}
+        </p>
+      }
+      <app-field-error
+        #policyNoError="appFieldError"
+        [control]="form.controls.policyNo"
+        [messages]="messages.policyNo"
+      />
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-text" [id]="idPrefix + '-lob-label'">
+        {{ 'policy.form.lob' | translate }}
+      </span>
+      <app-select
+        formControlName="lob"
+        [options]="lineOptions"
+        [labelledBy]="idPrefix + '-lob-label'"
+        [describedBy]="lobError.id"
+        [invalid]="invalid(form.controls.lob)"
+        [placeholder]="'policy.form.linePlaceholder' | translate"
+      />
+      <app-field-error
+        #lobError="appFieldError"
+        [control]="form.controls.lob"
+        [messages]="messages.lob"
+      />
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-text" [id]="idPrefix + '-status-label'">
+        {{ 'policy.form.status' | translate }}
+      </span>
+      <app-select
+        formControlName="status"
+        [options]="statusOptions"
+        [labelledBy]="idPrefix + '-status-label'"
+        [describedBy]="statusError.id"
+        [invalid]="invalid(form.controls.status)"
+        [placeholder]="'policy.form.statusPlaceholder' | translate"
+      />
+      <app-field-error
+        #statusError="appFieldError"
+        [control]="form.controls.status"
+        [messages]="messages.status"
+      />
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-semibold text-text" [for]="idPrefix + '-effective'">
+        {{ 'policy.form.effective' | translate }}
+      </label>
+      <input
+        type="date"
+        class="min-h-10 w-full rounded-toolbar border border-border bg-surface px-3 text-text aria-invalid:border-danger"
+        formControlName="effective"
+        [id]="idPrefix + '-effective'"
+        [attr.aria-invalid]="invalid(form.controls.effective) ? 'true' : null"
+        [attr.aria-describedby]="effectiveError.id"
+      />
+      <app-field-error
+        #effectiveError="appFieldError"
+        [control]="form.controls.effective"
+        [messages]="messages.none"
+      />
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-semibold text-text" [for]="idPrefix + '-expiration'">
+        {{ 'policy.form.expiration' | translate }}
+      </label>
+      <input
+        type="date"
+        class="min-h-10 w-full rounded-toolbar border border-border bg-surface px-3 text-text aria-invalid:border-danger"
+        formControlName="expiration"
+        [id]="idPrefix + '-expiration'"
+        [attr.aria-invalid]="expirationInvalid() ? 'true' : null"
+        [attr.aria-describedby]="expirationError.id"
+      />
+      <!-- The date range rule belongs to the whole form, so its message reads the form. -->
+      <app-field-error
+        #expirationError="appFieldError"
+        [control]="form"
+        [messages]="messages.dates"
+      />
+    </div>
+
+    @for (field of numberFields; track field.id) {
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-semibold text-text" [for]="idPrefix + '-' + field.id">
+          {{ field.label | translate }}
+        </label>
+        <input
+          type="number"
+          step="any"
+          inputmode="decimal"
+          class="min-h-10 w-full rounded-toolbar border border-border bg-surface px-3 text-text aria-invalid:border-danger"
+          [formControlName]="field.id"
+          [id]="idPrefix + '-' + field.id"
+          [attr.aria-required]="field.required ? 'true' : null"
+          [attr.aria-invalid]="invalid(form.controls[field.id]) ? 'true' : null"
+          [attr.aria-describedby]="numberError.id"
+        />
+        <app-field-error
+          #numberError="appFieldError"
+          [control]="form.controls[field.id]"
+          [messages]="field.messages"
+        />
+      </div>
+    }
+  </div>
+
+  <div class="flex justify-end gap-3">
+    <button
+      type="button"
+      class="min-h-10 cursor-pointer rounded-button border border-border px-5 text-text hover:bg-row-active"
+      (click)="cancelled.emit()"
+    >
+      {{ 'policy.form.cancel' | translate }}
+    </button>
+    <button
+      type="submit"
+      class="min-h-10 cursor-pointer rounded-button bg-primary px-5 font-semibold text-text-on-primary hover:bg-primary-strong"
+    >
+      {{ 'policy.form.save' | translate }}
+    </button>
+  </div>
+</form>
