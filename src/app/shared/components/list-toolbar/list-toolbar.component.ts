@@ -1,5 +1,10 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@ngx-translate/core';
+import { debounceTime, distinctUntilChanged, map, Subject } from 'rxjs';
+
+import { SEARCH_DEBOUNCE_MS, SEARCH_FIELD_CLASS } from './list-toolbar.constants';
 import type { ToolbarOption, ToolbarSortChoice } from './list-toolbar.model';
 
 /**
@@ -11,6 +16,7 @@ import type { ToolbarOption, ToolbarSortChoice } from './list-toolbar.model';
  */
 @Component({
   selector: 'app-list-toolbar',
+  imports: [TranslatePipe],
   templateUrl: './list-toolbar.component.html',
   host: { class: 'flex items-center gap-2' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,4 +43,25 @@ export class ListToolbar {
   readonly groupChosen = output<string>();
   /** Emits when "+ New" is pressed. */
   readonly newClicked = output();
+
+  protected readonly searchFieldClass = SEARCH_FIELD_CLASS;
+
+  private readonly typed = new Subject<string>();
+
+  constructor() {
+    this.typed
+      .pipe(
+        debounceTime(SEARCH_DEBOUNCE_MS),
+        map((value) => value.trim()),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((term) => {
+        this.termChanged.emit(term);
+      });
+  }
+
+  protected onInput(event: Event): void {
+    if (event.target instanceof HTMLInputElement) this.typed.next(event.target.value);
+  }
 }
