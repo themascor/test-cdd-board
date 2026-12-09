@@ -589,6 +589,20 @@ describe('MyAccountsStore query params', () => {
     expectAnyList(http).flush([], pageOf(15));
   });
 
+  it('AC-DASH-17 keeps the #my-accounts fragment the Accounts tab links to (AD-16)', async () => {
+    const { store, router, http } = await setupAt('/#my-accounts');
+    TestBed.tick();
+    expectList(http, {}).flush([]);
+    await settle();
+
+    store.setSearch('nam');
+    TestBed.tick();
+    await settle();
+
+    expect(router.url).toBe('/?q=nam#my-accounts');
+    expectAnyList(http).flush([]);
+  });
+
   it('AC-DASH-17 keeps the query params of other cards, such as the work queue tab', async () => {
     const { store, router, http } = await setupAt('/?wq=pending');
     TestBed.tick();

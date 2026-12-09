@@ -150,6 +150,8 @@ export class MyAccountsStore {
           queryParams,
           queryParamsHandling: 'merge',
           replaceUrl: true,
+          // The `#my-accounts` the Accounts tab links to stays in the address.
+          preserveFragment: true,
           // The router would scroll to the top after the navigation, away from the card.
           scroll: 'manual',
         });
