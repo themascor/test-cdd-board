@@ -320,6 +320,18 @@
         "new": "New",
         "responded": "Responded",
         "read": "Read"
+      },
+      "replyFailed": "We couldn't send your reply. Nothing was changed.",
+      "replySent": "Reply sent.",
+      "replies": "Replies",
+      "replyForm": {
+        "label": "Your reply",
+        "send": "Send",
+        "cancel": "Cancel",
+        "errors": {
+          "required": "Enter a message.",
+          "maxlength": "Use at most {{requiredLength}} characters."
+        }
       }
     },
     "policiesTable": {
