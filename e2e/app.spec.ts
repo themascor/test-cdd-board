@@ -6,7 +6,7 @@ test('the default route shows the Not built page', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Not built yet' })).toBeVisible();
-  await expect(page.getByText('Dashboard', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText('Dashboard', { exact: true })).toBeVisible();
 });
 
 // One row per token in the Spec's Design tokens table (specs/spec.md § 3.1).
