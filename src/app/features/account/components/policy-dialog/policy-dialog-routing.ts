@@ -1,4 +1,6 @@
+import { hasModifierKey } from '@angular/cdk/keycodes';
 import { Dialog, DialogConfig, type DialogRef } from '@angular/cdk/dialog';
+import { Location } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -16,6 +18,7 @@ import {
   map,
   of,
   switchMap,
+  tap,
 } from 'rxjs';
 
 import { PoliciesService, type Policy } from '../../../../api/generated';
@@ -52,8 +55,9 @@ function isSameTarget(a: PolicyDialogTarget | null, b: PolicyDialogTarget | null
 /**
  * Opens the policy form in a CDK dialog while the router is at `policies/new` or
  * `policies/:policyId/edit` of `/accounts/:id` (AC-POL-02, DEC-10, AD-15), and closes it when the
- * router leaves them. Cancel, Escape and the backdrop close the dialog and navigate back to
- * `/accounts/:id`. The role guard of the routes has already kept a viewer out (AC-POL-03).
+ * router leaves them. Cancel, Escape and the backdrop navigate back to `/accounts/:id`,
+ * and leaving the form route is what closes the dialog: the page's scroll position and the focus
+ * are restored after the router's own scroll, so the page stays where it was. The role guard of the routes has already kept a viewer out (AC-POL-03).
  *
  * It listens to the router, rather than sitting in a routed component, because the child routes
  * have no outlet to fill: the Account page's template is the page frame's (AD-05), and the
@@ -64,12 +68,20 @@ function isSameTarget(a: PolicyDialogTarget | null, b: PolicyDialogTarget | null
 export class PolicyDialogRouting {
   private readonly dialog = inject(Dialog);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly api = inject(PoliciesService);
+
+  private currentUrl: string | null = null;
+  private previousUrl: string | null = null;
 
   constructor() {
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
+        tap((event) => {
+          this.previousUrl = this.currentUrl;
+          this.currentUrl = event.urlAfterRedirects;
+        }),
         map(() => policyDialogTargetOf(this.router.routerState.snapshot)),
         distinctUntilChanged(isSameTarget),
         // A different target, or none, closes the dialog of the previous one.
@@ -79,8 +91,9 @@ export class PolicyDialogRouting {
       .subscribe();
   }
 
-  /** The dialog for a target, open for as long as this is subscribed; it ends when the dialog closes. */
+  /** The dialog for a target, open for as long as this is subscribed. */
   private show(target: PolicyDialogTarget): Observable<never> {
+    const back = this.backFrom(target);
     const policy$: Observable<Policy | null> =
       target.policyId === null ? of(null) : this.api.getPolicy(Number(target.policyId));
     return policy$.pipe(
@@ -92,27 +105,50 @@ export class PolicyDialogRouting {
               Object.assign(
                 new DialogConfig<PolicyDialogData, DialogRef<unknown, PolicyDialog>>(),
                 POLICY_DIALOG_OPTIONS,
-                { data: { policy } },
+                { data: { policy, cancel: back } },
               ),
             );
-            const closed = ref.closed.subscribe(() => {
-              this.back(target);
-            });
+            // The dialog doesn't close itself (`disableClose`): each way out goes back to the
+            // Account page, and the dialog closes as the route is left.
+            const backdrop = ref.backdropClick.subscribe(back);
+            const escape = ref.keydownEvents
+              .pipe(filter((event) => event.key === 'Escape' && !hasModifierKey(event)))
+              .subscribe((event) => {
+                event.preventDefault();
+                back();
+              });
             return () => {
-              closed.unsubscribe();
+              backdrop.unsubscribe();
+              escape.unsubscribe();
               ref.close();
             };
           }),
       ),
       // A policy that can't be loaded (the error toast has said why) leaves nothing to edit.
       catchError(() => {
-        this.back(target);
+        back();
         return EMPTY;
       }),
     );
   }
 
-  private back(target: PolicyDialogTarget): void {
-    void this.router.navigate(['/accounts', target.accountId]);
+  /**
+   * Leaves the form route for the Account page. A dialog opened from the page goes back in the
+   * history, so the browser's Back button then leaves the page; one opened by URL replaces its
+   * entry.
+   */
+  private backFrom(target: PolicyDialogTarget): () => void {
+    const accountUrl = `/accounts/${target.accountId}`;
+    const fromAccount = this.previousUrl?.split(/[?#]/)[0] === accountUrl;
+    let left = false;
+    return () => {
+      if (left) return;
+      left = true;
+      if (fromAccount) {
+        this.location.back();
+      } else {
+        void this.router.navigate(['/accounts', target.accountId], { replaceUrl: true });
+      }
+    };
   }
 }

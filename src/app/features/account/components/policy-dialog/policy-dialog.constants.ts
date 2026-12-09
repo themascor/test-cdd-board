@@ -12,7 +12,7 @@ export const POLICY_DIALOG_TITLE_KEYS = {
 
 /**
  * The CDK dialog's options (AD-15): labelled by its title, with the focus trapped inside and
- * restored on close; Escape and the backdrop close it.
+ * restored on close; Escape and the backdrop go back to the Account page.
  */
 export const POLICY_DIALOG_OPTIONS = {
   role: 'dialog',
@@ -21,6 +21,7 @@ export const POLICY_DIALOG_OPTIONS = {
   autoFocus: 'first-tabbable',
   restoreFocus: true,
   hasBackdrop: true,
-  disableClose: false,
+  // Escape and the backdrop go back through the router, which closes the dialog (see PolicyDialogRouting).
+  disableClose: true,
   backdropClass: 'cdk-overlay-dark-backdrop',
 } as const;

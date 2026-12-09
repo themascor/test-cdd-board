@@ -1,4 +1,4 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -8,7 +8,7 @@ import { POLICY_DIALOG_TITLE_ID, POLICY_DIALOG_TITLE_KEYS } from './policy-dialo
 
 /**
  * The content of the policy dialog (AC-POL-02): its title and the policy form, for the policy in
- * its data or a new one. Cancel closes the dialog. Saving comes in T-31.
+ * its data or a new one. Cancel goes back to the Account page, which closes the dialog. Saving comes in T-31.
  */
 @Component({
   selector: 'app-policy-dialog',
@@ -20,7 +20,6 @@ import { POLICY_DIALOG_TITLE_ID, POLICY_DIALOG_TITLE_KEYS } from './policy-dialo
 })
 export class PolicyDialog {
   protected readonly data = inject<PolicyDialogData>(DIALOG_DATA);
-  protected readonly ref = inject(DialogRef);
 
   protected readonly titleId = POLICY_DIALOG_TITLE_ID;
   protected readonly titleKey =

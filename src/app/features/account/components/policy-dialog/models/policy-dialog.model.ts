@@ -16,4 +16,6 @@ export interface PolicyDialogTarget {
 export interface PolicyDialogData {
   /** The policy to edit; `null` for a new one. */
   readonly policy: Policy | null;
+  /** Leaves the form route for the Account page, which closes the dialog. */
+  readonly cancel: () => void;
 }
