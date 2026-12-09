@@ -46,18 +46,19 @@ test.describe('Work Queue table', () => {
     const items = (await workQueue(page)).filter((item) => item.assigneeId === SESSION_ID);
     if (items.length < 10) throw new Error('the seed has too few assigned work queue items');
     // The last row's position: the header row is row 1.
-    const lastRow = page.locator(`[role=row][aria-rowindex="${String(items.length + 1)}"]`);
+    const table = page.getByRole('table', { name: 'Work Queue items' });
+    const lastRow = table.locator(`[role=row][aria-rowindex="${String(items.length + 1)}"]`);
     const card = page.getByRole('region', { name: 'Work Queue' });
-    const header = page.getByRole('row').first();
+    const header = table.getByRole('row').first();
     const cardBefore = await card.boundingBox();
     const headerBefore = await header.boundingBox();
 
     // Virtual scrolling: far fewer rows are in the page than there are items.
-    const rendered = await page.getByRole('row').count();
+    const rendered = await table.getByRole('row').count();
     expect(rendered).toBeLessThan(items.length);
     await expect(lastRow).toHaveCount(0);
 
-    await page.locator('cdk-virtual-scroll-viewport').evaluate((viewport) => {
+    await table.locator('cdk-virtual-scroll-viewport').evaluate((viewport) => {
       viewport.scrollTop = viewport.scrollHeight;
     });
 
