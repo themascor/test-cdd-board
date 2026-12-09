@@ -1,3 +1,6 @@
+import { HttpRequest, provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 
 import { provideTestTranslations } from '../../../../../testing';
@@ -7,8 +10,17 @@ import { Goal } from './models/goal.model';
 async function renderMeter(goal: Goal, label = 'Portfolio loss ratio target') {
   return render(GoalMeter, {
     inputs: { label, goal },
-    providers: [provideTestTranslations()],
+    providers: [provideTestTranslations(), provideHttpClient(), provideHttpClientTesting()],
   });
+}
+
+/** The icon files the meter asked for, in the order it asked (AC-ARCH-05, AD-11). */
+function requestedIcons(): string[] {
+  const isIcon = (request: HttpRequest<unknown>): boolean =>
+    request.url.startsWith('/assets/icons/');
+  return TestBed.inject(HttpTestingController)
+    .match(isIcon)
+    .map((testRequest) => testRequest.request.url);
 }
 
 /** The segments of the bar, left to right, as `tone:width%`. */
@@ -82,11 +94,25 @@ describe('GoalMeter, a goal with a target marker', () => {
     expect(screen.getByRole('meter').getAttribute('aria-valuenow')).toBe('100');
   });
 
-  it('AC-CHART-01 draws the bar with HTML and SVG and no canvas', async () => {
+  it('AC-CHART-01 draws the bar from segments, with the marker icons from the icon files and no canvas or inline svg', async () => {
     const { container } = await renderMeter(lossRatio);
 
     expect(container.querySelector('canvas')).toBeNull();
-    expect(container.querySelectorAll('svg').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[data-segment]')).toHaveLength(3);
+    expect(container.querySelectorAll('app-icon')).toHaveLength(2);
+    expect(requestedIcons().sort()).toEqual([
+      '/assets/icons/marker-down.svg',
+      '/assets/icons/marker-up.svg',
+    ]);
+  });
+
+  it.each([
+    ['the amber stretch', 48.2, 'text-text-on-success'],
+    ['the green stretch', 20, 'text-text'],
+  ])('AC-DASH-06 reads the value in a colour that suits %s', async (_where, actual, colour) => {
+    const { container } = await renderMeter({ kind: 'marker', actual, target: 55 });
+
+    expect(container.querySelector('[data-value-label]')?.classList).toContain(colour);
   });
 });
 
@@ -138,6 +164,12 @@ describe('GoalMeter, a goal with a target range', () => {
       Number.parseFloat(container.querySelector<HTMLElement>(selector)?.style.left ?? '');
     expect(left('[data-value-marker]')).toBeCloseTo(60, 0);
     expect(left('[data-target-marker]')).toBeCloseTo(58.6, 0);
+  });
+
+  it('AC-CHART-01 marks the value with one icon and the target range with text only', async () => {
+    await renderMeter(retention, label);
+
+    expect(requestedIcons()).toEqual(['/assets/icons/marker-up.svg']);
   });
 
   it('AC-DASH-07 AC-CHART-02 is a meter from 0 to 100 whose accessible name states the value, the range and the status', async () => {
