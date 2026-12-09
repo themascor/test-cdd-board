@@ -189,7 +189,7 @@
       },
       "lossRatio": {
         "title": "Loss Ratio",
-        "vsTarget": "vs {{target}}% target",
+        "vsTarget": "vs {{target}} target",
         "viewHistory": "View history"
       },
       "premiumGrowth": {
