@@ -75,8 +75,11 @@ describe('DashboardPage', () => {
   it('AC-UI-03 the frame adds no scroll container: nothing in it sets overflow', async () => {
     const { container } = await renderPage();
 
-    const scrolling = [...container.querySelectorAll('*')].filter((el) =>
-      /\boverflow(-[xy])?-(auto|scroll)\b/.test(el.getAttribute('class') ?? ''),
+    // The Work Queue table scrolls its own rows and, when narrow, itself; the frame doesn't.
+    const scrolling = [...container.querySelectorAll('*')].filter(
+      (el) =>
+        !el.closest('app-work-queue-table') &&
+        /\boverflow(-[xy])?-(auto|scroll)\b/.test(el.getAttribute('class') ?? ''),
     );
     expect(scrolling).toEqual([]);
   });

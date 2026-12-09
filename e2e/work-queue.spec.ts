@@ -36,8 +36,9 @@ test.describe('Work Queue table', () => {
     page,
   }) => {
     const items = await workQueue(page);
-    const last = items[items.length - 1];
-    if (!last || items.length < 20) throw new Error('the seed has too few work queue items');
+    if (items.length < 20) throw new Error('the seed has too few work queue items');
+    // The last row's position: the header row is row 1.
+    const lastRow = page.locator(`[role=row][aria-rowindex="${String(items.length + 1)}"]`);
     const card = page.getByRole('region', { name: 'Work Queue' });
     const header = page.getByRole('row').first();
     const cardBefore = await card.boundingBox();
@@ -46,19 +47,17 @@ test.describe('Work Queue table', () => {
     // Virtual scrolling: far fewer rows are in the page than there are items.
     const rendered = await page.getByRole('row').count();
     expect(rendered).toBeLessThan(items.length);
-    await expect(page.getByRole('button', { name: `Actions for ${last.account}` })).toHaveCount(0);
+    await expect(lastRow).toHaveCount(0);
 
     await page.locator('cdk-virtual-scroll-viewport').evaluate((viewport) => {
       viewport.scrollTop = viewport.scrollHeight;
     });
 
-    await expect(page.getByRole('button', { name: `Actions for ${last.account}` })).toBeVisible();
+    await expect(lastRow).toBeVisible();
     expect(await card.boundingBox()).toEqual(cardBefore);
     expect(await header.boundingBox()).toEqual(headerBefore);
     // The last row ends inside the card, under the header row.
-    const lastBox = await page
-      .getByRole('button', { name: `Actions for ${last.account}` })
-      .boundingBox();
+    const lastBox = await lastRow.boundingBox();
     if (!cardBefore || !headerBefore || !lastBox) throw new Error('a box is missing');
     expect(lastBox.y).toBeGreaterThan(headerBefore.y + headerBefore.height);
     expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(cardBefore.y + cardBefore.height);
