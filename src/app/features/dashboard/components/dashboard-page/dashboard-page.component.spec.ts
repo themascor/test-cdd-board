@@ -1,6 +1,9 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { render, screen, waitFor, within } from '@testing-library/angular';
 import { NEVER, Observable, of } from 'rxjs';
 
+import { BASE_PATH_DEFAULT } from '../../../../api/generated';
 import type { WorkQueueItem } from '../../../../api/generated';
 import { ReferenceDataService } from '../../../../core/data/reference-data.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
@@ -27,6 +30,9 @@ async function renderPage(workQueue$: Observable<readonly WorkQueueItem[]> = NEV
   return render(DashboardPage, {
     providers: [
       provideTestTranslations(),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      { provide: BASE_PATH_DEFAULT, useValue: '/api' },
       {
         provide: ReferenceDataService,
         useValue: {
@@ -65,6 +71,14 @@ describe('DashboardPage', () => {
     });
   });
 
+  it('AC-DASH-10 the my-accounts slot holds the My accounts card, loading its accounts', async () => {
+    const { container } = await renderPage();
+
+    const slot = container.querySelector('[data-slot="my-accounts"]');
+    expect(slot?.querySelector('app-my-accounts')).not.toBeNull();
+    expect(within(slot as HTMLElement).getByRole('status', { name: 'Loading' })).toBeTruthy();
+  });
+
   it('AC-DASH-06 shows the Portfolio goals card where the portfolio-goals slot was (AD-05)', async () => {
     const { container } = await renderPage();
 
@@ -90,10 +104,12 @@ describe('DashboardPage', () => {
   it('AC-UI-03 the frame adds no scroll container: nothing in it sets overflow', async () => {
     const { container } = await renderPage();
 
-    // The Work Queue table scrolls its own rows and, when narrow, itself; the frame doesn't.
+    // The Work Queue table scrolls its own rows and, like the My accounts table, scrolls itself when
+    // narrow; the frame doesn't.
     const scrolling = [...container.querySelectorAll('*')].filter(
       (el) =>
         !el.closest('app-work-queue-table') &&
+        !el.closest('app-my-accounts-table') &&
         /\boverflow(-[xy])?-(auto|scroll)\b/.test(el.getAttribute('class') ?? ''),
     );
     expect(scrolling).toEqual([]);

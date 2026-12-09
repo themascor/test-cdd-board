@@ -111,6 +111,26 @@
       "openAccount": "Open account",
       "actionsFor": "Actions for {{client}}",
       "tableLabel": "Work Queue items"
+    },
+    "myAccounts": {
+      "title": "My accounts",
+      "tableLabel": "My accounts list",
+      "openAccount": "Open account",
+      "actionsFor": "Actions for {{account}}",
+      "columns": {
+        "name": "Account name/type",
+        "line": "Line",
+        "broker": "Broker",
+        "renewalDate": "Renewal date",
+        "premium": "Premium",
+        "ratedPremium": "Rated premium",
+        "lossRatio": "Loss ratio",
+        "appetite": "Appetite",
+        "status": "Status",
+        "triage": "Triage",
+        "winnability": "Winnability",
+        "actions": "Actions"
+      }
     }
   },
   "account": {

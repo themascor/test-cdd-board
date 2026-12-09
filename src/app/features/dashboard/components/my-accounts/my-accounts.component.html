@@ -1,0 +1,16 @@
+<app-data-state
+  [loading]="store.loading()"
+  [error]="store.failed()"
+  [skeletonHeight]="cardHeight"
+  (retry)="store.reload()"
+>
+  <section
+    aria-labelledby="my-accounts-title"
+    class="min-h-[395px] rounded-card border border-border bg-surface pt-4 pr-[23px] pb-6 pl-[33px]"
+  >
+    <h2 id="my-accounts-title" class="h-8 text-2xl leading-8 font-medium text-text">
+      {{ 'dashboard.myAccounts.title' | translate }}
+    </h2>
+    <app-my-accounts-table class="mt-[19px]" [rows]="store.accounts()" />
+  </section>
+</app-data-state>

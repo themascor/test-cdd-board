@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { MarketIntelligence } from '../market-intelligence/market-intelligence.component';
+import { MyAccounts } from '../my-accounts/my-accounts.component';
 import { PortfolioGoals } from '../portfolio-goals/portfolio-goals.component';
 import { QuickActions } from '../quick-actions/quick-actions.component';
 import { WorkQueue } from '../work-queue/work-queue.component';
@@ -12,7 +13,7 @@ import { WorkQueue } from '../work-queue/work-queue.component';
  */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [MarketIntelligence, PortfolioGoals, QuickActions, WorkQueue],
+  imports: [MarketIntelligence, MyAccounts, PortfolioGoals, QuickActions, WorkQueue],
   templateUrl: './dashboard-page.component.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,

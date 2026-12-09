@@ -1,0 +1,231 @@
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { render, screen, waitFor, within } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+
+import type { Account } from '../../../../api/generated';
+import { provideTestTranslations } from '../../../../../testing';
+import { MyAccountsTable } from './my-accounts-table.component';
+
+function account(overrides: Partial<Account> & Pick<Account, 'id' | 'name'>): Account {
+  return {
+    segment: 'Large Enterprise',
+    status: 'Active',
+    owner: 1,
+    line: 'D&O Liability',
+    broker: 'Willis Towers',
+    renewalDate: '2025-04-16',
+    premium: 2300000,
+    ratedPremium: 2800000,
+    lossRatio: 32,
+    appetite: 'High',
+    triage: 180,
+    winnability: 'Very Strong',
+    address: { line1: '1200 Innovation Way', line2: 'San Jose, CA 95134' },
+    accountNumber: '48211',
+    underwriter: 'Kate Johnson',
+    logoUrl: null,
+    stage: 'Quote',
+    compliance: [],
+    metrics: { lossRatioTarget: 50, premiumGrowthPct: 5.7, writtenPremium: 1, premiumTarget: 2 },
+    ...overrides,
+  };
+}
+
+const namex = account({ id: 1, name: 'NAMEX Tech Solutions' });
+const alliance = account({
+  id: 2,
+  name: 'Alliance Healthcare Systems',
+  segment: 'Mid-Market',
+  status: 'Under review',
+  line: 'Medical Malpractice',
+  broker: 'Aon Risk',
+  renewalDate: '2025-06-30',
+  premium: 1700000,
+  ratedPremium: 1900000,
+  lossRatio: 38,
+  appetite: 'Medium',
+  triage: 165,
+  winnability: 'Strong',
+});
+const maritime = account({
+  id: 3,
+  name: 'Maritime Logistics Corp',
+  segment: 'Shipping/Logistics',
+  line: 'Marine Cargo',
+  broker: 'Marsh McLennan',
+  renewalDate: '2025-09-05',
+  premium: 875000,
+  ratedPremium: 920000,
+  lossRatio: 25,
+  triage: 182,
+});
+const greenfield = account({
+  id: 4,
+  name: 'GreenField Energy Ltd',
+  segment: 'Energy Sector',
+  status: 'Under review',
+  line: 'Environmental Liability',
+  broker: 'Aon Risk',
+  renewalDate: '2025-07-22',
+  premium: 1200000,
+  ratedPremium: 1400000,
+  lossRatio: 67,
+  appetite: 'Cautious',
+  triage: 158,
+  winnability: 'Medium',
+});
+
+/** Stands in for the Account page, which the name and "Open account" lead to. */
+@Component({ selector: 'app-test-account', template: '' })
+class TestAccount {}
+
+async function renderTable(rows: readonly Account[]) {
+  return render(MyAccountsTable, {
+    providers: [provideTestTranslations()],
+    routes: [{ path: 'accounts/:id', component: TestAccount }],
+    inputs: { rows },
+  });
+}
+
+/** The row at a position, the header row being 0. */
+function rowAt(index: number): HTMLElement {
+  const row = screen.getAllByRole('row')[index];
+  if (!row) throw new Error(`no row at ${String(index)}`);
+  return row;
+}
+
+describe('MyAccountsTable', () => {
+  it('AC-DASH-10 AC-A11Y-09 is a table with an accessible name and a th scope="col" for each of the 11 columns and the actions', async () => {
+    await renderTable([namex]);
+
+    const table = screen.getByRole('table', { name: 'My accounts list' });
+    const headers = within(table).getAllByRole('columnheader');
+    expect(headers.map((th) => th.textContent.trim())).toEqual([
+      'Account name/type',
+      'Line',
+      'Broker',
+      'Renewal date',
+      'Premium',
+      'Rated premium',
+      'Loss ratio',
+      'Appetite',
+      'Status',
+      'Triage',
+      'Winnability',
+      'Actions',
+    ]);
+    expect(headers.every((th) => th.tagName === 'TH' && th.getAttribute('scope') === 'col')).toBe(
+      true,
+    );
+  });
+
+  it('AC-DASH-10 shows one row per account, under the header row', async () => {
+    await renderTable([namex, alliance, maritime, greenfield]);
+
+    const rows = screen.getAllByRole('row');
+    expect(rows).toHaveLength(5);
+    expect(within(rowAt(1)).getByText('NAMEX Tech Solutions')).toBeTruthy();
+    expect(within(rowAt(4)).getByText('GreenField Energy Ltd')).toBeTruthy();
+  });
+
+  it('AC-DASH-10 shows an account name with its segment below, then its line, broker and renewal date', async () => {
+    await renderTable([alliance]);
+
+    const cells = within(rowAt(1)).getAllByRole('cell');
+    expect(cells[0]?.textContent).toContain('Alliance Healthcare Systems');
+    expect(cells[0]?.textContent).toContain('Mid-Market');
+    expect(cells[1]?.textContent.trim()).toBe('Medical Malpractice');
+    expect(cells[2]?.textContent.trim()).toBe('Aon Risk');
+    expect(cells[3]?.textContent.trim()).toBe('06/30/2025');
+  });
+
+  it('AC-DASH-11 shows premium and rated premium as compact currency, premium in the primary colour', async () => {
+    await renderTable([namex, maritime]);
+
+    const first = within(rowAt(1)).getAllByRole('cell');
+    const second = within(rowAt(2)).getAllByRole('cell');
+    expect(first[4]?.textContent.trim()).toBe('$2.3M');
+    expect(first[5]?.textContent.trim()).toBe('$2.8M');
+    expect(second[4]?.textContent.trim()).toBe('$875K');
+    expect(second[5]?.textContent.trim()).toBe('$920K');
+    expect(first[4]?.classList.contains('text-primary')).toBe(true);
+    expect(first[5]?.classList.contains('text-primary')).toBe(false);
+  });
+
+  it('AC-DASH-11 DEC-12 shows the loss ratio in a pill coloured green below 35%, amber to 60% and red from there', async () => {
+    await renderTable([namex, alliance, greenfield]);
+
+    const pill = (row: number) =>
+      within(rowAt(row)).getAllByRole('cell')[6]?.querySelector<HTMLElement>('[data-tone]');
+    expect(pill(1)?.textContent.trim()).toBe('32%');
+    expect(pill(1)?.dataset['tone']).toBe('success');
+    expect(pill(2)?.textContent.trim()).toBe('38%');
+    expect(pill(2)?.dataset['tone']).toBe('warning');
+    expect(pill(3)?.textContent.trim()).toBe('67%');
+    expect(pill(3)?.dataset['tone']).toBe('danger');
+  });
+
+  it('AC-DASH-11 shows the appetite as an upper-case chip', async () => {
+    await renderTable([namex, alliance, greenfield]);
+
+    const appetites = [1, 2, 3].map((row) =>
+      within(rowAt(row)).getAllByRole('cell')[7]?.textContent.trim(),
+    );
+    expect(appetites).toEqual(['HIGH', 'MEDIUM', 'CAUTIOUS']);
+    expect(within(rowAt(1)).getAllByRole('cell')[7]?.querySelector('span')?.className).toContain(
+      'bg-primary-strong/30',
+    );
+  });
+
+  it('AC-DASH-11 shows the status with a dot: Active in the success colour, Under review in the strong primary', async () => {
+    await renderTable([namex, alliance]);
+
+    const status = (row: number) => within(rowAt(row)).getAllByRole('cell')[8];
+    expect(status(1)?.textContent.trim()).toBe('Active');
+    expect(status(1)?.querySelector('[data-dot]')?.classList.contains('bg-success')).toBe(true);
+    expect(status(2)?.textContent.trim()).toBe('Under review');
+    expect(status(2)?.querySelector('[data-dot]')?.classList.contains('bg-primary-strong')).toBe(
+      true,
+    );
+  });
+
+  it('AC-DASH-11 shows the triage in an outlined pill', async () => {
+    await renderTable([namex]);
+
+    const triage = within(rowAt(1)).getAllByRole('cell')[9]?.querySelector('span');
+    expect(triage?.textContent.trim()).toBe('180');
+    expect(triage?.classList.contains('border-primary')).toBe(true);
+  });
+
+  it('AC-DASH-11 DEC-15 shows the winnability as an outlined chip with four decorative dots and the level name', async () => {
+    await renderTable([alliance]);
+
+    const cell = within(rowAt(1)).getAllByRole('cell')[10];
+    expect(cell?.textContent.trim()).toBe('Strong');
+    const dots = cell?.querySelectorAll('[data-dot]');
+    expect(dots).toHaveLength(4);
+    expect([...(dots ?? [])].every((dot) => dot.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
+
+  it('AC-DASH-18 links the account name to /accounts/<id>', async () => {
+    await renderTable([namex, alliance]);
+
+    const link = screen.getByRole('link', { name: /Alliance Healthcare Systems/ });
+    expect(link.getAttribute('href')).toBe('/accounts/2');
+  });
+
+  it('AC-DASH-18 the actions menu of a row offers "Open account", which opens that account', async () => {
+    const { fixture } = await renderTable([namex, alliance]);
+    const user = userEvent.setup();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Actions for Alliance Healthcare Systems' }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: 'Open account' }));
+
+    await waitFor(() => {
+      expect(fixture.debugElement.injector.get(Router).url).toBe('/accounts/2');
+    });
+  });
+});
