@@ -78,13 +78,6 @@ async function choose(user: ReturnType<typeof userEvent.setup>, label: string, o
   await user.click(await screen.findByRole('option', { name: option }));
 }
 
-/** Submits the form as pressing Enter would, which a disabled Save doesn't stop in the test's DOM. */
-function submitForm(container: HTMLElement): void {
-  const form = container.querySelector('form');
-  if (!form) throw new Error('The policy form has no <form>');
-  fireEvent.submit(form);
-}
-
 /** The text of the elements a control's `aria-describedby` names. */
 function describedBy(control: HTMLElement): string {
   return (control.getAttribute('aria-describedby') ?? '')
@@ -188,10 +181,10 @@ describe('PolicyFormComponent', () => {
     });
 
     it('AC-POL-06 shows every invalid field’s message after a submit attempt', async () => {
-      const { saved, container } = await renderForm();
+      const { user, saved, container } = await renderForm();
 
-      // Save is disabled while the form is invalid (AC-POL-07), so a submit attempt is the submit event itself.
-      submitForm(container);
+      // Save looks disabled while the form is invalid (AC-POL-07), yet pressing it is a submit attempt.
+      await user.click(screen.getByRole('button', { name: 'Save' }));
 
       expect(await screen.findByText('Enter a policy number.')).toBeTruthy();
       expect(screen.getByText('Choose a line.')).toBeTruthy();
@@ -206,8 +199,8 @@ describe('PolicyFormComponent', () => {
     });
 
     it('AC-POL-06 clears the message and the invalid mark when the field is fixed', async () => {
-      const { user, container } = await renderForm();
-      submitForm(container);
+      const { user } = await renderForm();
+      await user.click(screen.getByRole('button', { name: 'Save' }));
       await screen.findByText('Enter a policy number.');
 
       await user.type(screen.getByLabelText('Policy number'), 'PL-1');
@@ -427,13 +420,20 @@ describe('PolicyFormComponent', () => {
 
   describe('saving', () => {
     const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Sav/ });
+    /** Save is unavailable: marked disabled to assistive technology, or natively disabled. */
+    const unavailable = () =>
+      saveButton().disabled || saveButton().getAttribute('aria-disabled') === 'true';
 
-    it('AC-POL-07 disables Save while the form is invalid', async () => {
-      const { user } = await renderForm();
+    it('AC-POL-07 marks Save disabled while the form is invalid, yet leaves it pressable so a press shows what is missing', async () => {
+      const { user, saved } = await renderForm();
 
-      expect(saveButton().disabled).toBe(true);
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+      expect(saveButton().disabled).toBe(false);
       await fill(user, 'Policy number', 'PL-2025-0001');
-      expect(saveButton().disabled).toBe(true);
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+      await user.click(saveButton());
+      expect(saved).toEqual([]);
+      expect(await screen.findByText('Choose a line.')).toBeTruthy();
     });
 
     it('AC-POL-07 disables Save while the policy number is being checked, and enables it once the form is valid', async () => {
@@ -442,6 +442,7 @@ describe('PolicyFormComponent', () => {
       await choose(view.user, 'Line', 'Property');
       await fill(view.user, 'Renewal premium', '1500');
 
+      expect(unavailable()).toBe(true);
       expect(saveButton().disabled).toBe(true);
       vi.advanceTimersByTime(300);
       view.http
@@ -450,13 +451,13 @@ describe('PolicyFormComponent', () => {
       view.fixture.detectChanges();
 
       await vi.waitFor(() => {
-        expect(saveButton().disabled).toBe(false);
+        expect(unavailable()).toBe(false);
       });
     });
 
-    it('AC-POL-07 shows a loading state on Save, and disables it, while the policy is saving', async () => {
+    it('AC-POL-07 shows a loading state on Save, and disables it and Cancel, while the policy is saving', async () => {
       const view = await renderForm(EXISTING);
-      expect(saveButton().disabled).toBe(false);
+      expect(unavailable()).toBe(false);
 
       view.fixture.componentRef.setInput('saving', true);
       view.fixture.detectChanges();
@@ -464,6 +465,7 @@ describe('PolicyFormComponent', () => {
       expect(saveButton().disabled).toBe(true);
       expect(saveButton().getAttribute('aria-busy')).toBe('true');
       expect(saveButton().textContent.trim()).toBe('Saving…');
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' }).disabled).toBe(true);
     });
 
     it('AC-POL-08 marks the policy number as taken once the server has refused it', async () => {
@@ -476,7 +478,7 @@ describe('PolicyFormComponent', () => {
       expect(await screen.findByText('This policy number is already in use')).toBeTruthy();
       expect(field.getAttribute('aria-invalid')).toBe('true');
       expect(describedBy(field)).toBe('This policy number is already in use');
-      expect(saveButton().disabled).toBe(true);
+      expect(unavailable()).toBe(true);
     });
   });
 });
