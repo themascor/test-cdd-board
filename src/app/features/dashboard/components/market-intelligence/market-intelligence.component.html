@@ -7,15 +7,15 @@
 >
   <section
     aria-labelledby="market-intelligence-title"
-    class="h-[273px] rounded-card border border-border bg-surface py-[26px] pr-[19px] pl-[26px]"
+    class="h-[273px] rounded-card border border-border bg-surface pt-[18px] pr-[19px] pl-[26px]"
   >
     <h2 id="market-intelligence-title" class="text-2xl leading-8 font-medium text-text">
       {{ 'dashboard.marketIntelligence.title' | translate }}
     </h2>
-    <ul class="mt-[10px]">
+    <ul class="mt-2">
       @for (item of items(); track item.id) {
         <li
-          class="flex h-[58px] gap-2 border-b-2 border-divider pt-[6px] text-lg leading-[22px] text-text"
+          class="flex h-[58px] gap-2 border-b-2 border-divider pt-[6px] text-base leading-[22px] text-text"
         >
           <span
             data-impact-dot
@@ -31,7 +31,7 @@
   <section
     empty-state
     aria-labelledby="market-intelligence-empty-title"
-    class="h-[273px] rounded-card border border-border bg-surface py-[26px] pr-[19px] pl-[26px]"
+    class="h-[273px] rounded-card border border-border bg-surface pt-[18px] pr-[19px] pl-[26px]"
   >
     <h2 id="market-intelligence-empty-title" class="text-2xl leading-8 font-medium text-text">
       {{ 'dashboard.marketIntelligence.title' | translate }}
