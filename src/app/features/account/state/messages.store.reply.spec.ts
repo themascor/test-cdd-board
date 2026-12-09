@@ -1,6 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef, signal } from '@angular/core';
+import {
+  ApplicationRef,
+  EnvironmentInjector,
+  createEnvironmentInjector,
+  signal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
@@ -65,7 +70,7 @@ function statusOf(store: MessagesStore, id: number): string | undefined {
 
 describe('MessagesStore reply', () => {
   afterEach(() => {
-    TestBed.inject(HttpTestingController).verify();
+    TestBed.inject(HttpTestingController).verify({ ignoreCancelled: true });
   });
 
   it('AC-ACCT-18 shows the reply and the Responded status at once, while the requests are pending', async () => {
@@ -220,10 +225,16 @@ describe('MessagesStore reply', () => {
   });
 
   it('AC-ACCT-18 does not report a reply as sent when the store is destroyed while it is on its way', async () => {
-    const { store } = await setup();
+    const { http } = await setup();
+    // A store of its own, in an injector the test can destroy.
+    const scope = createEnvironmentInjector([MessagesStore], TestBed.inject(EnvironmentInjector));
+    const store = scope.get(MessagesStore);
+    TestBed.tick();
+    http.expectOne((r) => r.url === '/api/messages').flush([NEW_MESSAGE]);
+    await settle();
 
     const result = store.reply(1, 'Thanks, Michael.');
-    TestBed.resetTestingModule();
+    scope.destroy();
 
     expect(await result).toBe(false);
   });
@@ -237,6 +248,7 @@ describe('MessagesStore reply', () => {
     await result;
 
     store.reload();
+    TestBed.tick();
     http
       .expectOne((r) => r.url === '/api/messages')
       .flush([{ ...NEW_MESSAGE, status: 'read', version: 8 }, OTHER_MESSAGE]);
