@@ -6,14 +6,14 @@
   (retry)="retry.emit()"
 >
   <section>
-    <h2 id="policy-cards-title" class="pt-2 pl-[17px] text-[32px] leading-10 font-normal text-text">
+    <h2 id="policy-cards-title" class="pt-2 text-[32px] leading-10 font-normal text-text">
       {{ 'account.policyCards.title' | translate }}
     </h2>
     <div
       role="region"
       tabindex="0"
       aria-labelledby="policy-cards-title"
-      class="mt-[19px] h-[174px] overflow-x-auto rounded-card border border-border bg-surface"
+      class="mt-[11px] mr-1.5 -ml-3.5 h-[174px] overflow-x-auto rounded-card border border-border bg-surface"
     >
       <ul class="flex w-max min-w-full list-none gap-[17px] px-[34px] pt-[19px]">
         @for (card of cards(); track card.id) {
@@ -50,10 +50,10 @@
     </div>
   </section>
   <section empty-state>
-    <h2 class="pt-2 pl-[17px] text-[32px] leading-10 font-normal text-text">
+    <h2 class="pt-2 text-[32px] leading-10 font-normal text-text">
       {{ 'account.policyCards.title' | translate }}
     </h2>
-    <p class="mt-[19px] pl-[17px] text-lg text-text-subtle">
+    <p class="mt-[19px] text-lg text-text-subtle">
       {{ 'account.policyCards.empty' | translate }}
     </p>
   </section>

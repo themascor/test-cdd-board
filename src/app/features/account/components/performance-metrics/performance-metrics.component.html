@@ -1,13 +1,13 @@
 <section aria-labelledby="performance-metrics-title">
   <h2
     id="performance-metrics-title"
-    class="pt-1 pl-[17px] text-[32px] leading-10 font-normal text-text"
+    class="pt-1 pl-0.5 text-[32px] leading-10 font-normal text-text"
   >
     {{ 'account.performanceMetrics.title' | translate }}
   </h2>
 
   <!-- The cards are 377 px wide, the exposure card 471 px; from 1920 px they share one row, below it they wrap (AC-UI-05). -->
-  <div class="mt-[17px] flex flex-wrap gap-[17px] pl-[14px]">
+  <div class="mt-5 -ml-0.5 flex flex-wrap gap-[17px]">
     <section
       data-metric-card
       class="relative h-[239px] w-[377px] rounded-card border border-border bg-surface pt-[33px] pl-[25px]"
@@ -20,7 +20,7 @@
           }
         </span>
       </h3>
-      <p class="mt-[22px] text-[56px] leading-[67px] font-normal text-text">
+      <p class="mt-1.5 text-[56px] leading-[67px] font-normal text-text">
         {{ account().winnability }}
       </p>
       <button
@@ -39,7 +39,7 @@
       <h3 class="text-2xl leading-8 font-normal text-text">
         {{ 'account.performanceMetrics.lossRatio.title' | translate }}
       </h3>
-      <div class="mt-[22px] flex items-baseline gap-2.5">
+      <div class="mt-1.5 flex items-baseline gap-2.5">
         <p class="text-[56px] leading-[67px] font-normal text-text">{{ figures().lossRatio }}</p>
         <p class="text-2xl leading-8 text-text-subtle">
           {{
@@ -64,7 +64,7 @@
       <h3 class="text-2xl leading-8 font-normal text-text">
         {{ 'account.performanceMetrics.premiumGrowth.title' | translate }}
       </h3>
-      <div class="mt-[22px] flex items-baseline gap-2.5">
+      <div class="mt-1.5 flex items-baseline gap-2.5">
         <p class="text-[56px] leading-[67px] font-normal text-text">
           {{ figures().premiumGrowth }}
         </p>
