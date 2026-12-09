@@ -29,6 +29,30 @@
     "marketIntelligence": {
       "title": "Market intelligence",
       "empty": "No market news right now."
+    },
+    "portfolioGoals": {
+      "title": "Portfolio goals",
+      "lossRatio": "Portfolio loss ratio target",
+      "renewalRetention": "Renewal retention",
+      "newBusiness": "New business target",
+      "annualGwp": "Annual GWP target",
+      "targetMarker": "TG:{{target}}",
+      "targetBand": "TG:{{min}}-{{max}}",
+      "status": {
+        "good": "GOOD",
+        "over": "OVER",
+        "onTarget": "ON TARGET",
+        "belowTarget": "BELOW TARGET",
+        "aboveTarget": "ABOVE TARGET"
+      },
+      "name": {
+        "markerGood": "{{label}}: {{actual}}, target {{target}}, {{delta}} from target (good)",
+        "markerOver": "{{label}}: {{actual}}, target {{target}}, {{delta}} from target (over)",
+        "bandOn": "{{label}}: {{actual}}, target {{target}}, on target",
+        "bandBelow": "{{label}}: {{actual}}, target {{target}}, below target",
+        "bandAbove": "{{label}}: {{actual}}, target {{target}}, above target",
+        "progress": "{{label}}: {{actual}} of {{target}}, {{percent}}"
+      }
     }
   },
   "account": {},
