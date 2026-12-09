@@ -1,0 +1,92 @@
+<section aria-labelledby="performance-metrics-title">
+  <h2
+    id="performance-metrics-title"
+    class="pt-1 pl-0.5 text-[32px] leading-10 font-normal text-text"
+  >
+    {{ 'account.performanceMetrics.title' | translate }}
+  </h2>
+
+  <!-- The cards are 377 px wide, the exposure card 471 px; from 1920 px they share one row, below it they wrap (AC-UI-05). -->
+  <div class="mt-5 -ml-0.5 flex flex-wrap gap-[17px]">
+    <section
+      data-metric-card
+      class="relative h-[239px] w-[377px] rounded-card border border-border bg-surface pt-[33px] pl-[25px]"
+    >
+      <h3 class="flex items-center gap-4 text-2xl leading-8 font-normal text-text">
+        {{ 'account.performanceMetrics.winnability.title' | translate }}
+        <span class="flex gap-[6px]" aria-hidden="true">
+          @for (dot of dots; track dot.id) {
+            <span data-dot class="size-[10px] rounded-full bg-primary-strong"></span>
+          }
+        </span>
+      </h3>
+      <p class="mt-1.5 text-[56px] leading-[67px] font-normal text-text">
+        {{ account().winnability }}
+      </p>
+      <button
+        type="button"
+        class="absolute bottom-[19px] left-[25px] cursor-pointer rounded-sm text-base leading-5 text-primary hover:underline"
+        (click)="showWinnabilityPanel()"
+      >
+        {{ 'account.performanceMetrics.winnability.seeAllFactors' | translate }} →
+      </button>
+    </section>
+
+    <section
+      data-metric-card
+      class="relative h-[239px] w-[377px] rounded-card border border-border bg-surface pt-[33px] pl-[25px]"
+    >
+      <h3 class="text-2xl leading-8 font-normal text-text">
+        {{ 'account.performanceMetrics.lossRatio.title' | translate }}
+      </h3>
+      <div class="mt-1.5 flex items-baseline gap-2.5">
+        <p class="text-[56px] leading-[67px] font-normal text-text">{{ figures().lossRatio }}</p>
+        <p class="text-2xl leading-8 text-text-subtle">
+          {{
+            'account.performanceMetrics.lossRatio.vsTarget'
+              | translate: { target: figures().lossRatioTarget }
+          }}
+        </p>
+      </div>
+      <button
+        type="button"
+        class="absolute bottom-[19px] left-[25px] cursor-pointer rounded-sm text-base leading-5 text-primary hover:underline"
+        (click)="notAvailable()"
+      >
+        {{ 'account.performanceMetrics.lossRatio.viewHistory' | translate }} →
+      </button>
+    </section>
+
+    <section
+      data-metric-card
+      class="relative h-[239px] w-[377px] rounded-card border border-border bg-surface pt-[33px] pl-[25px]"
+    >
+      <h3 class="text-2xl leading-8 font-normal text-text">
+        {{ 'account.performanceMetrics.premiumGrowth.title' | translate }}
+      </h3>
+      <div class="mt-1.5 flex items-baseline gap-2.5">
+        <p class="text-[56px] leading-[67px] font-normal text-text">
+          {{ figures().premiumGrowth }}
+        </p>
+        <p class="text-2xl leading-8 text-text-subtle">
+          {{ 'account.performanceMetrics.premiumGrowth.yoyIncrease' | translate }}
+        </p>
+      </div>
+      <p class="mt-1 text-2xl leading-8 text-text-subtle">
+        {{
+          'account.performanceMetrics.premiumGrowth.writtenVsTarget'
+            | translate: { written: figures().written, target: figures().premiumTarget }
+        }}
+      </p>
+      <button
+        type="button"
+        class="absolute bottom-[19px] left-[25px] cursor-pointer rounded-sm text-base leading-5 text-primary hover:underline"
+        (click)="notAvailable()"
+      >
+        {{ 'account.performanceMetrics.premiumGrowth.viewTrend' | translate }} →
+      </button>
+    </section>
+
+    <app-exposure-chart class="w-[471px]" />
+  </div>
+</section>

@@ -16,16 +16,22 @@
     </div>
   </div>
 
+  <!-- The metric cards wrap below 1920 px (AC-UI-05), so this slot has the crop's height as a minimum. -->
   <div
     data-slot="performance-metrics"
     class="mt-[15px] min-w-0"
-    [style.height.px]="heights.performanceMetrics"
+    [style.min-height.px]="heights.performanceMetrics"
   >
-    <!-- slot: performance-metrics -->
+    <app-performance-metrics />
   </div>
 
   <div data-slot="policy-cards" class="mt-[58px] min-w-0" [style.height.px]="heights.policyCards">
-    <!-- slot: policy-cards -->
+    <app-policy-cards
+      [policies]="store.policies()"
+      [loading]="store.policiesLoading()"
+      [failed]="store.policiesFailed()"
+      (retry)="store.reloadPolicies()"
+    />
   </div>
 
   <!-- Account status and Compliance share a row from 1280 px and wrap below it (AC-UI-05). -->

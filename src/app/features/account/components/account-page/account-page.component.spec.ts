@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { render, screen, within } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 import { of } from 'rxjs';
 
 import { BASE_PATH_DEFAULT } from '../../../../api/generated';
@@ -22,7 +23,9 @@ function heightsBy(
 ): Record<string, string> {
   const heights: Record<string, string> = {};
   for (const element of root.querySelectorAll<HTMLElement>(`[${attribute}]`)) {
-    heights[element.getAttribute(attribute) ?? ''] = element.style.height;
+    // A slot whose cards wrap below 1280 px (AC-UI-05) grows past its crop's height: it has a minimum.
+    heights[element.getAttribute(attribute) ?? ''] =
+      element.style.height || element.style.minHeight;
   }
   return heights;
 }
@@ -119,6 +122,36 @@ describe('AccountPage', () => {
     ).toBeTruthy();
   });
 
+  it('AC-ACCT-05 AC-ACCT-06 AC-ACCT-07 fills the performance-metrics slot with Performance Metrics, whose Exposure Distribution reads the policies the page loaded', async () => {
+    const { container, http } = await renderPage();
+    TestBed.tick();
+    http.expectOne('/api/policies?accountId=3').flush([MARINE_CARGO_POLICY]);
+
+    const slot = container.querySelector<HTMLElement>('[data-slot="performance-metrics"]');
+    expect(slot).not.toBeNull();
+    const within_ = within(slot ?? container);
+    expect(
+      await within_.findByRole('heading', { level: 2, name: 'Performance Metrics' }),
+    ).toBeTruthy();
+    expect(await within_.findByRole('table', { name: 'Exposure Distribution' })).toBeTruthy();
+  });
+
+  it("AC-ACCT-08 fills the policy-cards slot with the account's policies as cards, and retries the policies from its Retry button", async () => {
+    const { container, http } = await renderPage();
+    TestBed.tick();
+    http
+      .expectOne('/api/policies?accountId=3')
+      .flush('boom', { status: 500, statusText: 'Server Error' });
+
+    const slot = container.querySelector<HTMLElement>('[data-slot="policy-cards"]');
+    await userEvent.click(await within(slot ?? container).findByRole('button', { name: 'Retry' }));
+    http.expectOne('/api/policies?accountId=3').flush([MARINE_CARGO_POLICY]);
+
+    expect(
+      await within(slot ?? container).findByRole('heading', { level: 3, name: 'Marine Cargo' }),
+    ).toBeTruthy();
+  });
+
   it('AD-05 leaves one slot per section, in the order of the page, each the height of its region crop', async () => {
     const { container } = await renderPage({ deferred: DeferBlockState.Complete });
 
@@ -133,7 +166,7 @@ describe('AccountPage', () => {
       'policies-table',
     ]);
     const heights = [...container.querySelectorAll<HTMLElement>('[data-slot]')].map(
-      (slot) => slot.style.height,
+      (slot) => slot.style.height || slot.style.minHeight,
     );
     expect(heights).toEqual([
       '164px',

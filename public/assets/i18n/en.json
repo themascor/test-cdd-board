@@ -181,6 +181,37 @@
       "title": "Needs Attention",
       "empty": "Nothing needs attention right now."
     },
+    "performanceMetrics": {
+      "title": "Performance Metrics",
+      "winnability": {
+        "title": "Winnability",
+        "seeAllFactors": "See all factors"
+      },
+      "lossRatio": {
+        "title": "Loss Ratio",
+        "vsTarget": "vs {{target}} target",
+        "viewHistory": "View history"
+      },
+      "premiumGrowth": {
+        "title": "Premium Growth",
+        "yoyIncrease": "YoY increase",
+        "writtenVsTarget": "{{written}} vs {{target}} Target",
+        "viewTrend": "View trend"
+      },
+      "exposure": {
+        "title": "Exposure Distribution",
+        "line": "Line",
+        "share": "Share",
+        "empty": "No policy premium to show."
+      }
+    },
+    "policyCards": {
+      "title": "Policies",
+      "premium": "Premium: {{amount}}",
+      "effectiveDate": "Eff.Date: {{date}}",
+      "noDate": "---",
+      "empty": "This account has no policies."
+    },
     "accountStatus": {
       "title": "Account Status",
       "completed": "Completed",
