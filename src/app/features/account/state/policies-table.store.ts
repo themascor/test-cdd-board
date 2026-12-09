@@ -85,14 +85,14 @@ function totalsOf(rows: readonly PolicyRow[]): PolicyTotals {
 /** The rows under group headers, in the order each group first appears. */
 function groupRows(rows: readonly PolicyRow[], grouping: PolicyGrouping): readonly PolicyGroup[] {
   if (grouping === 'none') {
-    return [{ key: 'none', label: null, rows }];
+    return [{ id: 'none', label: null, rows }];
   }
   const groups = new Map<string, PolicyRow[]>();
   for (const row of rows) {
     const label = grouping === 'status' ? row.status : row.line;
     groups.set(label, [...(groups.get(label) ?? []), row]);
   }
-  return [...groups].map(([label, members]) => ({ key: label, label, rows: members }));
+  return [...groups].map(([label, members]) => ({ id: label, label, rows: members }));
 }
 
 /**

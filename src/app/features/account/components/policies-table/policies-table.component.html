@@ -1,0 +1,214 @@
+<section aria-labelledby="policies-table-title">
+  <h2 id="policies-table-title" class="pt-2 text-[32px] leading-10 font-normal text-text">
+    {{ 'account.policiesTable.title' | translate }}
+  </h2>
+  <div
+    class="mt-9 mr-1.5 -ml-3.5 min-h-[461px] rounded-card border border-border bg-surface pt-6 pb-6 pl-[19px] xl:pr-[66px]"
+  >
+    <app-list-toolbar
+      searchLabelKey="account.policiesTable.search"
+      searchPlaceholderKey="common.listToolbar.search"
+      [groupOptions]="groupOptions"
+      (termChanged)="store.setSearch($event)"
+      (groupChosen)="onGroupChosen($event)"
+    >
+      <div toolbarFilters class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <span id="policies-status-label" class="text-sm text-text-muted">{{
+            'account.policiesTable.filters.status' | translate
+          }}</span>
+          <app-select
+            labelledBy="policies-status-label"
+            [options]="statusOptions()"
+            [ngModel]="store.query().status"
+            (ngModelChange)="store.setStatus($event)"
+          />
+        </div>
+      </div>
+    </app-list-toolbar>
+    <app-data-state
+      class="mt-[15px] mr-5 xl:mr-0"
+      [loading]="firstLoad()"
+      [error]="store.failed()"
+      [empty]="isEmpty()"
+      [skeletonHeight]="tableAreaHeight"
+      (retry)="store.reload()"
+    >
+      <div
+        [attr.aria-busy]="store.loading()"
+        class="relative max-h-[560px] overflow-auto transition-opacity"
+        [class.opacity-60]="store.loading()"
+      >
+        <table
+          [attr.aria-label]="'account.policiesTable.tableLabel' | translate"
+          class="w-full min-w-[1300px] table-fixed border-collapse text-left"
+        >
+          <thead>
+            <tr class="h-8 text-xs font-medium tracking-wide text-text-muted uppercase">
+              @for (column of columns; track column.id) {
+                <th
+                  scope="col"
+                  class="sticky top-0 z-10 bg-surface-raised pl-[15px] font-medium whitespace-nowrap"
+                  [class]="column.widthClass"
+                >
+                  {{ column.labelKey | translate }}
+                </th>
+              }
+              <th
+                scope="col"
+                class="sticky top-0 z-10 bg-surface-raised font-medium"
+                [class]="actionsWidthClass"
+              >
+                <span class="sr-only">{{
+                  'account.policiesTable.columns.actions' | translate
+                }}</span>
+              </th>
+            </tr>
+          </thead>
+          @for (group of groups(); track group.id) {
+            <tbody>
+              @if (group.label !== null) {
+                <tr class="h-8">
+                  <th
+                    scope="row"
+                    [attr.colspan]="columnCount"
+                    class="pl-[15px] text-left text-sm font-medium text-text-muted"
+                  >
+                    {{
+                      'account.policiesTable.groupHeader'
+                        | translate: { label: group.label, count: group.count }
+                    }}
+                  </th>
+                </tr>
+              }
+              @for (view of group.rows; track view.id; let odd = $odd) {
+                <tr
+                  class="h-[67px] text-base text-text hover:bg-row-active focus-within:bg-row-active"
+                  [class.bg-row-active]="odd"
+                >
+                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top">
+                    <div class="flex items-center gap-1 leading-6">
+                      @if (view.line; as style) {
+                        <span class="[--icon-size:24px]" [class]="style.tone">
+                          <app-icon [name]="style.icon" />
+                        </span>
+                      }
+                      <span class="truncate">{{ view.row.line }}</span>
+                    </div>
+                    <div class="truncate text-sm leading-[18px] text-text-muted">
+                      {{ view.row.policyNo }}
+                    </div>
+                  </td>
+                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                    {{
+                      (view.row.effective | shortDate) ||
+                        ('account.policiesTable.pending' | translate)
+                    }}
+                  </td>
+                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                    {{
+                      (view.row.expiration | shortDate) ||
+                        ('account.policiesTable.pending' | translate)
+                    }}
+                  </td>
+                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top text-sm leading-6">
+                    <span class="flex items-center gap-1.5">
+                      <app-status-dot [color]="view.statusColor" />
+                      <span class="truncate">{{ view.row.status }}</span>
+                    </span>
+                  </td>
+                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                    {{ view.row.expiringTech | money }}
+                  </td>
+                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                    {{ view.row.expiringPremium | money }}
+                  </td>
+                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                    {{ view.row.renewalToTech | money }}
+                  </td>
+                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                    {{ view.row.renewalTech | money }}
+                  </td>
+                  <td
+                    class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6 font-semibold"
+                  >
+                    {{ view.row.premium | money }}
+                  </td>
+                  <td
+                    class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6"
+                    [class.text-danger]="view.rateChangeDanger"
+                  >
+                    @if (view.row.rateChange !== null) {
+                      {{ view.row.rateChange | number: '1.1-1' }}%
+                    } @else {
+                      {{ 'common.notAvailable' | translate }}
+                    }
+                  </td>
+                  <td class="border-b-2 border-divider pt-[19px] pl-[15px] align-top">
+                    <div class="flex w-[52px] justify-center">
+                      <app-loss-ratio-pill [value]="view.row.lossRatio" />
+                    </div>
+                  </td>
+                  <td class="border-b-2 border-divider pt-6 align-top">
+                    <button
+                      type="button"
+                      disabled
+                      class="inline-flex rounded-full text-text"
+                      [attr.aria-label]="
+                        'account.policiesTable.actionsFor'
+                          | translate: { policyNo: view.row.policyNo }
+                      "
+                    >
+                      <app-icon name="row-actions" />
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          }
+          <tfoot>
+            <tr class="h-[43px] text-base text-text">
+              <td
+                [attr.colspan]="totalLabelSpan"
+                class="border-b-2 border-divider pr-[29px] text-right"
+              >
+                {{ 'account.policiesTable.total' | translate: { count: store.totals().count } }}
+              </td>
+              <td class="border-b-2 border-divider pl-[15px]">
+                {{ store.totals().expiringTech | money }}
+              </td>
+              <td class="border-b-2 border-divider pl-[15px]">
+                {{ store.totals().expiringPremium | money }}
+              </td>
+              <td class="border-b-2 border-divider pl-[15px]">
+                {{ store.totals().renewalToTech | money }}
+              </td>
+              <td class="border-b-2 border-divider pl-[15px]">
+                {{ store.totals().renewalTech | money }}
+              </td>
+              <td class="border-b-2 border-divider pl-[15px]">
+                {{ store.totals().premium | money }}
+              </td>
+              <td class="border-b-2 border-divider pl-[15px]">
+                @if (store.totals().rateChange !== null) {
+                  {{ store.totals().rateChange | number: '1.1-1' }}%
+                } @else {
+                  {{ 'common.notAvailable' | translate }}
+                }
+              </td>
+              <td class="border-b-2 border-divider pl-[15px]">
+                <div class="flex w-[52px] justify-center">
+                  <app-loss-ratio-pill [value]="store.totals().lossRatio" />
+                </div>
+              </td>
+              <td class="border-b-2 border-divider"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p empty-state class="py-8 text-center text-text-muted">
+        {{ 'account.policiesTable.empty' | translate }}
+      </p>
+    </app-data-state>
+  </div>
+</section>

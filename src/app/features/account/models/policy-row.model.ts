@@ -58,7 +58,7 @@ export interface PolicyTotals {
 /** The rows under one group header; the single group of "None" has no label. */
 export interface PolicyGroup {
   /** Tracks the group. */
-  readonly key: string;
+  readonly id: string;
   /** The group header's text, a status or a line; `null` when the rows are not grouped. */
   readonly label: string | null;
   readonly rows: readonly PolicyRow[];

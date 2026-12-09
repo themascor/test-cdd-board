@@ -283,6 +283,41 @@
       "applyLabel": "Apply: {{title}}",
       "empty": "No recommendations right now.",
       "applyFailed": "Couldn't apply the recommendation. It was put back."
+    },
+    "policiesTable": {
+      "title": "Policies",
+      "tableLabel": "Policies",
+      "search": "Search policies",
+      "columns": {
+        "line": "Line",
+        "effectiveDate": "Eff. date",
+        "expirationDate": "Exp. date",
+        "status": "Status",
+        "expiringTech": "Expiring tech",
+        "expiringPremium": "Expiring premium",
+        "renewalToTech": "Renewal to tech",
+        "renewalTech": "Renewal tech",
+        "premium": "Renewal premium",
+        "rateChange": "Rate change",
+        "lossRatio": "Loss ratio",
+        "actions": "Actions"
+      },
+      "pending": "Pending",
+      "total": "TOTAL ({{count}})",
+      "empty": "No policies match.",
+      "actionsFor": "Actions for policy {{policyNo}}",
+      "groupHeader": "{{label}} ({{count}})",
+      "filters": {
+        "status": "Status",
+        "all": "All",
+        "active": "Active",
+        "pending": "Pending"
+      },
+      "group": {
+        "none": "None",
+        "status": "Status",
+        "line": "Line"
+      }
     }
   },
   "policy": {
