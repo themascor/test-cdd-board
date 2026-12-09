@@ -9,3 +9,20 @@ export const ACCOUNT_DIALOG_TITLE_KEYS = {
   new: 'dashboard.myAccounts.accountDialog.newTitle',
   edit: 'dashboard.myAccounts.accountDialog.editTitle',
 } as const;
+
+/** The Dashboard's address, which the dialog's routes sit under and go back to. */
+export const DASHBOARD_URL = '/dashboard';
+
+/** The HTTP statuses a failed account load is told apart by. */
+export const HTTP_NOT_FOUND = 404;
+export const HTTP_NO_ANSWER = 0;
+
+/** The translation keys of the toasts of a failed account load (AC-MANAGE-04, DEC-43). */
+export const ACCOUNT_LOAD_ERROR_KEYS = {
+  notFound: 'dashboard.myAccounts.accountDialog.notFound',
+  network: 'errors.network',
+  server: 'errors.server',
+} as const;
+
+/** The translation key of the toast a viewer sees (AC-MANAGE-03). */
+export const UNDERWRITERS_ONLY_KEY = 'dashboard.myAccounts.accountDialog.underwritersOnly';
