@@ -391,6 +391,54 @@ describe('MyAccounts', () => {
       http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
     });
 
+    /** Page 2 of 11 accounts, with one row, and its Delete confirmed. */
+    async function confirmDeleteOfLastRow() {
+      const view = await renderCard();
+      view.http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')], {
+        headers: { 'X-Total-Count': '11' },
+      });
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: 'Next' }));
+      view.http
+        .expectOne('/api/accounts?_page=2&_limit=10')
+        .flush([account(11, 'Eleventh Holdings')], { headers: { 'X-Total-Count': '11' } });
+      await user.click(
+        await screen.findByRole('button', { name: 'Actions for Eleventh Holdings' }),
+      );
+      await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+      const dialog = await screen.findByRole('alertdialog');
+      await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+      await waitFor(() => {
+        expect(screen.queryByRole('alertdialog')).toBeNull();
+      });
+      return { ...view, user };
+    }
+
+    it('AC-MANAGE-13 AC-DASH-20 deleting the last row of a page never shows "No accounts match your filters" while the delete and the previous page are on their way', async () => {
+      const { http } = await confirmDeleteOfLastRow();
+      expect(screen.queryByText('No accounts match your filters')).toBeNull();
+
+      http.expectOne('/api/accounts/11').flush(null);
+      const previousPage = await waitFor(() => http.expectOne(ACCOUNTS_URL));
+      expect(screen.queryByText('No accounts match your filters')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+
+      previousPage.flush([account(1, 'NAMEX Tech Solutions')], {
+        headers: { 'X-Total-Count': '10' },
+      });
+      expect(await screen.findByText('NAMEX Tech Solutions')).toBeTruthy();
+    });
+
+    it('AC-MANAGE-13 AC-DASH-20 a failed delete of the last row of a page shows the row again and never the no-match message', async () => {
+      const { http } = await confirmDeleteOfLastRow();
+      expect(screen.queryByText('No accounts match your filters')).toBeNull();
+
+      http.expectOne('/api/accounts/11').flush('boom', { status: 500, statusText: 'Server Error' });
+
+      expect(await screen.findByText('Eleventh Holdings')).toBeTruthy();
+      expect(screen.queryByText('No accounts match your filters')).toBeNull();
+    });
+
     it('AC-MANAGE-13 when the request fails the row comes back', async () => {
       const { dialog, user, http } = await openDeleteDialog();
       await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
