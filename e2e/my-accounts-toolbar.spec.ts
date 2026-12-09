@@ -74,6 +74,11 @@ test.describe('My accounts toolbar', () => {
       await page.request.get(appetiteUrl.pathname + appetiteUrl.search)
     ).json()) as AccountRecord[];
     expect(expected.length).toBeGreaterThan(0);
+    // The Mock API did the filtering: every record it returned has both chosen values.
+    for (const account of expected) {
+      expect(account.status).toBe('Under review');
+      expect(account.appetite).toBe('Cautious');
+    }
     await expect(names(page)).toHaveText(expected.map((account) => account.name));
   });
 

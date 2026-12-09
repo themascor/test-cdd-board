@@ -190,4 +190,24 @@ describe('MyAccountsStore query', () => {
     expect(store.accounts().map((a) => a.name)).toEqual(['Latest']);
     expect(listRequests(http)).toHaveLength(0);
   });
+
+  it('AC-DATA-10 asking for the query it already has makes no new request', async () => {
+    const { store, http } = setup();
+    TestBed.tick();
+    expectList(http, {}).flush([]);
+    await settle();
+    store.setSearch('nam');
+    store.setStatus('Active');
+    store.setAppetite('High');
+    TestBed.tick();
+    expectList(http, { q: 'nam', status: 'Active', appetite: 'High' }).flush([]);
+    await settle();
+
+    store.setSearch('nam');
+    store.setStatus('Active');
+    store.setAppetite('High');
+    TestBed.tick();
+
+    expect(listRequests(http)).toHaveLength(0);
+  });
 });

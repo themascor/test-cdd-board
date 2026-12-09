@@ -3,9 +3,6 @@ import type { ToolbarOption } from '../../../../shared/components/list-toolbar/l
 import { ACCOUNT_SORT_FIELDS, type StatusFilter } from '../../models/my-accounts.model';
 import type { FilterChoice } from '../../models/my-accounts.model';
 
-/** The card's height in the design, in px: the loading skeleton's height and the card's minimum. */
-export const CARD_HEIGHT_PX = 395;
-
 /** The height of the table's area in the card, in px: the loading skeleton's height. */
 export const TABLE_AREA_HEIGHT_PX = 300;
 

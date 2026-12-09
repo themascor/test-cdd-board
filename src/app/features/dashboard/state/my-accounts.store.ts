@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, map, of, startWith, switchMap, type Observable } from 'rxjs';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, map, of, scan, startWith, switchMap, type Observable } from 'rxjs';
 
 import { AccountsService } from '../../../api/generated';
 import type { Account, Appetite } from '../../../api/generated';
@@ -21,11 +21,19 @@ type Progress =
   | { readonly kind: 'loaded'; readonly accounts: readonly Account[] }
   | { readonly kind: 'failed' };
 
+/** The pipeline's state: how far the latest request is, and the rows to show meanwhile. */
+interface PageState {
+  readonly progress: Progress['kind'];
+  readonly rows: readonly Account[];
+}
+
+const INITIAL_STATE: PageState = { progress: 'loading', rows: [] };
+
 /**
  * The state of the Dashboard's My accounts card (AD-06): the accounts of the first page for the
  * person's query. Search, filters and sort go to the Mock API as query params (AC-PERF-04) through
  * one `switchMap` pipeline, so a new query cancels the request in flight and only the latest
- * response is rendered (AC-DATA-10).
+ * response is rendered (AC-DATA-10). The pipeline enters the store through `toSignal`.
  */
 @Injectable()
 export class MyAccountsStore {
@@ -34,8 +42,26 @@ export class MyAccountsStore {
   private readonly queryState = signal<MyAccountsQuery>(EMPTY_QUERY);
   /** Counts the retries, so that the same query can be asked again after a failure. */
   private readonly attempt = signal(0);
-  private readonly progress = signal<Progress>({ kind: 'loading' });
-  private readonly rows = signal<readonly Account[]>([]);
+
+  private readonly page = toSignal(
+    toObservable(computed(() => ({ query: this.queryState(), attempt: this.attempt() }))).pipe(
+      switchMap(({ query }) => this.fetch(query)),
+      // Keeps the previous query's rows while the next one loads; a failure empties them.
+      scan(
+        (previous: PageState, progress): PageState => ({
+          progress: progress.kind,
+          rows:
+            progress.kind === 'loaded'
+              ? progress.accounts
+              : progress.kind === 'failed'
+                ? []
+                : previous.rows,
+        }),
+        INITIAL_STATE,
+      ),
+    ),
+    { initialValue: INITIAL_STATE },
+  );
 
   /** What the person asked of the list. */
   readonly query = this.queryState.asReadonly();
@@ -44,39 +70,27 @@ export class MyAccountsStore {
    * The accounts of the current page, in the Mock API's order. While a new query is loading they
    * are still the previous query's, and a failure empties them.
    */
-  readonly accounts = this.rows.asReadonly();
+  readonly accounts = computed(() => this.page().rows);
   /** The page is waiting for its accounts. */
-  readonly loading = computed(() => this.progress().kind === 'loading');
+  readonly loading = computed(() => this.page().progress === 'loading');
   /** The accounts failed to load. */
-  readonly failed = computed(() => this.progress().kind === 'failed');
-
-  constructor() {
-    const request = computed(() => ({ query: this.queryState(), attempt: this.attempt() }));
-    toObservable(request)
-      .pipe(
-        switchMap(({ query }) => this.fetch(query)),
-        takeUntilDestroyed(),
-      )
-      .subscribe((progress) => {
-        this.progress.set(progress);
-        if (progress.kind === 'loaded') this.rows.set(progress.accounts);
-        if (progress.kind === 'failed') this.rows.set([]);
-      });
-  }
+  readonly failed = computed(() => this.page().progress === 'failed');
 
   /** Searches the accounts for a term. */
   setSearch(term: string): void {
-    this.queryState.update((query) => ({ ...query, q: term }));
+    this.queryState.update((query) => (query.q === term ? query : { ...query, q: term }));
   }
 
   /** Filters by status; `null` shows every status. */
   setStatus(status: StatusFilter | null): void {
-    this.queryState.update((query) => ({ ...query, status }));
+    this.queryState.update((query) => (query.status === status ? query : { ...query, status }));
   }
 
   /** Filters by appetite; `null` shows every appetite. */
   setAppetite(appetite: Appetite | null): void {
-    this.queryState.update((query) => ({ ...query, appetite }));
+    this.queryState.update((query) =>
+      query.appetite === appetite ? query : { ...query, appetite },
+    );
   }
 
   /** Sorts by a field in a direction. */

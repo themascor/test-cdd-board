@@ -21,6 +21,14 @@ import {
   TABLE_AREA_HEIGHT_PX,
 } from './my-accounts.constants';
 
+const NO_LABELS: Readonly<Record<string, string>> = {};
+
+/** The filter selects' labels by translation key, which follow the active language. */
+function labelsOf(translate: TranslateService): Observable<Readonly<Record<string, string>>> {
+  // `stream` is typed loosely: given several keys it emits an object of translations by key.
+  return translate.stream([...FILTER_LABEL_KEYS]) as Observable<Readonly<Record<string, string>>>;
+}
+
 /**
  * The Dashboard's My accounts card: a toolbar over the first page of accounts in a table
  * (AC-DASH-10). Search, filters and sort go to the store, which refetches (AC-DASH-12 to 14).
@@ -47,15 +55,9 @@ export class MyAccounts {
   protected readonly groupOptions = GROUP_OPTIONS;
 
   /** The filter selects' labels by translation key, which follow the active language. */
-  private readonly labels = toSignal<
-    Readonly<Record<string, string>>,
-    Readonly<Record<string, string>>
-  >(
-    inject(TranslateService).stream([...FILTER_LABEL_KEYS]) as Observable<
-      Readonly<Record<string, string>>
-    >,
-    { initialValue: {} },
-  );
+  private readonly labels = toSignal(labelsOf(inject(TranslateService)), {
+    initialValue: NO_LABELS,
+  });
 
   protected readonly statusOptions = computed(() => this.options(STATUS_CHOICES));
   protected readonly appetiteOptions = computed(() => this.options(APPETITE_CHOICES));

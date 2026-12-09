@@ -174,7 +174,7 @@ describe('MyAccounts', () => {
     );
   });
 
-  it('AC-DASH-12 shows the Group button and "+ New" beside Filter and Sort', async () => {
+  it('shows the Group button and "+ New" beside Filter and Sort', async () => {
     const { http } = await renderCard();
     http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
 
