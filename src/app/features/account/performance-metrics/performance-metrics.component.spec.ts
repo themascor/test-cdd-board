@@ -124,6 +124,12 @@ describe('PerformanceMetrics', () => {
     expect(paragraphs(cardTitled('Loss Ratio'))).toEqual(['25%', 'vs 42% target']);
   });
 
+  it('AC-MANAGE-16 the Loss Ratio card shows "N/A" for a null loss ratio, with the target beside it', async () => {
+    await renderMetrics({ ...MARITIME_LOGISTICS, lossRatio: null });
+
+    expect(paragraphs(cardTitled('Loss Ratio'))).toEqual(['N/A', 'vs 42% target']);
+  });
+
   it('AC-ACCT-06 the Premium Growth card shows "<growth>%", "YoY increase" and "<written> vs <target> Target" in compact currency', async () => {
     await renderMetrics();
 

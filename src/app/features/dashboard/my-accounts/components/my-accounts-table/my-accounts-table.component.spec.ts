@@ -131,6 +131,17 @@ describe('MyAccountsTable', () => {
     );
   });
 
+  it('AC-MANAGE-16 shows "N/A" in the Rated premium and Loss ratio cells of an account without them', async () => {
+    await renderTable([
+      account({ id: 5, name: 'Bare Bones Ltd', ratedPremium: null, lossRatio: null }),
+    ]);
+
+    const cells = within(rowAt(1)).getAllByRole('cell');
+    const texts = cells.map((cell) => cell.textContent.trim());
+    // Premium, Rated premium and Loss ratio are the fifth to seventh cells.
+    expect(texts.slice(4, 7)).toEqual(['$2.3M', 'N/A', 'N/A']);
+  });
+
   it('AC-DASH-10 shows one row per account, under the header row', async () => {
     await renderTable([namex, alliance, maritime, greenfield]);
 
