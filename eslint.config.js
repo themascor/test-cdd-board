@@ -98,22 +98,82 @@ module.exports = defineConfig([
     },
   },
   {
-    // AC-ARCH-04: models and types live in `models/<domain>.model.ts` or `types/<domain>.types.ts`.
-    files: ['**/*.component.ts', '**/*.service.ts'],
+    // AC-CODE-05 (AD-26, DEC-59): a component, service or store file holds only its class. Types
+    // go to `models/`, helper functions to `<name>.utils.ts` and constants to `<name>.constants.ts`.
+    files: ['**/*.component.ts', '**/*.service.ts', '**/*.store.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
         {
           selector: 'TSInterfaceDeclaration',
           message:
-            'Declare interfaces in models/<domain>.model.ts or types/<domain>.types.ts, not in a component or service file.',
+            'Declare interfaces in models/<domain>.model.ts, not in a component, service or store file.',
         },
         {
           selector: 'TSTypeAliasDeclaration',
           message:
-            'Declare types in models/<domain>.model.ts or types/<domain>.types.ts, not in a component or service file.',
+            'Declare types in models/<domain>.model.ts, not in a component, service or store file.',
+        },
+        {
+          selector:
+            'Program > FunctionDeclaration, Program > ExportNamedDeclaration > FunctionDeclaration',
+          message: 'Move this function to <name>.utils.ts beside the file.',
+        },
+        {
+          selector:
+            'Program > VariableDeclaration, Program > ExportNamedDeclaration > VariableDeclaration',
+          message: 'Move this constant to <name>.constants.ts beside the file.',
         },
       ],
+    },
+  },
+  {
+    // AC-CODE-01 – AC-CODE-05 (AD-27, DEC-56): the readable-code rules. Spec files and generated
+    // code (ignored above) are outside them.
+    files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    plugins: { local },
+    rules: {
+      'max-lines': ['error', 250],
+      'max-lines-per-function': ['error', 40],
+      complexity: ['error', 10],
+      'max-depth': ['error', 3],
+      'max-params': ['error', 4],
+      'no-nested-ternary': 'error',
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
+      // DEC-55: camelCase for functions and variables, UPPER_CASE for module-level constants
+      // except function-valued ones (guards, resolvers, interceptors), PascalCase for types.
+      '@typescript-eslint/naming-convention': [
+        'error',
+        {
+          selector: ['function', 'parameter', 'variable'],
+          format: ['camelCase'],
+          leadingUnderscore: 'allow',
+        },
+        { selector: 'variable', modifiers: ['global', 'const'], format: ['UPPER_CASE'] },
+        {
+          selector: 'variable',
+          modifiers: ['global', 'const'],
+          types: ['function'],
+          format: ['camelCase'],
+        },
+        { selector: 'typeLike', format: ['PascalCase'] },
+      ],
+      // DEC-54: fields, constructor, public methods (protected ones are used by templates), then
+      // private methods; `local/member-kind-order` orders the fields among themselves.
+      '@typescript-eslint/member-ordering': [
+        'error',
+        {
+          default: [
+            'field',
+            'constructor',
+            ['public-method', 'protected-method', 'get', 'set'],
+            ['private-method', '#private-method'],
+          ],
+        },
+      ],
+      'local/member-kind-order': 'error',
+      'local/no-declaration-between-functions': 'error',
     },
   },
   {
