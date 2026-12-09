@@ -9,6 +9,15 @@ export const CHECKED_WIDTHS = [1920, 1280, 1024, 768] as const;
 
 const VIEWPORT_HEIGHT = 1080;
 
+/** The widths at which a badge's icon must be centred (DEC-61). */
+const BADGE_WIDTHS = [1920, 1280, 768] as const;
+
+/** The icon centre may be this far from the badge centre (AC-UI-11). */
+const BADGE_TOLERANCE_PX = 1;
+
+/** How long to wait for the icons of the marked badges, which load after the page renders. */
+const BADGE_ICON_TIMEOUT_MS = 5000;
+
 /** Impacts that fail the scan; minor and moderate findings are left to review. */
 const FAILING_IMPACTS = new Set(['serious', 'critical']);
 
@@ -38,9 +47,50 @@ export async function checkPage(
 /**
  * Fails when the icon of a badge (an element marked `data-check="badge"`, AD-28) has its centre
  * more than 1 px from the badge's centre, at each of BADGE_WIDTHS (AC-TEST-06).
+ * A page with no marked badge passes.
  */
-export function checkBadges(_page: Page, _path: string): Promise<void> {
-  return Promise.reject(new Error('not implemented'));
+export async function checkBadges(page: Page, path: string): Promise<void> {
+  await page
+    .waitForFunction(
+      () =>
+        [...document.querySelectorAll('[data-check="badge"]')].every((b) => b.querySelector('svg')),
+      undefined,
+      { timeout: BADGE_ICON_TIMEOUT_MS },
+    )
+    // A badge that never gets its icon is reported below, by name.
+    .catch(() => undefined);
+  for (const width of BADGE_WIDTHS) {
+    await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
+    const offenders = await page.evaluate(measureBadges, BADGE_TOLERANCE_PX);
+    if (offenders.length > 0) {
+      throw new Error(
+        `${path} has badges whose icon is off centre at ${String(width)} px:\n  ${offenders.join('\n  ')}`,
+      );
+    }
+  }
+}
+
+/** Runs in the page: one line per marked badge whose icon is missing or off its centre. */
+function measureBadges(tolerance: number): string[] {
+  const offenders: string[] = [];
+  for (const badge of document.querySelectorAll('[data-check="badge"]')) {
+    const name = `badge <${badge.tagName.toLowerCase()} class="${badge.getAttribute('class') ?? ''}">`;
+    const icon = badge.querySelector('svg');
+    if (!icon) {
+      offenders.push(`${name} holds no icon`);
+      continue;
+    }
+    const box = badge.getBoundingClientRect();
+    const iconBox = icon.getBoundingClientRect();
+    const dx = iconBox.left + iconBox.width / 2 - (box.left + box.width / 2);
+    const dy = iconBox.top + iconBox.height / 2 - (box.top + box.height / 2);
+    if (Math.hypot(dx, dy) > tolerance) {
+      offenders.push(
+        `${name}: icon centre is ${dx.toFixed(1)} px across, ${dy.toFixed(1)} px down`,
+      );
+    }
+  }
+  return offenders;
 }
 
 async function scanForViolations(page: Page, path: string): Promise<void> {
