@@ -1,56 +1,107 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { catchError, map, of, startWith, switchMap, type Observable } from 'rxjs';
 
 import { AccountsService } from '../../../api/generated';
 import type { Account, Appetite } from '../../../api/generated';
-import type { AccountSortField, SortOrder, StatusFilter } from '../models/my-accounts.model';
+import {
+  EMPTY_QUERY,
+  type AccountSortField,
+  type MyAccountsQuery,
+  type SortOrder,
+  type StatusFilter,
+} from '../models/my-accounts.model';
 
 /** The accounts the My accounts table shows per page (AC-DASH-10). */
 export const MY_ACCOUNTS_PAGE_SIZE = 10;
 
+/** What a request of the pipeline has reached. */
+type Progress =
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'loaded'; readonly accounts: readonly Account[] }
+  | { readonly kind: 'failed' };
+
 /**
- * The state of the Dashboard's My accounts card (AD-06): the accounts of the first page, loaded
- * through the generated client (AD-07).
+ * The state of the Dashboard's My accounts card (AD-06): the accounts of the first page for the
+ * person's query. Search, filters and sort go to the Mock API as query params (AC-PERF-04) through
+ * one `switchMap` pipeline, so a new query cancels the request in flight and only the latest
+ * response is rendered (AC-DATA-10).
  */
 @Injectable()
 export class MyAccountsStore {
   private readonly api = inject(AccountsService);
 
-  private readonly page = rxResource({
-    stream: () => this.api.listAccounts(1, MY_ACCOUNTS_PAGE_SIZE),
-  });
+  private readonly queryState = signal<MyAccountsQuery>(EMPTY_QUERY);
+  /** Counts the retries, so that the same query can be asked again after a failure. */
+  private readonly attempt = signal(0);
+  private readonly progress = signal<Progress>({ kind: 'loading' });
+
+  /** What the person asked of the list. */
+  readonly query = this.queryState.asReadonly();
 
   /** The accounts of the current page, in the Mock API's order. */
-  readonly accounts = computed<readonly Account[]>(() =>
-    this.page.hasValue() ? this.page.value() : [],
-  );
+  readonly accounts = computed<readonly Account[]>(() => {
+    const progress = this.progress();
+    return progress.kind === 'loaded' ? progress.accounts : [];
+  });
   /** The page is waiting for its accounts. */
-  readonly loading = this.page.isLoading;
+  readonly loading = computed(() => this.progress().kind === 'loading');
   /** The accounts failed to load. */
-  readonly failed = computed(() => this.page.status() === 'error');
+  readonly failed = computed(() => this.progress().kind === 'failed');
+
+  constructor() {
+    const request = computed(() => ({ query: this.queryState(), attempt: this.attempt() }));
+    toObservable(request)
+      .pipe(
+        switchMap(({ query }) => this.fetch(query)),
+        takeUntilDestroyed(),
+      )
+      .subscribe((progress) => {
+        this.progress.set(progress);
+      });
+  }
 
   /** Searches the accounts for a term. */
-  setSearch(_term: string): void {
-    throw new Error('not implemented');
+  setSearch(term: string): void {
+    this.queryState.update((query) => ({ ...query, q: term }));
   }
 
   /** Filters by status; `null` shows every status. */
-  setStatus(_status: StatusFilter | null): void {
-    throw new Error('not implemented');
+  setStatus(status: StatusFilter | null): void {
+    this.queryState.update((query) => ({ ...query, status }));
   }
 
   /** Filters by appetite; `null` shows every appetite. */
-  setAppetite(_appetite: Appetite | null): void {
-    throw new Error('not implemented');
+  setAppetite(appetite: Appetite | null): void {
+    this.queryState.update((query) => ({ ...query, appetite }));
   }
 
   /** Sorts by a field in a direction. */
-  setSort(_field: AccountSortField, _order: SortOrder): void {
-    throw new Error('not implemented');
+  setSort(field: AccountSortField, order: SortOrder): void {
+    this.queryState.update((query) => ({ ...query, sort: { field, order } }));
   }
 
   /** Fetches the page again, after a failure. */
   reload(): void {
-    this.page.reload();
+    this.attempt.update((n) => n + 1);
+  }
+
+  private fetch(query: MyAccountsQuery): Observable<Progress> {
+    return this.api
+      .listAccounts(
+        1,
+        MY_ACCOUNTS_PAGE_SIZE,
+        query.sort?.field,
+        query.sort?.order,
+        query.q === '' ? undefined : query.q,
+        query.status ?? undefined,
+        query.appetite ?? undefined,
+      )
+      .pipe(
+        map((accounts): Progress => ({ kind: 'loaded', accounts })),
+        catchError(() => of<Progress>({ kind: 'failed' })),
+        // The page shows its loading state from the moment the query changes.
+        startWith<Progress, [Progress]>({ kind: 'loading' }),
+      );
   }
 }
