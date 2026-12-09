@@ -58,8 +58,9 @@ export function provideAccountDialog(): EnvironmentProviders {
     dialogData: ({ record, cancel }) => ({
       account: record,
       cancel,
-      // Saving comes with the My accounts store's create and update (AD-24).
-      save: () => undefined,
+      save: () => {
+        throw new Error('not implemented');
+      },
     }),
   });
 }
