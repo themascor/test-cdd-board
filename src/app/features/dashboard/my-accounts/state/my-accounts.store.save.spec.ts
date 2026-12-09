@@ -8,6 +8,7 @@ import { BASE_PATH_DEFAULT } from '@api/index';
 import type { Account } from '@api/index';
 import { ReferenceDataService } from '@core/data/reference-data.service';
 import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
+import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
 import { ToastService } from '@shared/components/toast/toast.service';
 
 import type { AccountFormValue } from '../components/account-form/models/account-form.model';
@@ -98,6 +99,13 @@ function formValue(changes: Partial<AccountFormValue> = {}): AccountFormValue {
   };
 }
 
+/** The row of the page with this id. */
+function rowOf(rows: readonly Account[], id: number): Account {
+  const row = rows.find((candidate) => candidate.id === id);
+  if (!row) throw new Error(`no row ${String(id)}`);
+  return row;
+}
+
 describe('MyAccountsStore save', () => {
   afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
@@ -137,6 +145,50 @@ describe('MyAccountsStore save', () => {
       http.expectOne(pageUrl(1)).flush([account(1, 'First'), account(9, 'Acme Corp')], total(2));
       await settle();
       expect(store.accounts().map((a) => a.name)).toEqual(['First', 'Acme Corp']);
+    });
+  });
+  describe('an account being edited', () => {
+    it('AC-MANAGE-11 the row shows the change at once and PUT /accounts/:id is sent with the version, keeping the error toast away', async () => {
+      const { store, http } = await loaded([account(1, 'First'), account(2, 'Second', 7)]);
+      const editing = rowOf(store.accounts(), 2);
+
+      void store.saveAccount(formValue({ name: 'Renamed', premium: 99000 }), editing);
+
+      const row = store.accounts()[1];
+      expect(row).toMatchObject({ id: 2, name: 'Renamed', premium: 99000, version: 7 });
+      expect(store.accounts().map((a) => a.name)).toEqual(['First', 'Renamed']);
+      const request = http.expectOne('/api/accounts/2');
+      expect(request.request.method).toBe('PUT');
+      expect(request.request.body).toEqual(formValue({ name: 'Renamed', premium: 99000 }));
+      expect(request.request.context.get(RESOURCE_VERSION)).toBe(7);
+      expect(request.request.context.get(SKIP_ERROR_TOAST)).toBe(true);
+      request.flush(account(2, 'Renamed', 8));
+    });
+
+    it('AC-MANAGE-11 on success the row takes the answer, the toast "Account updated" shows and the page is not fetched again', async () => {
+      const { store, http, show } = await loaded([account(1, 'First'), account(2, 'Second', 7)]);
+      const editing = rowOf(store.accounts(), 2);
+
+      const saving = store.saveAccount(formValue({ name: 'Renamed' }), editing);
+      expect(show).not.toHaveBeenCalled();
+      http.expectOne('/api/accounts/2').flush({ ...account(2, 'Renamed', 8), triage: 77 });
+
+      expect(await saving).toEqual({ kind: 'saved' });
+      expect(show).toHaveBeenCalledExactlyOnceWith('dashboard.myAccounts.updated', 'success');
+      expect(store.accounts()[1]).toMatchObject({ name: 'Renamed', version: 8, triage: 77 });
+      TestBed.tick();
+      http.expectNone(pageUrl(1));
+    });
+
+    it('AC-MANAGE-11 an account that is not on the page is saved without a row to change', async () => {
+      const { store, http } = await loaded([account(1, 'First')]);
+
+      const saving = store.saveAccount(formValue(), account(5, 'Elsewhere', 2));
+      expect(store.accounts().map((a) => a.name)).toEqual(['First']);
+      http.expectOne('/api/accounts/5').flush(account(5, 'Acme Corp', 3));
+
+      expect(await saving).toEqual({ kind: 'saved' });
+      expect(store.accounts().map((a) => a.name)).toEqual(['First']);
     });
   });
 });
