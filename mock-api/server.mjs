@@ -100,6 +100,25 @@ server.get('/api/accountOptions', (_req, res) => {
   res.json(accountOptions);
 });
 
+/** Another account (not `exceptId`) already has this account number. */
+const accountNumberTaken = (accountNumber, exceptId) =>
+  db
+    .get('accounts')
+    .some((a) => a.accountNumber === accountNumber && String(a.id) !== String(exceptId))
+    .value();
+
+// GET /accounts/check-unique?accountNumber=&excludeId= → 200 { unique }; 400 { error } without
+// accountNumber. Registered before the router, which would read "check-unique" as an id.
+server.get('/api/accounts/check-unique', (req, res) => {
+  const accountNumber =
+    typeof req.query.accountNumber === 'string' ? req.query.accountNumber.trim() : '';
+  if (!accountNumber) {
+    res.status(400).json({ error: 'accountNumber is required' });
+    return;
+  }
+  res.json({ unique: !accountNumberTaken(accountNumber, req.query.excludeId) });
+});
+
 // ── End of custom endpoints. ──
 
 server.use('/api', router);
