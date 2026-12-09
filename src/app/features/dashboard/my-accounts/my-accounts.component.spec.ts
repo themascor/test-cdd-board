@@ -13,6 +13,7 @@ import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 
 import { MyAccounts } from './my-accounts.component';
+import { MyAccountsStore } from './state/my-accounts.store';
 
 const ACCOUNTS_URL = '/api/accounts?_page=1&_limit=10';
 
@@ -52,6 +53,7 @@ async function renderCard(role: Role = 'underwriter') {
   const show = vi.fn<ToastService['show']>().mockReturnValue(1);
   const view = await render(MyAccounts, {
     providers: [
+      MyAccountsStore,
       provideTestTranslations(),
       { provide: ToastService, useValue: { show } },
       { provide: RoleStore, useValue: { role: signal(role).asReadonly() } },
@@ -98,6 +100,17 @@ describe('MyAccounts', () => {
     http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
 
     expect(await screen.findByText('NAMEX Tech Solutions')).toBeTruthy();
+  });
+
+  it('AC-DASH-17 leaves the address alone once the card is gone, while the Dashboard route keeps the store', async () => {
+    const { http, router, fixture } = await renderCard();
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+    fixture.destroy();
+
+    await router.navigateByUrl('/dashboard/accounts/new?page=3');
+    await new Promise((resolve) => setTimeout(resolve));
+
+    http.expectNone((request) => request.url === '/api/accounts');
   });
 
   it('AC-DASH-12 typing in the search field refetches with q once, 300 ms after the last keystroke', async () => {

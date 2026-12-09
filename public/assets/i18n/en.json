@@ -246,6 +246,12 @@
           "addressRequired": "Enter the address line.",
           "addressLength": "Use 100 characters or fewer."
         }
+      },
+      "accountDialog": {
+        "newTitle": "New account",
+        "editTitle": "Edit account",
+        "underwritersOnly": "Only underwriters can edit accounts",
+        "notFound": "Account not found"
       }
     }
   },
