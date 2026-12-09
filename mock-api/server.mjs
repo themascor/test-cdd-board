@@ -10,7 +10,8 @@
 //   never use it: loading, error, empty and rollback states come from HttpTestingController
 //   and Playwright's page.route. There are no fault switches.
 //
-// Feature Tickets never edit this file or seed.json. A gap is a Spec change.
+// Feature Tickets never edit this file or seed.json. A gap is a Spec change (T-35 was one:
+// the account endpoints, AC-MANAGE-18).
 
 import { readFileSync } from 'node:fs';
 import jsonServer from 'json-server';
