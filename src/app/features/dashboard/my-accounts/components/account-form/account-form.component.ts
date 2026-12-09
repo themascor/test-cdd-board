@@ -10,7 +10,13 @@ import {
   untracked,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormResetEvent, FormSubmittedEvent, ReactiveFormsModule } from '@angular/forms';
+import {
+  type AbstractControl,
+  FormResetEvent,
+  FormSubmittedEvent,
+  ReactiveFormsModule,
+  type ValidationErrors,
+} from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { type Account, AccountsService } from '@api/index';
@@ -23,6 +29,7 @@ import {
   ACCOUNT_NUMBER_MESSAGES,
   ACCOUNT_NAME_MESSAGES,
   ACCOUNT_SELECT_FIELDS,
+  REFUSED_FIELD_CONTROLS,
   RENEWAL_DATE_MESSAGES,
 } from './account-form.constants';
 import {
@@ -132,17 +139,44 @@ export class AccountFormComponent {
 
   /** Marks the account number as one another account has, after the server refused it (AC-MANAGE-09). */
   markAccountNumberTaken(): void {
-    throw new Error('not implemented');
+    this.markRefused(this.form.controls.accountNumber, { notUnique: true });
   }
 
   /** Marks the controls the server refused, by the names of its `fields` (AC-MANAGE-09). */
-  markRefusedFields(_fields: Readonly<Record<string, string>>): void {
-    throw new Error('not implemented');
+  markRefusedFields(fields: Readonly<Record<string, string>>): void {
+    const controls = new Map<string, AbstractControl>(Object.entries(this.form.controls));
+    for (const name of Object.keys(fields)) {
+      const control = controls.get(REFUSED_FIELD_CONTROLS[name] ?? name);
+      if (control) this.markRefused(control, { refused: true });
+    }
   }
+
+  /** Adds an error to a control and shows it; the control's next change validates it afresh. */
+  private markRefused(control: AbstractControl, error: ValidationErrors): void {
+    control.setErrors({ ...control.errors, ...error });
+    control.markAsTouched();
+  }
+
+  /** Save works on a valid form that has no save in flight (AC-MANAGE-09). */
+  protected readonly canSave = computed(() => {
+    this.revision();
+    return this.form.valid && !this.saving();
+  });
+
+  /**
+   * Save can't be pressed while the account number's check is pending or a save is in flight.
+   * While the form is invalid it only looks disabled (`aria-disabled`), so that pressing it is the
+   * submit attempt that shows every message (AC-MANAGE-08): a natively disabled button takes no
+   * press and stops Enter from submitting.
+   */
+  protected readonly blocked = computed(() => {
+    this.revision();
+    return this.form.pending || this.saving();
+  });
 
   protected save(): void {
     // An invalid form shows its messages through the submit event; a pending one waits for its check.
-    if (this.form.invalid || this.form.pending) return;
+    if (this.form.invalid || this.form.pending || this.saving()) return;
     this.saved.emit(formValueToAccountInput(this.form.getRawValue()));
   }
 }

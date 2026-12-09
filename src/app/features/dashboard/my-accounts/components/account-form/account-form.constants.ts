@@ -42,24 +42,33 @@ export const ACCOUNT_NUMBER_PATTERN = /^\d{5}$/;
 
 const KEY = 'dashboard.myAccounts.accountForm';
 
-const required = (key: string): AccountFieldMessages => ({ required: `${KEY}.errors.${key}` });
+/** What a field the server refused shows, whatever the server said (AC-MANAGE-09). */
+const REFUSED = { refused: `${KEY}.errors.refused` } as const;
+
+const required = (key: string): AccountFieldMessages => ({
+  required: `${KEY}.errors.${key}`,
+  ...REFUSED,
+});
 
 export const ACCOUNT_NAME_MESSAGES: AccountFieldMessages = {
   required: `${KEY}.errors.nameRequired`,
   minlength: `${KEY}.errors.nameLength`,
   maxlength: `${KEY}.errors.nameLength`,
+  ...REFUSED,
 };
 
 export const ACCOUNT_NUMBER_MESSAGES: AccountFieldMessages = {
   required: `${KEY}.errors.accountNumberRequired`,
   pattern: `${KEY}.errors.accountNumberPattern`,
   notUnique: `${KEY}.errors.accountNumberTaken`,
+  ...REFUSED,
 };
 
 export const RENEWAL_DATE_MESSAGES: AccountFieldMessages = {
   required: `${KEY}.errors.renewalDateRequired`,
   invalidDate: `${KEY}.errors.renewalDateInvalid`,
   pastDate: `${KEY}.errors.renewalDatePast`,
+  ...REFUSED,
 };
 
 /** The selects, in the order the form shows them. */
@@ -133,6 +142,7 @@ export const ACCOUNT_NUMBER_FIELDS: readonly AccountNumberField[] = [
       wholeNumber: `${KEY}.errors.wholeDollars`,
       min: `${KEY}.errors.min`,
       max: `${KEY}.errors.premiumMax`,
+      ...REFUSED,
     },
   },
   {
@@ -143,6 +153,7 @@ export const ACCOUNT_NUMBER_FIELDS: readonly AccountNumberField[] = [
       wholeNumber: `${KEY}.errors.wholeDollars`,
       min: `${KEY}.errors.min`,
       max: `${KEY}.errors.premiumMax`,
+      ...REFUSED,
     },
   },
   {
@@ -153,6 +164,7 @@ export const ACCOUNT_NUMBER_FIELDS: readonly AccountNumberField[] = [
       oneDecimal: `${KEY}.errors.oneDecimal`,
       min: `${KEY}.errors.min`,
       max: `${KEY}.errors.max`,
+      ...REFUSED,
     },
   },
   {
@@ -164,6 +176,7 @@ export const ACCOUNT_NUMBER_FIELDS: readonly AccountNumberField[] = [
       wholeNumber: `${KEY}.errors.wholeNumber`,
       min: `${KEY}.errors.min`,
       max: `${KEY}.errors.max`,
+      ...REFUSED,
     },
   },
 ];
@@ -176,6 +189,7 @@ export const ACCOUNT_ADDRESS_FIELDS: readonly AccountAddressField[] = [
     messages: {
       required: `${KEY}.errors.addressRequired`,
       maxlength: `${KEY}.errors.addressLength`,
+      ...REFUSED,
     },
   },
   {
@@ -184,6 +198,13 @@ export const ACCOUNT_ADDRESS_FIELDS: readonly AccountAddressField[] = [
     messages: {
       required: `${KEY}.errors.addressRequired`,
       maxlength: `${KEY}.errors.addressLength`,
+      ...REFUSED,
     },
   },
 ];
+
+/** The form's control that holds each field the server can refuse, by the field's name in the request. */
+export const REFUSED_FIELD_CONTROLS: Readonly<Record<string, string>> = {
+  'address.line1': 'addressLine1',
+  'address.line2': 'addressLine2',
+};
