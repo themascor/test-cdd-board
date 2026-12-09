@@ -8,8 +8,8 @@ export interface MyAccountsColumn {
   readonly labelKey: string;
   /** Tailwind classes for the column's width, as a share of the table. */
   readonly widthClass: string;
-  /** Tailwind classes for the alignment of the header and the cells, when not the default. */
-  readonly alignClass?: string;
+  /** The column's header and cells end at its right edge, 20 px short of it. */
+  readonly end?: boolean;
 }
 
 /** One My accounts row as the table shows it: the account's fields, prepared for display. */

@@ -2,9 +2,6 @@ import type { MenuItem } from '../../../../shared/components/menu/models/menu.mo
 import type { StatusDotColor } from '../../../../shared/components/status-dot/models/status-dot.model';
 import type { MyAccountsColumn } from '../../models/my-accounts.model';
 
-/** The money columns end where the design's figures end, 20 px before the next column. */
-const RIGHT_ALIGNED = 'text-right pr-5';
-
 /**
  * The columns, in the design's order. Each width is the column's share of the 1599 px the design
  * gives the table, written out in full so Tailwind finds the classes.
@@ -26,13 +23,13 @@ export const COLUMNS: readonly MyAccountsColumn[] = [
     id: 'premium',
     labelKey: 'dashboard.myAccounts.columns.premium',
     widthClass: 'w-[4.69%]',
-    alignClass: RIGHT_ALIGNED,
+    end: true,
   },
   {
     id: 'ratedPremium',
     labelKey: 'dashboard.myAccounts.columns.ratedPremium',
     widthClass: 'w-[7.25%]',
-    alignClass: RIGHT_ALIGNED,
+    end: true,
   },
   {
     id: 'lossRatio',
