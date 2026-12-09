@@ -66,3 +66,15 @@ export const ROW_MENU_ITEMS: readonly MenuItem[] = [
 /** The look of a row's actions button: a round outlined icon button, as drawn in the design. */
 export const ACTIONS_BUTTON_CLASS =
   'inline-flex cursor-pointer rounded-full text-text transition-opacity hover:opacity-80';
+
+/** The translation key of each status and appetite a group can be named after (AC-DASH-15). */
+export const GROUP_LABEL_KEYS: Readonly<Record<string, string | undefined>> = {
+  Active: 'dashboard.myAccounts.filters.statuses.active',
+  'Under review': 'dashboard.myAccounts.filters.statuses.underReview',
+  High: 'dashboard.myAccounts.filters.appetites.high',
+  Medium: 'dashboard.myAccounts.filters.appetites.medium',
+  Cautious: 'dashboard.myAccounts.filters.appetites.cautious',
+};
+
+/** The id of the one group that holds rows which are not grouped. */
+export const UNGROUPED_ID = 'all';

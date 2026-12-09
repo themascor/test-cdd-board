@@ -85,7 +85,7 @@ async function renderTable(rows: readonly Account[], sort: AccountSort | null = 
   return render(MyAccountsTable, {
     providers: [provideTestTranslations()],
     routes: [{ path: 'accounts/:id', component: TestAccount }],
-    inputs: { rows, sort },
+    inputs: { groups: [{ value: null, accounts: rows }], sort },
   });
 }
 
@@ -93,7 +93,7 @@ async function renderGrouped(groups: readonly AccountGroup[]) {
   return render(MyAccountsTable, {
     providers: [provideTestTranslations()],
     routes: [{ path: 'accounts/:id', component: TestAccount }],
-    inputs: { rows: [], groups },
+    inputs: { groups },
   });
 }
 
@@ -245,7 +245,12 @@ describe('MyAccountsTable', () => {
     expect(sorted.map((th) => th.textContent.trim())).toEqual(['Premium']);
     expect(sorted[0]?.getAttribute('aria-sort')).toBe('descending');
 
-    await view.rerender({ inputs: { rows: [namex], sort: { field: 'name', order: 'asc' } } });
+    await view.rerender({
+      inputs: {
+        groups: [{ value: null, accounts: [namex] }],
+        sort: { field: 'name', order: 'asc' },
+      },
+    });
     const resorted = screen
       .getAllByRole('columnheader')
       .filter((th) => th.hasAttribute('aria-sort'));

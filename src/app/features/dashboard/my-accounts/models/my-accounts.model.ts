@@ -37,6 +37,17 @@ export interface MyAccountRow {
   readonly winnability: string;
 }
 
+/** The rows of one group as the table shows them, under a header row unless `value` is `null`. */
+export interface MyAccountRowGroup {
+  /** What tracks the group: its value, or `all` for rows that are not grouped. */
+  readonly id: string;
+  /** The status or appetite the rows share, or `null` for rows that are not grouped. */
+  readonly value: string | null;
+  /** The translation key of the group's label; `null` when the data's own value is the label. */
+  readonly labelKey: string | null;
+  readonly rows: readonly MyAccountRow[];
+}
+
 /** The column ids and API fields the accounts can be sorted by (AC-DASH-14). */
 export const ACCOUNT_SORT_FIELDS = [
   'name',

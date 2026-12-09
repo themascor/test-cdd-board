@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import type { Account } from '../../../../../api/generated';
 import { IconComponent } from '../../../../../shared/components/icon/icon.component';
 import { LossRatioPill } from '../../../../../shared/components/loss-ratio-pill/loss-ratio-pill.component';
 import type { MenuItem } from '../../../../../shared/components/menu/models/menu.model';
@@ -12,12 +11,19 @@ import { StatusDot } from '../../../../../shared/components/status-dot/status-do
 import { WinnabilityChip } from '../../../../../shared/components/winnability-chip/winnability-chip.component';
 import { CompactMoney } from '../../../../../shared/pipes/compact-money/compact-money';
 import { PaddedDate } from '../../../../../shared/pipes/padded-date/padded-date';
-import type { AccountGroup, AccountSort, MyAccountRow } from '../../models/my-accounts.model';
+import type {
+  AccountGroup,
+  AccountSort,
+  MyAccountRow,
+  MyAccountRowGroup,
+} from '../../models/my-accounts.model';
 import { toRow } from './my-accounts-row';
 import {
   ACTIONS_BUTTON_CLASS,
   ACTIONS_WIDTH_CLASS,
   COLUMNS,
+  GROUP_LABEL_KEYS,
+  UNGROUPED_ID,
   OPEN_ACCOUNT_ID,
   ROW_MENU_ITEMS,
 } from './my-accounts-table.constants';
@@ -48,16 +54,27 @@ import {
 export class MyAccountsTable {
   private readonly router = inject(Router);
 
-  /** The accounts to show, in order. */
-  readonly rows = input.required<readonly Account[]>();
-  /** The accounts in groups, each under a header row with its label and count (AC-DASH-15). */
-  readonly groups = input<readonly AccountGroup[] | null>(null);
+  /**
+   * The accounts to show, in order, in groups. A group with a value has a header row with its
+   * label and row count above its rows; rows that are not grouped are one group without a value
+   * (AC-DASH-15).
+   */
+  readonly groups = input.required<readonly AccountGroup[]>();
   /** The sort the rows are in, which the sorted column's header announces (AC-DASH-14). */
   readonly sort = input<AccountSort | null>(null);
 
-  protected readonly viewRows = computed(() => this.rows().map(toRow));
+  protected readonly viewGroups = computed<readonly MyAccountRowGroup[]>(() =>
+    this.groups().map((group) => ({
+      id: group.value ?? UNGROUPED_ID,
+      value: group.value,
+      labelKey: (group.value ? GROUP_LABEL_KEYS[group.value] : undefined) ?? null,
+      rows: group.accounts.map(toRow),
+    })),
+  );
 
   protected readonly columns = COLUMNS;
+  /** The columns and the actions column: what a group header row spans. */
+  protected readonly columnCount = COLUMNS.length + 1;
   protected readonly actionsWidthClass = ACTIONS_WIDTH_CLASS;
   protected readonly menuItems = ROW_MENU_ITEMS;
   protected readonly actionsButtonClass = ACTIONS_BUTTON_CLASS;
