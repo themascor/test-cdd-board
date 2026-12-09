@@ -1,0 +1,39 @@
+/* The CDK overlay's structural styles: the container, the pane and the backdrop. */
+@import '@angular/cdk/overlay-prebuilt.css';
+
+app-select {
+  display: block;
+}
+
+/*
+  The option list fades and slides in, and fades out (AC-UI-06): only `opacity` and `transform`, on
+  the theme's easing and its 150 ms duration. With reduced motion the global rule drops the
+  animations (AC-UI-09).
+*/
+.select-list-enter {
+  animation: select-list-in var(--duration-150) var(--ease-soft);
+}
+
+.select-list-leave {
+  animation: select-list-out var(--duration-150) var(--ease-soft) forwards;
+}
+
+@keyframes select-list-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes select-list-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
