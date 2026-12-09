@@ -1,0 +1,160 @@
+<form class="flex flex-col gap-6" novalidate [formGroup]="form" (ngSubmit)="save()">
+  <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-semibold text-text" [for]="idPrefix + '-name'">
+        {{ 'dashboard.myAccounts.accountForm.name' | translate }}
+      </label>
+      <input
+        type="text"
+        class="min-h-10 w-full rounded-toolbar border border-border bg-surface px-3 text-text aria-invalid:border-danger"
+        autocomplete="off"
+        aria-required="true"
+        formControlName="name"
+        [id]="idPrefix + '-name'"
+        [attr.aria-invalid]="invalid(form.controls.name) ? 'true' : null"
+        [attr.aria-describedby]="nameError.id"
+      />
+      <app-field-error
+        #nameError="appFieldError"
+        [control]="form.controls.name"
+        [messages]="nameMessages"
+      />
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-semibold text-text" [for]="idPrefix + '-accountNumber'">
+        {{ 'dashboard.myAccounts.accountForm.accountNumber' | translate }}
+      </label>
+      <input
+        type="text"
+        class="min-h-10 w-full rounded-toolbar border border-border bg-surface px-3 text-text aria-invalid:border-danger"
+        autocomplete="off"
+        inputmode="numeric"
+        aria-required="true"
+        formControlName="accountNumber"
+        [id]="idPrefix + '-accountNumber'"
+        [attr.aria-invalid]="invalid(form.controls.accountNumber) ? 'true' : null"
+        [attr.aria-describedby]="
+          checking() ? accountNumberError.id + ' ' + idPrefix + '-checking' : accountNumberError.id
+        "
+      />
+      @if (checking()) {
+        <p class="text-sm text-text-muted" role="status" [id]="idPrefix + '-checking'">
+          {{ 'dashboard.myAccounts.accountForm.checking' | translate }}
+        </p>
+      }
+      <app-field-error
+        #accountNumberError="appFieldError"
+        [control]="form.controls.accountNumber"
+        [messages]="accountNumberMessages"
+      />
+    </div>
+
+    @for (select of selects(); track select.id) {
+      <div class="flex flex-col gap-1.5">
+        <span
+          class="text-sm font-semibold text-text"
+          [id]="idPrefix + '-' + select.field.id + '-label'"
+        >
+          {{ select.field.labelKey | translate }}
+        </span>
+        <app-select
+          [formControlName]="select.field.id"
+          [options]="select.options"
+          [labelledBy]="idPrefix + '-' + select.field.id + '-label'"
+          [describedBy]="selectError.id"
+          [invalid]="invalid(form.controls[select.field.id])"
+          [placeholder]="select.field.placeholderKey | translate"
+        />
+        <app-field-error
+          #selectError="appFieldError"
+          [control]="form.controls[select.field.id]"
+          [messages]="select.field.messages"
+        />
+      </div>
+    }
+
+    <div class="flex flex-col gap-1.5">
+      <label class="text-sm font-semibold text-text" [for]="idPrefix + '-renewalDate'">
+        {{ 'dashboard.myAccounts.accountForm.renewalDate' | translate }}
+      </label>
+      <input
+        type="date"
+        class="min-h-10 w-full rounded-toolbar border border-border bg-surface px-3 text-text aria-invalid:border-danger"
+        aria-required="true"
+        formControlName="renewalDate"
+        [id]="idPrefix + '-renewalDate'"
+        [attr.aria-invalid]="invalid(form.controls.renewalDate) ? 'true' : null"
+        [attr.aria-describedby]="renewalDateError.id"
+      />
+      <app-field-error
+        #renewalDateError="appFieldError"
+        [control]="form.controls.renewalDate"
+        [messages]="renewalDateMessages"
+      />
+    </div>
+
+    @for (field of numberFields; track field.id) {
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-semibold text-text" [for]="idPrefix + '-' + field.id">
+          {{ field.labelKey | translate }}
+        </label>
+        <input
+          type="number"
+          step="any"
+          inputmode="decimal"
+          class="min-h-10 w-full rounded-toolbar border border-border bg-surface px-3 text-text aria-invalid:border-danger"
+          [formControlName]="field.id"
+          [id]="idPrefix + '-' + field.id"
+          [attr.aria-required]="field.required ? 'true' : null"
+          [attr.aria-invalid]="invalid(form.controls[field.id]) ? 'true' : null"
+          [attr.aria-describedby]="numberError.id"
+        />
+        <app-field-error
+          #numberError="appFieldError"
+          [control]="form.controls[field.id]"
+          [messages]="field.messages"
+        />
+      </div>
+    }
+
+    @for (field of addressFields; track field.id) {
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-semibold text-text" [for]="idPrefix + '-' + field.id">
+          {{ field.labelKey | translate }}
+        </label>
+        <input
+          type="text"
+          autocomplete="off"
+          aria-required="true"
+          class="min-h-10 w-full rounded-toolbar border border-border bg-surface px-3 text-text aria-invalid:border-danger"
+          [formControlName]="field.id"
+          [id]="idPrefix + '-' + field.id"
+          [attr.aria-invalid]="invalid(form.controls[field.id]) ? 'true' : null"
+          [attr.aria-describedby]="addressError.id"
+        />
+        <app-field-error
+          #addressError="appFieldError"
+          [control]="form.controls[field.id]"
+          [messages]="field.messages"
+        />
+      </div>
+    }
+  </div>
+
+  <div class="flex justify-end gap-3">
+    <button
+      type="button"
+      class="min-h-10 cursor-pointer rounded-button border border-border px-5 text-text hover:bg-row-active"
+      (click)="cancelled.emit()"
+    >
+      {{ 'dashboard.myAccounts.accountForm.cancel' | translate }}
+    </button>
+    <button
+      type="submit"
+      class="min-h-10 cursor-pointer rounded-button bg-primary px-5 font-semibold text-text-on-primary hover:bg-primary-strong"
+    >
+      {{ 'dashboard.myAccounts.accountForm.save' | translate }}
+    </button>
+  </div>
+</form>

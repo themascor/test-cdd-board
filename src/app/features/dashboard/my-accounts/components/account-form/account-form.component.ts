@@ -1,7 +1,42 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  type AbstractControl,
+  FormResetEvent,
+  FormSubmittedEvent,
+  ReactiveFormsModule,
+} from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 
-import type { Account } from '@api/index';
+import { type Account, AccountsService } from '@api/index';
+import { FieldErrorComponent } from '@shared/components/field-error/field-error.component';
+import { SelectComponent } from '@shared/components/select/select.component';
 
+import {
+  ACCOUNT_ADDRESS_FIELDS,
+  ACCOUNT_NUMBER_FIELDS,
+  ACCOUNT_NUMBER_MESSAGES,
+  ACCOUNT_NAME_MESSAGES,
+  ACCOUNT_SELECT_FIELDS,
+  RENEWAL_DATE_MESSAGES,
+} from './account-form.constants';
+import {
+  accountToFormValue,
+  createAccountFormGroup,
+  formValueToAccountInput,
+  toOption,
+} from './account-form.utils';
+import { accountNumberUniqueValidator } from './account-number.validator';
 import type { AccountFormValue } from './models/account-form.model';
 
 /**
@@ -11,14 +46,87 @@ import type { AccountFormValue } from './models/account-form.model';
  */
 @Component({
   selector: 'app-account-form',
-  template: '<form></form>',
+  imports: [ReactiveFormsModule, TranslatePipe, SelectComponent, FieldErrorComponent],
+  templateUrl: './account-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountFormComponent {
+  private static nextId = 0;
+
   /** The account to edit; `null` for a new one. */
   readonly account = input<Account | null>(null);
   /** Emits the form's value when Save is pressed on a valid form. */
   readonly saved = output<AccountFormValue>();
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
+
+  private readonly accounts = inject(AccountsService);
+  private readonly accountOptions = rxResource({
+    stream: () => this.accounts.getAccountOptions(),
+  });
+
+  protected readonly form = createAccountFormGroup(
+    accountNumberUniqueValidator(
+      (accountNumber, excludeId) =>
+        this.accounts.checkAccountNumberUnique(accountNumber, excludeId),
+      () => this.account()?.id,
+      () => this.account()?.accountNumber,
+    ),
+    () => this.account() === null,
+  );
+
+  protected readonly nameMessages = ACCOUNT_NAME_MESSAGES;
+  protected readonly accountNumberMessages = ACCOUNT_NUMBER_MESSAGES;
+  protected readonly renewalDateMessages = RENEWAL_DATE_MESSAGES;
+  protected readonly numberFields = ACCOUNT_NUMBER_FIELDS;
+  protected readonly addressFields = ACCOUNT_ADDRESS_FIELDS;
+
+  /** Each select with its options: from `GET /accountOptions` or from the form's configuration. */
+  protected readonly selects = computed(() => {
+    const loaded = this.accountOptions.hasValue() ? this.accountOptions.value() : null;
+    return ACCOUNT_SELECT_FIELDS.map((field) => {
+      const values = field.fixedOptions ?? (field.optionsKey && loaded?.[field.optionsKey]) ?? [];
+      return { id: field.id, field, options: values.map(toOption) };
+    });
+  });
+
+  /** Prefix of the DOM ids of this form's labels and messages. */
+  protected readonly idPrefix = `app-account-form-${String(AccountFormComponent.nextId++)}`;
+
+  private readonly submitted = signal(false);
+  /** Changes with every event of the form, so the template re-reads the controls' state. */
+  private readonly revision = signal(0);
+
+  /** Whether the account number's uniqueness is being checked (AC-MANAGE-07). */
+  protected readonly checking = computed(() => {
+    this.revision();
+    return this.form.controls.accountNumber.pending;
+  });
+
+  constructor() {
+    this.form.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof FormSubmittedEvent) this.submitted.set(true);
+      if (event instanceof FormResetEvent) this.submitted.set(false);
+      this.revision.update((n) => n + 1);
+    });
+    // Shows the account being edited, and an empty form for a new one.
+    effect(() => {
+      const account = this.account();
+      untracked(() => {
+        this.form.reset(accountToFormValue(account));
+      });
+    });
+  }
+
+  /** Whether a control shows its error: invalid, and touched or the form was submitted (AC-MANAGE-08). */
+  protected invalid(control: AbstractControl): boolean {
+    this.revision();
+    return control.invalid && (control.touched || this.submitted());
+  }
+
+  protected save(): void {
+    // An invalid form shows its messages through the submit event; a pending one waits for its check.
+    if (this.form.invalid || this.form.pending) return;
+    this.saved.emit(formValueToAccountInput(this.form.getRawValue()));
+  }
 }
