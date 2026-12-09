@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { NEVER, of } from 'rxjs';
@@ -52,6 +52,11 @@ function createStore(workQueue$ = of(ITEMS)): { store: WorkQueueStore; router: R
   return { store: TestBed.inject(WorkQueueStore), router: TestBed.inject(Router) };
 }
 
+/** Lets the store's resources load the session and the work queue. */
+async function settle(): Promise<void> {
+  await TestBed.inject(ApplicationRef).whenStable();
+}
+
 describe('WorkQueueStore', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
@@ -60,6 +65,7 @@ describe('WorkQueueStore', () => {
   it('AC-DASH-01 AC-STATE-02 counts Assigned to me by assignee, Pending Review by status and Referrals by type (DEC-14)', async () => {
     const { store } = createStore();
     await TestBed.inject(Router).navigateByUrl('/');
+    await settle();
 
     expect(store.counts()).toEqual({ assigned: 2, pending: 2, referrals: 2 });
   });
@@ -76,6 +82,7 @@ describe('WorkQueueStore', () => {
     const { store, router } = createStore();
 
     await router.navigateByUrl('/');
+    await settle();
     expect(store.tab()).toBe('assigned');
     expect(store.rows().map((row) => row.id)).toEqual([1, 2]);
 
@@ -87,6 +94,7 @@ describe('WorkQueueStore', () => {
     const { store, router } = createStore();
 
     await router.navigateByUrl('/?wq=pending');
+    await settle();
     expect(store.tab()).toBe('pending');
     expect(store.rows().map((row) => row.id)).toEqual([3, 4]);
 
@@ -98,6 +106,7 @@ describe('WorkQueueStore', () => {
   it('AC-DASH-02 AC-STATE-01 selecting a tab writes it to query param wq and keeps the other params', async () => {
     const { store, router } = createStore();
     await router.navigateByUrl('/?other=1');
+    await settle();
 
     store.select('referrals');
     await vi.waitFor(() => {
