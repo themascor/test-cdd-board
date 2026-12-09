@@ -20,6 +20,8 @@ import { ReferenceDataService } from '@core/data/reference-data.service';
 import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
 import { ToastService } from '@shared/components/toast/toast.service';
 
+import type { AccountFormValue } from '../components/account-form/models/account-form.model';
+
 import {
   APPETITE_FILTERS,
   EMPTY_QUERY,
@@ -36,6 +38,7 @@ import {
 } from '../models/my-accounts.model';
 import { ACCOUNT_DELETED_TOAST_KEY } from '../my-accounts.constants';
 import { paramsOfQuery, queryOfParams, sameQuery } from '../my-accounts-query-params.utils';
+import type { AccountSaveOutcome } from './models/account-save.model';
 
 /** The accounts the My accounts table shows per page (AC-DASH-10). */
 export const MY_ACCOUNTS_PAGE_SIZE = 10;
@@ -323,6 +326,15 @@ export class MyAccountsStore {
           this.restore(source, id);
         },
       });
+  }
+
+  /**
+   * Saves an account (AC-MANAGE-09 to AC-MANAGE-11): a new one when `editing` is `null`, else the
+   * changes to `editing`. The request shows its errors on the form, so the central error toast
+   * stays away (AD-24).
+   */
+  saveAccount(_value: AccountFormValue, _editing: Account | null): Promise<AccountSaveOutcome> {
+    throw new Error('not implemented');
   }
 
   private afterDelete(): void {
