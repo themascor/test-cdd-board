@@ -1,12 +1,20 @@
-import { computed, inject, Injectable, signal, type Signal } from '@angular/core';
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  signal,
+  untracked,
+  type Signal,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, map, of, scan, startWith, switchMap, type Observable } from 'rxjs';
 
 import { AccountsService } from '../../../api/generated';
 import type { Account, Appetite } from '../../../api/generated';
 import {
   APPETITE_FILTERS,
-  EMPTY_QUERY,
   STATUS_FILTERS,
   type AccountGroup,
   type GroupBy,
@@ -15,6 +23,7 @@ import {
   type SortOrder,
   type StatusFilter,
 } from '../my-accounts/models/my-accounts.model';
+import { paramsOfQuery, queryOfParams } from '../my-accounts/my-accounts-query-params';
 
 /** The accounts the My accounts table shows per page (AC-DASH-10). */
 export const MY_ACCOUNTS_PAGE_SIZE = 10;
@@ -90,8 +99,13 @@ const TOTAL_COUNT_HEADER = 'X-Total-Count';
 @Injectable()
 export class MyAccountsStore {
   private readonly api = inject(AccountsService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  private readonly queryState = signal<MyAccountsQuery>(EMPTY_QUERY);
+  /** The query starts as the address holds it, so a reload restores the state (AC-DASH-17). */
+  private readonly queryState = signal<MyAccountsQuery>(
+    queryOfParams(this.route.snapshot.queryParamMap),
+  );
   /** Counts the retries, so that the same query can be asked again after a failure. */
   private readonly attempt = signal(0);
 
@@ -123,6 +137,24 @@ export class MyAccountsStore {
     ),
     { initialValue: INITIAL_STATE },
   );
+
+  constructor() {
+    // Every change of the query goes to the address, which replaces the current entry so that
+    // Back leaves the page. The other query params stay, such as the work queue's tab.
+    effect(() => {
+      const queryParams = paramsOfQuery(this.queryState());
+      untracked(() => {
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams,
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+          // The router would scroll to the top after the navigation, away from the card.
+          scroll: 'manual',
+        });
+      });
+    });
+  }
 
   /** What the person asked of the list. */
   readonly query = this.queryState.asReadonly();
