@@ -54,7 +54,7 @@ describe('MessageCard', () => {
 
     expect(screen.getByText('NEW')).toBeTruthy();
     expect(screen.getByRole('heading', { name: NEW_MESSAGE.subject })).toBeTruthy();
-    expect(screen.getByText('Michael Roberts // Apr 5')).toBeTruthy();
+    expect(screen.getByText('Michael Roberts // 4/5/2025')).toBeTruthy();
     expect(screen.getByText(NEW_MESSAGE.body)).toBeTruthy();
   });
 
@@ -63,7 +63,7 @@ describe('MessageCard', () => {
 
     expect(screen.getByText('Responded')).toBeTruthy();
     expect(screen.queryByText('NEW')).toBeNull();
-    expect(screen.getByText('Joshua Dunmire // Mar 25')).toBeTruthy();
+    expect(screen.getByText('Joshua Dunmire // 3/25/2025')).toBeTruthy();
   });
 
   it('AC-ACCT-15 shows a message that was read with no tag', async () => {

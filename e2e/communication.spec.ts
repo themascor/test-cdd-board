@@ -42,7 +42,7 @@ test.describe('Communication', () => {
   }) => {
     await expect(subjects(page)).toHaveText(SUBJECTS);
     await expect(card(page, SUBJECTS[0] ?? '')).toContainText('NEW');
-    await expect(card(page, SUBJECTS[0] ?? '')).toContainText('Michael Roberts // Apr 5');
+    await expect(card(page, SUBJECTS[0] ?? '')).toContainText('Michael Roberts // 4/5/2025');
     await expect(card(page, SUBJECTS[2] ?? '')).toContainText('Responded');
     await expect(card(page, SUBJECTS[3] ?? '').locator('[data-message-tag]')).toHaveCount(0);
     await expect(cards(page).getByRole('button', { name: /^Reply:/ })).toHaveCount(4);

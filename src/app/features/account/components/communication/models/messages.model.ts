@@ -30,6 +30,8 @@ export interface MessageGroup {
   readonly id: string;
   /** The status the group's messages share; `null` for the one group of an ungrouped list. */
   readonly status: MessageStatus | null;
+  /** The translation key of the group's heading; `null` for the headingless group. */
+  readonly headingKey: string | null;
   readonly messages: readonly Message[];
 }
 

@@ -105,11 +105,12 @@ export class MessagesStore {
   readonly groups: Signal<readonly MessageGroup[]> = computed(() => {
     const messages = this.messages();
     if (this.queryState().grouping === 'none') {
-      return [{ id: 'all', status: null, messages }];
+      return [{ id: 'all', status: null, headingKey: null, messages }];
     }
     return STATUS_ORDER.map((status) => ({
       id: status,
       status,
+      headingKey: null,
       messages: messages.filter((message) => message.status === status),
     })).filter((group) => group.messages.length > 0);
   });
