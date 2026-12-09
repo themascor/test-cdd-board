@@ -11,6 +11,15 @@
   view-transition-name: page;
 }
 
+/*
+  The group's own animation moves and resizes the whole page from the old position to the new
+  one, which slides the page down when it changes from a scrolled position. Off, only the old
+  and new images move.
+*/
+::view-transition-group(page) {
+  animation: none;
+}
+
 ::view-transition-old(page) {
   animation: page-transition-out var(--duration-200) var(--ease-soft) both;
 }

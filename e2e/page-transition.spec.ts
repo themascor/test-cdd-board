@@ -50,7 +50,8 @@ async function spyOnTransitions(page: Page): Promise<void> {
                 (key) => !['offset', 'easing', 'composite', 'computedOffset'].includes(key),
               ),
               durationMs: Number(timing.duration),
-              easing: timing.easing ?? '',
+              // A CSS animation's timing function sits on its keyframes, not on its timing.
+              easing: effect.getKeyframes()[0]?.easing ?? '',
             };
           });
         },
