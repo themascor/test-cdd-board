@@ -5,6 +5,8 @@ import { catchError, map, of, scan, startWith, switchMap, type Observable } from
 import { PoliciesService, type Policy } from '@api/index';
 
 import { AccountStore } from '../../state/account.store';
+import type { PolicyFormValue } from '../components/policy-form/models/policy-form.model';
+import type { PolicySaveOutcome } from '../models/policy-save.model';
 import { INITIAL_STATE, type PageState, type Progress } from '../models/policies-page.model';
 import {
   EMPTY_POLICIES_QUERY,
@@ -170,6 +172,15 @@ export class PoliciesTableStore {
   /** Fetches the policies again, after a failure. */
   reload(): void {
     this.attempt.update((n) => n + 1);
+  }
+
+  /**
+   * Saves a policy (AC-POL-07, AC-POL-08): a new one when `editing` is `null`, else the changes to
+   * `editing`. The rows show the change at once, so the totals follow; the answer replaces it,
+   * or, when the request fails, the rows go back to what they were.
+   */
+  save(_value: PolicyFormValue, _editing: Policy | null): Promise<PolicySaveOutcome> {
+    throw new Error('not implemented');
   }
 
   private fetch(accountId: number, query: PoliciesQuery): Observable<Progress> {
