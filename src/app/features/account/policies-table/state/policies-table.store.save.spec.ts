@@ -107,4 +107,65 @@ describe('PoliciesTableStore save', () => {
     expect(store.rows().map((row) => row.id)).toEqual([1, 2, 3, 4]);
     expect(store.rows()[0]?.premium).toBe(700000);
   });
+
+  describe('when the save fails', () => {
+    it('AC-POL-07 AC-POL-08 a 409 takes the new policy back out, marks the number as taken and shows no toast', async () => {
+      const { store, http, toasts } = await setupLoaded();
+
+      const saving = store.save(NEW_VALUE, null);
+      expect(store.rows()).toHaveLength(5);
+      http
+        .expectOne('/api/policies')
+        .flush({ error: 'policyNo taken' }, { status: 409, statusText: 'Conflict' });
+
+      await expect(saving).resolves.toBe('numberTaken');
+      expect(store.rows().map((row) => row.id)).toEqual([1, 2, 3, 4]);
+      expect(store.totals()).toMatchObject({ count: 4, premium: 1150000 });
+      expect(toasts.toasts()).toEqual([]);
+    });
+
+    it('AC-POL-08 a 412 puts the edited policy back and shows "This policy was changed elsewhere"', async () => {
+      const { store, http, toasts } = await setupLoaded();
+
+      const saving = store.save(
+        { ...NEW_VALUE, policyNo: '17030212', premium: 700000 },
+        MARINE_CARGO_POLICY,
+      );
+      expect(store.rows()[0]?.premium).toBe(700000);
+      http
+        .expectOne('/api/policies/1')
+        .flush({ error: 'stale' }, { status: 412, statusText: 'Precondition Failed' });
+
+      await expect(saving).resolves.toBe('changedElsewhere');
+      expect(store.rows()[0]).toMatchObject({ id: 1, premium: 625000, policyNo: '17030212' });
+      expect(store.totals().premium).toBe(1150000);
+      expect(toasts.toasts().map((toast) => [toast.messageKey, toast.kind])).toEqual([
+        ['policy.save.changedElsewhere', 'error'],
+      ]);
+    });
+
+    it('AC-POL-07 a server error puts the rows back and shows the server error toast', async () => {
+      const { store, http, toasts } = await setupLoaded();
+
+      const saving = store.save(NEW_VALUE, null);
+      http.expectOne('/api/policies').flush('boom', { status: 500, statusText: 'Server Error' });
+
+      await expect(saving).resolves.toBe('failed');
+      expect(store.rows()).toHaveLength(4);
+      expect(toasts.toasts().map((toast) => [toast.messageKey, toast.kind])).toEqual([
+        ['errors.server', 'error'],
+      ]);
+    });
+
+    it('AC-POL-07 an unreachable server puts the rows back and shows the connection toast', async () => {
+      const { store, http, toasts } = await setupLoaded();
+
+      const saving = store.save(NEW_VALUE, null);
+      http.expectOne('/api/policies').error(new ProgressEvent('error'), { status: 0 });
+
+      await expect(saving).resolves.toBe('failed');
+      expect(store.rows()).toHaveLength(4);
+      expect(toasts.toasts().map((toast) => toast.messageKey)).toEqual(['errors.network']);
+    });
+  });
 });
