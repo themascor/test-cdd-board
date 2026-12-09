@@ -1,6 +1,17 @@
 import type { HttpInterceptorFn } from '@angular/common/http';
 
-/** Sends `If-Match` with the resource's version on every `PUT`, `PATCH` and `DELETE` (AC-DATA-07). */
-export const ifMatchInterceptor: HttpInterceptorFn = (_req, _next) => {
-  throw new Error('not implemented');
+import { isApiUrl } from './api-url';
+import { IF_MATCH_HEADER, IF_MATCH_METHODS } from './http.constants';
+import { RESOURCE_VERSION } from './http.tokens';
+
+/**
+ * Sends `If-Match` with the resource's version on every `PUT`, `PATCH` and `DELETE` (AC-DATA-07).
+ * The caller sets the version in the request's `RESOURCE_VERSION` context (AD-12).
+ */
+export const ifMatchInterceptor: HttpInterceptorFn = (req, next) => {
+  const version = req.context.get(RESOURCE_VERSION);
+  if (version === undefined || !isApiUrl(req.url) || !IF_MATCH_METHODS.includes(req.method)) {
+    return next(req);
+  }
+  return next(req.clone({ setHeaders: { [IF_MATCH_HEADER]: String(version) } }));
 };
