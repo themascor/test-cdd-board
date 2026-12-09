@@ -41,6 +41,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MessageCard {
+  private readonly store = inject(MessagesStore);
+
   /** The message the card shows. */
   readonly message = input.required<Message>();
 
@@ -48,6 +50,9 @@ export class MessageCard {
   protected readonly otherCardClass = OTHER_CARD_CLASS;
   protected readonly newBodyClass = NEW_BODY_CLASS;
   protected readonly otherBodyClass = OTHER_BODY_CLASS;
+
+  protected readonly attachmentsOpen = signal(false);
+  private readonly replyButton = viewChild.required<ElementRef<HTMLButtonElement>>('replyButton');
 
   protected readonly isNew = computed(() => this.message().status === 'new');
   protected readonly tagKey = computed(() => TAG_KEYS[this.message().status]);
@@ -58,10 +63,6 @@ export class MessageCard {
   protected readonly attachmentItems = computed(() =>
     this.message().attachments.map(({ name }) => ({ id: name, name })),
   );
-  protected readonly attachmentsOpen = signal(false);
-
-  private readonly store = inject(MessagesStore);
-  private readonly replyButton = viewChild.required<ElementRef<HTMLButtonElement>>('replyButton');
 
   /** The replies sent to this message from this page, oldest first. */
   protected readonly replies = computed(() => this.store.replies().get(this.message().id) ?? []);

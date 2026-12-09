@@ -33,13 +33,13 @@ export class PolicyCards {
 
   protected readonly height = SECTION_HEIGHT_PX;
 
-  /** Loads the policies again, when the person presses Retry. */
-  protected retry(): void {
-    this.store.reloadPolicies();
-  }
-
   /** Each policy with how to draw its line. */
   protected readonly cards = computed(() =>
     this.policies().map((policy) => ({ id: policy.id, policy, style: lineStyle(policy.lob) })),
   );
+
+  /** Loads the policies again, when the person presses Retry. */
+  protected retry(): void {
+    this.store.reloadPolicies();
+  }
 }

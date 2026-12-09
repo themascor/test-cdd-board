@@ -31,6 +31,7 @@ export class PerformanceMetrics {
   private readonly toasts = inject(ToastService);
   protected readonly account = inject(AccountStore).account;
   protected readonly dots = DOTS;
+  private panelObserver: MutationObserver | undefined;
 
   /** What the Loss Ratio and Premium Growth cards print, formatted as DEC-13 says. */
   protected readonly figures = computed(() => {
@@ -43,8 +44,6 @@ export class PerformanceMetrics {
       premiumTarget: COMPACT_MONEY.transform(metrics.premiumTarget),
     };
   });
-
-  private panelObserver: MutationObserver | undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.panelObserver?.disconnect());

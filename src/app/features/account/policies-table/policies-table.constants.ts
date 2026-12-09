@@ -1,6 +1,3 @@
-import type { Observable } from 'rxjs';
-import type { TranslateService } from '@ngx-translate/core';
-
 import type { ToolbarOption } from '@shared/components/list-toolbar/models/list-toolbar.model';
 import type { MenuItem } from '@shared/components/menu/models/menu.model';
 import type { StatusDotColor } from '@shared/components/status-dot/models/status-dot.model';
@@ -99,14 +96,6 @@ export const STATUS_CHOICES: readonly StatusChoice[] = [
 
 /** The labels before the translations have arrived. */
 export const NO_LABELS: LabelsByKey = {};
-
-/** The Status select's labels by translation key, which follow the active language. */
-export function labelsOf(translate: TranslateService): Observable<LabelsByKey> {
-  // `stream` is typed loosely: given several keys it emits an object of translations by key.
-  return translate.stream(
-    STATUS_CHOICES.map((choice) => choice.labelKey),
-  ) as Observable<LabelsByKey>;
-}
 
 /** The row menu's one item: opening the policy in the edit dialog (AC-POL-01). */
 export const ROW_ITEMS: readonly MenuItem[] = [

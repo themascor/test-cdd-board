@@ -24,13 +24,13 @@ export class AccountStore {
     stream: ({ params: account }) => this.policiesApi.listPolicies(account.id),
   });
 
+  /** Whether the policies are loading. */
+  readonly policiesLoading: Signal<boolean> = this.policiesResource.isLoading;
+
   /** The account's policies, unfiltered; empty until they load. */
   readonly policies: Signal<readonly Policy[]> = computed(() =>
     this.policiesResource.hasValue() ? this.policiesResource.value() : [],
   );
-
-  /** Whether the policies are loading. */
-  readonly policiesLoading: Signal<boolean> = this.policiesResource.isLoading;
 
   /** Whether the policies failed to load. */
   readonly policiesFailed: Signal<boolean> = computed(
