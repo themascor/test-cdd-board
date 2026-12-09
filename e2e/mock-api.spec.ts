@@ -587,4 +587,33 @@ test.describe('Data contract: account endpoints', () => {
       await deleteAccount(request, created['id']);
     }
   });
+
+  test('AC-MANAGE-18 GET /api/accounts/check-unique answers 200 { unique } and 400 without accountNumber', async ({
+    request,
+  }) => {
+    const taken = await request.get('/api/accounts/check-unique?accountNumber=48211');
+    expect(taken.status()).toBe(200);
+    expect(await taken.json()).toEqual({ unique: false });
+
+    expect(await getJson<Row>(request, '/api/accounts/check-unique?accountNumber=90003')).toEqual({
+      unique: true,
+    });
+    // The account being edited doesn't count against its own number.
+    expect(
+      await getJson<Row>(request, '/api/accounts/check-unique?accountNumber=48211&excludeId=1'),
+    ).toEqual({ unique: true });
+    expect(
+      await getJson<Row>(request, '/api/accounts/check-unique?accountNumber=48211&excludeId=2'),
+    ).toEqual({ unique: false });
+
+    for (const url of [
+      '/api/accounts/check-unique',
+      '/api/accounts/check-unique?accountNumber=',
+      '/api/accounts/check-unique?excludeId=1',
+    ]) {
+      const missing = await request.get(url);
+      expect(missing.status(), url).toBe(400);
+      expect(await missing.json()).toEqual({ error: expect.any(String) });
+    }
+  });
 });
