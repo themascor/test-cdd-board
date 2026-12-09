@@ -5,6 +5,7 @@ import {
   ViewEncapsulation,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -15,7 +16,9 @@ import { POLICY_DIALOG_TITLE_ID, POLICY_DIALOG_TITLE_KEYS } from './policy-dialo
 
 /**
  * The content of the policy dialog (AC-POL-02): its title and the policy form, for the policy in
- * its data or a new one. Cancel goes back to the Account page, which closes the dialog. Saving comes in T-31.
+ * its data or a new one. Cancel goes back to the Account page, which closes the dialog. Save
+ * hands the form's value to the dialog data's `save`; the dialog goes back to the Account page
+ * once the policy is saved (AC-POL-07).
  */
 @Component({
   selector: 'app-policy-dialog',
@@ -31,8 +34,18 @@ export class PolicyDialog {
   /** The form has been saved, and the answer hasn't come yet (AC-POL-07). */
   protected readonly saving = signal(false);
 
-  protected onSaved(_value: PolicyFormValue): Promise<void> {
-    throw new Error('not implemented');
+  private readonly form = viewChild.required(PolicyFormComponent);
+
+  /**
+   * Saves the form's value. The dialog closes once the policy is saved; after a failure it stays
+   * open for another try, and a number another policy has is marked on the form (AC-POL-07, AC-POL-08).
+   */
+  protected async onSaved(value: PolicyFormValue): Promise<void> {
+    this.saving.set(true);
+    const outcome = await this.data.save(value);
+    this.saving.set(false);
+    if (outcome === 'saved') this.data.cancel();
+    else if (outcome === 'numberTaken') this.form().markPolicyNumberTaken();
   }
 
   protected readonly titleId = POLICY_DIALOG_TITLE_ID;

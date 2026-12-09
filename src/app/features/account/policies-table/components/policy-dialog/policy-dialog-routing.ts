@@ -1,7 +1,7 @@
 import { hasModifierKey } from '@angular/cdk/keycodes';
 import { Dialog, DialogConfig, type DialogRef } from '@angular/cdk/dialog';
 import { Location } from '@angular/common';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationEnd,
@@ -22,6 +22,7 @@ import {
 } from 'rxjs';
 
 import { PoliciesService, type Policy } from '@api/index';
+import { PoliciesTableStore } from '@features/account/policies-table/state/policies-table.store';
 import { accountIdOf } from '@features/account/data/policy-role.guard';
 
 import type {
@@ -71,6 +72,7 @@ export class PolicyDialogRouting {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly api = inject(PoliciesService);
+  private readonly injector = inject(Injector);
 
   private currentUrl: string | null = null;
   private previousUrl: string | null = null;
@@ -101,12 +103,19 @@ export class PolicyDialogRouting {
       switchMap(
         (policy) =>
           new Observable<never>(() => {
+            // Read when a dialog opens, so that a visit to the page doesn't fetch the policies twice.
+            const store = this.injector.get(PoliciesTableStore);
+            const data: PolicyDialogData = {
+              policy,
+              cancel: back,
+              save: (value) => store.save(value, policy),
+            };
             const ref = this.dialog.open(
               PolicyDialog,
               Object.assign(
                 new DialogConfig<PolicyDialogData, DialogRef<unknown, PolicyDialog>>(),
                 POLICY_DIALOG_OPTIONS,
-                { data: { policy, cancel: back } },
+                { data },
               ),
             );
             // The dialog doesn't close itself (`disableClose`): each way out goes back to the
