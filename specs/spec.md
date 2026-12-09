@@ -16,7 +16,7 @@ brief:
 approval:
   approved_by: themascor
   approved_at: 2026-12-09
-  approved_version: 0.2
+  approved_version: 0.3
 open_questions: 0
 ---
 
