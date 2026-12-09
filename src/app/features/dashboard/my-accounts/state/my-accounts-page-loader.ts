@@ -22,6 +22,8 @@ import { nextPageState } from './my-accounts.store.utils';
  * The loading pipeline of the My accounts list: one page of accounts for the query, asked of the
  * Mock API through one `switchMap`, so a new query cancels the request in flight and only the
  * latest response is rendered. The pipeline enters the state through `toSignal`.
+ *
+ * Built by its store in a field initialiser: it calls `inject()`, so it needs that injection context.
  */
 export class MyAccountsPageLoader {
   private readonly api = inject(AccountsService);

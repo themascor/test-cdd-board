@@ -24,6 +24,8 @@ import { nextPageState } from './policies-table.store.utils';
  * The query and the loading pipeline of the Policies table: the account's policies for the
  * toolbar's search and status. They go to the Mock API as query params through one `switchMap`,
  * so a new query cancels the request in flight.
+ *
+ * Built by its store in a field initialiser: it calls `inject()`, so it needs that injection context.
  */
 export class PoliciesTableLoader {
   private readonly api = inject(PoliciesService);

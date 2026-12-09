@@ -20,6 +20,8 @@ import { toastKeyOf } from '../policies-table.utils';
 /**
  * Saving a policy from the policy dialog: the rows show the change at once, so the totals follow,
  * and the server's answer replaces it, or, when the request fails, the rows go back.
+ *
+ * Built by its store in a field initialiser: it calls `inject()`, so it needs that injection context.
  */
 export class PolicySaves {
   private readonly api = inject(PoliciesService);

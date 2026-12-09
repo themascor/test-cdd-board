@@ -19,8 +19,3 @@ export const SORT_ORDERS: readonly {
   { order: 'asc', suffixKey: 'common.listToolbar.ascending' },
   { order: 'desc', suffixKey: 'common.listToolbar.descending' },
 ];
-
-/** The menu item id of a sort option in one direction. */
-export function sortItemId(optionId: string, order: ToolbarSortOrder): string {
-  return `${optionId}:${order}`;
-}

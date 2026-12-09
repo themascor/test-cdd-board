@@ -33,8 +33,8 @@ import {
   SORT_OPTIONS,
   STATUS_CHOICES,
   TABLE_AREA_HEIGHT_PX,
-  labelsOf,
 } from './my-accounts.constants';
+import { labelsOf } from './my-accounts.utils';
 import { MyAccountsStore } from './state/my-accounts.store';
 
 /**

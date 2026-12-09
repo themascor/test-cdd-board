@@ -49,15 +49,15 @@ describe('AC-CODE-01 the lint limits', () => {
     name: 'AC-CODE-01',
     rule: 'max-lines-per-function',
     file: PLAIN_FILE,
-    breaking: `export function total(): number {\n${lines(40, () => '  noop();')}\n  return 1;\n}\nfunction noop(): void {}\n`,
-    clean: `export function total(): number {\n${lines(36, () => '  noop();')}\n  return 1;\n}\nfunction noop(): void {}\n`,
+    breaking: `export function total(): number {\n${lines(38, () => '  noop();')}\n  return 1;\n}\nfunction noop(): void {}\n`,
+    clean: `export function total(): number {\n${lines(37, () => '  noop();')}\n  return 1;\n}\nfunction noop(): void {}\n`,
   });
   checkRule({
     name: 'AC-CODE-01',
     rule: 'complexity',
     file: PLAIN_FILE,
     breaking: `export function pick(n: number): number {\n${lines(10, (i) => `  if (n === ${String(i)}) return ${String(i)};`)}\n  return -1;\n}\n`,
-    clean: `export function pick(n: number): number {\n${lines(5, (i) => `  if (n === ${String(i)}) return ${String(i)};`)}\n  return -1;\n}\n`,
+    clean: `export function pick(n: number): number {\n${lines(9, (i) => `  if (n === ${String(i)}) return ${String(i)};`)}\n  return -1;\n}\n`,
   });
   checkRule({
     name: 'AC-CODE-01',

@@ -13,8 +13,8 @@ import {
   GROUP_OPTIONS,
   NO_LABELS,
   STATUS_CHOICES,
-  labelsOf,
 } from './communication.constants';
+import { labelsOf } from './communication.utils';
 import { MessageCard } from './components/message-card/message-card.component';
 import { GROUPINGS } from './models/messages.model';
 import { MessagesStore } from './state/messages.store';

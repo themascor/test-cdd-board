@@ -5,11 +5,12 @@ export const APP_ROUTES: Routes = [
   {
     path: 'dashboard',
     loadChildren: () =>
-      import('@features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
+      import('@features/dashboard/dashboard.routes').then((module) => module.DASHBOARD_ROUTES),
   },
   {
     path: 'accounts/:id',
-    loadChildren: () => import('@features/account/account.routes').then((m) => m.ACCOUNT_ROUTES),
+    loadChildren: () =>
+      import('@features/account/account.routes').then((module) => module.ACCOUNT_ROUTES),
   },
   comingSoon('brokers', 'brokers'),
   comingSoon('submissions', 'submissions'),
@@ -27,7 +28,9 @@ function comingSoon(path: string, section: string): Route {
   return {
     path,
     loadChildren: () =>
-      import('@features/coming-soon/coming-soon.routes').then((m) => m.COMING_SOON_ROUTES),
+      import('@features/coming-soon/coming-soon.routes').then(
+        (module) => module.COMING_SOON_ROUTES,
+      ),
     data: { section },
   };
 }

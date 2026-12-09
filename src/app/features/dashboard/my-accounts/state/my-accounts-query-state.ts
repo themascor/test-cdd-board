@@ -19,6 +19,8 @@ import { sameRequest } from './my-accounts.store.utils';
 /**
  * What the person asked of the My accounts list, and where it lives: the address holds the query,
  * so a reload restores it, and every change of the query goes back to the address.
+ *
+ * Built by its store in a field initialiser: it calls `inject()`, so it needs that injection context.
  */
 export class MyAccountsQueryState {
   private readonly router = inject(Router);

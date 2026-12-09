@@ -11,17 +11,6 @@ import {
   type SortOrder,
 } from './models/my-accounts.model';
 
-/** The query params that hold the My accounts state. */
-export const QUERY_PARAM_NAMES = [
-  'q',
-  'status',
-  'appetite',
-  'sort',
-  'order',
-  'group',
-  'page',
-] as const;
-
 /** The value among `allowed` that `value` names, or `null`. */
 function oneOf<T extends string>(allowed: readonly T[], value: string | null): T | null {
   return allowed.find((candidate) => candidate === value) ?? null;

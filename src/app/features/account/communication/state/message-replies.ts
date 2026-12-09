@@ -15,6 +15,8 @@ import { skipErrorToast } from './messages.store.utils';
  * Replying to messages: the reply forms that are open with their drafts, the replies sent from
  * this page, and the messages a reply has marked "responded". A reply shows at once and is put
  * back when the server refuses it.
+ *
+ * Built by its store in a field initialiser: it calls `inject()`, so it needs that injection context.
  */
 export class MessageReplies {
   private readonly api = inject(MessagesService);

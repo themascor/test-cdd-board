@@ -1,5 +1,5 @@
-// The role-based controls of My accounts and deleting an account from it. Each test creates the account it deletes and removes what is left
-// at the end, so the seeded data other tests read never changes (AD-25).
+// The role-based controls of My accounts and deleting an account from it. Each test creates the
+// account it deletes and removes what is left at the end, so the seeded data other tests read never changes (AD-25).
 
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 

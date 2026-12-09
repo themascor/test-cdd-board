@@ -14,8 +14,3 @@ export const WORK_QUEUE_TABS: readonly WorkQueueTab[] = WORK_QUEUE_TAB_IDS.map((
 
 /** The id of the tabpanel the tabs control. */
 export const PANEL_ID = 'work-queue-panel';
-
-/** The id of a tab's button. */
-export function tabElementId(id: WorkQueueTabId): string {
-  return `work-queue-tab-${id}`;
-}

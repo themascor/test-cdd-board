@@ -8,3 +8,6 @@ export const PERCENT = new Percentage();
 
 /** The card's final height in pixels (D-ACCT.performance-metrics), so loading doesn't shift the page. */
 export const CARD_HEIGHT_PX = 178;
+
+/** The share of a line as a percentage of the total. */
+export const PERCENT_SCALE = 100;

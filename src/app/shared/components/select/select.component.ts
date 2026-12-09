@@ -17,8 +17,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { IconComponent } from '../icon/icon.component';
 import { SelectItem, SelectOption } from './models/select.model';
-import { noop } from './select.constants';
-import { scrollOptionIntoView } from './select.utils';
+import { noop, scrollOptionIntoView } from './select.utils';
 
 /**
  * A custom select: a combobox button that opens a listbox in a CDK overlay. It is a

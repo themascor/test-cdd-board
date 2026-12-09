@@ -72,56 +72,56 @@ export const ACCOUNT_SELECT_FIELDS: readonly AccountSelectField[] = [
     id: 'segment',
     labelKey: `${KEY}.segment`,
     placeholderKey: `${KEY}.placeholders.segment`,
-    messages: required('segmentRequired'),
+    messages: { required: `${KEY}.errors.segmentRequired`, ...REFUSED },
     optionsKey: 'segments',
   },
   {
     id: 'line',
     labelKey: `${KEY}.line`,
     placeholderKey: `${KEY}.placeholders.line`,
-    messages: required('lineRequired'),
+    messages: { required: `${KEY}.errors.lineRequired`, ...REFUSED },
     optionsKey: 'lines',
   },
   {
     id: 'broker',
     labelKey: `${KEY}.broker`,
     placeholderKey: `${KEY}.placeholders.broker`,
-    messages: required('brokerRequired'),
+    messages: { required: `${KEY}.errors.brokerRequired`, ...REFUSED },
     optionsKey: 'brokers',
   },
   {
     id: 'underwriter',
     labelKey: `${KEY}.underwriter`,
     placeholderKey: `${KEY}.placeholders.underwriter`,
-    messages: required('underwriterRequired'),
+    messages: { required: `${KEY}.errors.underwriterRequired`, ...REFUSED },
     optionsKey: 'underwriters',
   },
   {
     id: 'status',
     labelKey: `${KEY}.status`,
     placeholderKey: `${KEY}.placeholders.status`,
-    messages: required('statusRequired'),
+    messages: { required: `${KEY}.errors.statusRequired`, ...REFUSED },
     fixedOptions: ACCOUNT_STATUSES,
   },
   {
     id: 'appetite',
     labelKey: `${KEY}.appetite`,
     placeholderKey: `${KEY}.placeholders.appetite`,
-    messages: required('appetiteRequired'),
+    messages: { required: `${KEY}.errors.appetiteRequired`, ...REFUSED },
     fixedOptions: ACCOUNT_APPETITES,
   },
   {
     id: 'winnability',
     labelKey: `${KEY}.winnability`,
     placeholderKey: `${KEY}.placeholders.winnability`,
-    messages: required('winnabilityRequired'),
+    messages: { required: `${KEY}.errors.winnabilityRequired`, ...REFUSED },
     fixedOptions: ACCOUNT_WINNABILITIES,
   },
   {
     id: 'stage',
     labelKey: `${KEY}.stage`,
     placeholderKey: `${KEY}.placeholders.stage`,
-    messages: required('stageRequired'),
+    messages: { required: `${KEY}.errors.stageRequired`, ...REFUSED },
     optionsKey: 'stages',
   },
 ];
@@ -203,8 +203,3 @@ export const REFUSED_FIELD_CONTROLS: Readonly<Record<string, string>> = {
   'address.line1': 'addressLine1',
   'address.line2': 'addressLine2',
 };
-
-/** The messages of a field that is only required, or refused by the server. */
-function required(key: string): AccountFieldMessages {
-  return { required: `${KEY}.errors.${key}`, ...REFUSED };
-}

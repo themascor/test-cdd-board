@@ -29,6 +29,8 @@ import { nextListState } from './messages.store.utils';
  * person's query. Search and the status filter go to the Mock API as `q` and `status` through one
  * `switchMap`, so a new query cancels the request in flight and only the latest response is
  * rendered. Grouping reorganises the loaded messages and asks for nothing.
+ *
+ * Built by its store in a field initialiser: it calls `inject()`, so it needs that injection context.
  */
 export class MessagesListLoader {
   private readonly api = inject(MessagesService);

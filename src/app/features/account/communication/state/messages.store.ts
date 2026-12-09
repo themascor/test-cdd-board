@@ -13,7 +13,7 @@ import { MessagesListLoader } from './messages-list-loader';
 import { groupMessages } from './messages.store.utils';
 
 /**
- * The state of the Account page's Communication section (AD-06): the account's messages for the
+ * The state of the Account page's Communication section (AD-20): the account's messages for the
  * person's query, and the replies sent from the page. The two concerns live in their own files and
  * this store is their one public face: the query and its loading pipeline (`MessagesListLoader`),
  * and replying (`MessageReplies`). Provided by the Communication section.

@@ -1,6 +1,3 @@
-import type { TranslateService } from '@ngx-translate/core';
-import type { Observable } from 'rxjs';
-
 import type { ToolbarOption } from '@shared/components/list-toolbar/models/list-toolbar.model';
 
 import type { LabelsByKey, StatusChoice } from './models/messages.model';
@@ -23,11 +20,3 @@ export const STATUS_CHOICES: readonly StatusChoice[] = [
 
 /** The labels before the translations have arrived. */
 export const NO_LABELS: LabelsByKey = {};
-
-/** The Status select's labels by translation key, which follow the active language. */
-export function labelsOf(translate: TranslateService): Observable<LabelsByKey> {
-  // `stream` is typed loosely: given several keys it emits an object of translations by key.
-  return translate.stream(
-    STATUS_CHOICES.map((choice) => choice.labelKey),
-  ) as Observable<LabelsByKey>;
-}

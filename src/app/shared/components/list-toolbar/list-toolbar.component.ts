@@ -20,8 +20,8 @@ import {
   SEARCH_DEBOUNCE_MS,
   SEARCH_FIELD_CLASS,
   SORT_ORDERS,
-  sortItemId,
 } from './list-toolbar.constants';
+import { sortItemId } from './list-toolbar.utils';
 import type { ToolbarOption, ToolbarSortChoice } from './models/list-toolbar.model';
 
 /**

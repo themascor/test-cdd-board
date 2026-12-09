@@ -23,6 +23,8 @@ import { saveOutcomeOf } from './my-accounts.store.utils';
 /**
  * What changes the accounts of the My accounts list: delete and save. Each shows its change on
  * the loaded page at once and puts it back when the server refuses it.
+ *
+ * Built by its store in a field initialiser: it calls `inject()`, so it needs that injection context.
  */
 export class MyAccountsMutations {
   private readonly api = inject(AccountsService);

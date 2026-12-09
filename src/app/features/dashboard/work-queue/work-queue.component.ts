@@ -6,7 +6,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { WorkQueueTable } from './components/work-queue-table/work-queue-table.component';
 import { WorkQueueStore } from './state/work-queue.store';
 import { WorkQueueTabItem } from './work-queue-tab.directive';
-import { PANEL_ID, tabElementId, WORK_QUEUE_TABS } from './work-queue.constants';
+import { PANEL_ID, WORK_QUEUE_TABS } from './work-queue.constants';
+import { tabElementId } from './work-queue.utils';
 
 /**
  * The Dashboard's Work Queue card: the title, the tabs and the table of the selected tab.

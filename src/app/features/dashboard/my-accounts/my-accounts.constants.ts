@@ -1,6 +1,3 @@
-import type { TranslateService } from '@ngx-translate/core';
-import type { Observable } from 'rxjs';
-
 import type { Appetite } from '@api/index';
 import type { ToolbarOption } from '@shared/components/list-toolbar/models/list-toolbar.model';
 
@@ -59,8 +56,13 @@ export const FILTER_LABEL_KEYS: readonly string[] = [
 /** The labels before the translations have arrived. */
 export const NO_LABELS: LabelsByKey = {};
 
-/** The filter selects' labels by translation key, which follow the active language. */
-export function labelsOf(translate: TranslateService): Observable<LabelsByKey> {
-  // `stream` is typed loosely: given several keys it emits an object of translations by key.
-  return translate.stream([...FILTER_LABEL_KEYS]) as Observable<LabelsByKey>;
-}
+/** The query params that hold the My accounts state. */
+export const QUERY_PARAM_NAMES = [
+  'q',
+  'status',
+  'appetite',
+  'sort',
+  'order',
+  'group',
+  'page',
+] as const;
