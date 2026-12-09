@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -12,13 +13,19 @@ import { routes } from './account.routes';
 import { MARINE_CARGO_POLICY, MARITIME_LOGISTICS } from './data/account.fixture';
 import { AccountStore } from './state/account.store';
 
+@Component({ template: '' })
+class Elsewhere {}
+
 const GREENFIELD = { ...MARITIME_LOGISTICS, id: 4, name: 'GreenField Energy Ltd' };
 
 function setup() {
   TestBed.configureTestingModule({
     deferBlockBehavior: DeferBlockBehavior.Manual,
     providers: [
-      provideRouter([{ path: 'accounts/:id', loadChildren: () => routes }]),
+      provideRouter([
+        { path: 'accounts/:id', loadChildren: () => routes },
+        { path: 'elsewhere', component: Elsewhere },
+      ]),
       provideTestTranslations(),
       provideHttpClient(),
       provideHttpClientTesting(),
@@ -68,5 +75,18 @@ describe('account routes', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'GreenField Energy Ltd' }),
     ).toBeTruthy();
+  });
+
+  it('AC-ACCT-01 a visit to the same account again fetches its policies again', async () => {
+    const { http } = setup();
+    const harness = await RouterTestingHarness.create();
+    await visit(harness, http, MARITIME_LOGISTICS);
+    http.expectOne('/api/policies?accountId=3').flush([]);
+    await harness.navigateByUrl('/elsewhere');
+
+    await visit(harness, http, MARITIME_LOGISTICS);
+
+    http.expectOne('/api/policies?accountId=3').flush([MARINE_CARGO_POLICY]);
+    expect(await screen.findByRole('heading', { level: 3, name: 'Marine Cargo' })).toBeTruthy();
   });
 });
