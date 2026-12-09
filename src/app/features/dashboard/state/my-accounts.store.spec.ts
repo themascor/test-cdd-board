@@ -181,6 +181,8 @@ describe('MyAccountsStore query', () => {
     expect(first.cancelled).toBe(true);
     expect(second.cancelled).toBe(false);
     expect(store.loading()).toBe(true);
+    // The previous query's accounts stay until the latest response replaces them.
+    expect(store.accounts().map((a) => a.name)).toEqual(['Before']);
     second.flush([account(2, 'Latest')]);
     await settle();
 

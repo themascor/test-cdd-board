@@ -76,4 +76,110 @@ describe('MyAccounts', () => {
 
     expect(await screen.findByText('NAMEX Tech Solutions')).toBeTruthy();
   });
+
+  it('AC-DASH-12 typing in the search field refetches with q once, 300 ms after the last keystroke', async () => {
+    const { http } = await renderCard();
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+    const field = await screen.findByRole('searchbox', { name: 'Search my accounts' });
+
+    await userEvent.setup().type(field, 'nam');
+    http.expectNone((request) => request.url === '/api/accounts');
+
+    await waitFor(
+      () => {
+        http.expectOne(`${ACCOUNTS_URL}&q=nam`).flush([account(1, 'NAMEX Tech Solutions')]);
+      },
+      { timeout: 1000 },
+    );
+    http.verify();
+  });
+
+  it('AC-DASH-12 keeps the toolbar and the previous rows on screen while the next response is loading', async () => {
+    const { http } = await renderCard();
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+    const field = await screen.findByRole('searchbox', { name: 'Search my accounts' });
+
+    await userEvent.setup().type(field, 'x');
+    const pending = await waitFor(() => http.expectOne(`${ACCOUNTS_URL}&q=x`), { timeout: 1000 });
+
+    expect(screen.getByRole('searchbox', { name: 'Search my accounts' })).toBe(field);
+    expect(screen.getByText('NAMEX Tech Solutions')).toBeTruthy();
+    pending.flush([]);
+  });
+
+  it('AC-DASH-13 the Filter panel refetches with status and appetite', async () => {
+    const { http } = await renderCard();
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Filter' }));
+    const panel = await screen.findByRole('dialog', { name: 'Filters' });
+    expect(within(panel).getByRole('combobox', { name: 'Status' })).toBeTruthy();
+
+    await user.click(within(panel).getByRole('combobox', { name: 'Status' }));
+    const statuses = within(await screen.findByRole('listbox')).getAllByRole('option');
+    expect(statuses.map((option) => option.textContent.trim())).toEqual([
+      'All',
+      'Active',
+      'Under review',
+    ]);
+    await user.click(screen.getByRole('option', { name: 'Under review' }));
+    await waitFor(() => {
+      http.expectOne(`${ACCOUNTS_URL}&status=Under%20review`).flush([]);
+    });
+
+    await user.click(within(panel).getByRole('combobox', { name: 'Appetite' }));
+    const appetites = within(await screen.findByRole('listbox')).getAllByRole('option');
+    expect(appetites.map((option) => option.textContent.trim())).toEqual([
+      'All',
+      'High',
+      'Medium',
+      'Cautious',
+    ]);
+    await user.click(screen.getByRole('option', { name: 'High' }));
+    await waitFor(() => {
+      http.expectOne(`${ACCOUNTS_URL}&status=Under%20review&appetite=High`).flush([]);
+    });
+
+    await user.click(within(panel).getByRole('combobox', { name: 'Status' }));
+    await user.click(await screen.findByRole('option', { name: 'All' }));
+    await waitFor(() => {
+      http.expectOne(`${ACCOUNTS_URL}&appetite=High`).flush([]);
+    });
+  });
+
+  it('AC-DASH-14 the Sort menu refetches with _sort and _order, and the sorted header carries aria-sort', async () => {
+    const { http } = await renderCard();
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Sort' }));
+    const menu = await screen.findByRole('menu', { name: 'Sort' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .filter((item) => item.textContent.includes('Ascending'))
+        .map((item) => item.textContent.replace(/\s*Ascending\s*$/, '').trim()),
+    ).toEqual(['Account name', 'Renewal date', 'Premium', 'Loss ratio', 'Triage']);
+
+    await user.click(within(menu).getByRole('menuitem', { name: 'Loss ratio Descending' }));
+    await waitFor(() => {
+      http.expectOne(`${ACCOUNTS_URL}&_sort=lossRatio&_order=desc`).flush([account(2, 'Alliance')]);
+    });
+
+    const header = await screen.findByRole('columnheader', { name: 'Loss ratio' });
+    expect(header.getAttribute('aria-sort')).toBe('descending');
+    expect(screen.getByRole('columnheader', { name: 'Premium' }).hasAttribute('aria-sort')).toBe(
+      false,
+    );
+  });
+
+  it('AC-DASH-12 shows the Group button and "+ New" beside Filter and Sort', async () => {
+    const { http } = await renderCard();
+    http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+
+    for (const name of ['Filter', 'Sort', 'Group', '+ New']) {
+      expect(await screen.findByRole('button', { name })).toBeTruthy();
+    }
+  });
 });
