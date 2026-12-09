@@ -3,21 +3,14 @@ import type { TranslateService } from '@ngx-translate/core';
 
 import type { ToolbarOption } from '../../../../shared/components/list-toolbar/list-toolbar.model';
 import type { StatusDotColor } from '../../../../shared/components/status-dot/models/status-dot.model';
-import type { PolicyGrouping, PolicyStatusFilter } from '../../models/policy-row.model';
+import type { PolicyGrouping } from '../../models/policy-row.model';
+import type { LabelsByKey, PoliciesColumn, StatusChoice } from './models/policies-table.model';
 
-/** The height of the table's area in the card, in px: the loading skeleton's height. */
-export const TABLE_AREA_HEIGHT_PX = 300;
+/** The height of the table's area in the card, in px, as the design's four rows draw it (header 32, rows 4 x 67, TOTAL 43): the loading skeleton's height. */
+export const TABLE_AREA_HEIGHT_PX = 343;
 
 /** A rate change of this percentage or more is drawn in `color.danger` (AC-ACCT-20, DEC-13). */
 export const RATE_CHANGE_DANGER_FROM = 5;
-
-/** One column of the table: its header's translation key and its width as a share of the table. */
-export interface PoliciesColumn {
-  readonly id: string;
-  readonly labelKey: string;
-  /** Tailwind classes for the column's width, written out in full so Tailwind finds them. */
-  readonly widthClass: string;
-}
 
 /**
  * The columns, in the design's order. Each width is the column's share of the 1560 px the design
@@ -95,21 +88,12 @@ export const GROUP_OPTIONS: readonly (ToolbarOption & { readonly id: PolicyGroup
   { id: 'line', labelKey: 'account.policiesTable.group.line' },
 ];
 
-/** One choice of the Status select: its value (`null` is "All") and the translation key of its label. */
-export interface StatusChoice {
-  readonly value: PolicyStatusFilter | null;
-  readonly labelKey: string;
-}
-
 /** The Status select's choices (AC-ACCT-22). */
 export const STATUS_CHOICES: readonly StatusChoice[] = [
   { value: null, labelKey: 'account.policiesTable.filters.all' },
   { value: 'Active', labelKey: 'account.policiesTable.filters.active' },
   { value: 'Pending', labelKey: 'account.policiesTable.filters.pending' },
 ];
-
-/** Translated labels by translation key. */
-export type LabelsByKey = Readonly<Record<string, string | undefined>>;
 
 /** The labels before the translations have arrived. */
 export const NO_LABELS: LabelsByKey = {};

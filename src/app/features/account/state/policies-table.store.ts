@@ -12,23 +12,8 @@ import {
   type PolicyStatusFilter,
   type PolicyTotals,
 } from '../models/policy-row.model';
+import { INITIAL_STATE, type PageState, type Progress } from '../models/policies-page.model';
 import { AccountStore } from './account.store';
-
-/** What a request of the pipeline has reached. */
-type Progress =
-  | { readonly kind: 'loading' }
-  | { readonly kind: 'loaded'; readonly policies: readonly Policy[] }
-  | { readonly kind: 'failed' };
-
-/** The pipeline's state: how far the latest request is, and the policies to show meanwhile. */
-interface PageState {
-  readonly progress: Progress['kind'];
-  readonly policies: readonly Policy[];
-  /** A request has ended, in success or failure, since the store started. */
-  readonly loaded: boolean;
-}
-
-const INITIAL_STATE: PageState = { progress: 'loading', policies: [], loaded: false };
 
 /** A policy as a table row, with its rate change (DEC-13). */
 function toRow(policy: Policy): PolicyRow {
