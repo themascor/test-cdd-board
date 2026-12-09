@@ -96,7 +96,7 @@
                 [triggerClass]="actionsButtonClass"
                 (chosen)="onChosen($event, row)"
               >
-                <app-icon name="row-actions" />
+                <app-icon data-check="badge" name="row-actions" />
                 <span class="sr-only">{{
                   'dashboard.myAccounts.actionsFor' | translate: { account: row.name }
                 }}</span>

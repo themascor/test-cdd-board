@@ -1,5 +1,6 @@
 app-icon {
-  display: inline-flex;
+  /* Block-level, so a wrapper holds no line box whose strut leaves a gap under the icon. */
+  display: flex;
   flex: none;
   width: var(--icon-size, 1.5rem);
   height: var(--icon-size, 1.5rem);
