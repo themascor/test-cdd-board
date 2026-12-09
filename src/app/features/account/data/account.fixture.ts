@@ -28,6 +28,7 @@ export const MARITIME_LOGISTICS: Account = {
     writtenPremium: 123000000,
     premiumTarget: 150000000,
   },
+  version: 1,
 };
 
 /** A policy of Maritime Logistics Corp, as the seed has it. */

@@ -40,7 +40,13 @@
         {{ 'account.performanceMetrics.lossRatio.title' | translate }}
       </h3>
       <div class="mt-1.5 flex items-baseline gap-2.5">
-        <p class="text-[56px] leading-[67px] font-normal text-text">{{ figures().lossRatio }}</p>
+        <p class="text-[56px] leading-[67px] font-normal text-text">
+          @if (figures().lossRatio === null) {
+            {{ 'common.notAvailable' | translate }}
+          } @else {
+            {{ figures().lossRatio }}
+          }
+        </p>
         <p class="text-2xl leading-8 text-text-subtle">
           {{
             'account.performanceMetrics.lossRatio.vsTarget'

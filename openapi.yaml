@@ -131,14 +131,70 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/Account' }
 
+    post:
+      tags: [Accounts]
+      operationId: createAccount
+      summary: Add an account; the Mock API sets the id, version 1 and the owner
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountInput' }
+      responses:
+        '201':
+          description: The created account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '400':
+          description: A required field is missing or breaks a rule; `fields` names each one
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountValidationError' }
+        '409':
+          description: Another account has this account number
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /accounts/check-unique:
+    get:
+      tags: [Accounts]
+      operationId: checkAccountNumberUnique
+      summary: Whether no other account has this account number
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: accountNumber
+          in: query
+          required: true
+          schema: { type: string }
+        - name: excludeId
+          in: query
+          description: An account to leave out of the check (the account being edited)
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The check result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UniqueCheck' }
+        '400':
+          description: accountNumber is missing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /accounts/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
     get:
       tags: [Accounts]
       operationId: getAccount
       summary: One account
       parameters:
         - $ref: '#/components/parameters/CorrelationId'
-        - $ref: '#/components/parameters/Id'
       responses:
         '200':
           description: The account
@@ -147,6 +203,65 @@ paths:
               schema: { $ref: '#/components/schemas/Account' }
         '404':
           description: No such account
+    put:
+      tags: [Accounts]
+      operationId: updateAccount
+      summary: Replace the form's fields of an account, keeping the rest
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountInput' }
+      responses:
+        '200':
+          description: The updated account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '400':
+          description: A required field is missing or breaks a rule; `fields` names each one
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountValidationError' }
+        '404':
+          description: No such account
+        '409':
+          description: Another account has this account number
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    delete:
+      tags: [Accounts]
+      operationId: deleteAccount
+      summary: Remove an account with its policies, messages, replies and other records
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: The account and its records are removed
+        '404':
+          description: No such account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /accountOptions:
+    get:
+      tags: [Accounts]
+      operationId: getAccountOptions
+      summary: The values the account form's selects offer (singular resource)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The account options
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountOptions' }
 
   /policies:
     get:
@@ -597,6 +712,16 @@ components:
       properties:
         error: { type: string }
 
+    AccountValidationError:
+      type: object
+      required: [error, fields]
+      properties:
+        error: { type: string }
+        fields:
+          type: object
+          description: The message of each invalid field, keyed by the field's name (`address.line1` for an address line)
+          additionalProperties: { type: string }
+
     UniqueCheck:
       type: object
       required: [unique]
@@ -722,6 +847,7 @@ components:
         - stage
         - compliance
         - metrics
+        - version
       properties:
         id: { type: integer }
         name: { type: string }
@@ -732,8 +858,8 @@ components:
         broker: { type: string }
         renewalDate: { type: string, format: date }
         premium: { type: number }
-        ratedPremium: { type: number }
-        lossRatio: { type: number }
+        ratedPremium: { type: [number, 'null'] }
+        lossRatio: { type: [number, 'null'] }
         appetite: { $ref: '#/components/schemas/Appetite' }
         triage: { type: number }
         winnability: { type: string }
@@ -746,6 +872,54 @@ components:
           type: array
           items: { $ref: '#/components/schemas/ComplianceItem' }
         metrics: { $ref: '#/components/schemas/AccountMetrics' }
+        version:
+          { type: integer, description: The Mock API's concurrency token, sent back as `If-Match` }
+
+    AccountInput:
+      type: object
+      description: The fields a client sends for an account; the Mock API keeps `id`, `owner`, `logoUrl`, `compliance`, `metrics` and `version` itself
+      required:
+        - name
+        - segment
+        - status
+        - line
+        - broker
+        - renewalDate
+        - premium
+        - appetite
+        - triage
+        - winnability
+        - address
+        - accountNumber
+        - underwriter
+        - stage
+      properties:
+        name: { type: string }
+        segment: { type: string }
+        status: { type: string }
+        line: { type: string }
+        broker: { type: string }
+        renewalDate: { type: string, format: date }
+        premium: { type: number }
+        ratedPremium: { type: [number, 'null'] }
+        lossRatio: { type: [number, 'null'] }
+        appetite: { $ref: '#/components/schemas/Appetite' }
+        triage: { type: number }
+        winnability: { type: string }
+        address: { $ref: '#/components/schemas/Address' }
+        accountNumber: { type: string }
+        underwriter: { type: string }
+        stage: { type: string }
+
+    AccountOptions:
+      type: object
+      required: [segments, lines, brokers, underwriters, stages]
+      properties:
+        segments: { type: array, items: { type: string } }
+        lines: { type: array, items: { type: string } }
+        brokers: { type: array, items: { type: string } }
+        underwriters: { type: array, items: { type: string } }
+        stages: { type: array, items: { type: string } }
 
     PolicyFields:
       type: object

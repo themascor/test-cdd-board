@@ -57,7 +57,11 @@
               {{ row.premium | compactMoney }}
             </td>
             <td class="border-b-2 border-divider pr-5 text-right">
-              {{ row.ratedPremium | compactMoney }}
+              @if (row.ratedPremium === null) {
+                {{ 'common.notAvailable' | translate }}
+              } @else {
+                {{ row.ratedPremium | compactMoney }}
+              }
             </td>
             <td class="border-b-2 border-divider">
               <div class="flex w-[67px] justify-center">

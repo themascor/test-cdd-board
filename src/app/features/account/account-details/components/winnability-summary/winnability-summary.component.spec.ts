@@ -114,6 +114,15 @@ describe('WinnabilitySummary', () => {
     ).toEqual(['Oct', 'Nov', 'Now']);
   });
 
+  it('AC-MANAGE-15 the Historical trend card shows an empty state for an account without scores', async () => {
+    await renderSummary({ scores: of([]) });
+    await screen.findByRole('heading', { name: 'Historical trend' });
+    const trend = card('Historical trend');
+
+    expect(within(trend).getByText('No scores to show.')).toBeTruthy();
+    expect(trend.querySelector('svg')).toBeNull();
+  });
+
   it('AC-ACCT-12 draws the Historical trend line chart, rising with the means', async () => {
     await renderSummary();
     await screen.findByRole('heading', { name: 'Historical trend' });

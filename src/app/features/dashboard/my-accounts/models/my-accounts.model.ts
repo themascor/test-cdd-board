@@ -24,9 +24,10 @@ export interface MyAccountRow {
   /** The renewal date as an ISO date. */
   readonly renewalDate: string;
   readonly premium: number;
-  readonly ratedPremium: number;
-  /** The loss ratio as a percentage (`32` is 32%). */
-  readonly lossRatio: number;
+  /** The rated premium in dollars, or `null` when the account has none (DEC-47). */
+  readonly ratedPremium: number | null;
+  /** The loss ratio as a percentage (`32` is 32%), or `null` when the account has none (DEC-47). */
+  readonly lossRatio: number | null;
   readonly appetite: Appetite;
   /** The status as the data names it (Active, Under review). */
   readonly status: string;

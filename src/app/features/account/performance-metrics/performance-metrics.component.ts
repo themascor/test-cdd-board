@@ -36,7 +36,7 @@ export class PerformanceMetrics {
   protected readonly figures = computed(() => {
     const { lossRatio, metrics } = this.account();
     return {
-      lossRatio: PERCENT.transform(lossRatio),
+      lossRatio: lossRatio === null ? null : PERCENT.transform(lossRatio),
       lossRatioTarget: PERCENT.transform(metrics.lossRatioTarget),
       premiumGrowth: PERCENT.transform(metrics.premiumGrowthPct),
       written: COMPACT_MONEY.transform(metrics.writtenPremium),

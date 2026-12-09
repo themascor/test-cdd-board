@@ -20,7 +20,14 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { BASE_PATH_DEFAULT, CLIENT_CONTEXT_TOKEN_DEFAULT } from '../tokens';
 import { HttpParamsBuilder } from '../utils/http-params-builder';
-import { Appetite, RequestOptions, Account } from '../models';
+import {
+  Appetite,
+  RequestOptions,
+  Account,
+  AccountInput,
+  UniqueCheck,
+  AccountOptions,
+} from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class AccountsService {
@@ -123,6 +130,108 @@ export class AccountsService {
     });
   }
 
+  createAccount(
+    accountInput: AccountInput,
+    observe?: 'body',
+    options?: RequestOptions<'json'>,
+  ): Observable<Account>;
+  createAccount(
+    accountInput: AccountInput,
+    observe?: 'response',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpResponse<Account>>;
+  createAccount(
+    accountInput: AccountInput,
+    observe?: 'events',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpEvent<Account>>;
+  createAccount(
+    accountInput: AccountInput,
+    observe?: 'body' | 'events' | 'response',
+    options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>,
+  ): Observable<any> {
+    const url = `${this.basePath}/accounts`;
+
+    let headers: HttpHeaders;
+    if (options?.headers instanceof HttpHeaders) {
+      headers = options.headers;
+    } else {
+      headers = new HttpHeaders(options?.headers);
+    }
+    // Advertise the response content type declared in the spec
+    if (!headers.has('Accept')) {
+      headers = headers.set('Accept', 'application/json');
+    }
+    // Set Content-Type for JSON requests if not already set
+    if (!headers.has('Content-Type')) {
+      headers = headers.set('Content-Type', 'application/json');
+    }
+
+    return this.httpClient.request('post', url, {
+      body: accountInput,
+      observe,
+      headers,
+      reportProgress: options?.reportProgress,
+      withCredentials: options?.withCredentials,
+      context: this.createContextWithClientId(options?.context),
+    });
+  }
+
+  checkAccountNumberUnique(
+    accountNumber: string,
+    excludeId?: number,
+    observe?: 'body',
+    options?: RequestOptions<'json'>,
+  ): Observable<UniqueCheck>;
+  checkAccountNumberUnique(
+    accountNumber: string,
+    excludeId?: number,
+    observe?: 'response',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpResponse<UniqueCheck>>;
+  checkAccountNumberUnique(
+    accountNumber: string,
+    excludeId?: number,
+    observe?: 'events',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpEvent<UniqueCheck>>;
+  checkAccountNumberUnique(
+    accountNumber: string,
+    excludeId?: number,
+    observe?: 'body' | 'events' | 'response',
+    options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>,
+  ): Observable<any> {
+    const url = `${this.basePath}/accounts/check-unique`;
+
+    let params = new HttpParams();
+    if (accountNumber != null) {
+      params = HttpParamsBuilder.addToHttpParams(params, accountNumber, 'accountNumber');
+    }
+    if (excludeId != null) {
+      params = HttpParamsBuilder.addToHttpParams(params, excludeId, 'excludeId');
+    }
+
+    let headers: HttpHeaders;
+    if (options?.headers instanceof HttpHeaders) {
+      headers = options.headers;
+    } else {
+      headers = new HttpHeaders(options?.headers);
+    }
+    // Advertise the response content type declared in the spec
+    if (!headers.has('Accept')) {
+      headers = headers.set('Accept', 'application/json');
+    }
+
+    return this.httpClient.request('get', url, {
+      observe,
+      headers,
+      params,
+      reportProgress: options?.reportProgress,
+      withCredentials: options?.withCredentials,
+      context: this.createContextWithClientId(options?.context),
+    });
+  }
+
   getAccount(id: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<Account>;
   getAccount(
     id: number,
@@ -140,6 +249,126 @@ export class AccountsService {
     options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>,
   ): Observable<any> {
     const url = `${this.basePath}/accounts/${id}`;
+
+    let headers: HttpHeaders;
+    if (options?.headers instanceof HttpHeaders) {
+      headers = options.headers;
+    } else {
+      headers = new HttpHeaders(options?.headers);
+    }
+    // Advertise the response content type declared in the spec
+    if (!headers.has('Accept')) {
+      headers = headers.set('Accept', 'application/json');
+    }
+
+    return this.httpClient.request('get', url, {
+      observe,
+      headers,
+      reportProgress: options?.reportProgress,
+      withCredentials: options?.withCredentials,
+      context: this.createContextWithClientId(options?.context),
+    });
+  }
+
+  updateAccount(
+    id: number,
+    accountInput: AccountInput,
+    observe?: 'body',
+    options?: RequestOptions<'json'>,
+  ): Observable<Account>;
+  updateAccount(
+    id: number,
+    accountInput: AccountInput,
+    observe?: 'response',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpResponse<Account>>;
+  updateAccount(
+    id: number,
+    accountInput: AccountInput,
+    observe?: 'events',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpEvent<Account>>;
+  updateAccount(
+    id: number,
+    accountInput: AccountInput,
+    observe?: 'body' | 'events' | 'response',
+    options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>,
+  ): Observable<any> {
+    const url = `${this.basePath}/accounts/${id}`;
+
+    let headers: HttpHeaders;
+    if (options?.headers instanceof HttpHeaders) {
+      headers = options.headers;
+    } else {
+      headers = new HttpHeaders(options?.headers);
+    }
+    // Advertise the response content type declared in the spec
+    if (!headers.has('Accept')) {
+      headers = headers.set('Accept', 'application/json');
+    }
+    // Set Content-Type for JSON requests if not already set
+    if (!headers.has('Content-Type')) {
+      headers = headers.set('Content-Type', 'application/json');
+    }
+
+    return this.httpClient.request('put', url, {
+      body: accountInput,
+      observe,
+      headers,
+      reportProgress: options?.reportProgress,
+      withCredentials: options?.withCredentials,
+      context: this.createContextWithClientId(options?.context),
+    });
+  }
+
+  deleteAccount(id: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+  deleteAccount(
+    id: number,
+    observe?: 'response',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpResponse<any>>;
+  deleteAccount(
+    id: number,
+    observe?: 'events',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpEvent<any>>;
+  deleteAccount(
+    id: number,
+    observe?: 'body' | 'events' | 'response',
+    options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>,
+  ): Observable<any> {
+    const url = `${this.basePath}/accounts/${id}`;
+
+    let headers: HttpHeaders;
+    if (options?.headers instanceof HttpHeaders) {
+      headers = options.headers;
+    } else {
+      headers = new HttpHeaders(options?.headers);
+    }
+
+    return this.httpClient.request('delete', url, {
+      observe,
+      headers,
+      reportProgress: options?.reportProgress,
+      withCredentials: options?.withCredentials,
+      context: this.createContextWithClientId(options?.context),
+    });
+  }
+
+  getAccountOptions(observe?: 'body', options?: RequestOptions<'json'>): Observable<AccountOptions>;
+  getAccountOptions(
+    observe?: 'response',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpResponse<AccountOptions>>;
+  getAccountOptions(
+    observe?: 'events',
+    options?: RequestOptions<'json'>,
+  ): Observable<HttpEvent<AccountOptions>>;
+  getAccountOptions(
+    observe?: 'body' | 'events' | 'response',
+    options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>,
+  ): Observable<any> {
+    const url = `${this.basePath}/accountOptions`;
 
     let headers: HttpHeaders;
     if (options?.headers instanceof HttpHeaders) {
