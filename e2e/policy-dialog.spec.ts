@@ -75,6 +75,39 @@ test.describe('the policy dialog', () => {
     await expect(dialog.getByLabel('Policy number')).toHaveValue(policyNo);
   });
 
+  test('AC-POL-02 closing the "Edit policy" dialog keeps the page where it was, with its row menu button in view', async ({
+    page,
+  }) => {
+    await openAccount(page);
+    const actions = page.getByRole('button', { name: /^Actions for policy / }).first();
+    await actions.click();
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
+    await expect(page.getByRole('dialog', { name: 'Edit policy' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/accounts\/3$/);
+    await expect(actions).toBeInViewport();
+  });
+
+  test('AC-POL-02 Back after closing the dialog leaves the Account page instead of reopening it', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard');
+    await page.goto(ACCOUNT_PATH);
+    await page.locator('[data-placeholder="policies-table"]').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: '+ New' }).click();
+    await expect(page.getByRole('dialog', { name: 'New policy' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await page.goBack();
+
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/dashboard$/);
+  });
+
   test('AC-POL-02 Escape closes the dialog, returns to /accounts/3 and gives the focus back to "+ New"', async ({
     page,
   }) => {
@@ -87,6 +120,8 @@ test.describe('the policy dialog', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page).toHaveURL(/\/accounts\/3$/);
     await expect(page.getByRole('button', { name: '+ New' })).toBeFocused();
+    // The page keeps its place: the button the focus came back to is still on screen.
+    await expect(page.getByRole('button', { name: '+ New' })).toBeInViewport();
   });
 
   test('AC-POL-02 Cancel closes the dialog and returns to /accounts/3', async ({ page }) => {
@@ -100,6 +135,7 @@ test.describe('the policy dialog', () => {
 
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page).toHaveURL(/\/accounts\/3$/);
+    await expect(page.getByRole('button', { name: '+ New' })).toBeInViewport();
   });
 
   test('AC-POL-02 a click on the backdrop closes the dialog and returns to /accounts/3', async ({
@@ -113,6 +149,7 @@ test.describe('the policy dialog', () => {
 
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page).toHaveURL(/\/accounts\/3$/);
+    await expect(page.getByRole('button', { name: '+ New' })).toBeInViewport();
   });
 
   test('AC-POL-02 the focus stays inside the dialog when Tab is pressed past its last control', async ({
