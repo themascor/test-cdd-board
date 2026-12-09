@@ -1,0 +1,133 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { render, screen } from '@testing-library/angular';
+import { of } from 'rxjs';
+
+import { BASE_PATH_DEFAULT } from '../../../../api/generated';
+import { provideTestTranslations } from '../../../../../testing';
+import { MARINE_CARGO_POLICY, MARITIME_LOGISTICS } from '../../data/account.fixture';
+import { AccountPage } from './account-page.component';
+
+/** The slot placeholders the page holds, in document order (AD-05). */
+function slotNames(root: ParentNode): (string | null)[] {
+  return [...root.querySelectorAll('[data-slot]')].map((slot) => slot.getAttribute('data-slot'));
+}
+
+/** The height each element marked with `attribute` is given, by the section it names. */
+function heightsBy(
+  root: ParentNode,
+  attribute: 'data-placeholder' | 'data-slot',
+): Record<string, string> {
+  const heights: Record<string, string> = {};
+  for (const element of root.querySelectorAll<HTMLElement>(`[${attribute}]`)) {
+    heights[element.getAttribute(attribute) ?? ''] = element.style.height;
+  }
+  return heights;
+}
+
+/** The placeholders of the page's `@defer` blocks, by the section they stand in for. */
+function placeholders(root: ParentNode): Record<string, string> {
+  return heightsBy(root, 'data-placeholder');
+}
+
+async function renderPage(options: { deferred?: DeferBlockState } = {}) {
+  const view = await render(AccountPage, {
+    providers: [
+      provideTestTranslations(),
+      provideRouter([]),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      { provide: BASE_PATH_DEFAULT, useValue: '/api' },
+      { provide: ActivatedRoute, useValue: { data: of({ account: MARITIME_LOGISTICS }) } },
+    ],
+    deferBlockBehavior: DeferBlockBehavior.Manual,
+    ...(options.deferred === undefined ? {} : { deferBlockStates: options.deferred }),
+  });
+  return { ...view, http: TestBed.inject(HttpTestingController) };
+}
+
+describe('AccountPage', () => {
+  it('AC-ACCT-03 shows the header of the resolved account, whose name is the page h1', async () => {
+    await renderPage();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Maritime Logistics Corp' })).toBeTruthy();
+  });
+
+  it('AC-ACCT-02 shows the breadcrumb above the account name', async () => {
+    await renderPage();
+
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
+  });
+
+  it("AC-ACCT-01 provides the account store: the account's policies are requested unfiltered", async () => {
+    const { http } = await renderPage();
+
+    TestBed.tick();
+
+    http.expectOne('/api/policies?accountId=3').flush([MARINE_CARGO_POLICY]);
+  });
+
+  it('AC-PERF-01 leaves the Account Details, Communication and Policies table in @defer blocks, each showing a placeholder first', async () => {
+    const { container } = await renderPage();
+
+    expect(Object.keys(placeholders(container))).toEqual([
+      'account-details',
+      'communication',
+      'policies-table',
+    ]);
+    expect(slotNames(container)).not.toContain('account-details');
+    expect(slotNames(container)).not.toContain('communication');
+    expect(slotNames(container)).not.toContain('policies-table');
+  });
+
+  it('AC-PERF-01 each placeholder is the height of its region crop (D-ACCT.details-nav, D-ACCT.communication, D-ACCT.policies-table)', async () => {
+    const { container } = await renderPage();
+
+    expect(placeholders(container)).toEqual({
+      'account-details': '1138px',
+      communication: '818px',
+      'policies-table': '553px',
+    });
+  });
+
+  it('AC-PERF-01 AD-05 a deferred block that renders shows its slot at the same height, in place of its placeholder', async () => {
+    const { container } = await renderPage({ deferred: DeferBlockState.Complete });
+
+    expect(placeholders(container)).toEqual({});
+    expect(heightsBy(container, 'data-slot')).toMatchObject({
+      'account-details': '1138px',
+      communication: '818px',
+      'policies-table': '553px',
+    });
+  });
+
+  it('AD-05 leaves one slot per section, in the order of the page, each the height of its region crop', async () => {
+    const { container } = await renderPage({ deferred: DeferBlockState.Complete });
+
+    expect(slotNames(container)).toEqual([
+      'needs-attention',
+      'performance-metrics',
+      'policy-cards',
+      'account-status',
+      'compliance',
+      'account-details',
+      'communication',
+      'policies-table',
+    ]);
+    const heights = [...container.querySelectorAll<HTMLElement>('[data-slot]')].map(
+      (slot) => slot.style.height,
+    );
+    expect(heights).toEqual([
+      '164px',
+      '312px',
+      '240px',
+      '225px',
+      '225px',
+      '1138px',
+      '818px',
+      '553px',
+    ]);
+  });
+});
