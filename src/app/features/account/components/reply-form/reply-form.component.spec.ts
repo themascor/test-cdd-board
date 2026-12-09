@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
@@ -6,22 +5,20 @@ import { provideTestTranslations } from '../../../../../testing';
 import { MessagesStore } from '../../state/messages.store';
 import { ReplyForm } from './reply-form.component';
 
-const MESSAGE_ID = 7;
-
-async function renderForm(outcome = true) {
-  const sending = signal<ReadonlySet<number>>(new Set());
-  const reply = vi.fn((_id: number, _body: string) => Promise.resolve(outcome));
-  const sent = vi.fn();
+async function renderForm(draft = '') {
+  const draftChange = vi.fn();
+  const submitted = vi.fn();
   const cancelled = vi.fn();
   const view = await render(ReplyForm, {
-    inputs: { messageId: MESSAGE_ID },
-    on: { sent, cancelled },
+    inputs: { messageId: 7, draft, sending: false },
+    on: { draftChange, submitted, cancelled },
+    // The form is a plain input module: the store is only here for the stub that is still being replaced.
     providers: [
       provideTestTranslations(),
-      { provide: MessagesStore, useValue: { sending, reply } },
+      { provide: MessagesStore, useValue: { sending: () => new Set<number>(), reply: vi.fn() } },
     ],
   });
-  return { ...view, user: userEvent.setup(), sending, reply, sent, cancelled };
+  return { ...view, user: userEvent.setup(), draftChange, submitted, cancelled };
 }
 
 function textbox(): HTMLTextAreaElement {
@@ -74,46 +71,41 @@ describe('ReplyForm', () => {
     expect(screen.getByText('Use at most 2000 characters.')).toBeTruthy();
   });
 
-  it('AC-ACCT-18 sends the text through the messages store and reports it sent', async () => {
-    const { user, reply, sent } = await renderForm();
+  it('AC-ACCT-18 hands the text over when Send is pressed', async () => {
+    const { user, submitted } = await renderForm();
 
     await user.type(textbox(), 'Thanks, Michael.');
     await user.click(sendButton());
 
-    expect(reply).toHaveBeenCalledExactlyOnceWith(MESSAGE_ID, 'Thanks, Michael.');
-    await vi.waitFor(() => {
-      expect(sent).toHaveBeenCalledOnce();
-    });
+    expect(submitted).toHaveBeenCalledExactlyOnceWith('Thanks, Michael.');
   });
 
-  it('AC-ACCT-18 keeps the text and reports nothing sent when the reply fails', async () => {
-    const { user, reply, sent } = await renderForm(false);
+  it('AC-ACCT-18 reports the text as it is typed, so that it can be kept', async () => {
+    const { user, draftChange } = await renderForm();
 
-    await user.type(textbox(), 'Thanks, Michael.');
-    await user.click(sendButton());
+    await user.type(textbox(), 'Hi');
 
-    await vi.waitFor(() => {
-      expect(reply).toHaveBeenCalledOnce();
-    });
-    expect(sent).not.toHaveBeenCalled();
+    expect(draftChange.mock.calls).toEqual([['H'], ['Hi']]);
+  });
+
+  it('AC-ACCT-18 opens with the draft it is given, ready to send', async () => {
+    const { draftChange } = await renderForm('Thanks, Michael.');
+
     expect(textbox().value).toBe('Thanks, Michael.');
     expect(sendButton().disabled).toBe(false);
+    expect(draftChange).not.toHaveBeenCalled();
   });
 
-  it('AC-ACCT-18 disables Send and marks the form busy while the reply is being sent', async () => {
-    const { user, sending, container } = await renderForm();
-    await user.type(textbox(), 'Thanks');
+  it('AC-ACCT-18 disables Send and Cancel and marks the form busy while the reply is being sent', async () => {
+    const { fixture, container } = await renderForm('Thanks');
+    expect(sendButton().disabled).toBe(false);
 
-    sending.set(new Set([MESSAGE_ID]));
-    await vi.waitFor(() => {
-      expect(sendButton().disabled).toBe(true);
-    });
+    fixture.componentRef.setInput('sending', true);
+    fixture.detectChanges();
+
+    expect(sendButton().disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' }).disabled).toBe(true);
     expect(container.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
-
-    sending.set(new Set([99]));
-    await vi.waitFor(() => {
-      expect(sendButton().disabled).toBe(false);
-    });
   });
 
   it('AC-ACCT-18 reports Cancel', async () => {

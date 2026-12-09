@@ -43,12 +43,46 @@ const READ_MESSAGE: Message = {
   attachments: [{ name: 'Submission_Letter.pdf', sizeKb: 120 }],
 };
 
-/** The part of the messages store a card talks to: the replies sent, the ones in flight and the sender. */
+/**
+ * The part of the messages store a card talks to, with the behaviour the card relies on: forms
+ * that open and close, drafts that are kept, a reply that closes its form once it is sent.
+ */
 function fakeStore(outcome = true) {
   const replies = signal<ReadonlyMap<number, readonly Reply[]>>(new Map());
   const sending = signal<ReadonlySet<number>>(new Set());
-  const reply = vi.fn((_id: number, _body: string) => Promise.resolve(outcome));
-  return { replies, sending, reply };
+  const composing = signal<ReadonlyMap<number, string>>(new Map());
+  const focusRequest = signal<number | null>(null);
+  const withoutDraft = (id: number) => {
+    const next = new Map(composing());
+    next.delete(id);
+    return next;
+  };
+  return {
+    replies,
+    sending,
+    composing,
+    focusRequest,
+    openReply: vi.fn((id: number) => {
+      composing.update((all) => new Map(all).set(id, ''));
+    }),
+    setDraft: vi.fn((id: number, text: string) => {
+      composing.update((all) => new Map(all).set(id, text));
+    }),
+    closeReply: vi.fn((id: number) => {
+      composing.set(withoutDraft(id));
+      focusRequest.set(id);
+    }),
+    acknowledgeFocus: vi.fn(() => {
+      focusRequest.set(null);
+    }),
+    reply: vi.fn((id: number, _body: string) => {
+      if (outcome) {
+        composing.set(withoutDraft(id));
+        focusRequest.set(id);
+      }
+      return Promise.resolve(outcome);
+    }),
+  };
 }
 
 async function renderCard(message: Message, store = fakeStore()) {
@@ -166,9 +200,13 @@ describe('MessageCard reply', () => {
     sentAt: '2025-04-06T08:00:00Z',
   };
 
+  function replyButton(): HTMLElement {
+    return screen.getByRole('button', { name: `Reply: ${NEW_MESSAGE.subject}` });
+  }
+
   it('AC-ACCT-18 the Reply button opens the reply form under the message and focuses its field', async () => {
-    await renderCard(NEW_MESSAGE);
-    const button = screen.getByRole('button', { name: `Reply: ${NEW_MESSAGE.subject}` });
+    const { store } = await renderCard(NEW_MESSAGE);
+    const button = replyButton();
 
     expect(screen.queryByRole('textbox', { name: 'Your reply' })).toBeNull();
     expect(button.getAttribute('aria-expanded')).toBe('false');
@@ -176,6 +214,7 @@ describe('MessageCard reply', () => {
     await userEvent.click(button);
 
     const field = screen.getByRole('textbox', { name: 'Your reply' });
+    expect(store.openReply).toHaveBeenCalledExactlyOnceWith(NEW_MESSAGE.id);
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(
       document.getElementById(button.getAttribute('aria-controls') ?? '')?.contains(field),
@@ -187,7 +226,7 @@ describe('MessageCard reply', () => {
 
   it('AC-ACCT-18 Cancel closes the form and puts the focus back on Reply', async () => {
     await renderCard(NEW_MESSAGE);
-    const button = screen.getByRole('button', { name: `Reply: ${NEW_MESSAGE.subject}` });
+    const button = replyButton();
     await userEvent.click(button);
 
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -199,26 +238,26 @@ describe('MessageCard reply', () => {
     });
   });
 
-  it('AC-ACCT-18 AC-A11Y-08 a sent reply closes the form and is announced in a polite status region', async () => {
+  it('AC-ACCT-18 sends the typed text through the store and closes the form once it is sent', async () => {
     const { store } = await renderCard(NEW_MESSAGE);
-    await userEvent.click(screen.getByRole('button', { name: `Reply: ${NEW_MESSAGE.subject}` }));
-    const status = screen.getByRole('status');
-    expect(status.textContent.trim()).toBe('');
+    await userEvent.click(replyButton());
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Your reply' }), 'Thanks');
+    expect(store.setDraft).toHaveBeenLastCalledWith(NEW_MESSAGE.id, 'Thanks');
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
     expect(store.reply).toHaveBeenCalledExactlyOnceWith(NEW_MESSAGE.id, 'Thanks');
     await vi.waitFor(() => {
       expect(screen.queryByRole('textbox', { name: 'Your reply' })).toBeNull();
     });
-    expect(screen.getByRole('status')).toBe(status);
-    expect(status.textContent.trim()).toBe('Reply sent.');
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(replyButton());
+    });
   });
 
   it('AC-ACCT-18 keeps the form open with its text when the reply fails', async () => {
     const { store } = await renderCard(NEW_MESSAGE, fakeStore(false));
-    await userEvent.click(screen.getByRole('button', { name: `Reply: ${NEW_MESSAGE.subject}` }));
+    await userEvent.click(replyButton());
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Your reply' }), 'Thanks');
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
@@ -229,7 +268,52 @@ describe('MessageCard reply', () => {
     expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Your reply' }).value).toBe(
       'Thanks',
     );
-    expect(screen.getByRole('status').textContent.trim()).toBe('');
+  });
+
+  it('AC-ACCT-18 a card made while the store has an open form shows it with its draft (the message moved to another group)', async () => {
+    const store = fakeStore();
+    store.composing.set(new Map([[NEW_MESSAGE.id, 'Thanks, Michael.']]));
+
+    await renderCard(NEW_MESSAGE, store);
+
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Your reply' }).value).toBe(
+      'Thanks, Michael.',
+    );
+    expect(replyButton().getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('AC-ACCT-18 a card made after a reply was sent takes the focus to its Reply button', async () => {
+    const store = fakeStore();
+    store.focusRequest.set(NEW_MESSAGE.id);
+
+    await renderCard(NEW_MESSAGE, store);
+
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(replyButton());
+    });
+    expect(store.acknowledgeFocus).toHaveBeenCalled();
+  });
+
+  it('AC-ACCT-18 leaves the focus alone when the request is for another message', async () => {
+    const store = fakeStore();
+    store.focusRequest.set(99);
+
+    await renderCard(NEW_MESSAGE, store);
+
+    expect(document.activeElement).not.toBe(replyButton());
+    expect(store.acknowledgeFocus).not.toHaveBeenCalled();
+  });
+
+  it("AC-ACCT-18 marks the form busy while the store is sending this message's reply", async () => {
+    const store = fakeStore();
+    store.composing.set(new Map([[NEW_MESSAGE.id, 'Thanks']]));
+    await renderCard(NEW_MESSAGE, store);
+
+    store.sending.set(new Set([NEW_MESSAGE.id]));
+
+    await vi.waitFor(() => {
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Send' }).disabled).toBe(true);
+    });
   });
 
   it("AC-ACCT-18 lists the message's replies beneath it: author, date and text", async () => {

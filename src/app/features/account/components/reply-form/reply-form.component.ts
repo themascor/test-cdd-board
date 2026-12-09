@@ -46,6 +46,14 @@ export class ReplyForm {
   readonly messageId = input.required<number>();
   /** Emits once the reply has been sent. */
   readonly sent = output();
+  /** The text the field holds when the form opens, such as a draft kept from before. */
+  readonly draft = input('');
+  /** The reply is on its way: Send and Cancel are disabled. */
+  readonly sending = input(false);
+  /** Emits the field's text whenever the person changes it. */
+  readonly draftChange = output<string>();
+  /** Emits the field's text when Send is pressed on a valid form. */
+  readonly submitted = output<string>();
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
 
@@ -66,8 +74,8 @@ export class ReplyForm {
   private readonly status = toSignal(this.form.statusChanges, { initialValue: this.form.status });
 
   /** This message's reply is on its way to the server. */
-  protected readonly sending = computed(() => this.store.sending().has(this.messageId()));
-  protected readonly canSend = computed(() => this.status() === 'VALID' && !this.sending());
+  protected readonly storeSending = computed(() => this.store.sending().has(this.messageId()));
+  protected readonly canSend = computed(() => this.status() === 'VALID' && !this.storeSending());
 
   constructor() {
     // The form opens when the person asks to reply, so the cursor goes into it.
