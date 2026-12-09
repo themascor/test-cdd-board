@@ -1,3 +1,4 @@
+import type { MenuItem } from '../../../../shared/components/menu/models/menu.model';
 import type { StatusDotColor } from '../../../../shared/components/status-dot/models/status-dot.model';
 import type { MyAccountsColumn } from '../../models/my-accounts.model';
 
@@ -56,3 +57,15 @@ export const STATUS_COLORS: Readonly<Record<string, StatusDotColor | undefined>>
   Active: 'success',
   'Under review': 'primary-strong',
 };
+
+/** The item id of "Open account" in a row's actions menu (DEC-20). */
+export const OPEN_ACCOUNT_ID = 'open-account';
+
+/** A row's actions menu (DEC-20). */
+export const ROW_MENU_ITEMS: readonly MenuItem[] = [
+  { id: OPEN_ACCOUNT_ID, labelKey: 'dashboard.myAccounts.openAccount' },
+];
+
+/** The look of a row's actions button: a round outlined icon button, as drawn in the design. */
+export const ACTIONS_BUTTON_CLASS =
+  'inline-flex cursor-pointer rounded-full text-text transition-opacity hover:opacity-80';

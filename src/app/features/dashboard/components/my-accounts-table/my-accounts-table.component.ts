@@ -1,15 +1,26 @@
 import { UpperCasePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import type { Account } from '../../../../api/generated';
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { LossRatioPill } from '../../../../shared/components/loss-ratio-pill/loss-ratio-pill.component';
+import type { MenuItem } from '../../../../shared/components/menu/models/menu.model';
+import { MenuComponent } from '../../../../shared/components/menu/menu.component';
 import { StatusDot } from '../../../../shared/components/status-dot/status-dot.component';
 import { WinnabilityChip } from '../../../../shared/components/winnability-chip/winnability-chip.component';
 import { CompactMoney } from '../../../../shared/pipes/compact-money/compact-money';
 import { PaddedDate } from '../../../../shared/pipes/padded-date/padded-date';
+import type { MyAccountRow } from '../../models/my-accounts.model';
 import { toRow } from './my-accounts-row';
-import { ACTIONS_WIDTH_CLASS, COLUMNS } from './my-accounts-table.constants';
+import {
+  ACTIONS_BUTTON_CLASS,
+  ACTIONS_WIDTH_CLASS,
+  COLUMNS,
+  OPEN_ACCOUNT_ID,
+  ROW_MENU_ITEMS,
+} from './my-accounts-table.constants';
 
 /**
  * The Dashboard's My accounts table: its accounts as input, one row each (AC-DASH-10), under
@@ -20,8 +31,11 @@ import { ACTIONS_WIDTH_CLASS, COLUMNS } from './my-accounts-table.constants';
   selector: 'app-my-accounts-table',
   imports: [
     CompactMoney,
+    IconComponent,
     LossRatioPill,
+    MenuComponent,
     PaddedDate,
+    RouterLink,
     StatusDot,
     TranslatePipe,
     UpperCasePipe,
@@ -32,6 +46,8 @@ import { ACTIONS_WIDTH_CLASS, COLUMNS } from './my-accounts-table.constants';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyAccountsTable {
+  private readonly router = inject(Router);
+
   /** The accounts to show, in order. */
   readonly rows = input.required<readonly Account[]>();
 
@@ -39,4 +55,13 @@ export class MyAccountsTable {
 
   protected readonly columns = COLUMNS;
   protected readonly actionsWidthClass = ACTIONS_WIDTH_CLASS;
+  protected readonly menuItems = ROW_MENU_ITEMS;
+  protected readonly actionsButtonClass = ACTIONS_BUTTON_CLASS;
+
+  /** Acts on the menu item chosen for a row: "Open account" opens that account (DEC-20). */
+  protected onChosen(item: MenuItem, row: MyAccountRow): void {
+    if (item.id === OPEN_ACCOUNT_ID) {
+      void this.router.navigate(['/accounts', row.id]);
+    }
+  }
 }

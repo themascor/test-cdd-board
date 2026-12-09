@@ -26,7 +26,11 @@
           [class.bg-row-active]="odd"
         >
           <td class="border-b-2 border-divider pl-[25px]">
-            <div class="truncate leading-5">{{ row.name }}</div>
+            <a
+              [routerLink]="['/accounts', row.id]"
+              class="block truncate leading-5 text-text hover:underline"
+              >{{ row.name }}</a
+            >
             <div class="truncate text-sm leading-4 text-text-muted">{{ row.segment }}</div>
           </td>
           <td class="truncate border-b-2 border-divider">{{ row.line }}</td>
@@ -64,7 +68,18 @@
           <td class="border-b-2 border-divider">
             <app-winnability-chip [level]="row.winnability" />
           </td>
-          <td class="border-b-2 border-divider"></td>
+          <td class="border-b-2 border-divider">
+            <app-menu
+              [items]="menuItems"
+              [triggerClass]="actionsButtonClass"
+              (chosen)="onChosen($event, row)"
+            >
+              <app-icon name="row-actions" />
+              <span class="sr-only">{{
+                'dashboard.myAccounts.actionsFor' | translate: { account: row.name }
+              }}</span>
+            </app-menu>
+          </td>
         </tr>
       }
     </tbody>
