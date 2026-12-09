@@ -89,3 +89,73 @@ describe('GoalMeter, a goal with a target marker', () => {
     expect(container.querySelectorAll('svg').length).toBeGreaterThan(0);
   });
 });
+
+describe('GoalMeter, a goal with a target range', () => {
+  const retention: Goal = { kind: 'band', actual: 88, targetMin: 85, targetMax: 90 };
+  const label = 'Renewal retention';
+
+  it('AC-DASH-06 shows the title, the target range, the actual value and ON TARGET inside the range', async () => {
+    await renderMeter(retention, label);
+
+    expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.getByText('TG:85-90%')).toBeTruthy();
+    expect(screen.getByText('88%')).toBeTruthy();
+    expect(screen.getByText('ON TARGET')).toBeTruthy();
+  });
+
+  it.each([
+    ['at the lower end', 85, 'ON TARGET'],
+    ['at the upper end', 90, 'ON TARGET'],
+    ['below the range', 84.9, 'BELOW TARGET'],
+    ['above the range', 90.1, 'ABOVE TARGET'],
+  ])('AC-DASH-06 says %s of the range: %s', async (_where, actual, status) => {
+    await renderMeter({ kind: 'band', actual, targetMin: 85, targetMax: 90 }, label);
+
+    expect(screen.getByText(status)).toBeTruthy();
+  });
+
+  it('AC-DASH-06 draws red, amber, green for the range, then amber, scaled around the range', async () => {
+    const { container } = await renderMeter(retention, label);
+
+    // The scale runs from 18 points below the range to 12 above it: 35 points in all.
+    expect(
+      [...container.querySelectorAll<HTMLElement>('[data-segment]')].map((segment) =>
+        Number.parseFloat(segment.style.width).toFixed(1),
+      ),
+    ).toEqual(['17.1', '34.3', '14.3', '34.3']);
+    expect(segments(container).map((segment) => segment.split(':')[0])).toEqual([
+      'danger',
+      'warning',
+      'success',
+      'warning',
+    ]);
+  });
+
+  it('AC-DASH-06 places the value at its share of the scale and the target label over the range', async () => {
+    const { container } = await renderMeter(retention, label);
+
+    const left = (selector: string) =>
+      Number.parseFloat(container.querySelector<HTMLElement>(selector)?.style.left ?? '');
+    expect(left('[data-value-marker]')).toBeCloseTo(60, 0);
+    expect(left('[data-target-marker]')).toBeCloseTo(58.6, 0);
+  });
+
+  it('AC-DASH-07 is a meter from 0 to 100 whose accessible name states the value, the range and the status', async () => {
+    await renderMeter(retention, label);
+
+    const meter = screen.getByRole('meter', {
+      name: 'Renewal retention: 88%, target 85-90%, on target',
+    });
+    expect(meter.getAttribute('aria-valuenow')).toBe('88');
+    expect(meter.getAttribute('aria-valuemin')).toBe('0');
+    expect(meter.getAttribute('aria-valuemax')).toBe('100');
+  });
+
+  it('AC-DASH-07 the accessible name says below target', async () => {
+    await renderMeter({ kind: 'band', actual: 80, targetMin: 85, targetMax: 90 }, label);
+
+    expect(
+      screen.getByRole('meter', { name: 'Renewal retention: 80%, target 85-90%, below target' }),
+    ).toBeTruthy();
+  });
+});

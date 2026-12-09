@@ -32,6 +32,11 @@ export class GoalMeter {
 
   protected readonly view = computed(() => buildMeterView(this.goal()));
 
+  protected readonly nameParams = computed(() => ({
+    label: this.label(),
+    ...this.view().nameValues,
+  }));
+
   /** Where the value label is centred: at the value, kept clear of the bar's ends. */
   protected readonly labelPosition = computed(() => {
     const view = this.view();

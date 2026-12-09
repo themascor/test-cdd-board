@@ -22,8 +22,34 @@ export interface MarkerView {
   deltaText: string;
   statusKey: string;
   nameKey: string;
+  /** The values the accessible name's translation takes, besides the label. */
+  nameValues: Record<string, string>;
+  tone: MeterTone;
+}
+
+/** What a meter shows for a goal with a target range. Positions are percentages of the bar. */
+export interface BandView {
+  kind: 'band';
+  valueNow: number;
+  valueMin: number;
+  valueMax: number;
+  segments: BarSegment[];
+  valuePosition: number;
+  /** The middle of the target range. */
+  targetPosition: number;
+  actualText: string;
+  /** The range's lower end, without a unit. */
+  targetMinText: string;
+  /** The range's upper end, with its unit. */
+  targetMaxText: string;
+  /** The whole range, for the accessible name. */
+  targetText: string;
+  statusKey: string;
+  nameKey: string;
+  /** The values the accessible name's translation takes, besides the label. */
+  nameValues: Record<string, string>;
   tone: MeterTone;
 }
 
 /** What a meter shows for its goal. */
-export type MeterView = MarkerView;
+export type MeterView = MarkerView | BandView;

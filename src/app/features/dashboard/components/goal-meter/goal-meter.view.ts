@@ -36,11 +36,19 @@ function markerView(goal: MarkerGoal): MarkerView {
     nameKey: good
       ? 'dashboard.portfolioGoals.name.markerGood'
       : 'dashboard.portfolioGoals.name.markerOver',
+    nameValues: {
+      actual: PERCENT.transform(goal.actual),
+      target: PERCENT.transform(goal.target),
+      delta: deltaText,
+    },
     tone: good ? 'success' : 'danger',
   };
 }
 
 /** Everything a meter shows for a goal, worked out from its numbers. */
 export function buildMeterView(goal: Goal): MeterView {
+  if (goal.kind === 'band') {
+    throw new Error('not implemented');
+  }
   return markerView(goal);
 }
