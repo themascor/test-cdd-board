@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/angular';
+import { signal } from '@angular/core';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { provideTestTranslations } from '../../../../../testing';
-import type { Message } from '../../../../api/generated';
+import type { Message, Reply } from '../../../../api/generated';
+import { MessagesStore } from '../../state/messages.store';
 import { MessageCard } from './message-card.component';
 
 const NEW_MESSAGE: Message = {
@@ -41,11 +43,20 @@ const READ_MESSAGE: Message = {
   attachments: [{ name: 'Submission_Letter.pdf', sizeKb: 120 }],
 };
 
-async function renderCard(message: Message) {
-  return render(MessageCard, {
+/** The part of the messages store a card talks to: the replies sent, the ones in flight and the sender. */
+function fakeStore(outcome = true) {
+  const replies = signal<ReadonlyMap<number, readonly Reply[]>>(new Map());
+  const sending = signal<ReadonlySet<number>>(new Set());
+  const reply = vi.fn((_id: number, _body: string) => Promise.resolve(outcome));
+  return { replies, sending, reply };
+}
+
+async function renderCard(message: Message, store = fakeStore()) {
+  const view = await render(MessageCard, {
     inputs: { message },
-    providers: [provideTestTranslations()],
+    providers: [provideTestTranslations(), { provide: MessagesStore, useValue: store }],
   });
+  return { ...view, store };
 }
 
 describe('MessageCard', () => {
@@ -143,5 +154,104 @@ describe('MessageCard', () => {
 
     expect(chip.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByText('Current_Auto_Policy.pdf')).toBeNull();
+  });
+});
+
+describe('MessageCard reply', () => {
+  const SENT: Reply = {
+    id: 9,
+    messageId: NEW_MESSAGE.id,
+    author: 'Arthur',
+    body: 'Thanks, Michael.\nI will call you.',
+    sentAt: '2025-04-06T08:00:00Z',
+  };
+
+  it('AC-ACCT-18 the Reply button opens the reply form under the message and focuses its field', async () => {
+    await renderCard(NEW_MESSAGE);
+    const button = screen.getByRole('button', { name: `Reply: ${NEW_MESSAGE.subject}` });
+
+    expect(screen.queryByRole('textbox', { name: 'Your reply' })).toBeNull();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+
+    await userEvent.click(button);
+
+    const field = screen.getByRole('textbox', { name: 'Your reply' });
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(button.getAttribute('aria-controls')).toBe(field.closest('form')?.parentElement?.id);
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(field);
+    });
+  });
+
+  it('AC-ACCT-18 Cancel closes the form and puts the focus back on Reply', async () => {
+    await renderCard(NEW_MESSAGE);
+    const button = screen.getByRole('button', { name: `Reply: ${NEW_MESSAGE.subject}` });
+    await userEvent.click(button);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('textbox', { name: 'Your reply' })).toBeNull();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(button);
+    });
+  });
+
+  it('AC-ACCT-18 AC-A11Y-08 a sent reply closes the form and is announced in a polite status region', async () => {
+    const { store } = await renderCard(NEW_MESSAGE);
+    await userEvent.click(screen.getByRole('button', { name: `Reply: ${NEW_MESSAGE.subject}` }));
+    const status = screen.getByRole('status');
+    expect(status.textContent.trim()).toBe('');
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Your reply' }), 'Thanks');
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    expect(store.reply).toHaveBeenCalledExactlyOnceWith(NEW_MESSAGE.id, 'Thanks');
+    await vi.waitFor(() => {
+      expect(screen.queryByRole('textbox', { name: 'Your reply' })).toBeNull();
+    });
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent.trim()).toBe('Reply sent.');
+  });
+
+  it('AC-ACCT-18 keeps the form open with its text when the reply fails', async () => {
+    const { store } = await renderCard(NEW_MESSAGE, fakeStore(false));
+    await userEvent.click(screen.getByRole('button', { name: `Reply: ${NEW_MESSAGE.subject}` }));
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Your reply' }), 'Thanks');
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    await vi.waitFor(() => {
+      expect(store.reply).toHaveBeenCalledOnce();
+    });
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Your reply' }).value).toBe(
+      'Thanks',
+    );
+    expect(screen.getByRole('status').textContent.trim()).toBe('');
+  });
+
+  it("AC-ACCT-18 lists the message's replies beneath it: author, date and text", async () => {
+    const store = fakeStore();
+    store.replies.set(
+      new Map([
+        [NEW_MESSAGE.id, [SENT]],
+        [RESPONDED_MESSAGE.id, [{ ...SENT, id: 10, body: 'Not for this card' }]],
+      ]),
+    );
+    await renderCard(NEW_MESSAGE, store);
+
+    const list = screen.getByRole('list', { name: 'Replies' });
+    const item = within(list).getByRole('listitem');
+    expect(item.textContent).toContain('Arthur // 4/6/2025');
+    expect(within(item).getByText(/Thanks, Michael\./).textContent).toBe(
+      'Thanks, Michael.\nI will call you.',
+    );
+    expect(screen.queryByText('Not for this card')).toBeNull();
+  });
+
+  it('AC-ACCT-18 shows no replies list for a message nobody has replied to', async () => {
+    await renderCard(NEW_MESSAGE);
+
+    expect(screen.queryByRole('list', { name: 'Replies' })).toBeNull();
   });
 });
