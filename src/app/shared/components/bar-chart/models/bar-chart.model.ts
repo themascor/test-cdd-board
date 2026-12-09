@@ -21,3 +21,9 @@ export interface BarView {
   fillPath: string;
   highlighted: boolean;
 }
+
+/** How a chart lays its bars out. */
+export type BarChartVariant = 'position' | 'factor';
+
+/** The colour of a chart's bars. */
+export type BarChartTone = 'primary' | 'warning';

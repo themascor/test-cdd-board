@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { ChartTable } from '../chart-table/chart-table.component';
 import { BAR_HEIGHT, TRACK_PATH, TRACK_WIDTH } from './bar-chart.constants';
 import { buildBarViews } from './bar-chart.view';
-import type { BarDatum } from './models/bar-chart.model';
+import type { BarChartTone, BarChartVariant, BarDatum } from './models/bar-chart.model';
 
 /** Gives each chart's gradients ids no other chart on the page shares. */
 let nextChartId = 1;
@@ -25,6 +25,10 @@ export class BarChart {
   readonly bars = input.required<readonly BarDatum[]>();
   /** The value a full bar stands for. */
   readonly max = input(100);
+  /** `position`: label and value beside a track; `factor`: a numbered row, the label above its bar. */
+  readonly variant = input<BarChartVariant>('position');
+  /** The bar's colour: the primary colour, or the warning colour. */
+  readonly tone = input<BarChartTone>('primary');
   /** The text alternative's name, already translated: what the chart shows. */
   readonly caption = input.required<string>();
   /** The text alternative's first column header, already translated. */

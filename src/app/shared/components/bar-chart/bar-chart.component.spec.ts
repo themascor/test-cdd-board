@@ -7,11 +7,16 @@ function bar(id: string, label: string, value: number, highlighted = false): Bar
   return { id, label, value, valueText: `${String(value)}%`, highlighted };
 }
 
-async function renderChart(bars: readonly BarDatum[], max?: number) {
+async function renderChart(
+  bars: readonly BarDatum[],
+  max?: number,
+  extra: { variant?: 'position' | 'factor'; tone?: 'primary' | 'warning' } = {},
+) {
   return render(BarChart, {
     inputs: {
       bars,
       ...(max === undefined ? {} : { max }),
+      ...extra,
       caption: 'Position',
       labelHeader: 'Measure',
       valueHeader: 'Score',
@@ -112,5 +117,65 @@ describe('BarChart', () => {
       ['Your score', '82%'],
       ['Market Avg', '68%'],
     ]);
+  });
+
+  describe('factor variant', () => {
+    const factors = [
+      { id: 'a', label: 'Brokers relationship', value: 28, valueText: '+28%' },
+      { id: 'b', label: 'Loss history', value: 14, valueText: '+14%' },
+    ];
+
+    it('AC-ACCT-13 AC-CHART-01 numbers each row and puts its label above the bar and its value after it', async () => {
+      const { container } = await renderChart(factors, 28, { variant: 'factor' });
+
+      const rows = [...container.querySelectorAll('[data-bar]')].map((row) => [
+        row.querySelector('[data-bar-number]')?.textContent.trim(),
+        row.querySelector('[data-bar-label]')?.textContent.trim(),
+        row.querySelector('[data-bar-value]')?.textContent.trim(),
+      ]);
+      expect(rows).toEqual([
+        ['1', 'Brokers relationship', '+28%'],
+        ['2', 'Loss history', '+14%'],
+      ]);
+    });
+
+    it('AC-ACCT-13 AC-CHART-01 draws each bar as long as its share of the maximum, up to 274 px', async () => {
+      const { container } = await renderChart(factors, 28, { variant: 'factor' });
+
+      const widths = [...container.querySelectorAll('[data-bar] svg')].map((svg) =>
+        svg.getAttribute('width'),
+      );
+      expect(widths).toEqual(['274', '137']);
+      expect(fills(container)).toEqual([
+        'M0 0 H264 A10 10 0 0 1 264 20 H0 Z',
+        'M0 0 H127 A10 10 0 0 1 127 20 H0 Z',
+      ]);
+    });
+
+    it('AC-ACCT-13 draws the warning tone in the warning colour and the default in the primary one', async () => {
+      const warning = await renderChart(factors, 28, { variant: 'factor', tone: 'warning' });
+      const warningStop = warning.container.querySelector('linearGradient stop:last-child');
+      expect(warningStop?.classList.contains('[stop-color:var(--color-warning)]')).toBe(true);
+      expect(
+        warning.container.querySelector('[data-bar-number]')?.classList.contains('text-warning'),
+      ).toBe(true);
+
+      const primary = await renderChart(factors, 28, { variant: 'factor' });
+      const primaryStop = primary.container.querySelector('linearGradient stop:last-child');
+      expect(primaryStop?.classList.contains('[stop-color:var(--color-primary)]')).toBe(true);
+    });
+
+    it('AC-ACCT-13 AC-CHART-02 still lists every factor in the text alternative', async () => {
+      await renderChart(factors, 28, { variant: 'factor' });
+
+      const table = screen.getByRole('table', { name: 'Position' });
+      const rows = [...table.querySelectorAll('tbody tr')].map((row) =>
+        [...row.querySelectorAll('th, td')].map((cell) => cell.textContent.trim()),
+      );
+      expect(rows).toEqual([
+        ['Brokers relationship', '+28%'],
+        ['Loss history', '+14%'],
+      ]);
+    });
   });
 });
