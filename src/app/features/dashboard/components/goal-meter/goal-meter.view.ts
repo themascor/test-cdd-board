@@ -8,11 +8,12 @@ import {
   BAND_SCALE_BELOW,
   BAND_VALUE_MAX,
   MARKER_SCALE_MAX,
+  MONEY,
   PERCENT,
   PLAIN_NUMBER,
 } from './goal-meter.constants';
-import { BandGoal, Goal, MarkerGoal, MeterTone } from './models/goal.model';
-import { BandView, MarkerView, MeterView } from './models/meter-view.model';
+import { BandGoal, Goal, MarkerGoal, MeterTone, ProgressGoal } from './models/goal.model';
+import { BandView, MarkerView, MeterView, ProgressView } from './models/meter-view.model';
 
 /** Keeps `value` between `min` and `max`. */
 export function clamp(value: number, min: number, max: number): number {
@@ -98,6 +99,25 @@ function bandView(goal: BandGoal): BandView {
   };
 }
 
+function progressView(goal: ProgressGoal): ProgressView {
+  const percent = goal.target > 0 ? Math.round((goal.actual / goal.target) * 100) : 0;
+  const actualText = MONEY.transform(goal.actual);
+  const targetText = MONEY.transform(goal.target);
+  const percentText = PERCENT.transform(percent);
+  return {
+    kind: 'progress',
+    valueNow: goal.actual,
+    valueMin: 0,
+    valueMax: Math.max(goal.target, goal.actual),
+    fillWidth: clamp(percent, 0, 100),
+    actualText,
+    targetText,
+    percentText,
+    nameKey: 'dashboard.portfolioGoals.name.progress',
+    nameValues: { actual: actualText, target: targetText, percent: percentText },
+  };
+}
+
 /** Everything a meter shows for a goal, worked out from its numbers. */
 export function buildMeterView(goal: Goal): MeterView {
   switch (goal.kind) {
@@ -106,6 +126,6 @@ export function buildMeterView(goal: Goal): MeterView {
     case 'band':
       return bandView(goal);
     case 'progress':
-      throw new Error('not implemented');
+      return progressView(goal);
   }
 }

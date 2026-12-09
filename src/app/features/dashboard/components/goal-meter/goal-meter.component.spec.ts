@@ -188,15 +188,16 @@ describe('GoalMeter, progress towards a target amount', () => {
     },
   );
 
-  it('AC-DASH-06 fills the track to the share of the target, and no further than the track', async () => {
-    const { container } = await renderMeter(newBusiness, label);
-    expect(container.querySelector<HTMLElement>('[data-fill]')?.style.width).toBe('67%');
-
-    const over = await renderMeter(
-      { kind: 'progress', actual: 13_200_000, target: 12_000_000 },
+  it.each([
+    ['the share of the target', 8_080_000, '67%'],
+    ['no further than the track when over the target', 13_200_000, '100%'],
+  ])('AC-DASH-06 fills the track to %s', async (_what, actual, width) => {
+    const { container } = await renderMeter(
+      { kind: 'progress', actual, target: 12_000_000 },
       label,
     );
-    expect(over.container.querySelector<HTMLElement>('[data-fill]')?.style.width).toBe('100%');
+
+    expect(container.querySelector<HTMLElement>('[data-fill]')?.style.width).toBe(width);
   });
 
   it('AC-DASH-07 is a meter from 0 to the target whose accessible name states the amounts and the share', async () => {
