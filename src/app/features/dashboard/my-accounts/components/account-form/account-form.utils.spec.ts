@@ -2,11 +2,16 @@ import { FormControl } from '@angular/forms';
 import { of } from 'rxjs';
 
 import type { AccountFormControls } from './models/account-form.model';
+import type { Account } from '@api/index';
+
 import {
+  accountToFormValue,
   createAccountFormGroup,
+  formValueToAccountInput,
   notBlankValidator,
   oneDecimalValidator,
   renewalDateValidator,
+  toOption,
   trimmedLengthValidator,
   wholeNumberValidator,
 } from './account-form.utils';
@@ -273,5 +278,120 @@ describe('createAccountFormGroup', () => {
 
     expect(adding.controls.renewalDate.hasError('pastDate')).toBe(true);
     expect(editing.controls.renewalDate.valid).toBe(true);
+  });
+});
+
+const EXISTING: Account = {
+  id: 7,
+  version: 3,
+  name: 'Acme Corp',
+  segment: 'Mid-Market',
+  status: 'Under review',
+  owner: 1,
+  line: 'Property',
+  broker: 'Marsh',
+  renewalDate: '2027-01-31',
+  premium: 125000,
+  ratedPremium: 130000,
+  lossRatio: 22.5,
+  appetite: 'Cautious',
+  triage: 42,
+  winnability: 'Weak',
+  address: { line1: '1 Main St', line2: 'Springfield' },
+  accountNumber: '12345',
+  underwriter: 'Dana Lee',
+  logoUrl: null,
+  stage: 'Quote',
+  compliance: [],
+  metrics: { lossRatioTarget: 0, premiumGrowthPct: 0, writtenPremium: 0, premiumTarget: 0 },
+};
+
+describe('accountToFormValue', () => {
+  it('AC-MANAGE-06 starts a new account empty, at the Submitted stage', () => {
+    expect(accountToFormValue(null)).toEqual({
+      name: '',
+      accountNumber: '',
+      segment: null,
+      line: null,
+      broker: null,
+      underwriter: null,
+      status: null,
+      appetite: null,
+      winnability: null,
+      stage: 'Submitted',
+      renewalDate: '',
+      premium: null,
+      ratedPremium: null,
+      lossRatio: null,
+      triage: null,
+      addressLine1: '',
+      addressLine2: '',
+    });
+  });
+
+  it('AC-MANAGE-06 fills every field from the account being edited', () => {
+    expect(accountToFormValue(EXISTING)).toEqual({
+      name: 'Acme Corp',
+      accountNumber: '12345',
+      segment: 'Mid-Market',
+      line: 'Property',
+      broker: 'Marsh',
+      underwriter: 'Dana Lee',
+      status: 'Under review',
+      appetite: 'Cautious',
+      winnability: 'Weak',
+      stage: 'Quote',
+      renewalDate: '2027-01-31',
+      premium: 125000,
+      ratedPremium: 130000,
+      lossRatio: 22.5,
+      triage: 42,
+      addressLine1: '1 Main St',
+      addressLine2: 'Springfield',
+    });
+  });
+
+  it('AC-MANAGE-05 shows a missing rated premium and loss ratio as empty', () => {
+    const value = accountToFormValue({ ...EXISTING, ratedPremium: null, lossRatio: null });
+
+    expect(value.ratedPremium).toBeNull();
+    expect(value.lossRatio).toBeNull();
+  });
+});
+
+describe('formValueToAccountInput', () => {
+  it('AC-MANAGE-05 shapes the form’s value as the fields a client sends, trimming the name', () => {
+    const raw = { ...accountToFormValue(EXISTING), name: '  Acme Corp  ' };
+
+    expect(formValueToAccountInput(raw)).toEqual({
+      name: 'Acme Corp',
+      segment: 'Mid-Market',
+      status: 'Under review',
+      line: 'Property',
+      broker: 'Marsh',
+      renewalDate: '2027-01-31',
+      premium: 125000,
+      ratedPremium: 130000,
+      lossRatio: 22.5,
+      appetite: 'Cautious',
+      triage: 42,
+      winnability: 'Weak',
+      address: { line1: '1 Main St', line2: 'Springfield' },
+      accountNumber: '12345',
+      underwriter: 'Dana Lee',
+      stage: 'Quote',
+    });
+  });
+
+  it('AC-MANAGE-05 sends an empty rated premium and loss ratio as null', () => {
+    const raw = { ...accountToFormValue(EXISTING), ratedPremium: null, lossRatio: null };
+
+    expect(formValueToAccountInput(raw)).toMatchObject({ ratedPremium: null, lossRatio: null });
+  });
+});
+
+describe('toOption', () => {
+  it('AC-MANAGE-06 makes an option whose value is its label', () => {
+    expect(toOption('Under review')).toEqual({ value: 'Under review', label: 'Under review' });
   });
 });

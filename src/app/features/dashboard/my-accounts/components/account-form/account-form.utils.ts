@@ -7,7 +7,8 @@ import {
   Validators,
 } from '@angular/forms';
 
-import type { Appetite } from '@api/index';
+import type { Account, Appetite } from '@api/index';
+import type { SelectOption } from '@shared/components/select/models/select.model';
 
 import {
   ACCOUNT_NUMBER_PATTERN,
@@ -18,7 +19,11 @@ import {
   MAX_TRIAGE,
   MIN_NAME_LENGTH,
 } from './account-form.constants';
-import type { AccountFormGroup } from './models/account-form.model';
+import type {
+  AccountFormGroup,
+  AccountFormRawValue,
+  AccountFormValue,
+} from './models/account-form.model';
 
 /** Fails with `required` for blank text, and with `minlength` or `maxlength` outside `min` to `max` once trimmed. */
 export function trimmedLengthValidator(min: number, max: number): ValidatorFn {
@@ -130,4 +135,19 @@ export function createAccountFormGroup(
     addressLine1: text(notBlankValidator, maxLength(MAX_TEXT_LENGTH)),
     addressLine2: text(notBlankValidator, maxLength(MAX_TEXT_LENGTH)),
   });
+}
+
+/** What the form shows for `account`, or an empty form (stage Submitted) for `null`. */
+export function accountToFormValue(_account: Account | null): AccountFormRawValue {
+  throw new Error('not implemented');
+}
+
+/** The value the form emits: the name trimmed, and an empty rated premium or loss ratio as `null`. */
+export function formValueToAccountInput(_raw: AccountFormRawValue): AccountFormValue {
+  throw new Error('not implemented');
+}
+
+/** A select option whose value is its own label. */
+export function toOption(_value: string): SelectOption<string> {
+  throw new Error('not implemented');
 }
