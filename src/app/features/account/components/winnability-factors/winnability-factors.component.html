@@ -5,15 +5,15 @@
   (retry)="store.reload()"
 >
   <div class="grid grid-cols-[repeat(auto-fit,minmax(434px,1fr))] gap-2 pr-2.5 pl-2">
-    <section class="min-h-[384px] rounded-inner-card bg-surface-raised pt-6 pl-6">
-      <h3 class="flex items-center gap-2.5 text-[32px] leading-10 font-normal text-text">
+    <section class="min-h-[384px] rounded-inner-card bg-surface-raised pt-[26px] pl-6">
+      <h3 class="flex items-center gap-2.5 text-2xl leading-8 font-normal text-text">
         <span class="inline-flex text-success [--icon-size:28px]"
           ><app-icon name="arrow-up-circle"
         /></span>
         {{ 'account.winnabilityFactors.increasing' | translate }}
       </h3>
       <app-bar-chart
-        class="mt-[35px]"
+        class="mt-[41px]"
         variant="factor"
         tone="success"
         [bars]="increasing().bars"
@@ -24,15 +24,15 @@
       />
     </section>
 
-    <section class="min-h-[384px] rounded-inner-card bg-surface-raised pt-6 pl-6">
-      <h3 class="flex items-center gap-2.5 text-[32px] leading-10 font-normal text-text">
+    <section class="min-h-[384px] rounded-inner-card bg-surface-raised pt-[26px] pl-6">
+      <h3 class="flex items-center gap-2.5 text-2xl leading-8 font-normal text-text">
         <span class="inline-flex text-warning [--icon-size:28px]"
           ><app-icon name="arrow-down-circle"
         /></span>
         {{ 'account.winnabilityFactors.decreasing' | translate }}
       </h3>
       <app-bar-chart
-        class="mt-[35px]"
+        class="mt-[41px]"
         variant="factor"
         tone="warning"
         [bars]="decreasing().bars"
