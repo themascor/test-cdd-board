@@ -22,7 +22,10 @@ export const RETRYABLE_STATUSES: readonly number[] = [0, 408, 429];
 /** From this status up, the server failed and another try may work (AC-DATA-08). */
 export const SERVER_ERROR_STATUS = 500;
 
-/** The retry delays in the app: `min(max, base × 2^attempt) × Math.random()` (AC-DATA-08). */
+/**
+ * The retry delays in the app: `min(max, base × 2^attempt) × Math.random()` (AC-DATA-08). The
+ * Spec gives the formula but no values; these were chosen in T-10.
+ */
 export const RETRY_DELAY_DEFAULTS = { baseDelayMs: 300, maxDelayMs: 4000 } as const;
 
 /** The translation keys of the error toasts, with the English text in `en.json` (AC-DATA-05). */
