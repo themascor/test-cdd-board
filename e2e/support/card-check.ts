@@ -36,7 +36,9 @@ const OVERLAY_SELECTOR = '.cdk-overlay-container';
 
 /** The expression `page.evaluate` runs: the page-side functions, then `collectCardItems()`. */
 export function collectCardItemsSource(): string {
-  const declarations = [boxOf, describe, clipBox, clipsBetween, isShown, textBoxes].map(String);
+  const declarations = [boxOf, describe, titleOf, clipBox, clipsBetween, isShown, textBoxes].map(
+    String,
+  );
   const constants = [
     `const CARD_SELECTOR = ${JSON.stringify(CARD_SELECTOR)};`,
     `const OVERLAY_SELECTOR = ${JSON.stringify(OVERLAY_SELECTOR)};`,
@@ -99,6 +101,12 @@ function describe(element: Element): string {
   return `<${element.tagName.toLowerCase()} class="${classes}">${where}`;
 }
 
+/** ` titled "Work Queue"`: the card's first heading, which tells two cards of one component apart. */
+function titleOf(card: Element): string {
+  const title = card.querySelector('h1, h2, h3, h4')?.textContent.trim();
+  return title ? ` titled "${title.slice(0, MAX_LABEL_LENGTH)}"` : '';
+}
+
 /** The part of `element` that shows its content: its padding box (an SVG's own box). */
 function clipBox(element: Element): Box {
   const rect = element.getBoundingClientRect();
@@ -147,7 +155,7 @@ function collectCardItems(): CardItem[] {
   for (const card of document.querySelectorAll(CARD_SELECTOR)) {
     const cardBox = boxOf(card.getBoundingClientRect());
     if (!isShown(card)) continue;
-    const name = describe(card);
+    const name = describe(card) + titleOf(card);
     for (const { text, element, box } of textBoxes(card)) {
       const label = text.slice(0, MAX_LABEL_LENGTH);
       items.push({

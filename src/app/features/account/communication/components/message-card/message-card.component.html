@@ -1,4 +1,4 @@
-<article [class]="isNew() ? newCardClass : otherCardClass">
+<article data-check="card" [class]="isNew() ? newCardClass : otherCardClass">
   <div class="flex items-center gap-2.5">
     @if (tagKey(); as key) {
       <span

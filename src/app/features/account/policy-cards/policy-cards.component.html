@@ -13,11 +13,13 @@
       role="region"
       tabindex="0"
       aria-labelledby="policy-cards-title"
+      data-check="card"
       class="mt-[11px] mr-1.5 -ml-3.5 h-[174px] overflow-x-auto rounded-card border border-border bg-surface"
     >
       <ul class="flex w-max min-w-full list-none gap-[17px] px-[34px] pt-[19px]">
         @for (card of cards(); track card.id) {
           <li
+            data-check="card"
             class="h-[135px] shrink-0 rounded-inner-card bg-surface-raised pt-[22px] pr-[100px] pl-7"
           >
             <h3 class="flex items-center gap-[13px] text-2xl leading-8 font-normal text-text">

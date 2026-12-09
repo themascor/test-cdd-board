@@ -3,12 +3,14 @@
     role="status"
     aria-busy="true"
     [attr.aria-label]="'common.dataState.loading' | translate"
+    data-check="card"
     class="animate-pulse rounded-card bg-surface"
     [style.height.px]="skeletonHeight()"
   ></div>
 } @else if (error()) {
   <div
     role="alert"
+    data-check="card"
     class="flex flex-col items-center justify-center gap-4 rounded-card bg-surface p-6 text-center text-text-muted"
     [style.min-height.px]="skeletonHeight()"
   >
