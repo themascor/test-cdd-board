@@ -53,10 +53,19 @@ async function transitions(page: Page): Promise<TransitionRecord[]> {
   return page.evaluate(() => window.pageTransitions ?? []);
 }
 
+/**
+ * In development Angular's router logs a skipped transition as `console.error`: the browser
+ * rejects the transition's `ready` promise with this AbortError. A skip is intended, so only
+ * that message is left out; any other console or page error still counts.
+ */
+const SKIPPED_TRANSITION_LOG = 'AbortError: Transition was skipped';
+
 function collectConsoleErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() === 'error' && !message.text().startsWith(SKIPPED_TRANSITION_LOG)) {
+      errors.push(message.text());
+    }
   });
   page.on('pageerror', (error) => errors.push(error.message));
   return errors;

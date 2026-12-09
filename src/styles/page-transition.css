@@ -1,0 +1,34 @@
+/*
+  The page transition (AD-29): the page content fades and slides up when the page changes. Only
+  the shell's page wrapper is captured, so the header and the navigation bar stay still. Only
+  `opacity` and `transform` animate, with the motion values of theme.css.
+*/
+:root {
+  view-transition-name: none;
+}
+
+.page-transition-target {
+  view-transition-name: page;
+}
+
+::view-transition-old(page) {
+  animation: page-transition-out var(--duration-200) var(--ease-soft) both;
+}
+
+::view-transition-new(page) {
+  animation: page-transition-in var(--duration-200) var(--ease-soft) both;
+}
+
+@keyframes page-transition-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes page-transition-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
