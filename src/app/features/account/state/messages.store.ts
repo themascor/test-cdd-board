@@ -1,5 +1,6 @@
-import { Injectable, computed, inject, signal, type Signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { HttpContext } from '@angular/common/http';
+import { DestroyRef, Injectable, computed, inject, signal, type Signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   catchError,
   distinctUntilChanged,
@@ -8,15 +9,22 @@ import {
   scan,
   startWith,
   switchMap,
+  take,
+  tap,
   type Observable,
 } from 'rxjs';
 
 import {
   MessagesService,
+  RepliesService,
   type Message,
   type MessageStatus,
   type Reply,
 } from '../../../api/generated';
+import { ReferenceDataService } from '../../../core/data/reference-data.service';
+import { SKIP_ERROR_TOAST } from '../../../core/http/error-toast/error-toast.tokens';
+import { RESOURCE_VERSION } from '../../../core/http/if-match/if-match.tokens';
+import { ToastService } from '../../../shared/components/toast/toast.service';
 import {
   EMPTY_QUERY,
   type MessageGroup,
@@ -34,6 +42,9 @@ const SORT_FIELD = 'sentAt';
 /** The order of the groups when the messages are grouped by status. */
 const STATUS_ORDER: readonly MessageStatus[] = ['new', 'responded', 'read'];
 
+/** The translation key of the toast shown when a reply fails and everything is put back. */
+const REPLY_FAILED_TOAST_KEY = 'account.communication.replyFailed';
+
 const INITIAL_STATE: MessagesListState = { progress: 'loading', rows: [], loaded: false };
 
 /**
@@ -46,6 +57,10 @@ const INITIAL_STATE: MessagesListState = { progress: 'loading', rows: [], loaded
 @Injectable()
 export class MessagesStore {
   private readonly api = inject(MessagesService);
+  private readonly repliesApi = inject(RepliesService);
+  private readonly reference = inject(ReferenceDataService);
+  private readonly toasts = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly account = inject(AccountStore).account;
 
   private readonly queryState = signal<MessagesQuery>(EMPTY_QUERY);
@@ -91,8 +106,18 @@ export class MessagesStore {
   /** What the person asked of the list. */
   readonly query: Signal<MessagesQuery> = this.queryState.asReadonly();
 
+  /** Messages this page has changed (a reply marks one "responded"), over what the list loaded. */
+  private readonly changed = signal<ReadonlyMap<number, Message>>(new Map());
+  private readonly sentReplies = signal<ReadonlyMap<number, readonly Reply[]>>(new Map());
+  private readonly sendingIds = signal<ReadonlySet<number>>(new Set());
+  /** Ids of replies that are shown before the server has answered; they count down from -1. */
+  private nextPendingReplyId = -1;
+
   /** The messages, newest first. While a new query loads they are the previous query's. */
-  readonly messages: Signal<readonly Message[]> = computed(() => this.list().rows);
+  readonly messages: Signal<readonly Message[]> = computed(() => {
+    const changed = this.changed();
+    return this.list().rows.map((message) => changed.get(message.id) ?? message);
+  });
 
   /** The messages in the groups the Group menu chose: one headingless group, or one per status. */
   readonly groups: Signal<readonly MessageGroup[]> = computed(() => {
@@ -133,12 +158,10 @@ export class MessagesStore {
   }
 
   /** The replies sent from this page, by the id of the message they answer, oldest first (AC-ACCT-18). */
-  readonly replies: Signal<ReadonlyMap<number, readonly Reply[]>> = signal(
-    new Map<number, readonly Reply[]>(),
-  ).asReadonly();
+  readonly replies: Signal<ReadonlyMap<number, readonly Reply[]>> = this.sentReplies.asReadonly();
 
   /** The ids of the messages whose reply is being sent (AC-ACCT-18). */
-  readonly sending: Signal<ReadonlySet<number>> = signal(new Set<number>()).asReadonly();
+  readonly sending: Signal<ReadonlySet<number>> = this.sendingIds.asReadonly();
 
   /**
    * Replies to a message (AC-ACCT-18). The reply and the "Responded" status show at once; the
@@ -146,8 +169,85 @@ export class MessagesStore {
    * request fails, both are put back and one error toast is shown. Resolves `true` once both
    * have succeeded and `false` otherwise.
    */
-  reply(_messageId: number, _body: string): Promise<boolean> {
-    throw new Error('not implemented');
+  reply(messageId: number, body: string): Promise<boolean> {
+    const before = this.messages().find((message) => message.id === messageId);
+    if (!before || this.sendingIds().has(messageId)) {
+      return Promise.resolve(false);
+    }
+    const text = body.trim();
+    const sentAt = new Date().toISOString();
+    const context = (): HttpContext => new HttpContext().set(SKIP_ERROR_TOAST, true);
+    let shown: Reply | null = null;
+    this.sendingIds.update((ids) => new Set(ids).add(messageId));
+
+    return new Promise<boolean>((resolve) => {
+      const end = (sent: boolean): void => {
+        this.sendingIds.update((ids) => {
+          const next = new Set(ids);
+          next.delete(messageId);
+          return next;
+        });
+        resolve(sent);
+      };
+      this.reference.session$
+        .pipe(
+          take(1),
+          tap(({ name }) => {
+            const pending: Reply = {
+              id: this.nextPendingReplyId--,
+              messageId,
+              author: name,
+              body: text,
+              sentAt,
+            };
+            shown = pending;
+            this.setReplies(messageId, (replies) => [...replies, pending]);
+            this.changed.update((all) =>
+              new Map(all).set(messageId, { ...before, status: 'responded' }),
+            );
+          }),
+          switchMap(({ name }) =>
+            this.repliesApi.createReply(messageId, { author: name, body: text, sentAt }, 'body', {
+              context: context(),
+            }),
+          ),
+          tap((saved) => {
+            const pending = shown;
+            shown = saved;
+            this.setReplies(messageId, (replies) =>
+              replies.map((reply) => (reply === pending ? saved : reply)),
+            );
+          }),
+          switchMap(() =>
+            this.api.patchMessage(messageId, { status: 'responded' }, 'body', {
+              context: context().set(RESOURCE_VERSION, before.version),
+            }),
+          ),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe({
+          next: (saved) => {
+            this.changed.update((all) => new Map(all).set(messageId, saved));
+          },
+          error: () => {
+            const failed = shown;
+            this.setReplies(messageId, (replies) => replies.filter((reply) => reply !== failed));
+            this.changed.update((all) => new Map(all).set(messageId, before));
+            this.toasts.show(REPLY_FAILED_TOAST_KEY, 'error');
+            end(false);
+          },
+          complete: () => {
+            end(true);
+          },
+        });
+    });
+  }
+
+  private setReplies(
+    messageId: number,
+    change: (replies: readonly Reply[]) => readonly Reply[],
+  ): void {
+    this.sentReplies.update((all) => new Map(all).set(messageId, change(all.get(messageId) ?? [])));
   }
 
   /** Fetches the messages again, after a failure. */
