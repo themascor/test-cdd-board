@@ -45,6 +45,13 @@ async function openDashboard(page: Page, width?: number): Promise<void> {
   if (width !== undefined) await page.setViewportSize({ width, height: 1080 });
   await page.goto('/dashboard');
   await expect(card(page, 'Quick actions')).toBeVisible();
+  // Every section has loaded before anyone presses a key: a late render would drop the focus.
+  await expect(
+    card(page, 'Work Queue')
+      .getByRole('menuitem')
+      .or(card(page, 'Work Queue').getByRole('button', { name: /^Actions for/ }))
+      .first(),
+  ).toBeVisible();
   await expect(card(page, 'My accounts').getByRole('link').first()).toBeVisible();
   await expect(card(page, 'Market intelligence').getByRole('listitem')).toHaveCount(3);
 }
