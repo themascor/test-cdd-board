@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/angular';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 
 import type { WorkQueueItem } from '../../../../api/generated';
 import { provideTestTranslations } from '../../../../../testing';
@@ -47,10 +47,15 @@ const done: WorkQueueItem = {
 // The virtual viewport has no size in jsdom, so it renders only the first few rows: the tests
 // here use at most three, and e2e/work-queue.spec.ts covers real scrolling.
 async function renderTable(rows: readonly WorkQueueItem[]) {
-  return render(WorkQueueTable, {
+  const view = await render(WorkQueueTable, {
     providers: [provideTestTranslations()],
     inputs: { rows },
   });
+  // The viewport renders its rows after its first measure.
+  await waitFor(() => {
+    expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
+  });
+  return view;
 }
 
 /** The queries within the table's n-th body row (the header's row is not counted). */
@@ -80,9 +85,11 @@ describe('WorkQueueTable', () => {
     await renderTable([referral]);
 
     const [client, type] = bodyRow(0).getAllByRole('cell').slice(1, 3);
-    expect(client?.textContent.replace(/\s+/g, ' ').trim()).toBe(
-      'NAMEX Tech Solutions Cyber Liability',
-    );
+    // The name first, the line below it.
+    expect([...(client?.children ?? [])].map((part) => part.textContent.trim())).toEqual([
+      'NAMEX Tech Solutions',
+      'Cyber Liability',
+    ]);
     expect(type?.textContent.trim()).toBe('Underwriter Referral');
   });
 

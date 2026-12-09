@@ -28,3 +28,7 @@ export const OPEN_ACCOUNT_ID = 'open-account';
 export const ROW_MENU_ITEMS: readonly MenuItem[] = [
   { id: OPEN_ACCOUNT_ID, labelKey: 'dashboard.workQueue.openAccount' },
 ];
+
+/** The look of a row's actions button: a round outlined icon button, as drawn in the design. */
+export const ACTIONS_BUTTON_CLASS =
+  'inline-flex cursor-pointer rounded-full text-text hover:text-primary';
