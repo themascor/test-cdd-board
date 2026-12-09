@@ -1,6 +1,6 @@
 ---
 spec: underwriting-workbench
-version: 0.1
+version: 0.2
 status: in-review
 brief:
   - path: specs/🧪 Test Assignment Frontend.pdf
@@ -11,6 +11,8 @@ brief:
     sha256: 13490e06ac446233d24613338cbff32f7fc815b5427d165b2dce2df32c6ce29a
   - path: specs/note.md
     sha256: 8ca6c5276c26feeb699d932efcd3ce80cc72fc27882d9a2e33f6c592681ae99f
+  - path: specs/notes.md
+    sha256: 1620483b2e77e6a04280f3e859de031b17e5c6d872523f666d13501eab01741b
 approval:
   approved_by: themascor
   approved_at: 2026-12-08
@@ -22,7 +24,7 @@ open_questions: 0
 
 ## 1. Summary
 
-An Angular single-page app for commercial insurance underwriters, built from two dark-theme designs: a **Dashboard** (work queue, portfolio goals, quick actions, market news and a filterable My accounts table) and an **Account page** (account header, performance metrics, policies, status and compliance, winnability analysis, communication and a policies table with an add/edit policy form). All data comes from a json-server Mock API described by one OpenAPI file. The audience is the reviewers of a frontend test assignment, who score layout fidelity, Angular practice, data layer, forms, accessibility, tests and CI.
+An Angular single-page app for commercial insurance underwriters, built from two dark-theme designs: a **Dashboard** (work queue, portfolio goals, quick actions, market news and a filterable My accounts table, where underwriters add, edit and delete accounts) and an **Account page** (account header, performance metrics, policies, status and compliance, winnability analysis, communication and a policies table with an add/edit policy form). All data comes from a json-server Mock API described by one OpenAPI file. The audience is the reviewers of a frontend test assignment, who score layout fidelity, Angular practice, data layer, forms, accessibility, tests and CI.
 
 ## 2. Scope
 
@@ -32,13 +34,14 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - Dashboard at `/dashboard`: Work Queue, Portfolio goals, Quick actions, Market intelligence, My accounts.
 - Account page at `/accounts/:id`: breadcrumb and account header, Needs Attention, Performance Metrics, Policies cards, Account Status, Compliance & Documentation, Account Details (Winnability), Communication, Policies table.
 - Policy form at `/accounts/:id/policies/new` and `/accounts/:id/policies/:policyId/edit`, a routed dialog guarded by role.
+- Account form at `/dashboard/accounts/new` and `/dashboard/accounts/:id/edit`, a routed dialog guarded by role, and a delete-account confirmation dialog, both opened from My accounts (`notes.md`).
 - A shared "Coming soon" page for the nav tabs whose screens aren't designed.
 - The Mock API (json-server `0.17.4`), its seed data and one OpenAPI file, with an Angular client generated from it.
-- Engineering rules from the Brief and `note.md`: architecture, data layer, state, forms, styling, motion, i18n, accessibility, performance, charts, tests and README.
+- Engineering rules from the Brief, `note.md` and `notes.md`: architecture, code organisation by page section, path aliases, data layer, state, forms, styling, motion, i18n, accessibility, performance, charts, tests and README.
 
 **Out of scope:**
 
-- Screens for Brokers, Submissions, Organizations, Goals & Rules and Admin, an accounts list, new-account creation, quick-action flows and the "View …" detail views: none is designed or described (DEC-05, DEC-06).
+- Screens for Brokers, Submissions, Organizations, Goals & Rules and Admin, an accounts list, quick-action flows and the "View …" detail views: none is designed or described (DEC-05, DEC-06).
 - The Account Details sections other than Winnability (Exposure Review & Suggested Coverage, Portfolio Strategy Alignment, Broker Analytics, Risk Assessment, Documents and Compliance): only Winnability is designed (DEC-21).
 - Real authentication: the Brief asks for a mock role and a mock Authorization header only.
 - Locales other than English: the Brief names none (DEC-25).
@@ -53,6 +56,8 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - Extracting the account logo (the PNG embedded in `ACCOUNT GENERAL.svg`) into an asset file.
 - The `ng-openapi` generator configuration and the check that the generated client is current.
 - Tailwind CSS setup on top of the template's `tokens.css`, and the ESLint rule (or script) that keeps raw strings out of templates.
+- Moving the code already on `main` to the section layout and the path aliases (AC-ARCH-08 – AC-ARCH-17): one Ticket of moves, renames and import updates only, with every test passing before and after; Tickets still to come follow the layout from the start, and the README Ticket comes after the move so its file links point at the final paths (`notes.md` code organisation §4).
+- How the path aliases reach the unit-test and e2e runners, and how the lint rule against `../../../` imports is written.
 
 ## 3. Design references
 
@@ -140,7 +145,9 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - **Attention item**: a pending check on the account shown in Needs Attention (Marine Survey Required).
 - **Recommendation**: a suggested action on the account that the underwriter can Apply.
 - **Message**: a communication about the account from a broker or colleague, with attachments and replies.
-- **Role**: the mock user role, `underwriter` (may add and edit policies) or `viewer` (read-only).
+- **Role**: the mock user role, `underwriter` (may add and edit policies, and add, edit and delete accounts) or `viewer` (read-only).
+- **Section**: a block of a page with its own title or slot in the design, and its own folder in the code (My accounts on the Dashboard, Communication on the Account page).
+- **Account options**: the values the account form's open-ended selects offer (segments, lines, brokers, underwriters, stages), served by the Mock API.
 
 ## 5. Requirements and acceptance criteria
 
@@ -181,7 +188,7 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-DASH-16 | Below the My accounts table a paginator shall show "Page X of Y" (Y from `X-Total-Count`) with Previous and Next buttons, disabled at the first and last page. | unit, e2e | PDF §A "pagination"; DEC-19 |
 | AC-DASH-17 | The My accounts state shall live in query params `q`, `status`, `appetite`, `sort`, `order`, `group` and `page`, be restored from them on reload, and any filter, search or sort change shall reset `page` to 1. | e2e | PDF §A Query params |
 | AC-DASH-18 | An account's name shall link to `/accounts/:id`; its actions menu shall offer "Open account"; a hovered or focused row shall have the background `color.row-active`. | e2e, token | PDF §E "highlight active rows"; D-DASH.my-accounts; DEC-20 |
-| AC-DASH-19 | The My accounts "+ New" button shall show the info toast "Not available in this demo". | e2e | D-DASH.my-accounts; DEC-05 |
+| ~~AC-DASH-19~~ | ~~The My accounts "+ New" button shall show the info toast "Not available in this demo".~~ superseded by AC-MANAGE-01 | e2e | D-DASH.my-accounts; DEC-05 |
 | AC-DASH-20 | When no account matches, My accounts shall show "No accounts match your filters" with a "Clear filters" button that resets search, filters and page. | unit | PDF §B empty states |
 | AC-DASH-21 | At 1920 px wide the Dashboard shall match D-DASH.header, D-DASH.nav, D-DASH.work-queue, D-DASH.portfolio-goals, D-DASH.quick-actions, D-DASH.market-intelligence and D-DASH.my-accounts. | visual | PDF Acceptance "match the screenshots" |
 
@@ -256,12 +263,22 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | ID | Criterion | Verify | Source |
 |---|---|---|---|
 | AC-ARCH-01 | All components, directives and pipes shall be standalone with no `NgModule`, and templates shall use `@if`, `@for` and `@switch`, never `*ngIf`, `*ngFor` or `ngSwitch`. | lint, review | PDF §A |
-| AC-ARCH-02 | Code shall live in `src/app/core/` (app-wide services, interceptors, shell), `src/app/shared/` (reusable UI) and `src/app/features/<feature>/` (`dashboard`, `account`, `coming-soon`), each feature holding its own components, services, models and state. | review | PDF §A folder structure; note §3 |
-| AC-ARCH-03 | Every component shall sit in its own folder as `components/<name>/<name>.component.ts` with its template and spec beside it. | review | note §3 Component Encapsulation; DEC-27 |
+| ~~AC-ARCH-02~~ | ~~Code shall live in `src/app/core/` (app-wide services, interceptors, shell), `src/app/shared/` (reusable UI) and `src/app/features/<feature>/` (`dashboard`, `account`, `coming-soon`), each feature holding its own components, services, models and state.~~ superseded by AC-ARCH-08 | review | PDF §A folder structure; note §3 |
+| ~~AC-ARCH-03~~ | ~~Every component shall sit in its own folder as `components/<name>/<name>.component.ts` with its template and spec beside it.~~ superseded by AC-ARCH-12 | review | note §3 Component Encapsulation; DEC-27 |
 | AC-ARCH-04 | `interface` and `type` declarations shall live only in `models/<domain>.model.ts` or `types/<domain>.types.ts` files, never in `.component.ts` or `.service.ts` files. | lint, review | note §3 Dedicated Models |
 | AC-ARCH-05 | SVG icons shall be files in `public/assets/icons/`, referenced from templates, not inline SVG markup. | review | note §3 SVG Assets |
 | AC-ARCH-06 | `/dashboard`, `/accounts/:id` and the Coming soon routes shall be lazy-loaded with `loadComponent` or `loadChildren`. | unit, review | PDF §A lazy routes; note §8 |
 | AC-ARCH-07 | The app shall use zoneless change detection, and every component shall use `ChangeDetectionStrategy.OnPush`. | lint, review | note §8 Zoneless |
+| AC-ARCH-08 | Code shall live in `src/app/core/`, `src/app/shared/` and `src/app/features/<feature>/` (`dashboard`, `account`, `coming-soon`); each feature folder shall hold `<feature>.routes.ts`, `page/<feature>-page.component.ts` and one folder per page section (Dashboard: `portfolio-goals`, `work-queue`, `my-accounts`, `quick-actions`, `market-intelligence`; Account page: `account-header`, `needs-attention`, `account-status`, `compliance`, `account-details`, `performance-metrics`, `policy-cards`, `communication`, `policies-table`), plus `models/`, `state/` and `data/` only for what two or more of its sections use. | review | PDF §A folder structure; notes.md code organisation §1; DEC-39 |
+| AC-ARCH-09 | A page component shall only lay out its sections and hold no data logic (no store, HTTP call or derived data). | review | notes.md code organisation §2 rule 1 |
+| AC-ARCH-10 | A section shall hold, inside its own folder, everything only it uses (child components, `models/<section>.model.ts`, `state/<section>.store.ts`, constants and helpers); what two or more sections of one feature use shall live in the feature's `models/`, `state/` or `data/` (resolvers, guards, validators, fixtures), and what two or more features use in `shared/` (UI, pipes, models) or `core/` (app-wide services and stores). | review | notes.md code organisation §2 rules 2–3 |
+| AC-ARCH-11 | No section shall import from another section's folder. | review | notes.md code organisation §2 rule 4 |
+| AC-ARCH-12 | Every component shall sit in its own folder named after it, with its template and spec beside it: a section's main component at the root of the section folder (`my-accounts/my-accounts.component.ts`), the page component in `page/`, and every other component in `components/<name>/` inside the folder of whatever uses it. | review | notes.md code organisation §1, §2 rule 5; DEC-27 |
+| AC-ARCH-13 | A `.component.ts` file shall hold only its component; its constants shall be in `<name>.constants.ts` and its helper functions in `<name>.utils.ts` beside it. | review | notes.md code organisation §2 rule 6 |
+| AC-ARCH-14 | `src/app/core/` shall hold only app-wide code created once (`auth/`, `http/<interceptor>/`, `data/`, and `shell/` with its own `components/<name>/`) and no reusable UI; reusable UI, the block states component (`data-state`) included, shall live in `shared/components/<name>/`, with pipes in `shared/pipes/<name>/` and shared types in `shared/models/`. | review | notes.md code organisation §1, §2 rule 7 |
+| AC-ARCH-15 | `tsconfig.json` `paths` shall define `@core/*` → `src/app/core/*`, `@shared/*` → `src/app/shared/*`, `@features/*` → `src/app/features/*`, `@api/*` → `src/app/api/generated/*`, `@testing/*` → `src/testing/*` (and `@env/*` → `src/environments/*` if that folder exists), and the build, the unit tests and the e2e tests shall resolve them. | ci, review | notes.md code organisation §3 rule 1 |
+| AC-ARCH-16 | An import from another top-level area (`core`, `shared`, `features`, `api`) or another feature shall use that area's alias, never `../`; a relative import is allowed only inside one section or from a section to its own feature's `models/`, `state/` or `data/`, and climbs at most two levels. | lint, review | notes.md code organisation §3 rules 2–3; DEC-48 |
+| AC-ARCH-17 | `npm run lint` shall fail on any import path that climbs three or more levels (`../../../`). | lint | notes.md code organisation §3 rule 4 |
 
 ### 5.8 Styling and motion (`UI`)
 
@@ -324,6 +341,8 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 |---|---|---|---|
 | AC-TEST-01 | A Playwright happy path shall open the Dashboard, filter My accounts by status, reload and keep the filter, open an account, add a policy as an underwriter, and see it in the Policies table with the updated TOTAL row. | e2e | PDF §G e2e happy-path |
 | AC-TEST-02 | The suite shall hold at least 10 unit tests covering components, services and pipes, all passing. | ci | PDF §G 6–10 unit tests |
+| AC-TEST-03 | A Playwright test as an underwriter shall add an account, find it with the My accounts search, edit its premium and see the new premium in its row, then delete it and see it gone. | e2e | notes.md account management §5 |
+| AC-TEST-04 | A Playwright test as a viewer shall find no "+ New" on My accounts and no "Edit" or "Delete" in a row's actions menu, and opening `/dashboard/accounts/new` by URL shall land on `/dashboard` with the toast "Only underwriters can edit accounts". | e2e | notes.md account management §5 |
 
 ### 5.14 README (`DOC`)
 
@@ -333,6 +352,29 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-DOC-02 | `README.md` shall state the state-management choice (signals) and why, the data fetching, caching and error strategy, the AI tools used and where, and what's done, not done, the trade-offs and next steps. | review | PDF What to Submit; PDF §C "explain the choice in README"; PDF Deadline "note trade-offs" |
 | AC-DOC-03 | The traceability table shall map each Brief requirement to one implementation example as a `file:line` link, kept current. | review | note §9 Traceability |
 | AC-DOC-04 | `README.md` shall use short bullets, command blocks and tables rather than long prose. | review | note §9 Concise & Scannable |
+
+### 5.15 Account management (`MANAGE`)
+
+| ID | Criterion | Verify | Source |
+|---|---|---|---|
+| AC-MANAGE-01 | An underwriter shall see a "+ New" button on the My accounts toolbar and "Open account", "Edit" and "Delete" in each row's actions menu; a viewer shall see no "+ New" and only "Open account". | unit, e2e | notes.md account management §1; D-DASH.my-accounts; DEC-37 |
+| AC-MANAGE-02 | "+ New" shall navigate to `/dashboard/accounts/new` and "Edit" to `/dashboard/accounts/:id/edit`; each route shall open the account form in a CDK dialog over the Dashboard, styled like the policy form dialog, labelled by its title ("New account", "Edit account"), with focus trapped inside and restored on close; Cancel, Escape and the backdrop shall close it and return to `/dashboard` with My accounts' query params unchanged. | e2e, review | notes.md account management §2 |
+| AC-MANAGE-03 | A `CanActivate` guard on both account form routes shall let an underwriter in and send a viewer to `/dashboard` with the toast "Only underwriters can edit accounts". | unit, e2e | notes.md account management §1; DEC-09 |
+| AC-MANAGE-04 | The edit form shall load the account with `GET /accounts/:id` and fill every field from it; on 404 the app shall navigate to `/dashboard` and show the error toast "Account not found". | unit | DEC-43 |
+| AC-MANAGE-05 | The account form shall be a Reactive Form with these sync validators: account name required, trimmed, 2–100 characters; account number required, matching `^\d{5}$`; segment, line, broker, underwriter, status (Active, Under review), appetite (High, Medium, Cautious), winnability (Very Strong, Strong, Medium, Weak) and stage required; renewal date required and a valid date, and on add not before today; premium required, whole dollars, 0 to 10,000,000,000; rated premium optional, whole dollars, 0 to 10,000,000,000; loss ratio (%) optional, 0 to 100 with at most one decimal; triage required, a whole number 0 to 999; address lines 1 and 2 required, at most 100 characters each. | unit | notes.md account management §2 |
+| AC-MANAGE-06 | Every select in the account form shall be the shared custom select (AC-POL-09); segment, line, broker, underwriter and stage shall take their options from `GET /accountOptions`, status, appetite and winnability from the form's configuration, and stage shall default to "Submitted" on add. | unit | notes.md account management §2, §4; DEC-40; DEC-50 |
+| AC-MANAGE-07 | The account number shall have an async validator calling `GET /accounts/check-unique?accountNumber=&excludeId=` after a 300 ms debounce, with `excludeId` the account's own id on edit, showing "Checking…" while pending and "This account number is already in use" when not unique. | unit | notes.md account management §2 |
+| AC-MANAGE-08 | Each invalid account form field, once touched or after a submit attempt, shall show an inline message linked by `aria-describedby`, with `aria-invalid="true"` on the control. | unit | notes.md account management §2; AC-POL-06 |
+| AC-MANAGE-09 | Save shall be disabled while the form is invalid or pending and show a loading state until the response; on failure the dialog shall stay open with an error message: a 409 marks the account number "This account number is already in use", a 412 shows "This account was changed elsewhere. Reload to see the latest.", and these requests opt out of the central error toast (AC-DATA-05). | unit | notes.md account management §2; DEC-44 |
+| AC-MANAGE-10 | Saving a new account shall `POST /accounts`; on success the dialog closes, My accounts refetches its current page and the success toast "Account added" shows. | unit, e2e | notes.md account management §2 |
+| AC-MANAGE-11 | Saving an edit shall `PUT /accounts/:id` with `If-Match` set to the account's `version`; the My accounts row shall show the change at once and revert on failure; on success the dialog closes and the success toast "Account updated" shows. | unit, e2e | notes.md account management §2; DEC-45 |
+| AC-MANAGE-12 | "Delete" shall open a CDK dialog with `role="alertdialog"`, titled "Delete <account name>?", reading "This also deletes its policies, messages and work queue items. This can't be undone.", with focus first on Cancel and the Delete button styled as danger (`color.danger`); Cancel and Escape close it without deleting; it has no route. | unit, e2e | notes.md account management §3; DEC-49 |
+| AC-MANAGE-13 | Confirming Delete shall remove the row from My accounts at once and send `DELETE /accounts/:id` with `If-Match`; on success the toast "Account deleted" shows and My accounts refetches its page (the previous page when the current one is now empty); on failure the row comes back and the central error toast shows. | unit, e2e | notes.md account management §3 |
+| AC-MANAGE-14 | After a successful delete, the Work Queue tabs and rows and the greeting's open-task count shall no longer include the deleted account's work queue items. | unit | notes.md account management §3–4; DEC-46 |
+| AC-MANAGE-15 | A new account's Account page shall load without errors, each panel with no data showing its empty state (AC-DATA-11). | e2e | notes.md account management §4 |
+| AC-MANAGE-16 | A null rated premium or loss ratio shall show "N/A" in My accounts and on the Account page's Loss Ratio card. | unit | DEC-47 |
+| AC-MANAGE-17 | The account form and the delete dialog shall live in `features/dashboard/my-accounts/components/account-form/` and `features/dashboard/my-accounts/components/delete-account-dialog/`. | review | notes.md account management §5; DEC-42 |
+| AC-MANAGE-18 | The Mock API shall serve the account endpoints of the Data contract: `GET /accountOptions`, `GET /accounts/check-unique`, and `POST`, `PUT` and `DELETE` on `/accounts` with their validation, conflict, default-field, winnability-record and cascade rules. | e2e | notes.md account management §4; DEC-51 |
 
 ## 6. Data contract
 
@@ -344,11 +386,15 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 | workQueue | `GET /workQueue` → `[{ id, type, priority, account, accountId, line, originator, status, created, due, assigneeId }]` | `_sort`, `_order`, `status`, `type`, `assigneeId` | AC-SHELL-01, AC-DASH-01 – AC-DASH-05 |
 | portfolioGoals | `GET /portfolioGoals` → `{ lossRatio: { actual, target }, renewalRetention: { actual, targetMin, targetMax }, newBusiness: { actual, target }, annualGwp: { actual, target } }` (singular resource) | none | AC-DASH-06, AC-DASH-07 |
 | news | `GET /news` → `[{ id, title, source, publishedAt, impact }]` | `_sort`, `_order`, `_limit` | AC-DASH-09 |
-| accounts | `GET /accounts`, `GET /accounts/:id` → `{ id, name, segment, status, owner, line, broker, renewalDate, premium, ratedPremium, lossRatio, appetite, triage, winnability, address: { line1, line2 }, accountNumber, underwriter, logoUrl, stage, compliance: [{ id, label, done }], metrics: { lossRatioTarget, premiumGrowthPct, writtenPremium, premiumTarget } }`; 404 when absent | `_page`, `_limit` (with `Link`, `X-Total-Count`), `_sort`, `_order`, `q`, `status`, `appetite` | AC-DASH-10 – AC-DASH-20, AC-ACCT-01 – AC-ACCT-06, AC-ACCT-09, AC-ACCT-10 |
+| accounts | `GET /accounts`, `GET /accounts/:id`, `POST /accounts`, `PUT /accounts/:id`, `DELETE /accounts/:id` → `{ id, name, segment, status, owner, line, broker, renewalDate, premium, ratedPremium, lossRatio, appetite, triage, winnability, address: { line1, line2 }, accountNumber, underwriter, logoUrl, stage, compliance: [{ id, label, done }], metrics: { lossRatioTarget, premiumGrowthPct, writtenPremium, premiumTarget }, version }` (`ratedPremium` and `lossRatio` may be null); 404 when absent | `_page`, `_limit` (with `Link`, `X-Total-Count`), `_sort`, `_order`, `q`, `status`, `appetite` | AC-DASH-10 – AC-DASH-20, AC-ACCT-01 – AC-ACCT-06, AC-ACCT-09, AC-ACCT-10, AC-MANAGE-* |
+| accounts (check) | `GET /accounts/check-unique?accountNumber=&excludeId=` → 200 `{ "unique": boolean }`; 400 `{ "error": string }` when `accountNumber` is missing. Registered before the router. | `accountNumber`, `excludeId` | AC-MANAGE-07 |
+| accounts (write rules) | `POST /accounts` and `PUT /accounts/:id` → 400 `{ "error": string, "fields": { <field>: string } }` when a required field is missing or breaks a rule of AC-MANAGE-05; 409 `{ "error": string }` when another account has the `accountNumber`; `PUT` → 404 when absent, else 200 with the account, replacing only the form's fields (DEC-41). `POST` → 201 with the account; the server sets `id`, `version: 1`, `owner` (the session's `id`), `logoUrl: null`, `compliance` (KYC verification, Required Documentation, Regulatory approval, Financial Verification, none done) and `metrics` all 0, and creates the account's `winnability` record (DEC-51); a `PUT` that changes `winnability` updates that record (DEC-51). | none | AC-MANAGE-09 – AC-MANAGE-11, AC-MANAGE-18 |
+| accounts (delete) | `DELETE /accounts/:id` → 404 `{ "error": string }` when absent; else 200, also deleting the account's policies, messages and their replies, attentionItems, recommendations, winnability record, winnabilityScores and workQueue items | none | AC-MANAGE-13, AC-MANAGE-14, AC-MANAGE-18 |
+| accountOptions | `GET /accountOptions` → 200 `{ segments, lines, brokers, underwriters, stages }`, each an array of strings: the distinct `segment`, `line`, `broker` and `underwriter` values of the seed's accounts, sorted alphabetically, and `stages` in stepper order Submitted, Review, Quote, Bind, Issue, Renew (DEC-40) | none | AC-MANAGE-06, AC-MANAGE-18 |
 | policies | `GET /policies`, `GET /policies/:id`, `POST /policies`, `PUT /policies/:id` → `{ id, accountId, policyNo, lob, status, effective, expiration, premium, expiringPremium, expiringTech, renewalToTech, renewalTech, lossRatio, version }` | `accountId`, `q`, `status`, `_sort`, `_order` | AC-ACCT-07, AC-ACCT-08, AC-ACCT-19 – AC-ACCT-22, AC-POL-* |
 | policies (check) | `GET /policies/check-unique?policyNo=&excludeId=` → 200 `{ "unique": boolean }`; 400 `{ "error": string }` when `policyNo` is missing. Registered before the router. | `policyNo`, `excludeId` | AC-POL-05 |
 | policies (write rules) | `POST /policies` and `PUT /policies/:id` with a `policyNo` another policy has → 409 `{ "error": string }`; `POST` sets `version: 1` | none | AC-POL-07, AC-POL-08 |
-| concurrency | `PUT`/`PATCH`/`DELETE` on `/policies/:id`, `/messages/:id`, `/recommendations/:id` accept an `If-Match` header and ignore it; `version` keeps its seeded value (DEC-33) | none | AC-DATA-07, AC-POL-08 |
+| concurrency | `PUT`/`PATCH`/`DELETE` on `/accounts/:id`, `/policies/:id`, `/messages/:id`, `/recommendations/:id` accept an `If-Match` header and ignore it; `version` keeps its seeded value (DEC-33) | none | AC-DATA-07, AC-POL-08, AC-MANAGE-11, AC-MANAGE-13 |
 | attentionItems | `GET /attentionItems` → `[{ id, accountId, title, detail, linkLabel }]` | `accountId` | AC-ACCT-04 |
 | winnability | `GET /winnability/:accountId` → `{ id, score, level, position: { yourScore, marketAvg, topCompetitor }, increasing: [{ factor, impact }], decreasing: [{ factor, impact }] }` (`id` is the account id) | none | AC-ACCT-05, AC-ACCT-12, AC-ACCT-13 |
 | winnabilityScores | `GET /winnabilityScores` → `[{ id, accountId, date, score }]` | `accountId`, `_sort`, `_order` | AC-ACCT-12 |
@@ -441,13 +487,24 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 
 **Answer:** #1E40AF everywhere (Recommended)
 
+### Q-09: The winnability record of a new or edited account · `resolved` → DEC-51
+
+> "a `winnability` record for the new id with the chosen level, a score to match and empty factors" (notes.md account management §4). The notes give no score per level and no `position` values (your score, market average and top competitor feed the Position bars in D-ACCT.winnability-summary). They also don't say whether editing an account's Winnability updates that record. In the seed, Very Strong scores 81–83, Strong 69–72, Medium 52–55 and Weak 35–38.
+
+- **A. (Recommended)** Score per level Very Strong 82, Strong 70, Medium 54, Weak 36. `position.yourScore` is that score, and `marketAvg` and `topCompetitor` are the rounded mean and the highest of the other accounts' scores. A `PUT` that changes `winnability` updates the record's level, score and `yourScore`, and keeps its factors and history.
+- **B.** As A for a new account, but a `PUT` leaves the record alone, so after an edit the Account page keeps the old level and score.
+- **C.** As A, but a new record has `position: null` and the Position bars show their empty state.
+- **Defer:** build with A.
+
+**Answer:** Map level, sync on edit (Recommended)
+
 ## 8. Decisions
 
 - **DEC-01** (agent: typos and leaked entities in design text): the app shows "Property" (design "Prorerty"), "Medium" ("Meduim"), "DECISION SUPPORT" ("DESICION SUPPORT"), "Risk Models" ("Risks Models"), "Assigned to me (12)" ("Assigned to me(12)"), "Review details" ("Review details link"), "client's" ("client&#39;s"), and month-first dates ("3/13/2026", "3/13/2027") for the design's day-first "13/03/2026" and "13/03/2027".
 - **DEC-02** (agent: non-English Brief text is translated and becomes normative): "no hardcoded arrays в компонентах" → no hard-coded data arrays in components; "без ручных пересчётов" → derived values without manual recalculation; "UX ошибок" → error UX; "без готовых admin-тем" → no ready-made admin themes; "Данные — из API (агрегации на клиенте)" → chart data from the API, aggregated in the client; "Angular Testing Library приветствуется" → Angular Testing Library is welcome.
 - **DEC-03** (agent: the Dashboard's repeated "Admin" tabs and arrows are filler showing overflow): the nav has seven tabs (Dashboard, Accounts, Brokers, Submissions, Organizations, Goals & Rules, Admin), as D-ACCT.nav shows; the arrow buttons appear only when the row overflows.
 - **DEC-04** (agent: the Brief's "Angular 17+" and "Signals or NgRx"): the house rules' Angular 22 satisfies "17+", and UI state uses signals, not NgRx.
-- **DEC-05** (from Q-03 (answered)): Brokers, Submissions, Organizations, Goals & Rules and Admin route to a shared "Coming soon" page with their tab active. Quick actions, My accounts "+ New", the Needs Attention links, "View history", "View trend", "See history" and the Account Details items other than Winnability show the info toast "Not available in this demo". "See all factors" has its target on the page, so it scrolls to the Winnability panel.
+- ~~**DEC-05** (from Q-03 (answered)): Brokers, Submissions, Organizations, Goals & Rules and Admin route to a shared "Coming soon" page with their tab active. Quick actions, My accounts "+ New", the Needs Attention links, "View history", "View trend", "See history" and the Account Details items other than Winnability show the info toast "Not available in this demo". "See all factors" has its target on the page, so it scrolls to the Winnability panel.~~ superseded by DEC-36
 - **DEC-06** (from Q-04 (answered)): the Accounts tab and the breadcrumb's "Accounts" navigate to `/dashboard` and scroll My accounts into view; the Accounts tab is active only on `/accounts/:id`. There is no `/accounts` list route.
 - **DEC-07** (agent: the header search has no described behaviour, and My accounts is the only account search): Enter in the header search navigates to `/dashboard?q=<term>`.
 - **DEC-08** (agent: the session fields the header needs): `GET /session` returns `{ id: 1, name: "Arthur", initials: "AR" }`; the role isn't part of the session, it's chosen in the avatar menu (DEC-09).
@@ -462,7 +519,7 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 - **DEC-17** (agent: seed fields the designs show): beyond the Brief's seed, `accounts` gain `line`, `broker`, `renewalDate`, `premium`, `ratedPremium`, `lossRatio`, `appetite`, `triage`, `winnability`, `address`, `accountNumber`, `underwriter`, `logoUrl`, `stage`, `compliance`, `metrics`; `policies` gain `expiringPremium`, `expiringTech`, `renewalToTech`, `renewalTech`, `lossRatio`, `version` (`premium` is the renewal premium; `effective` and `expiration` may be null); `workQueue` gains `accountId`, `line`, `originator`, `status` (New, Pending Review, Completed), `created`, `assigneeId`; and the resources `session`, `portfolioGoals`, `attentionItems`, `winnability`, `winnabilityScores`, `recommendations`, `messages` and `replies` are added, as the Data contract lists. Seed values follow the designs' sample data.
 - **DEC-18** (agent: the Filter, Sort and Group buttons have no designed menus): Filter opens a CDK panel of custom selects, Sort a CDK menu, Group a CDK menu, with the options the ACs list; grouping happens in the client over the rows shown.
 - **DEC-19** (agent: the Brief asks for pagination in query params, the design shows four rows and no paginator): My accounts pages 10 rows at a time with a paginator styled from the tokens below the table.
-- **DEC-20** (agent: row actions menus have no designed content): row actions menus hold "Open account" (Work Queue, My accounts) or "Edit" (Policies, underwriters only).
+- ~~**DEC-20** (agent: row actions menus have no designed content): row actions menus hold "Open account" (Work Queue, My accounts) or "Edit" (Policies, underwriters only).~~ superseded by DEC-37
 - **DEC-21** (agent: only the Winnability panel of Account Details is designed): the side navigation is shown as designed with fixed section counts (4, 6, 2), Winnability is the only panel, and the other items show the info toast.
 - **DEC-22** (agent: the design's exposure shares, 71.4/20/8.6%, are the Marine Cargo, General Liability and Workers Comp premiums over their sum): Exposure Distribution shows each line's share of the summed premium of the account's policies, the top three by share.
 - **DEC-23** (agent: the stepper's reading): `stage` names the last completed step; in the design `stage` is Issue, so Renew is the next step.
@@ -478,6 +535,22 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 - **DEC-33** (from Q-06 (answered)): the client sends `If-Match` with the resource's `version` on every `PUT`, `PATCH` and `DELETE`, and the Mock API ignores it: no 412 or 428 from the Mock API, and `version` keeps its seeded value. The client's 412 handling (AC-POL-08) is tested with mocked responses; a duplicate policy number (409) is the Mock API's real failure path.
 - **DEC-34** (from Q-07 (answered)): the axe scan in AC-A11Y-10 runs without the `color-contrast` rule; the designs' colours are kept, and no AC requires a contrast level.
 - **DEC-35** (from Q-08 (answered)): the active nav tab is filled with `color.primary-strong` (`#1E40AF`) on every page, the Dashboard included, as D-ACCT.nav shows.
+- **DEC-36** (agent: notes.md account management replaces the My accounts "+ New" part of DEC-05): Brokers, Submissions, Organizations, Goals & Rules and Admin route to a shared "Coming soon" page with their tab active. Quick actions, the Needs Attention links, "View history", "View trend", "See history" and the Account Details items other than Winnability show the info toast "Not available in this demo". "See all factors" has its target on the page, so it scrolls to the Winnability panel. My accounts "+ New" opens the account form (AC-MANAGE-02).
+- **DEC-37** (agent: notes.md account management §1 extends DEC-20): the Work Queue row actions menu holds "Open account". The My accounts menu holds "Open account", plus "Edit" and "Delete" for underwriters. The Policies menu holds "Edit", for underwriters only.
+- **DEC-38** (agent: seed field from notes.md account management §4): `accounts` gain `version`, seeded 1, and the Mock API ignores `If-Match` on them as DEC-33 says.
+- **DEC-39** (agent: notes.md names the Account page's sections but not their folders): section folders take the names of the components already merged: `account-header`, `needs-attention`, `account-status`, `compliance`, `account-details`, `performance-metrics`, `policy-cards`, `communication` and `policies-table`. The Dashboard's take the names the notes' example gives. The policy form and its dialog belong to `policies-table`, the only section that opens them.
+- **DEC-40** (agent: the form needs "Submitted" as the default stage and the stepper's order, and the seed uses all six steps): `GET /accountOptions` derives its lists from the seed's accounts when the server starts, sorted alphabetically. Its `stages` are always the six stepper steps in order.
+- **DEC-41** (agent: json-server's `PUT` replaces the whole record, which would drop the fields the form doesn't hold and break the Account page): `PUT /accounts/:id` replaces only the form's fields, keeping `id`, `owner`, `logoUrl`, `compliance`, `metrics` and `version`.
+- **DEC-42** (agent: notes.md code organisation §2 rule 5 puts every component other than a section's main one in `components/<name>/`): the account form and the delete dialog sit in `my-accounts/components/account-form/` and `my-accounts/components/delete-account-dialog/`.
+- **DEC-43** (agent: the edit route can be opened by URL, so the form can't rely on the row's data): the edit form loads the account with `GET /accounts/:id` and handles a 404 as the Account page's resolver does (AC-ACCT-01).
+- **DEC-44** (agent: the notes say only that the dialog stays open with an error message): a 409 or 412 on save shows in the dialog, and the save requests opt out of the central error toast. Delete keeps the central toast, as the notes say.
+- **DEC-45** (agent: the notes ask for a refetch after add and delete, but not after edit): an edit updates the row in place, and My accounts doesn't refetch. A row whose new values would sort or filter it elsewhere stays put until the next query.
+- **DEC-46** (agent: deleting an account also deletes its Work Queue items, which the Dashboard shares through `shareReplay` (AC-DATA-09)): after a successful delete the shared work queue data is fetched again.
+- **DEC-47** (agent: the form makes rated premium and loss ratio optional, and AC-ACCT-20 already shows "N/A" for a missing loss ratio): a null rated premium or loss ratio shows "N/A".
+- **DEC-48** (agent: a child component's import of its feature's `models/`, `state/` or `data/` climbs three levels, which AC-ARCH-17 forbids): such an import uses the `@features/…` alias.
+- **DEC-49** (agent: the notes name only Cancel for the delete dialog, and an alert dialog shouldn't close on a stray click): Cancel and Escape close the delete dialog; the backdrop doesn't.
+- **DEC-50** (agent: notes.md allows the fixed lists in the form's configuration): the status, appetite and winnability option lists count as menu configuration under AC-DATA-01.
+- **DEC-51** (from Q-09 (answered)): `POST /accounts` creates the account's `winnability` record with id = the account id, the chosen `level`, a score by level (Very Strong 82, Strong 70, Medium 54, Weak 36) and empty `increasing` and `decreasing` lists. Its `position.yourScore` is that score; `marketAvg` and `topCompetitor` are the rounded mean and the highest of the other accounts' scores. A `PUT /accounts/:id` that changes `winnability` updates the record's `level`, `score` and `position.yourScore`, and keeps its factors and `winnabilityScores`.
 
 ## 9. Brief coverage
 
@@ -574,6 +647,31 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 | note §9 · Concise & scannable README | AC-DOC-04 |
 | note §9 · Predictable section layout | AC-DOC-01 |
 | note §9 · Requirements traceability table | AC-DOC-03 |
+| notes.md code organisation §1 · Feature folders by page section | AC-ARCH-08, AC-ARCH-12, DEC-39 |
+| notes.md code organisation §2 rule 1 · Page component lays out only | AC-ARCH-09 |
+| notes.md code organisation §2 rules 2–3 · Section owns what only it uses; shared code moves up | AC-ARCH-10 |
+| notes.md code organisation §2 rule 4 · No imports across sections | AC-ARCH-11 |
+| notes.md code organisation §2 rule 5 · One folder per component | AC-ARCH-12 |
+| notes.md code organisation §2 rule 6 · Constants and helpers beside the component | AC-ARCH-13, AC-ARCH-04 |
+| notes.md code organisation §2 rule 7 · Reusable UI in shared, core keeps only the shell | AC-ARCH-14 |
+| notes.md code organisation §3 · Path aliases in tsconfig, used across areas | AC-ARCH-15, AC-ARCH-16, DEC-48 |
+| notes.md code organisation §3 rule 4 · Lint fails on `../../../` | AC-ARCH-17 |
+| notes.md code organisation §4 · Move the merged code in one Ticket; README Ticket after it | Flagged for /plan: moving the merged code |
+| notes.md account management · Intro (replaces AC-DASH-19 and part of DEC-05, extends DEC-20; style like the policy form) | AC-MANAGE-01, AC-MANAGE-02, DEC-36, DEC-37 |
+| notes.md account management §1 · Who sees what; guarded routes | AC-MANAGE-01, AC-MANAGE-03, AC-TEST-04 |
+| notes.md account management §2 · Account form dialog and routes | AC-MANAGE-02, AC-MANAGE-04 |
+| notes.md account management §2 · Reactive Form, custom selects, options from the API | AC-MANAGE-05, AC-MANAGE-06 |
+| notes.md account management §2 · Async validator | AC-MANAGE-07 |
+| notes.md account management §2 · Field messages | AC-MANAGE-08 |
+| notes.md account management §2 · Save, add, edit, 409 and 412 | AC-MANAGE-09, AC-MANAGE-10, AC-MANAGE-11 |
+| notes.md account management §3 · Delete confirmation and optimistic delete | AC-MANAGE-12, AC-MANAGE-13, AC-MANAGE-14 |
+| notes.md account management §4 · Mock API: version, accountOptions, check-unique, POST, PUT, DELETE | Data contract; AC-MANAGE-18, DEC-38, DEC-40, DEC-41, DEC-51 |
+| notes.md account management §4 · A new account's Account page loads | AC-MANAGE-15, AC-MANAGE-16 |
+| notes.md account management §4 · openapi.yaml and regenerated client | AC-DATA-02, AC-DATA-03 |
+| notes.md account management §5 · Text through ngx-translate; toasts and menus | AC-I18N-01, AC-A11Y-08, AC-A11Y-06 |
+| notes.md account management §5 · Unit tests | AC-MANAGE-05, AC-MANAGE-07, AC-MANAGE-09, AC-MANAGE-11, AC-MANAGE-13, AC-MANAGE-01 |
+| notes.md account management §5 · e2e as underwriter and as viewer | AC-TEST-03, AC-TEST-04 |
+| notes.md account management §5 · File placement | AC-MANAGE-17, DEC-42 |
 | Designs · DASHBOARD.svg | D-DASH.header, D-DASH.nav, D-DASH.work-queue, D-DASH.portfolio-goals, D-DASH.quick-actions, D-DASH.market-intelligence, D-DASH.my-accounts; AC-DASH-21 |
 | Designs · ACCOUNT GENERAL.svg | D-ACCT.* regions; AC-ACCT-23 |
 
@@ -582,3 +680,4 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-08 | First write-up from the Brief. |
+| 0.2 | 2026-12-09 | Amended for the new Brief file `notes.md`. Code organisation: AC-ARCH-02 superseded by AC-ARCH-08, AC-ARCH-03 superseded by AC-ARCH-12; added AC-ARCH-09 – AC-ARCH-17, DEC-39, DEC-48. Account management: AC-DASH-19 superseded by AC-MANAGE-01; added AC-MANAGE-01 – AC-MANAGE-18, AC-TEST-03, AC-TEST-04; DEC-05 superseded by DEC-36, DEC-20 superseded by DEC-37; added DEC-38, DEC-40 – DEC-47, DEC-49, DEC-50, DEC-51 (from Q-09). Data contract: `accounts` gain `POST`, `PUT`, `DELETE` and `version`, and `ratedPremium` and `lossRatio` may be null; added `accounts (check)`, `accounts (write rules)`, `accounts (delete)` and `accountOptions`; `concurrency` covers `/accounts/:id`. Scope: new-account creation moved in scope; two Flagged for /plan lines. Domain terms: Role, Section, Account options. |
