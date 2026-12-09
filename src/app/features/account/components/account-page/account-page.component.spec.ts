@@ -93,8 +93,7 @@ describe('AccountPage', () => {
   });
 
   it('AC-PERF-01 AD-05 a deferred block that renders shows its slot at the same height, in place of its placeholder', async () => {
-    const { container, fixture } = await renderPage({ deferred: DeferBlockState.Complete });
-    await fixture.whenStable();
+    const { container } = await renderPage({ deferred: DeferBlockState.Complete });
 
     expect(placeholders(container)).toEqual({});
     expect(heightsBy(container, 'data-slot')).toMatchObject({
