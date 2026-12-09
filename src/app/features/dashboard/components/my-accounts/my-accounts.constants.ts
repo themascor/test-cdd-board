@@ -1,7 +1,14 @@
+import type { TranslateService } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
+
 import type { Appetite } from '../../../../api/generated';
 import type { ToolbarOption } from '../../../../shared/components/list-toolbar/list-toolbar.model';
-import { ACCOUNT_SORT_FIELDS, type StatusFilter } from '../../models/my-accounts.model';
-import type { FilterChoice } from '../../models/my-accounts.model';
+import {
+  ACCOUNT_SORT_FIELDS,
+  type FilterChoice,
+  type LabelsByKey,
+  type StatusFilter,
+} from '../../models/my-accounts.model';
 
 /** The height of the table's area in the card, in px: the loading skeleton's height. */
 export const TABLE_AREA_HEIGHT_PX = 300;
@@ -44,3 +51,12 @@ export const FILTER_LABEL_KEYS: readonly string[] = [
   ...STATUS_CHOICES.map((choice) => choice.labelKey),
   ...APPETITE_CHOICES.map((choice) => choice.labelKey),
 ];
+
+/** The labels before the translations have arrived. */
+export const NO_LABELS: LabelsByKey = {};
+
+/** The filter selects' labels by translation key, which follow the active language. */
+export function labelsOf(translate: TranslateService): Observable<LabelsByKey> {
+  // `stream` is typed loosely: given several keys it emits an object of translations by key.
+  return translate.stream([...FILTER_LABEL_KEYS]) as Observable<LabelsByKey>;
+}

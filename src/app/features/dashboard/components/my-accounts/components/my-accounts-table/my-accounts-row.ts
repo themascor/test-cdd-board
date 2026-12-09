@@ -1,5 +1,5 @@
-import type { Account } from '../../../../api/generated';
-import type { MyAccountRow } from '../../models/my-accounts.model';
+import type { Account } from '../../../../../../api/generated';
+import type { MyAccountRow } from '../../../../models/my-accounts.model';
 import { STATUS_COLORS } from './my-accounts-table.constants';
 
 /** Prepares an account for display as a table row. */

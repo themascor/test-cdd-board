@@ -3,16 +3,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import type { Account } from '../../../../api/generated';
-import { IconComponent } from '../../../../shared/components/icon/icon.component';
-import { LossRatioPill } from '../../../../shared/components/loss-ratio-pill/loss-ratio-pill.component';
-import type { MenuItem } from '../../../../shared/components/menu/models/menu.model';
-import { MenuComponent } from '../../../../shared/components/menu/menu.component';
-import { StatusDot } from '../../../../shared/components/status-dot/status-dot.component';
-import { WinnabilityChip } from '../../../../shared/components/winnability-chip/winnability-chip.component';
-import { CompactMoney } from '../../../../shared/pipes/compact-money/compact-money';
-import { PaddedDate } from '../../../../shared/pipes/padded-date/padded-date';
-import type { AccountSort, MyAccountRow } from '../../models/my-accounts.model';
+import type { Account } from '../../../../../../api/generated';
+import { IconComponent } from '../../../../../../shared/components/icon/icon.component';
+import { LossRatioPill } from '../../../../../../shared/components/loss-ratio-pill/loss-ratio-pill.component';
+import type { MenuItem } from '../../../../../../shared/components/menu/models/menu.model';
+import { MenuComponent } from '../../../../../../shared/components/menu/menu.component';
+import { StatusDot } from '../../../../../../shared/components/status-dot/status-dot.component';
+import { WinnabilityChip } from '../../../../../../shared/components/winnability-chip/winnability-chip.component';
+import { CompactMoney } from '../../../../../../shared/pipes/compact-money/compact-money';
+import { PaddedDate } from '../../../../../../shared/pipes/padded-date/padded-date';
+import type { AccountSort, MyAccountRow } from '../../../../models/my-accounts.model';
 import { toRow } from './my-accounts-row';
 import {
   ACTIONS_BUTTON_CLASS,

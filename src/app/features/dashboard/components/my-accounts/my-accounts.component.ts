@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import type { Observable } from 'rxjs';
 
 import { DataStateComponent } from '../../../../core/components/data-state/data-state.component';
 import { ListToolbar } from '../../../../shared/components/list-toolbar/list-toolbar.component';
@@ -11,23 +10,16 @@ import { SelectComponent } from '../../../../shared/components/select/select.com
 import type { SelectOption } from '../../../../shared/components/select/select.model';
 import { ACCOUNT_SORT_FIELDS, type FilterChoice } from '../../models/my-accounts.model';
 import { MyAccountsStore } from '../../state/my-accounts.store';
-import { MyAccountsTable } from '../my-accounts-table/my-accounts-table.component';
+import { MyAccountsTable } from './components/my-accounts-table/my-accounts-table.component';
 import {
   APPETITE_CHOICES,
-  FILTER_LABEL_KEYS,
   GROUP_OPTIONS,
+  NO_LABELS,
   SORT_OPTIONS,
   STATUS_CHOICES,
   TABLE_AREA_HEIGHT_PX,
+  labelsOf,
 } from './my-accounts.constants';
-
-const NO_LABELS: Readonly<Record<string, string>> = {};
-
-/** The filter selects' labels by translation key, which follow the active language. */
-function labelsOf(translate: TranslateService): Observable<Readonly<Record<string, string>>> {
-  // `stream` is typed loosely: given several keys it emits an object of translations by key.
-  return translate.stream([...FILTER_LABEL_KEYS]) as Observable<Readonly<Record<string, string>>>;
-}
 
 /**
  * The Dashboard's My accounts card: a toolbar over the first page of accounts in a table

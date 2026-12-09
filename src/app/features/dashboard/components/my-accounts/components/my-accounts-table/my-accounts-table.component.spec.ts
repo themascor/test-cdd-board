@@ -3,9 +3,9 @@ import { Router } from '@angular/router';
 import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import type { Account } from '../../../../api/generated';
-import { provideTestTranslations } from '../../../../../testing';
-import type { AccountSort } from '../../models/my-accounts.model';
+import type { Account } from '../../../../../../api/generated';
+import { provideTestTranslations } from '../../../../../../../testing';
+import type { AccountSort } from '../../../../models/my-accounts.model';
 import { MyAccountsTable } from './my-accounts-table.component';
 
 function account(overrides: Partial<Account> & Pick<Account, 'id' | 'name'>): Account {

@@ -81,3 +81,6 @@ export interface FilterChoice<T> {
   readonly value: T;
   readonly labelKey: string;
 }
+
+/** Translated labels by their translation key. */
+export type LabelsByKey = Readonly<Record<string, string>>;
