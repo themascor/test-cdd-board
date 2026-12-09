@@ -1,17 +1,10 @@
 import { inject } from '@angular/core';
-import { Router, type ActivatedRouteSnapshot, type CanActivateFn } from '@angular/router';
+import { Router, type CanActivateFn } from '@angular/router';
 
 import { ToastService } from '@shared/components/toast/toast.service';
 
+import type { UnderwriterGuardOptions } from './models/underwriter-guard.model';
 import { RoleStore } from './role.store';
-
-/** What a use of the underwriter guard gives it (AD-22). */
-export interface UnderwriterGuardOptions {
-  /** The URL a viewer is sent to, from the route they tried to open. */
-  readonly redirectTo: (route: ActivatedRouteSnapshot) => string;
-  /** The translation key of the toast the viewer sees. */
-  readonly toastKey: string;
-}
 
 /**
  * A `CanActivate` guard that lets an underwriter in, and sends a viewer to `redirectTo` with an

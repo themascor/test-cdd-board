@@ -54,9 +54,8 @@ function isSameTarget(a: RoutedDialogTarget | null, b: RoutedDialogTarget | null
 /**
  * Opens a dialog in a CDK dialog while the router is at a route whose `data` names it, and
  * closes it when the router leaves that route (AD-21, AD-15). Cancel, Escape and the backdrop
- * navigate back to the URL the use names, and leaving the route is what closes the dialog: the
- * page's scroll position and the focus are restored after the router's own scroll, so the page
- * stays where it was. A route guard has already kept out whoever may not open the dialog.
+ * navigate back to the URL the use names, and leaving the route is what closes the dialog (the CDK
+ * restores the focus on close). A route guard has already kept out whoever may not open the dialog.
  *
  * It listens to the router, rather than sitting in a routed component, because the dialog's
  * routes have no outlet to fill: the page frame's template belongs to the page, and a section
@@ -173,7 +172,10 @@ export class RoutedDialog<TRecord, TData> {
   }
 }
 
-/** Provides a routed dialog and starts it with the route that provides it (AD-21). */
+/**
+ * Provides a routed dialog and starts it with the route that provides it (AD-21). A dialog is
+ * provided under one token, so a route's injector holds one routed dialog.
+ */
 export function provideRoutedDialog<TRecord, TData>(
   config: RoutedDialogConfig<TRecord, TData>,
 ): EnvironmentProviders {

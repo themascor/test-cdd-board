@@ -87,7 +87,7 @@ test.describe('the account dialog', () => {
     });
   });
 
-  test('AC-A11Y-10 AC-MANAGE-04 the edit route with the dialog open has no serious axe violation', async ({
+  test('AC-A11Y-10 AC-MANAGE-02 the edit route with the dialog open has no serious axe violation', async ({
     page,
   }) => {
     await checkPage(page, `/dashboard/accounts/${String(account.id)}/edit`, {

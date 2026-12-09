@@ -19,7 +19,7 @@ import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 
 import { routes } from './dashboard.routes';
-import { MyAccountsStore } from './my-accounts/state/my-accounts.store';
+import { MyAccountsStore } from '@features/dashboard/my-accounts/state/my-accounts.store';
 
 const OPTIONS = {
   segments: ['Mid-Market'],
