@@ -12,11 +12,22 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, map, of, scan, startWith, switchMap, tap, type Observable } from 'rxjs';
+import {
+  catchError,
+  firstValueFrom,
+  map,
+  of,
+  scan,
+  startWith,
+  switchMap,
+  tap,
+  type Observable,
+} from 'rxjs';
 
 import { AccountsService } from '@api/index';
 import type { Account, Appetite } from '@api/index';
 import { ReferenceDataService } from '@core/data/reference-data.service';
+import { SKIP_ERROR_TOAST } from '@core/http/error-toast/error-toast.tokens';
 import { RESOURCE_VERSION } from '@core/http/if-match/if-match.tokens';
 import { ToastService } from '@shared/components/toast/toast.service';
 
@@ -39,6 +50,7 @@ import {
 import { ACCOUNT_DELETED_TOAST_KEY } from '../my-accounts.constants';
 import { paramsOfQuery, queryOfParams, sameQuery } from '../my-accounts-query-params.utils';
 import type { AccountSaveOutcome } from './models/account-save.model';
+import { ACCOUNT_ADDED_TOAST_KEY } from './my-accounts.store.constants';
 
 /** The accounts the My accounts table shows per page (AC-DASH-10). */
 export const MY_ACCOUNTS_PAGE_SIZE = 10;
@@ -333,8 +345,13 @@ export class MyAccountsStore {
    * changes to `editing`. The request shows its errors on the form, so the central error toast
    * stays away (AD-24).
    */
-  saveAccount(_value: AccountFormValue, _editing: Account | null): Promise<AccountSaveOutcome> {
-    throw new Error('not implemented');
+  async saveAccount(value: AccountFormValue, editing: Account | null): Promise<AccountSaveOutcome> {
+    if (editing) throw new Error('not implemented');
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
+    await firstValueFrom(this.api.createAccount(value, 'body', { context }));
+    this.toasts.show(ACCOUNT_ADDED_TOAST_KEY, 'success');
+    this.reload();
+    return { kind: 'saved' };
   }
 
   private afterDelete(): void {
