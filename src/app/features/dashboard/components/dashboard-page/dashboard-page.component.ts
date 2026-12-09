@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { MarketIntelligence } from '../market-intelligence/market-intelligence.component';
-import { MyAccounts } from '../my-accounts/my-accounts.component';
+import { MyAccounts } from '../../my-accounts/my-accounts.component';
 import { PortfolioGoals } from '../portfolio-goals/portfolio-goals.component';
 import { QuickActions } from '../quick-actions/quick-actions.component';
 import { WorkQueue } from '../work-queue/work-queue.component';

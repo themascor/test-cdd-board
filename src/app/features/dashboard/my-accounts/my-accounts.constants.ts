@@ -1,14 +1,14 @@
 import type { TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 
-import type { Appetite } from '../../../../api/generated';
-import type { ToolbarOption } from '../../../../shared/components/list-toolbar/list-toolbar.model';
+import type { Appetite } from '../../../api/generated';
+import type { ToolbarOption } from '../../../shared/components/list-toolbar/list-toolbar.model';
 import {
   ACCOUNT_SORT_FIELDS,
   type FilterChoice,
   type LabelsByKey,
   type StatusFilter,
-} from '../../models/my-accounts.model';
+} from './models/my-accounts.model';
 
 /** The height of the table's area in the card, in px: the loading skeleton's height. */
 export const TABLE_AREA_HEIGHT_PX = 300;

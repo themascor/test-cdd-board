@@ -1,5 +1,5 @@
-import type { Appetite } from '../../../api/generated';
-import type { StatusDotColor } from '../../../shared/components/status-dot/models/status-dot.model';
+import type { Appetite } from '../../../../api/generated';
+import type { StatusDotColor } from '../../../../shared/components/status-dot/models/status-dot.model';
 
 /** One column of the My accounts table. */
 export interface MyAccountsColumn {

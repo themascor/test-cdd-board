@@ -3,9 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { BASE_PATH_DEFAULT } from '../../../../api/generated';
-import type { Account } from '../../../../api/generated';
-import { provideTestTranslations } from '../../../../../testing';
+import { BASE_PATH_DEFAULT } from '../../../api/generated';
+import type { Account } from '../../../api/generated';
+import { provideTestTranslations } from '../../../../testing';
 import { MyAccounts } from './my-accounts.component';
 
 const ACCOUNTS_URL = '/api/accounts?_page=1&_limit=10';

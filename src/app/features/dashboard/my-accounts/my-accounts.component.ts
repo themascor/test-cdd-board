@@ -3,13 +3,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { DataStateComponent } from '../../../../core/components/data-state/data-state.component';
-import { ListToolbar } from '../../../../shared/components/list-toolbar/list-toolbar.component';
-import type { ToolbarSortChoice } from '../../../../shared/components/list-toolbar/list-toolbar.model';
-import { SelectComponent } from '../../../../shared/components/select/select.component';
-import type { SelectOption } from '../../../../shared/components/select/select.model';
-import { ACCOUNT_SORT_FIELDS, type FilterChoice } from '../../models/my-accounts.model';
-import { MyAccountsStore } from '../../state/my-accounts.store';
+import { DataStateComponent } from '../../../core/components/data-state/data-state.component';
+import { ListToolbar } from '../../../shared/components/list-toolbar/list-toolbar.component';
+import type { ToolbarSortChoice } from '../../../shared/components/list-toolbar/list-toolbar.model';
+import { SelectComponent } from '../../../shared/components/select/select.component';
+import type { SelectOption } from '../../../shared/components/select/select.model';
+import { ACCOUNT_SORT_FIELDS, type FilterChoice } from './models/my-accounts.model';
+import { MyAccountsStore } from '../state/my-accounts.store';
 import { MyAccountsTable } from './components/my-accounts-table/my-accounts-table.component';
 import {
   APPETITE_CHOICES,

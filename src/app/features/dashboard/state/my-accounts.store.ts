@@ -10,7 +10,7 @@ import {
   type MyAccountsQuery,
   type SortOrder,
   type StatusFilter,
-} from '../models/my-accounts.model';
+} from '../my-accounts/models/my-accounts.model';
 
 /** The accounts the My accounts table shows per page (AC-DASH-10). */
 export const MY_ACCOUNTS_PAGE_SIZE = 10;
