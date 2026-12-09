@@ -166,7 +166,7 @@
                         [triggerClass]="actionsButtonClass"
                         (chosen)="onRowAction(view.row.id)"
                       >
-                        <app-icon name="row-actions" />
+                        <app-icon data-check="badge" name="row-actions" />
                         <span class="sr-only">{{
                           'account.policiesTable.actionsFor'
                             | translate: { policyNo: view.row.policyNo }

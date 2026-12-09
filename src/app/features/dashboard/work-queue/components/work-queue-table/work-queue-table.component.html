@@ -58,7 +58,7 @@
             [triggerClass]="actionsButtonClass"
             (chosen)="onChosen($event, row)"
           >
-            <app-icon name="row-actions" />
+            <app-icon data-check="badge" name="row-actions" />
             <span class="sr-only">{{
               'dashboard.workQueue.actionsFor' | translate: { client: row.client }
             }}</span>
