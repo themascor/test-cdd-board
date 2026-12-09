@@ -80,9 +80,13 @@ test.describe('the navigation bar at 1920 px', () => {
 
   test('AC-SHELL-04 lays the tab row out at the design position', async ({ page }) => {
     await page.goto('/dashboard');
-    // D-DASH.nav: the first tab starts at x 137, y 112 and is 48 px tall.
+    // D-DASH.nav: the first tab starts at x 137, y 112 and is 48 px tall. Its width follows the
+    // font's metrics (not asserted, tokens.ts), so the box is checked at its own width.
     const first = tab(page, 'Dashboard');
-    await expectBox(first, { x: 137, y: 112, w: 149, h: NAV_TAB_HEIGHT_PX });
+    const width = await first.evaluate((el) => el.getBoundingClientRect().width);
+    expect(width).toBeGreaterThan(140);
+    expect(width).toBeLessThan(165);
+    await expectBox(first, { x: 137, y: 112, w: width, h: NAV_TAB_HEIGHT_PX });
   });
 
   test('AC-SHELL-04 the Accounts tab links to My accounts on the Dashboard', async ({ page }) => {
