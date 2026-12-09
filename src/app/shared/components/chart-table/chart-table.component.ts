@@ -8,7 +8,7 @@ import type { ChartTableRow } from './models/chart-table.model';
  */
 @Component({
   selector: 'app-chart-table',
-  template: '',
+  templateUrl: './chart-table.component.html',
   host: { class: 'sr-only' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

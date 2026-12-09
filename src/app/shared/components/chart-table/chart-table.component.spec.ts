@@ -49,9 +49,9 @@ describe('ChartTable', () => {
   });
 
   it('AC-CHART-02 is visually hidden but stays in the accessibility tree', async () => {
-    const { container } = await renderTable();
+    const { fixture } = await renderTable();
 
-    expect(container.querySelector('app-chart-table')?.classList.contains('sr-only')).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).classList.contains('sr-only')).toBe(true);
     expect(screen.getByRole('table', { name: 'Position' })).toBeTruthy();
   });
 
