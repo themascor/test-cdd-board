@@ -1,9 +1,9 @@
 <section aria-labelledby="policies-table-title">
-  <h2 id="policies-table-title" class="pt-2 text-[32px] leading-10 font-normal text-text">
+  <h2 id="policies-table-title" class="pt-2 pl-[5px] text-[32px] leading-10 font-normal text-text">
     {{ 'account.policiesTable.title' | translate }}
   </h2>
   <div
-    class="mt-9 mr-1.5 -ml-3.5 min-h-[461px] rounded-card border border-border bg-surface pt-6 pb-6 pl-[19px] xl:pr-[66px]"
+    class="mt-9 mr-1.5 ml-[5px] min-h-[461px] rounded-card border border-border bg-surface pt-6 pb-6 pl-[19px] xl:pr-[66px]"
   >
     <app-list-toolbar
       searchLabelKey="account.policiesTable.search"
@@ -86,56 +86,63 @@
                   class="h-[67px] text-base text-text hover:bg-row-active focus-within:bg-row-active"
                   [class.bg-row-active]="odd"
                 >
-                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top">
-                    <div class="flex items-center gap-1 leading-6">
+                  <td class="border-b-2 border-divider pt-[10px] pl-[15px] align-top">
+                    <div class="mt-px flex items-center gap-1 leading-6">
                       @if (view.line; as style) {
-                        <span class="[--icon-size:24px]" [class]="style.tone">
-                          <app-icon [name]="style.icon" />
+                        <span
+                          class="inline-flex size-6 items-center justify-center rounded-full bg-current"
+                          [class]="style.tone"
+                        >
+                          <span class="text-text-on-primary [--icon-size:18px]">
+                            <app-icon [name]="style.icon" />
+                          </span>
                         </span>
                       }
                       <span class="truncate">{{ view.row.line }}</span>
                     </div>
-                    <div class="truncate text-sm leading-[18px] text-text-muted">
+                    <div class="mt-px truncate text-sm leading-[18px] text-text-muted">
                       {{ view.row.policyNo }}
                     </div>
                   </td>
-                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                  <td class="border-b-2 border-divider pt-[10px] pl-[15px] align-top leading-6">
                     {{
                       (view.row.effective | shortDate) ||
                         ('account.policiesTable.pending' | translate)
                     }}
                   </td>
-                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                  <td class="border-b-2 border-divider pt-[10px] pl-[15px] align-top leading-6">
                     {{
                       (view.row.expiration | shortDate) ||
                         ('account.policiesTable.pending' | translate)
                     }}
                   </td>
-                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top text-sm leading-6">
+                  <td
+                    class="border-b-2 border-divider pt-[10px] pl-[15px] align-top text-sm leading-6"
+                  >
                     <span class="flex items-center gap-1.5">
                       <app-status-dot [color]="view.statusColor" />
                       <span class="truncate">{{ view.row.status }}</span>
                     </span>
                   </td>
-                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                  <td class="border-b-2 border-divider pt-[10px] pl-[15px] align-top leading-6">
                     {{ view.row.expiringTech | money }}
                   </td>
-                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                  <td class="border-b-2 border-divider pt-[10px] pl-[15px] align-top leading-6">
                     {{ view.row.expiringPremium | money }}
                   </td>
-                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                  <td class="border-b-2 border-divider pt-[10px] pl-[15px] align-top leading-6">
                     {{ view.row.renewalToTech | money }}
                   </td>
-                  <td class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6">
+                  <td class="border-b-2 border-divider pt-[10px] pl-[15px] align-top leading-6">
                     {{ view.row.renewalTech | money }}
                   </td>
                   <td
-                    class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6 font-semibold"
+                    class="border-b-2 border-divider pt-[10px] pl-[15px] align-top leading-6 font-semibold"
                   >
                     {{ view.row.premium | money }}
                   </td>
                   <td
-                    class="border-b-2 border-divider pt-3 pl-[15px] align-top leading-6"
+                    class="border-b-2 border-divider pt-[10px] pl-[15px] align-top leading-6"
                     [class.text-danger]="view.rateChangeDanger"
                   >
                     @if (view.row.rateChange !== null) {
@@ -149,7 +156,7 @@
                       <app-loss-ratio-pill [value]="view.row.lossRatio" />
                     </div>
                   </td>
-                  <td class="border-b-2 border-divider pt-6 align-top">
+                  <td class="border-b-2 border-divider pt-6 pl-5 align-top">
                     <button
                       type="button"
                       disabled
@@ -170,7 +177,7 @@
             <tr class="h-[43px] text-base text-text">
               <td
                 [attr.colspan]="totalLabelSpan"
-                class="border-b-2 border-divider pr-[29px] text-right"
+                class="border-b-2 border-divider pr-[35px] text-right"
               >
                 {{ 'account.policiesTable.total' | translate: { count: store.totals().count } }}
               </td>
