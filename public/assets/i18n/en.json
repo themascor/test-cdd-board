@@ -130,6 +130,13 @@
         "issue": "Issue",
         "renew": "Renew"
       }
+    },
+    "compliance": {
+      "title": "Compliance & Documentation",
+      "seeHistory": "See history",
+      "done": "Done",
+      "notDone": "Not done",
+      "empty": "No compliance items."
     }
   },
   "policy": {
