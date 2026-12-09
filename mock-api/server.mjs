@@ -83,6 +83,23 @@ server.post('/api/messages/:id/replies', (req, _res, next) => {
   next();
 });
 
+// GET /accountOptions → { segments, lines, brokers, underwriters, stages }: the distinct values
+// of the seed's accounts, sorted alphabetically, computed once at start (DEC-40). The stages are
+// the six stepper steps, in order.
+const STAGES = ['Submitted', 'Review', 'Quote', 'Bind', 'Issue', 'Renew'];
+const distinctSorted = (field) =>
+  [...new Set(seed.accounts.map((a) => a[field]))].sort((a, b) => a.localeCompare(b));
+const accountOptions = {
+  segments: distinctSorted('segment'),
+  lines: distinctSorted('line'),
+  brokers: distinctSorted('broker'),
+  underwriters: distinctSorted('underwriter'),
+  stages: STAGES,
+};
+server.get('/api/accountOptions', (_req, res) => {
+  res.json(accountOptions);
+});
+
 // ── End of custom endpoints. ──
 
 server.use('/api', router);
