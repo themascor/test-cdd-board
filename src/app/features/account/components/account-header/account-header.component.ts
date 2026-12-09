@@ -18,7 +18,7 @@ import {
   selector: 'app-account-header',
   imports: [NgOptimizedImage, RouterLink, TranslatePipe],
   templateUrl: './account-header.component.html',
-  host: { class: 'block' },
+  host: { class: 'block min-[1920px]:-ml-[3px]' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountHeader {
