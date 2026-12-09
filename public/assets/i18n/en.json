@@ -24,7 +24,8 @@
   },
   "shell": {
     "header": {
-      "greeting": "Hi {{name}}, welcome! You have {{count}} open tasks."
+      "greeting": "Hi {{name}}, welcome! You have {{count}} open tasks.",
+      "search": "Search"
     },
     "nav": {
       "label": "Main navigation",

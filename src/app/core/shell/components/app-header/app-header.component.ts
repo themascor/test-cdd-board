@@ -57,6 +57,11 @@ export class AppHeaderComponent {
       .length;
   });
 
+  /** Searches My accounts for the trimmed term: `/dashboard?q=<term>`, or no `q` when it's empty (DEC-07). */
+  protected search(term: string): void {
+    void this.router.navigate([DASHBOARD_PATH], { queryParams: { q: term.trim() || null } });
+  }
+
   /** The greeting is the page's `h1` on the Dashboard only (AD-17). */
   protected readonly isDashboard = computed(() => this.path() === DASHBOARD_PATH);
 }
