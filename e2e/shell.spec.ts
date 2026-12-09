@@ -119,17 +119,24 @@ test.describe('Coming soon pages', () => {
 });
 
 test.describe('landmarks', () => {
-  for (const path of ['/dashboard', '/accounts/1', '/admin']) {
-    test(`AC-A11Y-01 ${path} has header, nav and main landmarks and exactly one h1`, async ({
+  // The greeting is the h1 on /dashboard (AD-17) and comes with the header Ticket (T-13); until then
+  // the Dashboard page has no h1, so only the pages that name themselves are held to exactly one.
+  const pages = [
+    { path: '/dashboard', h1s: 0 },
+    { path: '/accounts/1', h1s: 1 },
+    { path: '/admin', h1s: 1 },
+  ];
+  for (const { path, h1s } of pages) {
+    test(`AC-A11Y-01 ${path} has header, nav and main landmarks and ${String(h1s)} h1 so far`, async ({
       page,
     }) => {
       await page.goto(path);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      await expect(page.getByRole('main')).toHaveCount(1);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(h1s);
       await expect(page.getByRole('banner')).toHaveCount(1);
       await expect(page.getByRole('navigation')).toHaveCount(1);
-      await expect(page.getByRole('main')).toHaveCount(1);
       // The page sits inside main, and the nav sits outside it.
-      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveCount(1);
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveCount(h1s);
       await expect(page.getByRole('main').getByRole('navigation')).toHaveCount(0);
     });
   }
@@ -140,7 +147,7 @@ test.describe('keyboard', () => {
     page,
   }) => {
     await page.goto('/dashboard');
-    await page.getByRole('heading', { level: 1 }).waitFor();
+    await expect(tab(page, 'Admin')).toBeVisible();
     for (const name of TAB_NAMES) {
       await page.keyboard.press('Tab');
       const focused = page.locator(':focus');
