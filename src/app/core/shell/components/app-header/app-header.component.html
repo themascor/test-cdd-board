@@ -1,0 +1,19 @@
+<header class="flex h-24 items-center border-b border-border">
+  <div
+    class="mx-auto flex w-full max-w-content items-center gap-3 px-6 min-[1920px]:ml-content-x min-[1920px]:px-0"
+  >
+    @let who = name();
+    @let open = openTaskCount();
+    @if (who !== null && open !== null) {
+      @if (isDashboard()) {
+        <h1 class="min-w-0 flex-1 text-[32px] leading-10 font-medium text-text">
+          {{ 'shell.header.greeting' | translate: { name: who, count: open } }}
+        </h1>
+      } @else {
+        <p class="min-w-0 flex-1 text-[32px] leading-10 font-medium text-text">
+          {{ 'shell.header.greeting' | translate: { name: who, count: open } }}
+        </p>
+      }
+    }
+  </div>
+</header>
