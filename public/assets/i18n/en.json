@@ -99,7 +99,22 @@
       "tableLabel": "Work Queue items"
     }
   },
-  "account": {},
+  "account": {
+    "page": {
+      "notFound": "Account not found"
+    },
+    "header": {
+      "breadcrumb": {
+        "label": "Breadcrumb",
+        "dashboard": "Dashboard",
+        "accounts": "Accounts"
+      },
+      "logoAlt": "{{name}} logo",
+      "existingAccount": "Existing account",
+      "broker": "Broker",
+      "underwriter": "Underwriter"
+    }
+  },
   "policy": {
     "form": {
       "policyNo": "Policy number",

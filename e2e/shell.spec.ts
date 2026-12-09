@@ -134,10 +134,13 @@ test.describe('landmarks', () => {
       await expect(page.getByRole('main')).toHaveCount(1);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(h1s);
       await expect(page.getByRole('banner')).toHaveCount(1);
-      await expect(page.getByRole('navigation')).toHaveCount(1);
+      // A page may add its own landmark, such as the Account page's breadcrumb, so count the main one.
+      await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(1);
       // The page sits inside main, and the nav sits outside it.
       await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveCount(h1s);
-      await expect(page.getByRole('main').getByRole('navigation')).toHaveCount(0);
+      await expect(
+        page.getByRole('main').getByRole('navigation', { name: 'Main navigation' }),
+      ).toHaveCount(0);
     });
   }
 });
