@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!--
+    The source of every app icon (AD-35). generate-icons.mjs sets --icon-bg, --icon-fg and
+    --icon-radius from src/styles/tokens.css; the fallbacks below are those token values.
+    A full-bleed render sets --icon-radius to 0. The "UW" is about 70 % of the width and 36 % of the
+    height, so it lies inside the central 80 % safe zone of a maskable icon.
+  -->
+  <rect
+    width="512"
+    height="512"
+    style="fill: var(--icon-bg, #1e40af); rx: var(--icon-radius, 112px)"
+  />
+  <text
+    x="256"
+    y="336"
+    text-anchor="middle"
+    style="
+      fill: var(--icon-fg, #ffffff);
+      font-family: 'Manrope Icon', Manrope, sans-serif;
+      font-weight: 800;
+      font-size: 220px;
+      letter-spacing: -4px;
+    "
+  >
+    UW
+  </text>
+</svg>
