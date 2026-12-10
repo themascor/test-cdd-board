@@ -9,6 +9,7 @@ import { BASE_PATH_DEFAULT, type AttentionItem } from '@api/index';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 
+import { skeletonShapeOf } from '../data/skeleton-shape.fixture';
 import { MARITIME_LOGISTICS } from '../data/account.fixture';
 import { AccountStore } from '../state/account.store';
 import { NeedsAttention } from './needs-attention.component';
@@ -95,6 +96,12 @@ describe('NeedsAttention', () => {
     const skeleton = await screen.findByRole('status', { name: 'Loading' });
     expect(skeleton.getAttribute('aria-busy')).toBe('true');
     expect(screen.queryByRole('listitem')).toBeNull();
+  });
+
+  it('AC-UI-21 AC-TEST-10 the loading Needs Attention is a rows skeleton marked needs-attention', async () => {
+    const { container } = await renderPanel();
+
+    expect(skeletonShapeOf(container, 'needs-attention')).toBe('rows');
   });
 
   it('AC-ACCT-04 shows an error with Retry when the items fail, and a Retry fetches them again', async () => {

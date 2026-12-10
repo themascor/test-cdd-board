@@ -8,6 +8,7 @@ import userEvent from '@testing-library/user-event';
 import type { Policy } from '@api/index';
 import { provideTestTranslations } from '@testing/index';
 
+import { skeletonShapeOf } from '../data/skeleton-shape.fixture';
 import { MARINE_CARGO_POLICY } from '../data/account.fixture';
 import { AccountStore } from '../state/account.store';
 import { PolicyCards } from './policy-cards.component';
@@ -106,6 +107,12 @@ describe('PolicyCards', () => {
     await renderCards({ policies: [], loading: true });
 
     expect(screen.getByRole('status', { name: 'Loading' }).getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('AC-UI-21 AC-TEST-10 the loading Policies cards is a rows skeleton marked policy-cards', async () => {
+    const { container } = await renderCards({ policies: [], loading: true });
+
+    expect(skeletonShapeOf(container, 'policy-cards')).toBe('rows');
   });
 
   it('AC-ACCT-08 AC-DATA-11 shows an error with Retry when the policies fail, and Retry is passed on', async () => {

@@ -12,6 +12,7 @@ import { BASE_PATH_DEFAULT, type Message } from '@api/index';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 
+import { skeletonShapeOf } from '../data/skeleton-shape.fixture';
 import { MARITIME_LOGISTICS } from '../data/account.fixture';
 import { AccountStore } from '../state/account.store';
 import { Communication } from './communication.component';
@@ -91,6 +92,12 @@ describe('Communication', () => {
     expect(screen.getByRole('button', { name: 'Group' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Sort' })).toBeNull();
     expect(screen.queryByRole('button', { name: '+ New' })).toBeNull();
+  });
+
+  it('AC-UI-21 AC-TEST-10 the loading Communication is a rows skeleton marked communication', async () => {
+    const { container } = await renderCommunication();
+
+    expect(skeletonShapeOf(container, 'communication')).toBe('rows');
   });
 
   it('AC-ACCT-15 shows a loading state until the messages arrive, then an error with Retry that asks again', async () => {
