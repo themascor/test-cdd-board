@@ -173,6 +173,34 @@ test.describe('the section check', () => {
   });
 });
 
+/** A new account for a test that writes to one; the test deletes it at the end (AD-25). */
+async function createAccount(page: Page): Promise<{ id: number; name: string }> {
+  const renewal = new Date();
+  renewal.setDate(renewal.getDate() + 2);
+  const input = {
+    name: 'Stretch Holdings',
+    segment: 'Mid-Market',
+    status: 'Active',
+    line: 'Property',
+    broker: 'Aon Risk',
+    renewalDate: renewal.toISOString().slice(0, 10),
+    premium: 500000,
+    ratedPremium: null,
+    lossRatio: null,
+    appetite: 'Medium',
+    triage: 100,
+    winnability: 'Medium',
+    address: { line1: '1 Test Street', line2: 'Testville, TS 00001' },
+    // Five digits, in a range no seeded account and no other e2e test uses.
+    accountNumber: String(70000 + Math.floor(Math.random() * 5000)),
+    underwriter: 'Kate Johnson',
+    stage: 'Submitted',
+  };
+  const res = await page.request.post('/api/accounts', { data: input });
+  expect(res.status(), 'POST /api/accounts').toBe(201);
+  return (await res.json()) as { id: number; name: string };
+}
+
 /** Opens an empty page on the app's origin, which sends no API request, so `fetch` can use relative URLs. */
 async function openOrigin(page: Page): Promise<void> {
   await page.route('**/__fixture/origin', (route) =>
@@ -233,25 +261,34 @@ test.describe('the stretched API', () => {
   });
 
   test('AC-TEST-08 stretchApi passes a write through unchanged', async ({ page }) => {
-    // Renaming an account to the name it has changes nothing, and the reply carries the whole
-    // account, so a stretched reply would show a longer name.
-    const account = (await (await page.request.get('/api/accounts/3')).json()) as { name: string };
-    const write = { name: account.name };
-    const plain = await page.request.patch('/api/accounts/3', { data: write });
-    const plainBody = (await plain.json()) as unknown;
-    await stretchApi(page);
-    await openOrigin(page);
+    // The test edits an account it created, and deletes it at the end (AD-25). Renaming it to the
+    // name it has changes nothing, and the reply carries the whole account, so a stretched reply
+    // would show a longer name.
+    const account = await createAccount(page);
+    try {
+      const path = `/api/accounts/${String(account.id)}`;
+      const write = { name: account.name };
+      const plain = await page.request.patch(path, { data: write });
+      const plainBody = (await plain.json()) as unknown;
+      await stretchApi(page);
+      await openOrigin(page);
 
-    const sent = await page.evaluate(async (data) => {
-      const res = await fetch('/api/accounts/3', {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      return { status: res.status, body: (await res.json()) as unknown };
-    }, write);
+      const sent = await page.evaluate(
+        async ([url, data]) => {
+          const res = await fetch(url, {
+            method: 'PATCH',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(data),
+          });
+          return { status: res.status, body: (await res.json()) as unknown };
+        },
+        [path, write] as const,
+      );
 
-    expect(plain.status()).toBe(200);
-    expect(sent).toEqual({ status: 200, body: plainBody });
+      expect(plain.status()).toBe(200);
+      expect(sent).toEqual({ status: 200, body: plainBody });
+    } finally {
+      await page.request.delete(`/api/accounts/${String(account.id)}`);
+    }
   });
 });
