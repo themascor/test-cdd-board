@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { defer, of, throwError, type Observable } from 'rxjs';
+import { defer, NEVER, of, throwError, type Observable } from 'rxjs';
 
 import {
   PoliciesService,
@@ -9,6 +9,7 @@ import {
   type Winnability,
   type WinnabilityScore,
 } from '@api/index';
+import { skeletonShapeOf } from '@features/account/data/skeleton-shape.fixture';
 import { MARITIME_LOGISTICS } from '@features/account/data/account.fixture';
 import { AccountStore } from '@features/account/state/account.store';
 import { ROUTE_ACCOUNT } from '@features/account/state/account.tokens';
@@ -67,6 +68,12 @@ function rows(root: HTMLElement): string[][] {
 }
 
 describe('WinnabilityFactors', () => {
+  it('AC-UI-21 AC-TEST-10 the loading Winnability factors is a rows skeleton marked winnability-factors', async () => {
+    const { container } = await renderFactors(NEVER);
+
+    expect(skeletonShapeOf(container, 'winnability-factors')).toBe('rows');
+  });
+
   it('AC-ACCT-13 lists the increasing factors, numbered, each with its signed impact', async () => {
     await renderFactors();
 

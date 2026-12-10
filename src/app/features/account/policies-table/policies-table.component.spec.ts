@@ -11,6 +11,7 @@ import { RoleStore } from '@core/auth/role.store';
 import { NetworkStatus } from '@core/network/network-status';
 import { provideTestTranslations } from '@testing/index';
 
+import { skeletonShapeOf } from '../data/skeleton-shape.fixture';
 import { DESIGN_POLICIES, MARITIME_LOGISTICS } from '../data/account.fixture';
 import { AccountStore } from '../state/account.store';
 import { PoliciesTable } from './policies-table.component';
@@ -209,6 +210,12 @@ describe('PoliciesTable', () => {
     await renderLoaded([policy(0)]);
 
     expect(screen.getByText('TOTAL (1)')).toBeTruthy();
+  });
+
+  it('AC-UI-21 AC-TEST-10 the loading Policies table is a rows skeleton marked policies-table', async () => {
+    const { container } = await renderTable();
+
+    expect(skeletonShapeOf(container, 'policies-table')).toBe('rows');
   });
 
   it('AC-ACCT-19 shows a loading state until the policies arrive, then an error with Retry that fetches again', async () => {

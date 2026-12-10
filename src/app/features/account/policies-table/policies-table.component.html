@@ -31,6 +31,8 @@
       </div>
     </app-list-toolbar>
     <app-data-state
+      data-loading-section="policies-table"
+      skeletonShape="rows"
       class="mt-[15px] mr-5 xl:mr-0"
       [loading]="firstLoad()"
       [error]="store.failed()"

@@ -30,6 +30,8 @@
     </app-list-toolbar>
 
     <app-data-state
+      data-loading-section="communication"
+      skeletonShape="rows"
       class="mt-10"
       [loading]="firstLoad()"
       [error]="store.failed()"

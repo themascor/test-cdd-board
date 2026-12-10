@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 
 import type { Policy } from '@api/index';
 import { MARINE_CARGO_POLICY } from '@features/account/data/account.fixture';
+import { skeletonShapeOf } from '@features/account/data/skeleton-shape.fixture';
 import { AccountStore } from '@features/account/state/account.store';
 import { provideTestTranslations } from '@testing/index';
 
@@ -157,6 +158,12 @@ describe('ExposureChart', () => {
     await renderChart({ loading: true, policies: [] });
 
     expect(screen.getByRole('status', { name: 'Loading' }).getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('AC-UI-21 AC-TEST-10 the loading Exposure Distribution is a lines skeleton marked exposure-distribution', async () => {
+    const { container } = await renderChart({ loading: true, policies: [] });
+
+    expect(skeletonShapeOf(container, 'exposure-distribution')).toBe('lines');
   });
 
   it('AC-ACCT-07 shows an error with Retry when the policies fail, and Retry loads them again', async () => {

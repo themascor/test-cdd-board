@@ -10,6 +10,7 @@ import {
   type WinnabilityScore,
 } from '@api/index';
 import { MARITIME_LOGISTICS } from '@features/account/data/account.fixture';
+import { skeletonShapeOf } from '@features/account/data/skeleton-shape.fixture';
 import { AccountStore } from '@features/account/state/account.store';
 import { ROUTE_ACCOUNT } from '@features/account/state/account.tokens';
 import { provideTestTranslations } from '@testing/index';
@@ -168,6 +169,12 @@ describe('WinnabilitySummary', () => {
     const skeleton = await screen.findByRole('status', { name: 'Loading' });
     expect(skeleton.getAttribute('aria-busy')).toBe('true');
     expect(screen.queryByRole('heading', { name: 'Winnability' })).toBeNull();
+  });
+
+  it('AC-UI-21 AC-TEST-10 the loading Winnability summary is a lines skeleton marked winnability-summary', async () => {
+    const { container } = await renderSummary({ scores: NEVER });
+
+    expect(skeletonShapeOf(container, 'winnability-summary')).toBe('lines');
   });
 
   it('AC-DATA-11 shows an error with Retry when a request fails, and asks for both again on Retry', async () => {

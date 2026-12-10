@@ -7,6 +7,7 @@ import { defer, NEVER, of, throwError, type Observable } from 'rxjs';
 
 import { PoliciesService, RecommendationsService, type Recommendation } from '@api/index';
 import { NetworkStatus } from '@core/network/network-status';
+import { skeletonShapeOf } from '@features/account/data/skeleton-shape.fixture';
 import { MARITIME_LOGISTICS } from '@features/account/data/account.fixture';
 import { AccountStore } from '@features/account/state/account.store';
 import { ROUTE_ACCOUNT } from '@features/account/state/account.tokens';
@@ -68,6 +69,12 @@ async function renderRecommendations(answers: Answers = {}, startOnline = true) 
 }
 
 describe('Recommendations', () => {
+  it('AC-UI-21 AC-TEST-10 the loading Recommendations is a rows skeleton marked recommendations', async () => {
+    const { container } = await renderRecommendations({ list: NEVER });
+
+    expect(skeletonShapeOf(container, 'recommendations')).toBe('rows');
+  });
+
   it('AC-ACCT-14 titles the section AI-Powered Recommendations', async () => {
     await renderRecommendations();
 

@@ -64,7 +64,9 @@
   <!--
     The three tall sections load when they near the viewport and are fetched while the browser is
     idle; each placeholder has its slot's design height, which is the slot's minimum height
-    (AC-PERF-06, AD-32).
+    (AC-PERF-06, AD-32). The height binding replaces `h-0` on the first update: until then a
+    placeholder takes no room, so that the page the routed dialog opens over isn't taller than the
+    viewport for a moment, which would make the dialog block the page's scroll.
   -->
   @defer (on viewport; prefetch on idle) {
     <div
@@ -79,9 +81,11 @@
   } @placeholder {
     <div
       data-placeholder="account-details"
-      class="mt-[50px]"
+      class="h-0 overflow-hidden mt-[50px]"
       [style.height.px]="heights.accountDetails"
-    ></div>
+    >
+      <app-skeleton shape="lines" [height]="heights.accountDetails" />
+    </div>
   }
 
   @defer (on viewport; prefetch on idle) {
@@ -97,9 +101,12 @@
   } @placeholder {
     <div
       data-placeholder="communication"
-      class="mt-3"
+      data-loading-section="communication"
+      class="h-0 overflow-hidden mt-3"
       [style.height.px]="heights.communication"
-    ></div>
+    >
+      <app-skeleton shape="rows" [height]="heights.communication" />
+    </div>
   }
 
   @defer (on viewport; prefetch on idle) {
@@ -115,8 +122,11 @@
   } @placeholder {
     <div
       data-placeholder="policies-table"
-      class="mt-3"
+      data-loading-section="policies-table"
+      class="h-0 overflow-hidden mt-3"
       [style.height.px]="heights.policiesTable"
-    ></div>
+    >
+      <app-skeleton shape="rows" [height]="heights.policiesTable" />
+    </div>
   }
 </div>
