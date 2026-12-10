@@ -23,6 +23,9 @@
       "new": "+ New",
       "ascending": "Ascending",
       "descending": "Descending"
+    },
+    "offline": {
+      "tooltip": "You're offline. Reconnect to make changes."
     }
   },
   "errors": {
@@ -55,6 +58,9 @@
         "goalsRules": "Goals & Rules",
         "admin": "Admin"
       }
+    },
+    "offline": {
+      "banner": "You're offline: showing the last loaded data"
     }
   },
   "comingSoon": {
