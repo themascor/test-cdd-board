@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { SkeletonComponent } from './components/skeleton/skeleton.component';
 import type { SkeletonShape } from './models/data-state.model';
 
 /**
@@ -10,7 +11,7 @@ import type { SkeletonShape } from './models/data-state.model';
  */
 @Component({
   selector: 'app-data-state',
-  imports: [TranslatePipe],
+  imports: [SkeletonComponent, TranslatePipe],
   templateUrl: './data-state.component.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
