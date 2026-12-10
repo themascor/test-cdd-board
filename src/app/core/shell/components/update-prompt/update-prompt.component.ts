@@ -3,7 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { TOAST_ACCENT, TOAST_BOX_CLASS } from '@shared/components/toast/toast.constants';
 
-import { UpdatePrompt } from './update-prompt.service';
+import { UpdatePrompt } from '@core/updates/update-prompt.service';
 
 /**
  * The new-version prompt (DEC-70), shown where toasts appear and styled like one: a message, a

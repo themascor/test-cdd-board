@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { provideTestTranslations } from '@testing/index';
 
 import { UpdatePromptComponent } from './update-prompt.component';
-import { PAGE_RELOAD } from './update.tokens';
+import { PAGE_RELOAD } from '@core/updates/update.tokens';
 
 const MESSAGE = 'A new version is available';
 
@@ -99,6 +99,19 @@ describe('UpdatePromptComponent', () => {
     expect(reloadPage).not.toHaveBeenCalled();
 
     finish(true);
+    await vi.waitFor(() => {
+      expect(reloadPage).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('AC-PWA-12 Reload still reloads the page when the update cannot be activated', async () => {
+    const { emit, reloadPage } = await renderPrompt({
+      activateUpdate: () => Promise.reject(new Error('activation failed')),
+    });
+    emit(versionReady);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
+
     await vi.waitFor(() => {
       expect(reloadPage).toHaveBeenCalledTimes(1);
     });

@@ -1,5 +1,7 @@
-import { DestroyRef, Injectable, inject, signal, type Signal } from '@angular/core';
-import { SwUpdate } from '@angular/service-worker';
+import { Injectable, inject, signal, type Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SwUpdate, type VersionReadyEvent } from '@angular/service-worker';
+import { filter } from 'rxjs';
 
 import { PAGE_RELOAD } from './update.tokens';
 
@@ -22,19 +24,20 @@ export class UpdatePrompt {
     if (!this.swUpdate?.isEnabled) {
       return;
     }
-    const subscription = this.swUpdate.versionUpdates.subscribe((event) => {
-      if (event.type === 'VERSION_READY') {
+    this.swUpdate.versionUpdates
+      .pipe(
+        filter((event): event is VersionReadyEvent => event.type === 'VERSION_READY'),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
         this.state.set(true);
-      }
-    });
-    inject(DestroyRef).onDestroy(() => {
-      subscription.unsubscribe();
-    });
+      });
   }
 
   /** Activates the ready version, then reloads the page onto it. */
   async reload(): Promise<void> {
-    await this.swUpdate?.activateUpdate();
+    // A failed activation still lands the person on whatever version the worker serves.
+    await this.swUpdate?.activateUpdate().catch(() => false);
     this.reloadPage();
   }
 
