@@ -1,11 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { of } from 'rxjs';
 
 import type { Policy } from '@api/index';
+import { NetworkStatus } from '@core/network/network-status';
 import { IconFiles } from '@shared/components/icon/icon-files.service';
 import { provideTestTranslations } from '@testing/index';
 
@@ -43,7 +45,8 @@ const LABELS = [
   'Loss ratio (%)',
 ];
 
-async function renderForm(policy: Policy | null = null) {
+async function renderForm(policy: Policy | null = null, startOnline = true) {
+  const online = signal(startOnline);
   const saved: PolicyFormValue[] = [];
   const cancelled: true[] = [];
   const view = await render(PolicyFormComponent, {
@@ -54,6 +57,7 @@ async function renderForm(policy: Policy | null = null) {
     },
     providers: [
       provideTestTranslations(),
+      { provide: NetworkStatus, useValue: { online: online.asReadonly() } },
       provideHttpClient(),
       provideHttpClientTesting(),
       // The select's chevron is an icon; its file is not under test.
@@ -62,7 +66,12 @@ async function renderForm(policy: Policy | null = null) {
   });
   const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
   const http = TestBed.inject(HttpTestingController);
-  return { ...view, user, http, saved, cancelled };
+  const setOnline = async (value: boolean): Promise<void> => {
+    online.set(value);
+    view.fixture.detectChanges();
+    await view.fixture.whenStable();
+  };
+  return { ...view, user, http, saved, cancelled, setOnline };
 }
 
 /** Types a value into a field and leaves it, as a person does. */
@@ -479,6 +488,53 @@ describe('PolicyFormComponent', () => {
       expect(field.getAttribute('aria-invalid')).toBe('true');
       expect(describedBy(field)).toBe('This policy number is already in use');
       expect(unavailable()).toBe(true);
+    });
+  });
+
+  describe('offline', () => {
+    const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Sav/ });
+
+    afterEach(() => {
+      document.body.querySelector('.cdk-overlay-container')?.replaceChildren();
+    });
+
+    it('AC-PWA-11 offline Save of a valid form is aria-disabled and focusable, sends nothing and shows the tooltip', async () => {
+      const { user, saved } = await renderForm(EXISTING, false);
+
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+      expect(saveButton().disabled).toBe(false);
+      await user.click(saveButton());
+      expect(saved).toEqual([]);
+
+      saveButton().focus();
+      const tooltip = await screen.findByRole('tooltip');
+      expect(tooltip.textContent.trim()).toBe("You're offline. Reconnect to make changes.");
+      expect(saveButton().getAttribute('aria-describedby')).toBe(tooltip.id);
+    });
+
+    it('AC-PWA-11 a form that is open when the connection drops stays open with Save disabled, and Save works again online', async () => {
+      const { user, saved, setOnline } = await renderForm(EXISTING);
+      expect(saveButton().getAttribute('aria-disabled')).toBeNull();
+
+      await setOnline(false);
+      expect(screen.getByLabelText('Policy number')).toBeTruthy();
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+      await user.click(saveButton());
+      expect(saved).toEqual([]);
+
+      await setOnline(true);
+      expect(saveButton().getAttribute('aria-disabled')).toBeNull();
+      await user.click(saveButton());
+      expect(saved).toHaveLength(1);
+    });
+
+    it('AC-PWA-11 AC-POL-07 back online, Save of an invalid form is still marked disabled', async () => {
+      const { setOnline } = await renderForm(null);
+
+      await setOnline(false);
+      await setOnline(true);
+
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
     });
   });
 });

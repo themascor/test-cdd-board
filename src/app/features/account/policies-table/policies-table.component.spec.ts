@@ -8,6 +8,7 @@ import userEvent from '@testing-library/user-event';
 import { BASE_PATH_DEFAULT, type Policy } from '@api/index';
 import type { Role } from '@core/auth/models/role.model';
 import { RoleStore } from '@core/auth/role.store';
+import { NetworkStatus } from '@core/network/network-status';
 import { provideTestTranslations } from '@testing/index';
 
 import { DESIGN_POLICIES, MARITIME_LOGISTICS } from '../data/account.fixture';
@@ -20,7 +21,8 @@ const POLICIES_URL = '/api/policies?accountId=3';
 @Component({ template: '' })
 class Stub {}
 
-async function renderTable(role: Role = 'underwriter') {
+async function renderTable(role: Role = 'underwriter', startOnline = true) {
+  const online = signal(startOnline);
   const view = await render(PoliciesTable, {
     providers: [
       provideRouter([
@@ -28,6 +30,7 @@ async function renderTable(role: Role = 'underwriter') {
         { path: 'policies/:policyId/edit', component: Stub },
       ]),
       { provide: RoleStore, useValue: { role: signal(role) } },
+      { provide: NetworkStatus, useValue: { online: online.asReadonly() } },
       provideTestTranslations(),
       provideHttpClient(),
       provideHttpClientTesting(),
@@ -37,15 +40,23 @@ async function renderTable(role: Role = 'underwriter') {
       PoliciesTableStore,
     ],
   });
-  return { ...view, http: view.fixture.debugElement.injector.get(HttpTestingController) };
+  return {
+    ...view,
+    http: view.fixture.debugElement.injector.get(HttpTestingController),
+    goOffline: () => {
+      online.set(false);
+      view.fixture.detectChanges();
+    },
+  };
 }
 
 /** Renders the table and answers its request with the design's four policies. */
 async function renderLoaded(
   policies: readonly Policy[] = DESIGN_POLICIES,
   role: Role = 'underwriter',
+  startOnline = true,
 ) {
-  const view = await renderTable(role);
+  const view = await renderTable(role, startOnline);
   view.http.expectOne(POLICIES_URL).flush(policies);
   await screen.findByRole('table', { name: 'Policies' });
   return view;
@@ -267,6 +278,51 @@ describe('PoliciesTable', () => {
           `/policies/${String(policy(1).id)}/edit`,
         );
       });
+    });
+  });
+
+  describe('offline', () => {
+    afterEach(() => {
+      document.body.querySelector('.cdk-overlay-container')?.replaceChildren();
+    });
+
+    it('AC-PWA-11 offline "+ New" is aria-disabled, shows the tooltip and opens nothing', async () => {
+      const { fixture } = await renderLoaded(DESIGN_POLICIES, 'underwriter', false);
+      const newButton = screen.getByRole('button', { name: '+ New' });
+      expect(newButton.getAttribute('aria-disabled')).toBe('true');
+
+      await userEvent.setup().click(newButton);
+      expect(fixture.debugElement.injector.get(Router).url).toBe('/');
+
+      newButton.focus();
+      const tooltip = await screen.findByRole('tooltip');
+      expect(tooltip.textContent.trim()).toBe("You're offline. Reconnect to make changes.");
+      expect(newButton.getAttribute('aria-describedby')).toBe(tooltip.id);
+    });
+
+    it('AC-PWA-11 offline the row menu\'s "Edit" is aria-disabled and opens nothing', async () => {
+      const { fixture, http } = await renderLoaded(DESIGN_POLICIES, 'underwriter', false);
+      const user = userEvent.setup();
+
+      await user.click(
+        screen.getByRole('button', { name: `Actions for policy ${policy(1).policyNo}` }),
+      );
+      const edit = await screen.findByRole('menuitem', { name: 'Edit' });
+      expect(edit.getAttribute('aria-disabled')).toBe('true');
+      await user.click(edit);
+
+      expect(fixture.debugElement.injector.get(Router).url).toBe('/');
+      http.expectNone((request) => request.method !== 'GET');
+    });
+
+    it('AC-PWA-11 going offline disables "+ New" at once', async () => {
+      const { goOffline } = await renderLoaded();
+      const newButton = screen.getByRole('button', { name: '+ New' });
+      expect(newButton.getAttribute('aria-disabled')).toBeNull();
+
+      goOffline();
+
+      expect(newButton.getAttribute('aria-disabled')).toBe('true');
     });
   });
 
