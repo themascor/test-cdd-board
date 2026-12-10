@@ -8,7 +8,7 @@ import {
   SKELETON_HEADING_PX,
   SKELETON_HEADING_WIDTH_PERCENT,
   SKELETON_ITEM,
-} from '../../data-state.constants';
+} from './skeleton.constants';
 import type { SkeletonItem, SkeletonShape } from '../../models/data-state.model';
 import { skeletonItems } from './skeleton.utils';
 

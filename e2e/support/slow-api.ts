@@ -1,4 +1,4 @@
-// A slowed API for the skeleton check (AC-TEST-10, AD-40).
+// A slowed API for the skeleton check (AD-40).
 
 import { type Page } from '@playwright/test';
 

@@ -1,5 +1,5 @@
 // T-55: the skeleton check and the slowed API, proven on fixtures and the real Mock API
-// (AC-TEST-10, AD-40). No page of the app is checked here.
+// (AD-40). No page of the app is checked here.
 
 import { expect, test } from '@playwright/test';
 

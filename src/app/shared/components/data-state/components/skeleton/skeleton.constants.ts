@@ -1,4 +1,4 @@
-import type { SkeletonShape } from './models/data-state.model';
+import type { SkeletonShape } from '../../models/data-state.model';
 
 /** The skeleton card's border, in pixels (`border`). */
 export const SKELETON_BORDER_PX = 1;

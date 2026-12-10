@@ -1,5 +1,5 @@
 // T-55: the skeleton's shimmer runs with no motion preference and stays off under reduced motion
-// (AC-UI-19), on the Dashboard with a slowed API (AD-40).
+// on the Dashboard with a slowed API (AD-40).
 
 import { expect, test } from '@playwright/test';
 

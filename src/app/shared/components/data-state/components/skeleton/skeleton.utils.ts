@@ -6,7 +6,7 @@ import {
   SKELETON_LAST_LINE_WIDTH_PERCENT,
   SKELETON_LINE_WIDTHS_PERCENT,
   SKELETON_PADDING_PX,
-} from '../../data-state.constants';
+} from './skeleton.constants';
 import type { SkeletonItem, SkeletonShape } from '../../models/data-state.model';
 
 /** The rows or lines that fit under the heading bar of a card `height` px tall; at least one. */

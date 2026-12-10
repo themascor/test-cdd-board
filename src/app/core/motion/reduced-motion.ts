@@ -1,7 +1,7 @@
 import { DestroyRef, inject, Injectable, signal, type Signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+import { REDUCED_MOTION_QUERY } from './reduced-motion.constants';
 
 /**
  * Whether the person asks for reduced motion (AD-41): `reduced` starts from the

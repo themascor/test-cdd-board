@@ -16,14 +16,16 @@
       [style.width.%]="headingWidth"
     ></div>
     <div class="flex flex-col" [style.gap.px]="item().gap">
-      @for (entry of items(); track entry.id) {
-        @if (shape() === 'rows') {
+      @if (shape() === 'rows') {
+        @for (entry of items(); track entry.id) {
           <div data-skeleton-row class="flex items-center gap-4" [style.height.px]="item().height">
             <div data-skeleton-block class="h-3 w-1/5 rounded-pill bg-border"></div>
             <div data-skeleton-block class="h-3 flex-1 rounded-pill bg-border"></div>
             <div data-skeleton-block class="h-3 w-12 rounded-pill bg-border"></div>
           </div>
-        } @else {
+        }
+      } @else {
+        @for (entry of items(); track entry.id) {
           <div
             data-skeleton-line
             data-skeleton-block

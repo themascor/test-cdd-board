@@ -1,4 +1,4 @@
-// The skeleton check (AC-TEST-10, DEC-75, AD-40): every loading section shows a skeleton whose
+// The skeleton check (DEC-75, AD-40): every loading section shows a skeleton whose
 // blocks differ in colour from their card.
 
 import { type Page } from '@playwright/test';
@@ -38,13 +38,17 @@ export async function checkSkeletons(
   for (const name of names) {
     const skeleton = page.locator(`[data-loading-section="${name}"] [data-skeleton]`).first();
     try {
-      await skeleton.waitFor({ state: 'attached', timeout: timeoutMs });
+      await skeleton.waitFor({ state: 'visible', timeout: timeoutMs });
     } catch {
       throw new Error(
         `Loading section "${name}" never showed a skeleton within ${String(timeoutMs)} ms`,
       );
     }
-    const sameColour = await skeleton.evaluate(cardColourOfSameBlock);
+    const sameColour = await skeleton
+      .evaluate(cardColourOfSameBlock, undefined, { timeout: timeoutMs })
+      .catch(() => {
+        throw new Error(`Loading section "${name}": its skeleton went away before it was checked`);
+      });
     if (sameColour !== null) {
       throw new Error(
         `Loading section "${name}": a skeleton block is coloured like its card (${sameColour})`,
