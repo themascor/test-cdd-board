@@ -304,7 +304,11 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 
 - **Claude Code** wrote the Spec from the Brief, the Plan from the Spec, and the code, tests and this README, one Ticket and one pull request at a time, test-first (a failing test commit, then the code).
 - **A second Claude Code agent** reviewed every pull request against the Spec before a person looked at it.
-- **People** approved the Spec and the Plan (its architecture decisions included), reviewed and merged every pull request, and created the Render service.
+- **People** approved the Spec and the Plan (its architecture decisions included), added architecture decisions:
+  - `specs/note.md`: styling, motion, folder structure, the API contract, forms, i18n, accessibility, performance and the README;
+  - `specs/notes.md`: code organisation, managing accounts, layout defects, wide screens, route transitions, readable code, sections overlapping on the Account page, and the PWA;
+  - reviewed and merged every pull request, and created the Render service.
+
 - **Where to read it:** `specs/spec.md` (requirements and decisions), `specs/plan.md` (architecture decisions and Tickets), the pull request history, and `.claude/` (the agents and hooks).
 
 ## Status
