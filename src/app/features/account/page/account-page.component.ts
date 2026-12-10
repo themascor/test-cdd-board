@@ -10,6 +10,8 @@ import { PerformanceMetrics } from '@features/account/performance-metrics/perfor
 import { PoliciesTable } from '@features/account/policies-table/policies-table.component';
 import { PolicyCards } from '@features/account/policy-cards/policy-cards.component';
 
+import { SkeletonComponent } from '@shared/components/data-state/components/skeleton/skeleton.component';
+
 import { SLOT_HEIGHTS_PX } from './account-page.constants';
 
 /**
@@ -31,6 +33,7 @@ import { SLOT_HEIGHTS_PX } from './account-page.constants';
     PerformanceMetrics,
     PoliciesTable,
     PolicyCards,
+    SkeletonComponent,
   ],
   templateUrl: './account-page.component.html',
   host: { class: 'block' },

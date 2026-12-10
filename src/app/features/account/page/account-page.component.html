@@ -81,7 +81,9 @@
       data-placeholder="account-details"
       class="mt-[50px]"
       [style.height.px]="heights.accountDetails"
-    ></div>
+    >
+      <app-skeleton shape="lines" [height]="heights.accountDetails" />
+    </div>
   }
 
   @defer (on viewport; prefetch on idle) {
@@ -97,9 +99,12 @@
   } @placeholder {
     <div
       data-placeholder="communication"
+      data-loading-section="communication"
       class="mt-3"
       [style.height.px]="heights.communication"
-    ></div>
+    >
+      <app-skeleton shape="rows" [height]="heights.communication" />
+    </div>
   }
 
   @defer (on viewport; prefetch on idle) {
@@ -115,8 +120,11 @@
   } @placeholder {
     <div
       data-placeholder="policies-table"
+      data-loading-section="policies-table"
       class="mt-3"
       [style.height.px]="heights.policiesTable"
-    ></div>
+    >
+      <app-skeleton shape="rows" [height]="heights.policiesTable" />
+    </div>
   }
 </div>
