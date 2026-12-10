@@ -1,6 +1,6 @@
 ---
 spec: underwriting-workbench
-version: 0.4
+version: 0.5
 status: in-review
 brief:
   - path: specs/🧪 Test Assignment Frontend.pdf
@@ -12,7 +12,7 @@ brief:
   - path: specs/note.md
     sha256: 8ca6c5276c26feeb699d932efcd3ce80cc72fc27882d9a2e33f6c592681ae99f
   - path: specs/notes.md
-    sha256: 2206248606f46c684bcb03f23f6b70a060561d51d0aab6dac66027ddab073a77
+    sha256: dec12bee407865c0f92c2fccb2c73f95287da8675f9b33c71ed1b1f679a27072
 approval:
   approved_by: themascor
   approved_at: 2026-12-10
@@ -41,6 +41,7 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - From `notes.md`: layout fixes on the Account page (Exposure Distribution, badge icons) with shared e2e checks that guard them, a centred content column above 1920 px, animated route transitions, and readable-code rules with their lint limits.
 - From `notes.md`: sections that grow with their content on the Dashboard and the Account page, with a shared e2e check that no two sections overlap.
 - From `notes.md`: the app as a Progressive Web App: web app manifest and app icon, Angular's service worker, offline reading of the last loaded data with an offline banner, and a new-version prompt.
+- From `notes.md`: loading skeletons that read as placeholders at a glance, with a shimmer, one shared skeleton for every loading section of the Dashboard and the Account page.
 
 **Out of scope:**
 
@@ -66,6 +67,7 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - How the overlap check finds sections and measures them (AC-TEST-07, DEC-63), and how the stretched-data test builds its responses (AC-TEST-08, DEC-64).
 - PWA build and test set-up: `ng add @angular/pwa` or a hand-written equivalent, the `ngsw-config.json` cache sizes and ages, how the PWA e2e tests build the app and serve it over HTTP (for example with `hosting/server.mjs`, which then needs the `.webmanifest` content type), how they make the service worker report a new version, and the CI step that runs them (AC-TEST-09).
 - How the "UW" icon set and the favicon are produced from one source file (DEC-72).
+- How the skeleton e2e test slows the API and finds the loading sections and their skeletons (AC-TEST-10, DEC-75), and how the shimmer's reduced-motion switch is written so a unit test can see it (AC-UI-19).
 
 ## 3. Design references
 
@@ -162,6 +164,8 @@ An Angular single-page app for commercial insurance underwriters, built from two
 - **Section box**: the area a section paints on the page: its own box together with every visible descendant's box, so a card that spills past its section's slot counts (DEC-63).
 - **Offline**: the browser reports no network (`navigator.onLine` is false); the app is online again when it fires `online` (DEC-67).
 - **App frame**: the files the app needs to start without the network: `index.html`, the JS and CSS bundles (lazy chunks included), fonts, icons, images, translations and the manifest.
+- **Skeleton**: the placeholder a data block shows while its data loads: a card of the block's final height holding rounded blocks that sketch the block's layout (DEC-73).
+- **Loading section**: a section, or a block inside one, that fetches its own data after its page shows, and so shows a skeleton until the data arrives (DEC-75).
 - **Page transition**: the animation that runs when navigation changes which page is shown (Dashboard, Account page, a Coming soon page). Query-param changes and routed dialogs don't change the page.
 
 ## 5. Requirements and acceptance criteria
@@ -317,6 +321,10 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-UI-15 | With `prefers-reduced-motion: reduce` the page transition shall be skipped and pages switch at once, and in a browser without View Transitions pages shall switch with no error; navigating Dashboard → Account page → Dashboard shall work with reduced motion on and off. | e2e | notes.md route transitions; AC-UI-09 |
 | AC-UI-16 | On `/dashboard` and `/accounts/:id` every section shall be as tall as its content and no section's box shall overlap another's: a section that grows pushes the sections below it down, at every width from 768 to 2560 px (768×1024, 820×1180, 1024×1366, 1180×820 and 1366×1024 included), with long text and with more rows than the seed has. | e2e | notes.md section overlap; DEC-62; DEC-63 |
 | AC-UI-17 | The height of a section's Design Region crop (Account Details 1138 px, Communication 818 px, Policies table 553 px, and so on for every section) shall be only the section's minimum height, never a fixed height; at 1920 px with the seed data the pages still match the designs (AC-DASH-21, AC-ACCT-23). | e2e, visual, review | notes.md section overlap; DEC-62 |
+| AC-UI-18 | While a data block loads, the shared skeleton shall show a card shaped like the one it replaces (`color.surface` fill, 1 px `color.border` stroke, `radius.card`) that holds rounded blocks in `color.border`: a heading bar, then rows for tables and lists or text lines for other blocks, never one solid block; its colours come only from the design tokens. | unit, visual, review | notes.md loading skeletons, "Clearly a placeholder"; DEC-73; DEC-77 |
+| AC-UI-19 | The skeleton shall show a shimmer: a soft highlight band that moves across it from left to right, about once every 1.5 s, looping, animating only `transform` and `opacity`; with `prefers-reduced-motion: reduce` the shimmer shall not run and the skeleton stays still with its blocks visible. | unit, e2e | notes.md loading skeletons, "Visible motion"; AC-UI-09; DEC-74 |
+| AC-UI-20 | The skeleton shall keep the block's final height, `role="status"`, `aria-busy="true"` and its translated label, with its inner blocks hidden from assistive technology; the error and empty states of the data block shall not change. | unit | notes.md loading skeletons, "Nothing else changes"; AC-DATA-11; AC-A11Y-08 |
+| AC-UI-21 | One shared skeleton, in `shared/components/data-state/`, shall serve every loading section of the Dashboard and the Account page (DEC-75) and the Account page's `@defer` placeholders (AC-PERF-06), its layout chosen by an input and never by a separate component per section. | unit, review | notes.md loading skeletons, "One shared skeleton"; DEC-75; DEC-76; DEC-77 |
 
 ### 5.9 Internationalisation (`I18N`)
 
@@ -373,6 +381,7 @@ Tests name the ACs they cover (`AC-DASH-04: switching tabs filters rows`), and e
 | AC-TEST-07 | The shared page checks shall fail when the section boxes of two sections overlap on `/dashboard` or `/accounts/:id`, at 768, 1024, 1280, 1920 and 2560 px wide (1080 px high) and at 768×1024, 820×1180, 1024×1366, 1180×820 and 1366×1024, measured after scrolling so every deferred section has rendered; the failure message shall name the page, the viewport size and the two sections. | e2e | notes.md section overlap, "How to test it"; DEC-63; DEC-65 |
 | AC-TEST-08 | An e2e test shall run the overlap check of AC-TEST-07 on `/dashboard` and `/accounts/:id` with stretched API responses: long text in names, titles and bodies, and more rows than the seed in every list the page shows. | e2e | notes.md section overlap "long text and more rows"; DEC-64 |
 | AC-TEST-09 | The PWA e2e tests (AC-PWA-01 – AC-PWA-12) shall run against a production build served over HTTP, not the dev server, and CI shall run them on every PR. | e2e, ci | notes.md PWA "How to test it" |
+| AC-TEST-10 | An e2e test shall delay every `/api` response, open `/dashboard` and `/accounts/:id` (scrolling so every deferred section renders), and check that every loading section (DEC-75) shows a skeleton whose blocks' background colour differs from its card's background colour. | e2e | notes.md loading skeletons, "How to test it"; DEC-75 |
 
 ### 5.14 README (`DOC`)
 
@@ -647,6 +656,11 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 - **DEC-70** (agent: notes.md names only the Reload button, and a prompt with no way to close it blocks the toast area): the new-version prompt sits where toasts appear (AC-UI-08) but doesn't auto-dismiss; it has a close button, named "Dismiss", that hides it until the next new version.
 - **DEC-71** (agent: notes.md allows growth of "a few kB" without a number or a measure): at most 5 kB of the initial bundle's estimated transfer size as `ng build` reports it.
 - **DEC-72** (from Q-10 (answered)): the app icon is a bold Manrope "UW" monogram in `color.text-on-primary` (`#FFFFFF`) on `color.primary-strong` (`#1E40AF`), a rounded square; the maskable icon keeps the monogram inside the safe zone, and the favicon, the apple-touch-icon and every manifest icon show it.
+- **DEC-73** (agent: notes.md puts the blocks "inside the card" and names `surface-sunken` or `border` as example tones): the skeleton is a card like the real ones (`color.surface` fill, 1 px `color.border` stroke, `radius.card`) whose blocks are `color.border` (`#313B54`), about 1.4:1 against `color.surface` and 1.6:1 against `color.page`; `color.surface-sunken` is not used because it is almost the page colour (about 1.1:1 against `color.page`). Blocks have rounded ends (`radius.pill`). The shimmer's highlight is a token colour at reduced opacity, never a new raw colour.
+- **DEC-74** (agent: notes.md allows a shimmer or a stronger pulse, and its "How to test it" names the shimmer class): the skeleton uses a shimmer, and `animate-pulse` goes. The shimmer is a continuous loop, not a state change, so AC-UI-06's 150–300 ms doesn't apply to it; it still animates only composited properties. Under reduced motion AC-UI-09 holds and the shimmer is off.
+- **DEC-75** (agent: "every loading section" needs a fixed list for the e2e check): the loading sections are those that fetch their own data after the page shows. On the Dashboard: Work Queue, Portfolio goals, Market intelligence and My accounts. On the Account page: Needs Attention, Exposure Distribution, Policies cards, Winnability summary, Winnability factors, Recommendations, Communication and the Policies table. The Account header, the Winnability, Loss Ratio and Premium Growth cards, Account Status and Compliance render from the account the resolver loaded before the page activates (AC-ACCT-01), and Quick actions hold no data, so these show no skeleton. The Work Queue, which shows no loading state today, gains the shared skeleton, as AC-DATA-11 already requires.
+- **DEC-76** (agent: before a deferred section's code arrives it is loading too, and its placeholder is an empty box today): the `@defer` placeholders of Account Details, Communication and the Policies table (AC-PERF-06) show the shared skeleton at the section's design height, so a section looks the same while its code loads and while its data loads.
+- **DEC-77** (agent: notes.md asks for a skeleton that "roughly follows the section's final layout" and for one shared skeleton, not one per section): the shared skeleton takes its shape as an input, `rows` (a heading bar, then table or list rows) or `lines` (a heading bar, then text lines), and fills its height with as many rows or lines as fit. Tables and lists (Work Queue, My accounts, Market intelligence, Needs Attention, Policies cards, Winnability factors, Recommendations, Communication, the Policies table) use `rows`; the others use `lines`.
 
 ## 9. Brief coverage
 
@@ -814,6 +828,17 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 | notes.md PWA How to test it · Manifest, registration, offline reload, blocked write, new-version prompt | AC-PWA-01, AC-PWA-06, AC-PWA-07, AC-PWA-08, AC-PWA-09, AC-PWA-10, AC-PWA-12 |
 | notes.md PWA How to test it · Unit tests of the offline banner and update prompt | AC-PWA-10, AC-PWA-12 |
 | notes.md PWA How to test it · CI runs these tests | AC-TEST-09 |
+| notes.md loading skeletons · Clearly a placeholder, not an empty card | AC-UI-18, DEC-73 |
+| notes.md loading skeletons · Tone from the design tokens that contrasts with card and page; no new raw colour | AC-UI-18, DEC-73 |
+| notes.md loading skeletons · Rounded inner blocks following the section's layout: heading bar, text lines, rows | AC-UI-18, DEC-77 |
+| notes.md loading skeletons · Shimmer left to right about every 1.5 s, or a stronger pulse | AC-UI-19, DEC-74 |
+| notes.md loading skeletons · Reduced motion: still, but clearly visible | AC-UI-19, AC-UI-09 |
+| notes.md loading skeletons · Keeps the section's final height | AC-UI-20 |
+| notes.md loading skeletons · Keeps `role="status"`, `aria-busy="true"` and its translated label | AC-UI-20, AC-A11Y-08 |
+| notes.md loading skeletons · Error and empty states unchanged | AC-UI-20 |
+| notes.md loading skeletons · One shared skeleton in `data-state` on the Dashboard and the Account page | AC-UI-21, DEC-75, DEC-76 |
+| notes.md loading skeletons How to test it · Unit test: inner blocks, height, ARIA, shimmer class off under reduced motion | AC-UI-18, AC-UI-19, AC-UI-20 |
+| notes.md loading skeletons How to test it · e2e with a slowed API: every loading section's skeleton differs from the card background | AC-TEST-10, DEC-75; Flagged for /plan: skeleton e2e set-up |
 | Designs · DASHBOARD.svg | D-DASH.header, D-DASH.nav, D-DASH.work-queue, D-DASH.portfolio-goals, D-DASH.quick-actions, D-DASH.market-intelligence, D-DASH.my-accounts; AC-DASH-21 |
 | Designs · ACCOUNT GENERAL.svg | D-ACCT.* regions; AC-ACCT-23 |
 
@@ -825,3 +850,4 @@ Paths are served under `/api`. Query parameters use json-server v0 names.
 | 0.2 | 2026-12-09 | Amended for the new Brief file `notes.md`. Code organisation: AC-ARCH-02 superseded by AC-ARCH-08, AC-ARCH-03 superseded by AC-ARCH-12; added AC-ARCH-09 – AC-ARCH-17, DEC-39, DEC-48. Account management: AC-DASH-19 superseded by AC-MANAGE-01; added AC-MANAGE-01 – AC-MANAGE-18, AC-TEST-03, AC-TEST-04; DEC-05 superseded by DEC-36, DEC-20 superseded by DEC-37; added DEC-38, DEC-40 – DEC-47, DEC-49, DEC-50, DEC-51 (from Q-09). Data contract: `accounts` gain `POST`, `PUT`, `DELETE` and `version`, and `ratedPremium` and `lossRatio` may be null; added `accounts (check)`, `accounts (write rules)`, `accounts (delete)` and `accountOptions`; `concurrency` covers `/accounts/:id`. Scope: new-account creation moved in scope; two Flagged for /plan lines. Domain terms: Role, Section, Account options. |
 | 0.3 | 2026-12-09 | Amended for the new sections of `notes.md`. Layout defects: added AC-ACCT-24, AC-UI-11, AC-TEST-05, AC-TEST-06, DEC-52, DEC-53, DEC-61. Wide screens: added AC-UI-12, DEC-60. Route transitions: added AC-UI-13 – AC-UI-15, DEC-58 (AC-UI-06 unchanged, made concrete by them). Readable code: new area `CODE` with AC-CODE-01 – AC-CODE-09; AC-ARCH-04 and AC-ARCH-13 superseded by AC-CODE-05; added DEC-54 – DEC-57, DEC-59. Scope: one In scope line, two Flagged for /plan lines. Domain terms: Card, Badge, Content column, Page transition. |
 | 0.4 | 2026-12-10 | Amended for the new sections of `notes.md`. Section overlap: added AC-UI-16, AC-UI-17, AC-TEST-07, AC-TEST-08; AC-PERF-01 superseded by AC-PERF-06 (the placeholder takes the section's design height, now a minimum); added DEC-62 – DEC-65. PWA: new area `PWA` with AC-PWA-01 – AC-PWA-13; added AC-PERF-07, AC-TEST-09; added DEC-66 – DEC-71, DEC-72 (from Q-10). Scope: two In scope lines, two Flagged for /plan lines. Domain terms: Section box, Offline, App frame. |
+| 0.5 | 2026-12-10 | Amended for the new section of `notes.md`, loading skeletons: added AC-UI-18 – AC-UI-21, AC-TEST-10, DEC-73 – DEC-77 (AC-DATA-11, AC-A11Y-08 and AC-PERF-06 unchanged, made concrete by them; the Work Queue gains the skeleton AC-DATA-11 asks for). Scope: one In scope line, one Flagged for /plan line. Domain terms: Skeleton, Loading section. |

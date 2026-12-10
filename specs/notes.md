@@ -280,3 +280,22 @@ How to test it:
   - when the service worker reports a new version, the "new version" prompt appears and Reload loads it.
 - Unit test the offline banner and the update prompt.
 - Make sure CI runs these tests.
+## Make loading skeletons visible
+
+While a section loads, it's hard to tell anything is happening. The skeleton is one flat block in the same colour as the card that replaces it (`bg-surface`), and it only fades slightly with `animate-pulse`. On a light background it looks like an empty card, or like no skeleton at all.
+
+What I expect:
+- **Clearly a placeholder.** A loading section looks like a placeholder at a glance. It must not look like an empty card.
+  - The skeleton uses a tone that contrasts with the card and page backgrounds, taken from the design tokens (for example `surface-sunken` or `border`). Don't add a new raw colour.
+  - Inside the card, the skeleton has a few blocks with rounded corners that roughly follow the section's final layout: a heading bar, text lines, and rows for tables and lists. It is not one solid block.
+- **Visible motion.** A soft shimmer moves across the skeleton from left to right, about every 1.5 s. Or the pulse is made strong enough to notice.
+  - With `prefers-reduced-motion: reduce` the skeleton doesn't move, but it is still clearly visible.
+- **Nothing else changes.**
+  - The skeleton keeps the section's final height, so the page doesn't jump when the content appears.
+  - It keeps `role="status"`, `aria-busy="true"` and its translated label.
+  - The error and empty states are unchanged.
+- One shared skeleton (in `data-state`) is used on both the Dashboard and the Account page. Don't add a separate version per section.
+
+How to test it:
+- Unit test the skeleton. It renders its inner blocks, keeps its height and ARIA attributes, and has the shimmer class, which is turned off under reduced motion.
+- Add an e2e check that slows the API, then opens `/dashboard` and `/accounts/:id`. It checks that every loading section shows a skeleton whose colour differs from the card background.
