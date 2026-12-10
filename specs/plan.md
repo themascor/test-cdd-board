@@ -5,8 +5,8 @@ status: in-review
 spec_version: 0.4
 approval:
   approved_by: themascor
-  approved_at: 2026-12-09
-  approved_version: 3
+  approved_at: 2026-12-10
+  approved_version: 4
 spec_gaps: 0
 ---
 
