@@ -7,6 +7,8 @@ import { type Locator, type Page } from '@playwright/test';
 
 import { type CardItem, collectCardItemsSource, findOverflows } from './card-check';
 
+export { checkSections } from './section-check';
+
 /** The viewport widths at which no page may scroll horizontally. */
 export const CHECKED_WIDTHS = [1920, 1280, 1024, 768] as const;
 
