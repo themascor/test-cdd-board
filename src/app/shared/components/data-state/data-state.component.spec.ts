@@ -4,8 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { provideTestTranslations } from '@testing/index';
 
 import { DataStateComponent } from './data-state.component';
+import type { SkeletonShape } from './models/data-state.model';
 
 interface HostState {
+  skeletonShape?: SkeletonShape;
   loading?: boolean;
   error?: boolean;
   empty?: boolean;
@@ -19,6 +21,7 @@ async function renderBlock(state: HostState = {}) {
        [error]="error"
        [empty]="empty"
        [skeletonHeight]="240"
+       ${state.skeletonShape ? '[skeletonShape]="skeletonShape"' : ''}
        (retry)="retry()"
      >
        <p>Three accounts</p>
@@ -27,7 +30,14 @@ async function renderBlock(state: HostState = {}) {
     {
       imports: [DataStateComponent],
       providers: [provideTestTranslations()],
-      componentProperties: { loading: false, error: false, empty: false, ...state, retry },
+      componentProperties: {
+        skeletonShape: undefined,
+        loading: false,
+        error: false,
+        empty: false,
+        ...state,
+        retry,
+      },
     },
   );
   return { ...view, retry };
@@ -42,6 +52,29 @@ describe('DataStateComponent', () => {
     expect(skeleton.style.height).toBe('240px');
     expect(screen.queryByText('Three accounts')).toBeNull();
     expect(screen.queryByText('No accounts yet')).toBeNull();
+  });
+
+  it('AC-UI-21 loading passes skeletonShape rows to the shared skeleton', async () => {
+    const { container } = await renderBlock({ loading: true, skeletonShape: 'rows' });
+
+    expect(container.querySelectorAll('app-skeleton [data-skeleton-row]')).toHaveLength(4);
+    expect(container.querySelector('app-skeleton [data-skeleton-line]')).toBeNull();
+  });
+
+  it('AC-UI-21 loading draws text lines unless the block asks for rows', async () => {
+    const { container } = await renderBlock({ loading: true });
+
+    expect(container.querySelectorAll('app-skeleton [data-skeleton-line]')).toHaveLength(7);
+    expect(container.querySelector('app-skeleton [data-skeleton-row]')).toBeNull();
+  });
+
+  it('AC-UI-20 loading keeps the busy status of the card the skeleton draws', async () => {
+    await renderBlock({ loading: true, skeletonShape: 'rows' });
+
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByRole('status', { name: 'Loading' }).hasAttribute('data-skeleton')).toBe(
+      true,
+    );
   });
 
   it('AC-DATA-11 an error shows a message and a Retry button that emits retry', async () => {

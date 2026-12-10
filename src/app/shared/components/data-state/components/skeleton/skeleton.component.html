@@ -1,0 +1,47 @@
+<div
+  role="status"
+  aria-busy="true"
+  [attr.aria-label]="'common.dataState.loading' | translate"
+  data-skeleton
+  data-check="card"
+  class="relative overflow-hidden rounded-card border border-border bg-surface"
+  [style.height.px]="height()"
+>
+  <div aria-hidden="true" class="flex flex-col p-5" [style.gap.px]="headingGap">
+    <div
+      data-skeleton-heading
+      data-skeleton-block
+      class="rounded-pill bg-border"
+      [style.height.px]="headingHeight"
+      [style.width.%]="headingWidth"
+    ></div>
+    <div class="flex flex-col" [style.gap.px]="item().gap">
+      @if (shape() === 'rows') {
+        @for (entry of items(); track entry.id) {
+          <div data-skeleton-row class="flex items-center gap-4" [style.height.px]="item().height">
+            <div data-skeleton-block class="h-3 w-1/5 rounded-pill bg-border"></div>
+            <div data-skeleton-block class="h-3 flex-1 rounded-pill bg-border"></div>
+            <div data-skeleton-block class="h-3 w-12 rounded-pill bg-border"></div>
+          </div>
+        }
+      } @else {
+        @for (entry of items(); track entry.id) {
+          <div
+            data-skeleton-line
+            data-skeleton-block
+            class="rounded-pill bg-border"
+            [style.height.px]="item().height"
+            [style.width.%]="entry.width"
+          ></div>
+        }
+      }
+    </div>
+  </div>
+  @if (!motion.reduced()) {
+    <div
+      data-skeleton-shimmer
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 animate-shimmer bg-linear-to-r from-transparent via-text/10 to-transparent"
+    ></div>
+  }
+</div>

@@ -80,4 +80,20 @@
   /* So a bare `transition-opacity` or `transition-transform` uses the theme's easing and duration. */
   --default-transition-timing-function: var(--ease-soft);
   --default-transition-duration: var(--duration-200);
+
+  /*
+    The skeleton's shimmer (AD-42): a band that sweeps across its card from left to right once
+    every 1.5 s, on `transform` only. `animate-shimmer`. The global reduced-motion rule in
+    styles.css stops it, and the skeleton leaves the band out under reduced motion (AD-41).
+  */
+  --animate-shimmer: shimmer 1.5s linear infinite;
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
 }
