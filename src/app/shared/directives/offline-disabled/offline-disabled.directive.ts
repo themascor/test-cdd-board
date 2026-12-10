@@ -21,7 +21,8 @@ import { OfflineTooltipComponent } from './components/offline-tooltip/offline-to
  * `aria-disabled="true"`, not `disabled`, so it stays focusable; click, Enter and Space are
  * stopped in the capture phase, so its own handlers never run. On hover and focus a tooltip
  * (a CDK overlay with `role="tooltip"`) explains why, linked by `aria-describedby`. Online the
- * directive does nothing.
+ * directive does nothing. A host's own `aria-describedby` is kept, but only as a static attribute
+ * read once: a host that binds `[attr.aria-describedby]` itself would conflict.
  */
 @Directive({
   selector: '[appOfflineDisabled]',
