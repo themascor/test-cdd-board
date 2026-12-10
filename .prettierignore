@@ -13,6 +13,8 @@ init
 package-lock.json
 
 # The PWA e2e run's copy of the build and its reports (AD-33).
-tmp/
-playwright-report-pwa/
-test-results-pwa/
+# Anchored: an unanchored `tmp/` also matches the system's /tmp, where generate-api.mjs --check
+# writes the client it formats, and Prettier would skip it.
+/tmp/
+/playwright-report-pwa/
+/test-results-pwa/
