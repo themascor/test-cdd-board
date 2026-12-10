@@ -53,5 +53,7 @@ Thumbs.db
 
 # Playwright
 /playwright-report
+/playwright-report-pwa
 /test-results
+/test-results-pwa
 /blob-report

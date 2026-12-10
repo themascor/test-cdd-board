@@ -8,6 +8,8 @@ const CI = Boolean(process.env['CI']);
 
 export default defineConfig({
   testDir: './e2e',
+  // AD-33: the PWA tests need the production build and run with `npm run e2e:pwa`.
+  testIgnore: '**/e2e/pwa/**',
   // One worker: every test shares one in-memory Mock API, so tests that write would race.
   fullyParallel: false,
   workers: 1,

@@ -35,6 +35,8 @@ describe('Hosting: one origin for the app and the Mock API', () => {
     mkdirSync(join(dir, 'dist'));
     writeFileSync(join(dir, 'dist', 'index.html'), '<!doctype html><title>fixture app</title>');
     writeFileSync(join(dir, 'dist', 'main-ABC123.js'), 'console.log("fixture");');
+    writeFileSync(join(dir, 'dist', 'manifest.webmanifest'), '{"name":"fixture"}');
+    writeFileSync(join(dir, 'dist', 'ngsw-worker.js'), 'console.log("worker");');
 
     const port = await freePort();
     const apiPort = await freePort();
@@ -88,6 +90,20 @@ describe('Hosting: one origin for the app and the Mock API', () => {
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') ?? '', /javascript/);
     assert.match(await res.text(), /fixture/);
+  });
+
+  it('AC-PWA-06 serves the web app manifest as application/manifest+json', async () => {
+    const res = await fetch(`${base}/manifest.webmanifest`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') ?? '', /^application\/manifest\+json/);
+    assert.deepEqual(await res.json(), { name: 'fixture' });
+  });
+
+  it('AC-PWA-06 serves ngsw-worker.js, which has no hash in its name, with no-cache', async () => {
+    const res = await fetch(`${base}/ngsw-worker.js`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') ?? '', /javascript/);
+    assert.equal(res.headers.get('cache-control'), 'no-cache');
   });
 
   it('answers 404 for a missing file, never the app', async () => {

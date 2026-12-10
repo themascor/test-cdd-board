@@ -12,6 +12,7 @@
     "lint": "prettier --check . && eslint . --max-warnings 0",
     "test": "ng test --watch=false",
     "e2e": "playwright test",
+    "e2e:pwa": "playwright test -c playwright.pwa.config.ts",
     "prepare": "husky"
   },
   "private": true,
@@ -24,6 +25,7 @@
     "@angular/forms": "^22.0.0",
     "@angular/platform-browser": "^22.0.0",
     "@angular/router": "^22.0.0",
+    "@angular/service-worker": "^22.3.2",
     "@fontsource/manrope": "^5.3.2",
     "@ngx-translate/core": "^18.1.0",
     "@ngx-translate/http-loader": "^18.1.0",
