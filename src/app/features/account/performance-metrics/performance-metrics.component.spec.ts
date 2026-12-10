@@ -100,7 +100,7 @@ describe('PerformanceMetrics', () => {
     expect(document.activeElement).toBe(panel);
   });
 
-  it('AC-ACCT-05 AC-PERF-01 "See all factors" before Account Details has rendered brings its placeholder into view, then focuses the panel once it renders', async () => {
+  it('AC-ACCT-05 AC-PERF-06 "See all factors" before Account Details has rendered brings its placeholder into view, then focuses the panel once it renders', async () => {
     await renderMetrics();
     const placeholder = document.createElement('div');
     placeholder.dataset['placeholder'] = 'account-details';
