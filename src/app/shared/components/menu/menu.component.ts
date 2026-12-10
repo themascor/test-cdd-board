@@ -25,6 +25,11 @@ export class MenuComponent {
   readonly triggerLabelKey = input<string>();
   /** Tailwind classes for the button, replacing the default look. */
   readonly triggerClass = input(MENU_TRIGGER_CLASS);
+  /**
+   * The ids of the items that change data (AD-38): offline each is `aria-disabled`, shows the
+   * offline tooltip and can't be chosen.
+   */
+  readonly offlineDisabledIds = input<readonly string[]>([]);
   /** Emits the item the person chose. */
   readonly chosen = output<MenuItem>();
 }
