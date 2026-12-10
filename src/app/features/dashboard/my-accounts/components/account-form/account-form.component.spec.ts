@@ -93,9 +93,10 @@ async function renderForm(account: Account | null = null, startOnline = true) {
   const http = TestBed.inject(HttpTestingController);
   http.expectOne('/api/accountOptions').flush(OPTIONS);
   await view.fixture.whenStable();
-  const setOnline = (value: boolean): void => {
+  const setOnline = async (value: boolean): Promise<void> => {
     online.set(value);
     view.fixture.detectChanges();
+    await view.fixture.whenStable();
   };
   return { ...view, user, http, saved, cancelled, setOnline };
 }
@@ -662,13 +663,13 @@ describe('AccountFormComponent', () => {
       const { user, saved, setOnline } = await renderForm(EXISTING);
       expect(saveButton().getAttribute('aria-disabled')).toBeNull();
 
-      setOnline(false);
+      await setOnline(false);
       expect(screen.getByLabelText('Account name')).toBeTruthy();
       expect(saveButton().getAttribute('aria-disabled')).toBe('true');
       await user.click(saveButton());
       expect(saved).toEqual([]);
 
-      setOnline(true);
+      await setOnline(true);
       expect(saveButton().getAttribute('aria-disabled')).toBeNull();
       await user.click(saveButton());
       expect(saved).toHaveLength(1);
@@ -678,8 +679,8 @@ describe('AccountFormComponent', () => {
       const { setOnline } = await renderForm(null);
       expect(saveButton().getAttribute('aria-disabled')).toBe('true');
 
-      setOnline(false);
-      setOnline(true);
+      await setOnline(false);
+      await setOnline(true);
 
       expect(saveButton().getAttribute('aria-disabled')).toBe('true');
     });
