@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { checkCards, checkSections } from './support/page-checks';
+import { stretchApi } from './support/stretch-api';
 
 /** A page of `body`, which holds the sections under test. */
 function pageHtml(body: string): string {
@@ -89,5 +90,31 @@ test.describe('the section check', () => {
     await expect(checkSections(page, '/fixture/none')).rejects.toThrow(
       /\/fixture\/none.*fewer than two/s,
     );
+  });
+});
+
+test.describe('the stretched API', () => {
+  test('AC-TEST-08 stretchApi triples a list with unique ids and a matching X-Total-Count, and lengthens its text', async ({
+    page,
+  }) => {
+    const url = '/api/accounts?_page=1&_limit=10';
+    const plain = (await (await page.request.get(url)).json()) as { name: string }[];
+    await stretchApi(page);
+    await page.goto('/');
+
+    const { rows, total } = await page.evaluate(async (path) => {
+      const res = await fetch(path);
+      return {
+        rows: (await res.json()) as { id: number; name: string }[],
+        total: res.headers.get('X-Total-Count'),
+      };
+    }, url);
+
+    expect(rows).toHaveLength(plain.length * 3);
+    expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
+    expect(total).toBe(
+      String(Number((await page.request.get(url)).headers()['x-total-count']) * 3),
+    );
+    expect(rows[0]?.name.length).toBeGreaterThan(plain[0]?.name.length ?? 0);
   });
 });
