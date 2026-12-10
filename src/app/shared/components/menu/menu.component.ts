@@ -1,8 +1,11 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { MENU_TRIGGER_CLASS } from './menu.constants';
+import { OfflineDisabledDirective } from '@shared/directives/offline-disabled/offline-disabled.directive';
+
+import { MENU_ITEM_CLASS, MENU_TRIGGER_CLASS } from './menu.constants';
 import type { MenuItem } from './models/menu.model';
 
 /**
@@ -12,13 +15,22 @@ import type { MenuItem } from './models/menu.model';
  */
 @Component({
   selector: 'app-menu',
-  imports: [CdkMenuTrigger, CdkMenu, CdkMenuItem, TranslatePipe],
+  imports: [
+    CdkMenuTrigger,
+    CdkMenu,
+    CdkMenuItem,
+    NgTemplateOutlet,
+    OfflineDisabledDirective,
+    TranslatePipe,
+  ],
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'inline-block' },
 })
 export class MenuComponent {
+  protected readonly itemClass = MENU_ITEM_CLASS;
+
   /** The choices, in the order shown. */
   readonly items = input.required<readonly MenuItem[]>();
   /** Translation key of the button's and the menu's accessible name, for an icon-only button. */
