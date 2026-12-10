@@ -23,6 +23,9 @@
       "new": "+ New",
       "ascending": "Ascending",
       "descending": "Descending"
+    },
+    "offline": {
+      "tooltip": "You're offline. Reconnect to make changes."
     }
   },
   "errors": {
