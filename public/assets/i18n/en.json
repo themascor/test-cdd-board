@@ -55,6 +55,9 @@
         "goalsRules": "Goals & Rules",
         "admin": "Admin"
       }
+    },
+    "offline": {
+      "banner": "You're offline: showing the last loaded data"
     }
   },
   "comingSoon": {
