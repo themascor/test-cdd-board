@@ -1,8 +1,8 @@
-# Underwriting Workbench
+# 🏢 Underwriting Workbench
 
 An Angular single-page app for commercial insurance underwriters, with a Dashboard (work queue, goals, news, My accounts) and an Account page, running on a json-server Mock API and installable as a PWA.
 
-## Tech stack
+## 🧰 Tech stack
 
 | Area      | Choice                                                                                                                                             |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,15 +14,16 @@ An Angular single-page app for commercial insurance underwriters, with a Dashboa
 | Tests     | Vitest and Angular Testing Library (unit), Playwright and axe (e2e)                                                                                |
 | Tooling   | ESLint with `--max-warnings 0`, Prettier, GitHub Actions, Node 24 (`.nvmrc`)                                                                       |
 
-## Hosted app
+## 🌐 Hosted app
 
-- URL: <https://test-cdd-board.onrender.com>
-- One Render web service on the free plan, deployed from `main` ([`render.yaml`](render.yaml)). `hosting/server.mjs` serves the production build and proxies `/api` to the Mock API, so the app keeps one origin.
-- **Sleeps when idle:** the first request after a quiet spell wakes the instance and can take a while.
-- **Resets on every start:** the Mock API loads `mock-api/seed.json` again, so accounts, policies and replies you add are gone after a sleep or a deploy.
-- The service worker runs on this build (see [PWA](#pwa)).
+- 🔗 URL: <https://test-cdd-board.onrender.com>
+- ☁️ One Render web service on the free plan, deployed from `main` ([`render.yaml`](render.yaml)). `hosting/server.mjs` serves the production build and proxies `/api` to the Mock API, so the app keeps one origin.
+- 😴 **Sleeps when idle:** the first request after a quiet spell wakes the instance and can take a while.
+- 🔄 **Resets on every start:** the Mock API loads `mock-api/seed.json` again, so accounts, policies and replies you add are gone after a sleep or a deploy.
+- 👤 **Switch roles:** click the user avatar in the top-right corner and pick **Underwriter** (can add, edit and delete) or **Viewer** (read-only). The choice is kept in the browser.
+- 📦 The service worker runs on this build (see [PWA](#-pwa)).
 
-## Quick start
+## 🚀 Quick start
 
 ```bash
 npm install            # Node 24
@@ -38,9 +39,9 @@ Also:
 - `npm run lint`: Prettier check, then ESLint with zero warnings.
 - `npm run build`: production build.
 - `npm run check:api`: fails when the generated client differs from what `openapi.yaml` generates (CI runs it).
-- `npm run e2e:pwa`: the PWA tests against a production build (see [PWA](#pwa)).
+- `npm run e2e:pwa`: the PWA tests against a production build (see [PWA](#-pwa)).
 
-## Folder map
+## 🗂️ Folder map
 
 ```text
 src/app/
@@ -81,7 +82,7 @@ Path aliases, defined once in [`tsconfig.json`](tsconfig.json) and read by the b
 
 An import from another area or feature uses its alias. A relative import stays inside one section, or goes from a section to its own feature's `models/`, `state/` or `data/`, and `npm run lint` fails on a path that climbs three levels (`../../../`).
 
-## Traceability
+## 🔗 Traceability
 
 Each Brief item has one implementation example, as a `file:line` link. The ACs are the Spec's requirement IDs (`specs/spec.md`); each unit and e2e test name starts with the ACs it covers.
 
@@ -136,13 +137,13 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | PDF Mock API · Endpoints for filters/sort/pagination | AC-DASH-13, AC-DASH-14, AC-DASH-16, AC-PERF-04 | [mock-api/server.mjs:24](mock-api/server.mjs#L24) |
 | PDF Mock API · GET /policies/check-unique for the async validator | AC-POL-05 | [mock-api/server.mjs:40](mock-api/server.mjs#L40) |
 | PDF Hosting · Host publicly, URL in README | AC-DOC-01 | [render.yaml:6](render.yaml#L6) |
-| PDF AI Tools · AI tools allowed, hand-made architecture reviewed | – | [README.md:303](README.md#L303) |
+| PDF AI Tools · AI tools allowed, hand-made architecture reviewed | – | [README.md:304](README.md#L304) |
 | PDF What to Submit · Links to deployed app and GitHub repo | – | [README.md:17](README.md#L17) |
 | PDF What to Submit · README contents | AC-DOC-01, AC-DOC-02 | [README.md:1](README.md#L1) |
-| PDF What to Submit · Optional Loom demo | – | [README.md:326](README.md#L326) |
+| PDF What to Submit · Optional Loom demo | – | [README.md:329](README.md#L329) |
 | PDF Acceptance Criteria & Scorecard · all items | AC-DASH-21, AC-ACCT-23, AC-ARCH-01, AC-STATE-01, AC-DATA-10, AC-POL-05, AC-A11Y-10, AC-TEST-01 | [e2e/policy-dialog.spec.ts:28](e2e/policy-dialog.spec.ts#L28) |
-| PDF Rubric (100 pts) | – | [README.md:310](README.md#L310) |
-| PDF Deadline · Timebox, note trade-offs in README | AC-DOC-02 | [README.md:333](README.md#L333) |
+| PDF Rubric (100 pts) | – | [README.md:313](README.md#L313) |
+| PDF Deadline · Timebox, note trade-offs in README | AC-DOC-02 | [README.md:336](README.md#L336) |
 | note §1 · Tailwind CSS | AC-UI-01 | [src/styles/theme.css:12](src/styles/theme.css#L12) |
 | note §1 · Angular CDK & Material boundaries | AC-UI-02 | [src/app/shared/components/routed-dialog/routed-dialog.service.ts:2](src/app/shared/components/routed-dialog/routed-dialog.service.ts#L2) |
 | note §1 · Custom scrollbars, no horizontal scrollbars | AC-UI-03 | [src/styles.css:39](src/styles.css#L39) |
@@ -178,7 +179,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | note §8 · Critical asset & image optimization | AC-PERF-05 | [src/app/features/account/account-header/account-header.component.html:27](src/app/features/account/account-header/account-header.component.html#L27) |
 | note §9 · Concise & scannable README | AC-DOC-04 | [README.md:1](README.md#L1) |
 | note §9 · Predictable section layout | AC-DOC-01 | [README.md:5](README.md#L5) |
-| note §9 · Requirements traceability table | AC-DOC-03 | [README.md:84](README.md#L84) |
+| note §9 · Requirements traceability table | AC-DOC-03 | [README.md:85](README.md#L85) |
 | notes.md code organisation §1 · Feature folders by page section | AC-ARCH-08, AC-ARCH-12 | [src/app/features/dashboard/page/dashboard-page.component.html:19](src/app/features/dashboard/page/dashboard-page.component.html#L19) |
 | notes.md code organisation §2 rule 1 · Page component lays out only | AC-ARCH-09 | [src/app/features/dashboard/page/dashboard-page.component.ts:23](src/app/features/dashboard/page/dashboard-page.component.ts#L23) |
 | notes.md code organisation §2 rules 2–3 · Section owns what only it uses; shared code moves up | AC-ARCH-10 | [src/app/features/account/account-details/state/winnability.store.ts:14](src/app/features/account/account-details/state/winnability.store.ts#L14) |
@@ -188,7 +189,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | notes.md code organisation §2 rule 7 · Reusable UI in shared, core keeps only the shell | AC-ARCH-14 | [src/app/shared/components/data-state/data-state.component.ts:16](src/app/shared/components/data-state/data-state.component.ts#L16) |
 | notes.md code organisation §3 · Path aliases in tsconfig, used across areas | AC-ARCH-15, AC-ARCH-16 | [tsconfig.json:18](tsconfig.json#L18) |
 | notes.md code organisation §3 rule 4 · Lint fails on `../../../` | AC-ARCH-17 | [eslint.config.js:13](eslint.config.js#L13) |
-| notes.md code organisation §4 · Move the merged code in one Ticket; README Ticket after it | – | [README.md:43](README.md#L43) |
+| notes.md code organisation §4 · Move the merged code in one Ticket; README Ticket after it | – | [README.md:44](README.md#L44) |
 | notes.md account management · Intro (replaces AC-DASH-19 and part of DEC-05, extends DEC-20; style like the policy form) | AC-MANAGE-01, AC-MANAGE-02 | [src/app/features/dashboard/my-accounts/components/account-dialog/account-dialog.component.ts:28](src/app/features/dashboard/my-accounts/components/account-dialog/account-dialog.component.ts#L28) |
 | notes.md account management §1 · Who sees what; guarded routes | AC-MANAGE-01, AC-MANAGE-03, AC-TEST-04 | [src/app/core/auth/underwriter.guard.ts:13](src/app/core/auth/underwriter.guard.ts#L13) |
 | notes.md account management §2 · Account form dialog and routes | AC-MANAGE-02, AC-MANAGE-04 | [src/app/features/dashboard/my-accounts/components/account-dialog/account-dialog-routing.ts:39](src/app/features/dashboard/my-accounts/components/account-dialog/account-dialog-routing.ts#L39) |
@@ -254,25 +255,25 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | Designs · ACCOUNT GENERAL.svg | AC-ACCT-23 | [e2e/account-design.spec.ts:99](e2e/account-design.spec.ts#L99) |
 <!-- prettier-ignore-end -->
 
-## State management
+## 🧠 State management
 
 - **Choice: signals, no NgRx.** UI state (tabs, search, filters, sort, grouping, page, open panels) lives in `signal()`s, and everything derived from it (counts, totals, rate changes, exposure shares, the monthly trend) is `computed()`.
 - **Why:** the state is small and belongs to one page. Signals need no actions or reducers, work with zoneless change detection and keep each store readable at a glance.
 - **Scope:** a store is an `@Injectable()` without `providedIn`, provided on the feature's route or on its section, so it dies with the page ([`account.routes.ts`](src/app/features/account/account.routes.ts)). Page components hold no store.
 - **Query params are state too:** the My accounts store reads and writes the router, so a filter, sort, page or tab survives a reload and a shared link.
 
-## Data: fetching, caching and errors
+## 📡 Data: fetching, caching and errors
 
 - **One source:** every record comes from the Mock API through the client generated from `openapi.yaml`. Sorting, filtering and paging are query params the Mock API answers.
 - **Fetching:** server data enters through `rxResource` or `toSignal`. A query driven by input goes through one `switchMap`, so the last request wins, and search is debounced by 300 ms.
-- **Caching:** the session, news, portfolio goals and work queue are fetched once and shared with `shareReplay`. The work queue reloads after an account is deleted. In production the service worker adds a network-first cache for `GET /api` (see [PWA](#pwa)).
+- **Caching:** the session, news, portfolio goals and work queue are fetched once and shared with `shareReplay`. The work queue reloads after an account is deleted. In production the service worker adds a network-first cache for `GET /api` (see [PWA](#-pwa)).
 - **Headers:** every `/api` request carries `Authorization: Bearer mock-token-<role>` and `X-Correlation-ID` (the same on each retry). `PUT`, `PATCH` and `DELETE` send `If-Match` with the record's `version`.
 - **Retries:** at most 3, only for status 0, 408, 429 and 5xx, never for a `POST`, with exponential backoff and jitter.
 - **Errors:** one interceptor turns a failed request into one toast. Requests that handle their own errors opt out: an unknown account goes back to the Dashboard, and a form shows 409 and 412 inline.
 - **Optimistic updates:** policy saves, account edits and deletes, recommendations and replies show the change at once and roll back with an error on failure.
 - **States:** each data block shows a skeleton while loading, an error with Retry and an empty state, through `shared/components/data-state`.
 
-## Code kept readable
+## 📖 Code kept readable
 
 - **Lint limits** (`eslint.config.js`, every non-spec TypeScript file): at most 250 lines per file, 40 per function, complexity 10, nesting depth 3 and 4 parameters; no nested ternary; explicit return types on exported functions and public methods.
 - **Naming and order:** camelCase functions and variables, PascalCase types, UPPER_CASE constants; class members in the order injected dependencies, state, `computed()`, public, private (`eslint-rules/member-kind-order.js`).
@@ -283,7 +284,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
   - **Sections:** no two sections overlap at ten viewport sizes up to 2560 px, once every deferred section has rendered, with the seed and with stretched API data (long text, more rows). Sections carry `data-check="section"` and `data-section="<name>"`.
   - A card, badge or section added later must carry its marker, or the page check can't see it.
 
-## PWA
+## 📱 PWA
 
 - **Install:**
   - Desktop (Chrome or Edge): open the hosted URL and use the install icon in the address bar, or the menu's "Install app".
@@ -300,7 +301,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 - **Tests:** `npm run e2e:pwa` builds the app for production, serves a copy over HTTP with its service worker and runs `e2e/pwa/`, one worker, with Chromium going offline and back. It uses the same ports as `npm run e2e`, so run the two one after the other. CI runs both.
 - **Icons:** one source, `scripts/app-icon/app-icon.svg`, a bold "UW" in the primary colours. After changing it or a colour token, run `node scripts/app-icon/generate-icons.mjs` (needs Playwright's Chromium: `npx playwright install chromium`). It rewrites `public/icons/*.png` and `public/favicon.ico`; commit them.
 
-## AI tools
+## 🤖 AI tools
 
 - **Claude Code** wrote the Spec from the Brief, the Plan from the Spec, and the code, tests and this README, one Ticket and one pull request at a time, test-first (a failing test commit, then the code).
 - **A second Claude Code agent** reviewed every pull request against the Spec before a person looked at it.
@@ -309,9 +310,9 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
   - `specs/notes.md`: code organisation, managing accounts, layout defects, wide screens, route transitions, readable code, sections overlapping on the Account page, and the PWA.
 - **Where to read it:** `specs/spec.md` (requirements and decisions), `specs/plan.md` (architecture decisions and Tickets), the pull request history, and `.claude/` (the agents and hooks).
 
-## Status
+## 📊 Status
 
-**Done**
+**✅ Done**
 
 - Dashboard and Account page at 1920 px, checked against the designs, and usable from 768 px.
 - Add, edit and delete accounts; add and edit policies; both routed dialogs, guarded by the mock role.
@@ -319,7 +320,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 - Installable PWA with offline reading and a new-version prompt.
 - Over 1,200 unit tests (Vitest) and a Playwright suite with axe scans, design checks, page checks and the PWA tests, all run by CI.
 
-**Not done**
+**⏳ Not done**
 
 - Screens for Brokers, Submissions, Organizations, Goals & Rules and Admin: they show a "Coming soon" page.
 - Quick actions, "View …" links and the Account Details sections other than Winnability: they show the toast "Not available in this demo".
@@ -327,12 +328,12 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 - Locales other than English, and layouts below 768 px.
 - The optional Loom demo.
 
-**Known gaps**
+**⚠️ Known gaps**
 
 - **Colour contrast of the designs.** The designs' own colours are kept, and some text and background pairs fall below the WCAG contrast ratio. The axe scans run without the `color-contrast` rule, and no AC sets a contrast level.
 - The Mock API resets on every start, and the free host sleeps when idle.
 
-**Trade-offs**
+**⚖️ Trade-offs**
 
 - Signals and scoped stores instead of NgRx: less code and no devtools time travel.
 - Own SVG and HTML charts, select and menus on CDK instead of a chart or UI library: full control of the design, a smaller bundle, more code to maintain.
