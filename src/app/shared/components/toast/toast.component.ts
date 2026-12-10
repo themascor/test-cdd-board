@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { TranslatePipe } from '@ngx-translate/core';
 
 import type { Toast } from './models/toast.model';
-import { TOAST_ACCENT } from './toast.constants';
+import { TOAST_ACCENT, TOAST_BOX_CLASS } from './toast.constants';
 
 /** One toast: a coloured dot, the translated message and a close button. */
 @Component({
@@ -11,8 +11,7 @@ import { TOAST_ACCENT } from './toast.constants';
   templateUrl: './toast.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class:
-      'pointer-events-auto mb-3 flex items-start gap-3 rounded-toolbar border border-border bg-surface-raised p-4 text-sm text-text shadow-lg',
+    class: TOAST_BOX_CLASS,
     // An error interrupts; info and success wait for the polite region around them.
     '[attr.role]': "toast().kind === 'error' ? 'alert' : null",
   },

@@ -1,0 +1,21 @@
+@if (prompt.visible()) {
+  <div animate.enter="update-prompt-enter" [class]="boxClass">
+    <span aria-hidden="true" class="mt-1.5 size-2 shrink-0 rounded-full" [class]="accent"></span>
+    <p class="min-w-0 flex-1 wrap-break-word">{{ 'shell.update.message' | translate }}</p>
+    <button
+      type="button"
+      class="-my-1 min-h-8 shrink-0 cursor-pointer rounded-button bg-primary px-3 text-sm font-semibold text-text-on-primary hover:bg-primary-strong"
+      (click)="prompt.reload()"
+    >
+      {{ 'shell.update.reload' | translate }}
+    </button>
+    <button
+      type="button"
+      class="-my-0.5 -mr-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-button text-xl leading-none text-text-muted hover:text-text"
+      [attr.aria-label]="'shell.update.dismiss' | translate"
+      (click)="prompt.dismiss()"
+    >
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
+}

@@ -44,9 +44,9 @@ async function renderPrompt({ enabled = true, activateUpdate }: Options = {}) {
       provideTestTranslations(),
     ],
   });
-  const emit = async (event: VersionEvent) => {
+  const emit = (event: VersionEvent) => {
     versionUpdates.next(event);
-    await view.fixture.whenStable();
+    view.fixture.detectChanges();
   };
   return { view, emit, activate, reloadPage, calls };
 }
@@ -56,7 +56,7 @@ describe('UpdatePromptComponent', () => {
     const { emit } = await renderPrompt();
     expect(screen.queryByText(MESSAGE)).toBeNull();
 
-    await emit(versionReady);
+    emit(versionReady);
 
     expect(screen.getByText(MESSAGE)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
@@ -66,15 +66,15 @@ describe('UpdatePromptComponent', () => {
   it('AC-PWA-12 stays hidden for other version events', async () => {
     const { emit } = await renderPrompt();
 
-    await emit(versionDetected);
-    await emit(noNewVersion);
+    emit(versionDetected);
+    emit(noNewVersion);
 
     expect(screen.queryByText(MESSAGE)).toBeNull();
   });
 
   it('AC-PWA-12 Reload activates the update, then reloads the page', async () => {
     const { emit, activate, reloadPage, calls } = await renderPrompt();
-    await emit(versionReady);
+    emit(versionReady);
 
     await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
 
@@ -93,7 +93,7 @@ describe('UpdatePromptComponent', () => {
           finish = resolve;
         }),
     });
-    await emit(versionReady);
+    emit(versionReady);
 
     await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
     expect(reloadPage).not.toHaveBeenCalled();
@@ -108,7 +108,7 @@ describe('UpdatePromptComponent', () => {
     vi.useFakeTimers();
     try {
       const { emit } = await renderPrompt();
-      await emit(versionReady);
+      emit(versionReady);
 
       await vi.advanceTimersByTimeAsync(60_000);
 
@@ -120,7 +120,7 @@ describe('UpdatePromptComponent', () => {
 
   it('AC-PWA-12 Dismiss hides the prompt without activating or reloading', async () => {
     const { emit, activate, reloadPage } = await renderPrompt();
-    await emit(versionReady);
+    emit(versionReady);
 
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
 
@@ -131,11 +131,11 @@ describe('UpdatePromptComponent', () => {
 
   it('AC-PWA-12 a dismissed prompt comes back with the next new version', async () => {
     const { emit } = await renderPrompt();
-    await emit(versionReady);
+    emit(versionReady);
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByText(MESSAGE)).toBeNull();
 
-    await emit(versionReady);
+    emit(versionReady);
 
     expect(screen.getByText(MESSAGE)).toBeTruthy();
   });
@@ -143,9 +143,18 @@ describe('UpdatePromptComponent', () => {
   it('AC-PWA-12 does nothing when the service worker is disabled (the dev server)', async () => {
     const { emit } = await renderPrompt({ enabled: false });
 
-    await emit(versionReady);
+    emit(versionReady);
 
     expect(screen.queryByText(MESSAGE)).toBeNull();
+  });
+
+  it('AC-PWA-12 does nothing where no service worker is configured at all', async () => {
+    await render(UpdatePromptComponent, {
+      providers: [{ provide: PAGE_RELOAD, useValue: vi.fn() }, provideTestTranslations()],
+    });
+
+    expect(screen.queryByText(MESSAGE)).toBeNull();
+    expect(screen.getByRole('status').textContent.trim()).toBe('');
   });
 
   it('AC-PWA-12 the prompt sits in a status region that is in the page before it appears', async () => {
@@ -153,7 +162,7 @@ describe('UpdatePromptComponent', () => {
     const region = screen.getByRole('status');
     expect(region.textContent.trim()).toBe('');
 
-    await emit(versionReady);
+    emit(versionReady);
 
     expect(region.textContent).toContain(MESSAGE);
   });
