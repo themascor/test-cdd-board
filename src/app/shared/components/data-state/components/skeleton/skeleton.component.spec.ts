@@ -114,4 +114,44 @@ describe('SkeletonComponent', () => {
       expect(block.closest('[aria-hidden="true"]')).not.toBeNull();
     }
   });
+
+  describe('the shimmer', () => {
+    async function renderWithMotion(reduced: ReturnType<typeof signal<boolean>>) {
+      const view = await render(SkeletonComponent, {
+        inputs: { shape: 'rows', height: 240 },
+        providers: [provideTestTranslations(), provideReducedMotion(reduced)],
+      });
+      return view;
+    }
+
+    it('AC-UI-19 shows a shimmer band that animates while motion is not reduced', async () => {
+      const { container } = await renderWithMotion(signal(false));
+
+      const band = container.querySelector('[data-skeleton-shimmer]');
+      expect(band).not.toBeNull();
+      expect(band?.classList).toContain('animate-shimmer');
+      expect(band?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('AC-UI-19 shows no shimmer band under reduced motion, and the blocks stay', async () => {
+      const { container } = await renderWithMotion(signal(true));
+
+      expect(container.querySelector('[data-skeleton-shimmer]')).toBeNull();
+      expect(container.querySelectorAll('[data-skeleton-block]').length).toBeGreaterThan(1);
+    });
+
+    it('AC-UI-19 the band comes and goes as the preference changes', async () => {
+      const reduced = signal(false);
+      const { container, fixture } = await renderWithMotion(reduced);
+      expect(container.querySelector('[data-skeleton-shimmer]')).not.toBeNull();
+
+      reduced.set(true);
+      await fixture.whenStable();
+      expect(container.querySelector('[data-skeleton-shimmer]')).toBeNull();
+
+      reduced.set(false);
+      await fixture.whenStable();
+      expect(container.querySelector('[data-skeleton-shimmer]')).not.toBeNull();
+    });
+  });
 });
