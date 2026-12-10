@@ -1,8 +1,8 @@
 ---
 plan: underwriting-workbench
-version: 4
+version: 5
 status: in-review
-spec_version: 0.4
+spec_version: 0.5
 approval:
   approved_by: themascor
   approved_at: 2026-12-10
@@ -21,6 +21,8 @@ Spec 0.2 adds two things. **Code organisation:** T-34 moves every merged file to
 Spec 0.3 adds four things, all as Follow-up Tickets on merged work (46 Tickets in 18 waves; T-01 to T-32 and T-34 to T-40 are merged). **Readable code:** T-41 adds the lint limits, naming and member-order rules and brings the merged code within AC-CODE-01 – AC-CODE-09 in one PR, with no behaviour change (AD-26, AD-27). Like T-34, it runs alone, and every later Ticket builds under its lint rules. **Layout defects:** T-42 fits the Exposure Distribution labels and bars inside their card; T-43 centres badge icons and adds the badge check to `checkPage`; T-44 adds the card-overflow check and fixes what it finds. The checks find cards and badges by marker attributes (AD-28). **Wide screens:** T-45 puts the header, navigation bar and page content in one centred content column (AD-30). **Route transitions:** T-46 adds the page transition with its skips and fallbacks (AD-29). The README (T-33) comes last, after the move and the cleanup, so its `file:line` links point at the final paths.
 
 Spec 0.4 adds two things, again as Follow-up Tickets (54 Tickets in 21 waves; T-01 to T-32 and T-34 to T-46 are merged). **Section overlap:** T-47 adds the section-overlap check and the stretched-data helper to the e2e support, proven on fixtures only, so `main` stays green (AD-36, AD-39). T-48 (Account page) and T-49 (Dashboard) then run side by side: each turns its page's fixed section heights into minimum heights (AD-32) and runs the check on its page, with the seed and with stretched data. **PWA:** T-50 adds Angular's service worker, the production-build e2e run `npm run e2e:pwa` and its CI step (AD-33, AD-37). T-51 makes the app installable with the "UW" icon set (AD-35). T-52 adds the offline state, the offline banner and the offline-disabled control (AD-38), and T-53 puts that control on every write action. T-54 adds the new-version prompt (AD-34). Only T-50 adds a package (AD-31). The README (T-33) still comes last.
+
+Spec 0.5 adds loading skeletons, again as Follow-up Tickets (58 Tickets in 22 waves; T-01 to T-54 are merged). T-55 rebuilds the shared skeleton in `data-state` with its two shapes and the shimmer (AD-42), adds the reduced-motion signal (AD-41), and adds the slowed-API helper and the skeleton check to the e2e support, proven on fixtures only, so `main` stays green (AD-40). T-56 (Dashboard, where the Work Queue gains its block states) and T-57 (Account page, with the `@defer` placeholders) then run side by side: each gives its loading sections their shape and marker and runs the skeleton check on its page. T-58 brings the README's traceability table up to date.
 
 ## 2. Architecture decisions
 
@@ -63,7 +65,10 @@ Spec 0.4 adds two things, again as Follow-up Tickets (54 Tickets in 21 waves; T-
 - **AD-37** (agent: the flagged PWA build and `ngsw-config.json` sizes, with DEC-69): T-50 writes by hand what `ng add @angular/pwa` would, except its placeholder manifest and icons, which T-51 replaces. In `angular.json`, the production configuration gets `"serviceWorker": "ngsw-config.json"`. In `app.config.ts`, `provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000' })`. `ngsw-config.json` prefetches the whole App frame on install (AC-PWA-07). Asset group `app` covers `/favicon.ico`, `/index.html`, `/manifest.webmanifest`, `/*.css` and `/*.js`. Asset group `assets` (install and update mode `prefetch`) covers `/assets/**` (icons, translations and images), `/icons/**`, `/media/**` (fonts) and `/*.(svg|png|woff|woff2)`. Data group `api` covers `/api/**` with `strategy: freshness`, `timeout: 3s`, `maxSize: 500` and `maxAge: 1d`. Angular's service worker caches only `GET` requests and passes other methods to the network, so no write is cached or replayed (AC-PWA-09). The default `navigationUrls` stay, so deep links open offline. `hosting/server.mjs` serves `.webmanifest` as `application/manifest+json`. `ngsw.json` and `ngsw-worker.js` have no hash in their names, so they already go out `no-cache`.
 - **AD-38** (agent: DEC-67 and DEC-68 make one offline state that the shell and many sections read): `src/app/core/network/` holds `NetworkStatus` (`providedIn: 'root'`), with an `online` signal that starts from `navigator.onLine` and follows the window's `online` and `offline` events. `src/app/shared/directives/offline-disabled/` holds the `[appOfflineDisabled]` directive. While offline it sets `aria-disabled="true"` on its host and stops click, Enter and Space in the capture phase, so the host sends nothing. On hover and focus it shows the tooltip "You're offline. Reconnect to make changes.", through a CDK overlay, as an element with `role="tooltip"` linked by `aria-describedby`. Online it does nothing. The shared list toolbar and menu take an input that puts the directive on "+ New" and on a menu item, so sections don't reach inside them. The offline banner is a shell component under the navigation bar, inside the content column (DEC-67). Texts go in `common.offline.*` (the tooltip), `shell.offline.*` (the banner) and `shell.update.*` (T-54's prompt), as AD-04 says.
 - **AD-39** (agent: the flagged overlap measurement and stretched-data responses, DEC-63 – DEC-65): `e2e/support/section-check.ts` measures sections, and `page-checks.ts` exports `checkSections(page, path)`. It is separate from `checkPage`, so each page is checked from the Ticket that fixes it. It works through the sizes of AC-TEST-07 (plain widths at 1080 px high, DEC-65). At each size it sets the viewport, runs `revealDeferredSections` and measures each marked section's box as DEC-63 says. That box is the union of the border boxes of the section's element and its visible descendants. Each box is clipped to every scroll container between it and the section, and elements that are `display: none`, `visibility: hidden` or zero-sized are skipped. The check fails when two boxes intersect by more than 1 px both ways, and the message names the page, the viewport size and the two sections. `e2e/support/stretch-api.ts` exports `stretchApi(page)` (DEC-64): a `page.route` handler on `/api/**` that fetches the real response with `route.fetch()`. For a `GET` with a JSON body, it repeats each top-level list three times, giving each copy a fresh unique `id`, and repeats the text fields it names in one list (names, titles, subjects, bodies, descriptions) four times. It sets `X-Total-Count` to match, and lets every other request through unchanged.
-- **Cross-cutting ACs:** AC-TEST-07 (owner T-47), AC-UI-16 (owner T-47), AC-PERF-07 (owner T-50), AC-PWA-11 (owner T-52), AC-PWA-13 (owner T-54), AC-DATA-01 (owner T-07), AC-DATA-11 (owner T-06), AC-DATA-12 (owner T-07), AC-DATA-10 (owner T-18), AC-STATE-01 (owner T-16), AC-STATE-02 (owner T-16), AC-ARCH-01 (owner T-03), AC-ARCH-09 (owner T-34), AC-ARCH-10 (owner T-34), AC-ARCH-11 (owner T-34), AC-ARCH-12 (owner T-34), AC-ARCH-14 (owner T-34), AC-CODE-01 (owner T-41), AC-CODE-02 (owner T-41), AC-CODE-03 (owner T-41), AC-CODE-04 (owner T-41), AC-CODE-05 (owner T-41), AC-CODE-06 (owner T-41), AC-CODE-07 (owner T-41), AC-CODE-08 (owner T-41), AC-CODE-09 (owner T-41), AC-UI-11 (owner T-43), AC-TEST-05 (owner T-44), AC-TEST-06 (owner T-43), AC-ARCH-16 (owner T-34), AC-ARCH-07 (owner T-03), AC-UI-01 (owner T-02), AC-UI-02 (owner T-06), AC-UI-03 (owner T-02), AC-UI-04 (owner T-08), AC-UI-06 (owner T-02), AC-UI-09 (owner T-02), AC-I18N-01 (owner T-03), AC-A11Y-02 (owner T-02), AC-A11Y-03 (owner T-04), AC-A11Y-04 (owner T-08), AC-A11Y-08 (owner T-06), AC-A11Y-09 (owner T-17), AC-A11Y-10 (owner T-02), AC-A11Y-11 (owner T-02), AC-PERF-03 (owner T-03), AC-PERF-04 (owner T-18), AC-CHART-01 (owner T-14), AC-CHART-02 (owner T-23)
+- **AD-40** (asked): the skeleton e2e check slows the API by a fixed delay and finds loading sections by marker attributes, as AD-28 and AD-36 do. `e2e/support/slow-api.ts` exports `slowApi(page, delayMs = 3000)`: a `page.route` handler on `/api/**` that waits `delayMs`, then passes the request on and returns the Mock API's real response. Every response is delayed, so the Account page's resolver still finishes and the page activates. Each loading section's `<app-data-state>` (DEC-75) carries `data-loading-section="<name>"`. The Dashboard names are `work-queue`, `portfolio-goals`, `market-intelligence` and `my-accounts`. The Account page names are `needs-attention`, `exposure-distribution`, `policy-cards`, `winnability-summary`, `winnability-factors`, `recommendations`, `communication` and `policies-table`. The skeleton's card carries `data-skeleton` and each inner block `data-skeleton-block`. `e2e/support/skeleton-check.ts` exports the two name lists and `checkSkeletons(page, names)`, which waits for each named section's skeleton. It fails, naming the section, when that skeleton never shows, or when one of its blocks' computed `background-color` equals the card's. A Ticket that later adds a loading section marks it and adds its name, and review holds it to that.
+- **AD-41** (asked): the shimmer's reduced-motion switch is a signal. `src/app/core/motion/` holds `ReducedMotion` (`providedIn: 'root'`), whose `reduced` signal starts from `matchMedia('(prefers-reduced-motion: reduce)')` and follows its `change` event. Where `matchMedia` is missing (jsdom), it reports `false`. The skeleton renders the shimmer band only while `reduced()` is `false`, so a unit test that provides a fake `ReducedMotion` (a helper in `src/testing/`) sees it come and go. The global reduced-motion rule in `src/styles.css` stays as a second guard. Existing code stays: T-46 (`page-transition.ts` reads the media query itself, once per navigation, which is all it needs).
+- **AD-42** (agent: DEC-73, DEC-74 and DEC-77 fix the look, AC-UI-21 the place, and DEC-76 needs the skeleton outside `app-data-state` too): the skeleton is a component `app-skeleton` in `src/app/shared/components/data-state/components/skeleton/`, with inputs `shape` (`'rows' | 'lines'`) and `height` (px). It is a card (`bg-surface`, 1 px `border-border`, `rounded-card`, `overflow-hidden`) holding a heading bar and then as many rows or lines as fit its height, worked out from the height in a `computed()`. Every block is `bg-border` with `rounded-pill`, and the blocks sit in an `aria-hidden="true"` wrapper. The card keeps `role="status"`, `aria-busy="true"`, the `common.dataState.loading` label and `data-check="card"` (AD-28). `app-data-state` renders it while `loading`, passing `skeletonHeight` and a new input `skeletonShape` (default `'lines'`). An Account page `@defer` placeholder uses `app-skeleton` directly. The shimmer is a band, absolutely placed inside the card, with a horizontal gradient from transparent through `color.text` at low opacity and back. It moves with `--animate-shimmer` (1.5 s, linear, infinite), whose keyframes in `src/styles/theme.css` translate it from −100 % to 100 % on `transform` only. `animate-pulse` goes (DEC-74).
+- **Cross-cutting ACs:** AC-UI-21 (owner T-55), AC-TEST-10 (owner T-55), AC-TEST-07 (owner T-47), AC-UI-16 (owner T-47), AC-PERF-07 (owner T-50), AC-PWA-11 (owner T-52), AC-PWA-13 (owner T-54), AC-DATA-01 (owner T-07), AC-DATA-11 (owner T-06), AC-DATA-12 (owner T-07), AC-DATA-10 (owner T-18), AC-STATE-01 (owner T-16), AC-STATE-02 (owner T-16), AC-ARCH-01 (owner T-03), AC-ARCH-09 (owner T-34), AC-ARCH-10 (owner T-34), AC-ARCH-11 (owner T-34), AC-ARCH-12 (owner T-34), AC-ARCH-14 (owner T-34), AC-CODE-01 (owner T-41), AC-CODE-02 (owner T-41), AC-CODE-03 (owner T-41), AC-CODE-04 (owner T-41), AC-CODE-05 (owner T-41), AC-CODE-06 (owner T-41), AC-CODE-07 (owner T-41), AC-CODE-08 (owner T-41), AC-CODE-09 (owner T-41), AC-UI-11 (owner T-43), AC-TEST-05 (owner T-44), AC-TEST-06 (owner T-43), AC-ARCH-16 (owner T-34), AC-ARCH-07 (owner T-03), AC-UI-01 (owner T-02), AC-UI-02 (owner T-06), AC-UI-03 (owner T-02), AC-UI-04 (owner T-08), AC-UI-06 (owner T-02), AC-UI-09 (owner T-02), AC-I18N-01 (owner T-03), AC-A11Y-02 (owner T-02), AC-A11Y-03 (owner T-04), AC-A11Y-04 (owner T-08), AC-A11Y-08 (owner T-06), AC-A11Y-09 (owner T-17), AC-A11Y-10 (owner T-02), AC-A11Y-11 (owner T-02), AC-PERF-03 (owner T-03), AC-PERF-04 (owner T-18), AC-CHART-01 (owner T-14), AC-CHART-02 (owner T-23)
 
 ### 2.1 Shared building blocks
 
@@ -113,6 +118,9 @@ Spec 0.4 adds two things, again as Follow-up Tickets (54 Tickets in 21 waves; T-
 | Network status (AD-38) | `src/app/core/network/` | T-52 |
 | Offline-disabled directive and its tooltip (AD-38) | `src/app/shared/directives/offline-disabled/` | T-52 |
 | New-version prompt | `src/app/core/updates/` | T-54 |
+| Shared skeleton with shapes and shimmer (AD-42) | `src/app/shared/components/data-state/`, `src/styles/theme.css` | T-55 |
+| Reduced-motion signal and its test helper (AD-41) | `src/app/core/motion/`, `src/testing/` | T-55 |
+| Slowed API and skeleton check (AD-40) | `e2e/support/slow-api.ts`, `e2e/support/skeleton-check.ts` | T-55 |
 
 ## 3. Build order
 
@@ -133,10 +141,11 @@ Spec 0.4 adds two things, again as Follow-up Tickets (54 Tickets in 21 waves; T-
 - **Wave 15:** T-42, T-45
 - **Wave 16:** T-43, T-46
 - **Wave 17:** T-44, T-50
-- **Wave 18:** T-47, T-51, T-52
+- **Wave 18:** T-47, T-51, T-52, T-55
 - **Wave 19:** T-48, T-49, T-54
 - **Wave 20:** T-53
-- **Wave 21:** T-33
+- **Wave 21:** T-33, T-56, T-57
+- **Wave 22:** T-58
 
 ## 4. Tickets
 
@@ -906,6 +915,70 @@ Spec 0.4 adds two things, again as Follow-up Tickets (54 Tickets in 21 waves; T-
   - The PR body states the bundle size against T-50's baseline, and the PWA work's total stays within 5 kB (AC-PERF-07).
 - **Follows:** T-06
 
+### T-55 · build the shared loading skeleton
+
+- **Commit:** `feat(shared)`
+- **Blocked by:** T-44, T-45
+- **Implements:** AC-UI-18, AC-UI-19, AC-UI-20, AC-UI-21, AC-TEST-10
+- **Design Regions:** none
+- **Areas:** `src/app/shared/components/data-state/`, `src/app/core/motion/`, `src/styles/theme.css`, `src/testing/`, `e2e/support/slow-api.ts`, `e2e/support/skeleton-check.ts`, `e2e/skeleton-check.spec.ts`, `e2e/skeleton.spec.ts`
+- **Seams:** `app-skeleton` and `app-data-state` through Testing Library with a fake `ReducedMotion`; `ReducedMotion` with a fake `matchMedia`; `checkSkeletons` on `page.setContent` fixtures; `slowApi` against the real Mock API.
+- **Done when:**
+  - The skeleton is built as AD-42 says, `ReducedMotion` as AD-41 says, and `slowApi` and `checkSkeletons` as AD-40 says.
+  - Unit tests, for each shape: a heading bar, then rows or lines filling the given height, never one solid block, on a card with the surface fill, border and card radius (AC-UI-18). The skeleton keeps the given height, `role="status"`, `aria-busy="true"` and the translated label, and its blocks are hidden from assistive technology (AC-UI-20). The shimmer band is there when `reduced()` is `false` and absent when it is `true` (AC-UI-19). `app-data-state` passes `skeletonShape` to the skeleton (AC-UI-21), and its error and empty tests pass unchanged (AC-UI-20).
+  - `e2e/skeleton-check.spec.ts` proves `checkSkeletons` on fixtures (AC-TEST-10). It passes for blocks whose colour differs from their card. It fails for blocks coloured like the card, and for a named section that never shows a skeleton, and its message names the section. The same spec shows that `slowApi` delays a `GET` by at least its delay and still returns the Mock API's body.
+  - `e2e/skeleton.spec.ts`, on `/dashboard` under `slowApi`: with no motion preference, a skeleton's shimmer band runs an animation. With `page.emulateMedia({ reducedMotion: 'reduce' })` there is no band, and the blocks are still visible (AC-UI-19).
+  - The PR body shows a screenshot of a `rows` and a `lines` skeleton for review (AC-UI-18).
+- **Notes:** the sections keep the default shape until T-56 and T-57 give them theirs and their markers, so nothing calls `checkSkeletons` on a page yet and `main` stays green.
+- **Follows:** T-06
+
+### T-56 · show skeletons on the dashboard
+
+- **Commit:** `feat(dashboard)`
+- **Blocked by:** T-53, T-55
+- **Implements:** AC-DATA-11, AC-UI-21, AC-TEST-10
+- **Design Regions:** `D-DASH.work-queue`
+- **Areas:** `src/app/features/dashboard/`, `e2e/dashboard-skeletons.spec.ts`
+- **Seams:** the Work Queue store with the cached work queue faked; the section components through Testing Library with `HttpTestingController`; `checkSkeletons` on `/dashboard` under `slowApi`.
+- **Done when:**
+  - The Work Queue store exposes the cached work queue's loading and error states and a retry. The Work Queue card shows the shared block states through `app-data-state` (AC-DATA-11). While the work queue loads, it shows the `rows` skeleton at its slot's design height. When the load fails, it shows the error with Retry, and Retry asks the cached work queue again. A tab with no items shows the shared empty state. Tab counts and rows still come from the one cached request.
+  - Work Queue, My accounts and Market intelligence use `rows`, and Portfolio goals uses `lines` (DEC-77). All four carry the marker of AD-40.
+  - Unit tests: the Work Queue's skeleton, its error with Retry, and an empty tab (AC-DATA-11). Each section passes its shape (AC-UI-21).
+  - `e2e/dashboard-skeletons.spec.ts` runs `checkSkeletons` on `/dashboard` under `slowApi` with the Dashboard names (AC-TEST-10).
+  - At 1920 px with the seed, `e2e/dashboard-design.spec.ts`, `checkPage`, `checkCards` and `checkSections` pass unchanged. `visual-check` judges `D-DASH.work-queue` `match` or `minor`.
+- **Notes:** runs beside T-57; the two share no file.
+- **Follows:** T-16
+
+### T-57 · show skeletons on the account page
+
+- **Commit:** `feat(account)`
+- **Blocked by:** T-53, T-55
+- **Implements:** AC-PERF-06, AC-UI-21, AC-TEST-10
+- **Design Regions:** none
+- **Areas:** `src/app/features/account/`, `e2e/account-skeletons.spec.ts`
+- **Seams:** the page component's `@defer` placeholders through Testing Library with `DeferBlockBehavior.Manual`; each section component through Testing Library; `checkSkeletons` on `/accounts/:id` under `slowApi`.
+- **Done when:**
+  - The eight Account page loading sections of DEC-75 take the shape DEC-77 gives them: `lines` for Exposure Distribution and Winnability summary, `rows` for the others. Each carries the marker of AD-40.
+  - The `@placeholder` blocks of Account Details, Communication and the Policies table hold `app-skeleton` at the section's design height (DEC-76). Account Details uses `lines` and the other two use `rows`. Each placeholder keeps its `data-placeholder` and its margin. The Communication and Policies table placeholders carry those sections' markers, so the e2e check passes whether it catches the code or the data loading.
+  - Unit tests: each placeholder shows the skeleton at its design height (AC-PERF-06, AC-UI-21). Each section passes its shape (AC-UI-21).
+  - `e2e/account-skeletons.spec.ts` opens Maritime Logistics Corp's page under `slowApi`. It checks the loading sections the page shows first, then scrolls to each deferred section and checks the loading sections in it, all with `checkSkeletons` and the Account page names (AC-TEST-10).
+  - At 1920 px with the seed, `e2e/account-design.spec.ts`, `checkPage`, `checkCards` and `checkSections` pass unchanged. `visual-check` still judges every Account page region `match` or `minor`.
+- **Notes:** the parts the resolver loads (the Account header, the metric cards, Account Status, Compliance) and Quick actions stay as they are (DEC-75). Runs beside T-56.
+- **Follows:** T-21
+
+### T-58 · trace loading skeletons in the readme
+
+- **Commit:** `docs(readme)`
+- **Blocked by:** T-33, T-56, T-57
+- **Implements:** AC-DOC-03
+- **Design Regions:** none
+- **Areas:** `README.md`
+- **Done when:**
+  - The traceability table maps each `notes.md` loading-skeletons item in Spec § 9 Brief coverage to one `file:line` link that exists on the PR's head.
+  - The part on keeping the code readable names the skeleton check of AD-40 beside the page checks of AD-28 and AD-39.
+  - Every README link into a file that T-55 to T-57 changed still points at the line it names.
+- **Follows:** T-33
+
 ## 5. Spec gaps
 
 None.
@@ -918,3 +991,4 @@ None.
 | 2 | 2026-12-09 | 0.1 → 0.2 | AC-ARCH-02 → AC-ARCH-08, AC-ARCH-03 → AC-ARCH-12, AC-ARCH-09 – AC-ARCH-17, DEC-39, DEC-48; AC-DASH-19 → AC-MANAGE-01, AC-MANAGE-01 – AC-MANAGE-18, AC-TEST-03, AC-TEST-04, DEC-36, DEC-37, DEC-38, DEC-40 – DEC-47, DEC-49 – DEC-51, the accounts rows of the Data contract. AD-06 superseded by AD-20; added AD-18, AD-19, AD-21 – AD-25. edited: T-31, T-32, T-33; added: T-34 (follows T-01), T-35 (follows T-01), T-36 (follows T-07), T-37, T-38 (follows T-19), T-39 (follows T-30), T-40. |
 | 3 | 2026-12-09 | 0.2 → 0.3 | AC-ACCT-24, DEC-53; AC-UI-11, AC-TEST-05, AC-TEST-06, DEC-52, DEC-61; AC-UI-12, DEC-60; AC-UI-13 – AC-UI-15, DEC-58; AC-CODE-01 – AC-CODE-09, AC-ARCH-04 and AC-ARCH-13 → AC-CODE-05, DEC-54 – DEC-57, DEC-59. AD-18 superseded by AD-26; added AD-27, AD-28 (asked), AD-29, AD-30; cross-cutting ACs updated. edited: T-33; added: T-41 (follows T-03), T-42 (follows T-25), T-43 (follows T-04), T-44 (follows T-02), T-45 (follows T-11), T-46 (follows T-01). |
 | 4 | 2026-12-10 | 0.3 → 0.4 | AC-UI-16, AC-UI-17, AC-TEST-07, AC-TEST-08, AC-PERF-01 → AC-PERF-06, DEC-62 – DEC-65; AC-PWA-01 – AC-PWA-13, AC-PERF-07, AC-TEST-09, DEC-66 – DEC-72. AD-03 superseded by AD-31, AD-05 superseded by AD-32; added AD-33 – AD-36 (asked), AD-37 – AD-39; cross-cutting ACs updated. edited: T-33; added: T-47 (follows T-44), T-48 (follows T-21), T-49 (follows T-12), T-50 (follows T-05), T-51 (follows T-01), T-52 (follows T-11), T-53 (follows T-40), T-54 (follows T-06). |
+| 5 | 2026-12-10 | 0.4 → 0.5 | AC-UI-18 – AC-UI-21, AC-TEST-10, DEC-73 – DEC-77; AC-DATA-11, AC-A11Y-08 and AC-PERF-06 made concrete. Added AD-40, AD-41 (asked), AD-42; cross-cutting ACs updated. added: T-55 (follows T-06), T-56 (follows T-16), T-57 (follows T-21), T-58 (follows T-33). |
