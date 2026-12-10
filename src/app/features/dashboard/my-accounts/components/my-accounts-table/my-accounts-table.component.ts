@@ -28,6 +28,7 @@ import {
   OPEN_ACCOUNT_ID,
   DELETE_ACCOUNT_ID,
   EDIT_ACCOUNT_ID,
+  OFFLINE_DISABLED_IDS,
   UNDERWRITER_MENU_ITEMS,
   VIEWER_MENU_ITEMS,
 } from './my-accounts-table.constants';
@@ -76,6 +77,7 @@ export class MyAccountsTable {
   protected readonly columnCount = COLUMNS.length + 1;
   protected readonly actionsWidthClass = ACTIONS_WIDTH_CLASS;
   protected readonly actionsButtonClass = ACTIONS_BUTTON_CLASS;
+  protected readonly offlineDisabledIds = OFFLINE_DISABLED_IDS;
 
   protected readonly viewGroups = computed<readonly MyAccountRowGroup[]>(() =>
     this.groups().map((group) => ({
