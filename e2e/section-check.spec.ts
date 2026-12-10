@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { checkCards, checkSections } from './support/page-checks';
 import { stretchApi } from './support/stretch-api';
@@ -93,6 +93,14 @@ test.describe('the section check', () => {
   });
 });
 
+/** Opens an empty page on the app's origin, which sends no API request, so `fetch` can use relative URLs. */
+async function openOrigin(page: Page): Promise<void> {
+  await page.route('**/__fixture/origin', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>origin</title>' }),
+  );
+  await page.goto('/__fixture/origin');
+}
+
 test.describe('the stretched API', () => {
   test('AC-TEST-08 stretchApi triples a list with unique ids and a matching X-Total-Count, and lengthens its text', async ({
     page,
@@ -100,7 +108,7 @@ test.describe('the stretched API', () => {
     const url = '/api/accounts?_page=1&_limit=10';
     const plain = (await (await page.request.get(url)).json()) as { name: string }[];
     await stretchApi(page);
-    await page.goto('/');
+    await openOrigin(page);
 
     const { rows, total } = await page.evaluate(async (path) => {
       const res = await fetch(path);
@@ -116,5 +124,54 @@ test.describe('the stretched API', () => {
       String(Number((await page.request.get(url)).headers()['x-total-count']) * 3),
     );
     expect(rows[0]?.name.length).toBeGreaterThan(plain[0]?.name.length ?? 0);
+  });
+
+  test('AC-TEST-08 stretchApi lengthens the text of a record and triples the lists in it', async ({
+    page,
+  }) => {
+    const get = async (path: string): Promise<Record<string, unknown>> =>
+      (await (await page.request.get(path)).json()) as Record<string, unknown>;
+    const account = await get('/api/accounts/3');
+    const winnability = await get('/api/winnability/3');
+    await stretchApi(page);
+    await openOrigin(page);
+
+    const fetched = await page.evaluate(async () => {
+      const read = async (path: string): Promise<Record<string, unknown>> =>
+        (await (await fetch(path)).json()) as Record<string, unknown>;
+      return {
+        account: await read('/api/accounts/3'),
+        winnability: await read('/api/winnability/3'),
+      };
+    });
+
+    expect(fetched.account['id']).toBe(3);
+    expect(String(fetched.account['name']).length).toBeGreaterThan(String(account['name']).length);
+    expect(fetched.winnability['increasing']).toHaveLength(
+      (winnability['increasing'] as unknown[]).length * 3,
+    );
+  });
+
+  test('AC-TEST-08 stretchApi passes a write through unchanged', async ({ page }) => {
+    // Renaming an account to the name it has changes nothing, and the reply carries the whole
+    // account, so a stretched reply would show a longer name.
+    const account = (await (await page.request.get('/api/accounts/3')).json()) as { name: string };
+    const write = { name: account.name };
+    const plain = await page.request.patch('/api/accounts/3', { data: write });
+    const plainBody = (await plain.json()) as unknown;
+    await stretchApi(page);
+    await openOrigin(page);
+
+    const sent = await page.evaluate(async (data) => {
+      const res = await fetch('/api/accounts/3', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      return { status: res.status, body: (await res.json()) as unknown };
+    }, write);
+
+    expect(plain.status()).toBe(200);
+    expect(sent).toEqual({ status: 200, body: plainBody });
   });
 });

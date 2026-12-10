@@ -33,7 +33,17 @@ const BODY_HEADERS = ['content-length', 'content-encoding', 'transfer-encoding']
  * through unchanged.
  */
 export async function stretchApi(page: Page): Promise<void> {
-  await page.route((url) => url.pathname.startsWith('/api/'), stretchRoute);
+  await page.route(
+    (url) => url.pathname.startsWith('/api/'),
+    async (route) => {
+      try {
+        await stretchRoute(route);
+      } catch (error) {
+        // A request still in flight when the page closes has no one left to answer.
+        if (!page.isClosed()) throw error;
+      }
+    },
+  );
 }
 
 async function stretchRoute(route: Route): Promise<void> {
