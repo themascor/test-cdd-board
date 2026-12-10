@@ -9,6 +9,7 @@ import { BASE_PATH_DEFAULT } from '@api/index';
 import type { Account } from '@api/index';
 import type { Role } from '@core/auth/models/role.model';
 import { RoleStore } from '@core/auth/role.store';
+import { NetworkStatus } from '@core/network/network-status';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { provideTestTranslations } from '@testing/index';
 
@@ -49,7 +50,8 @@ function account(id: number, name: string, overrides: Partial<Account> = {}): Ac
 @Component({ selector: 'app-test-dialog-route', template: '' })
 class TestDialogRoute {}
 
-async function renderCard(role: Role = 'underwriter') {
+async function renderCard(role: Role = 'underwriter', startOnline = true) {
+  const online = signal(startOnline);
   const show = vi.fn<ToastService['show']>().mockReturnValue(1);
   const view = await render(MyAccounts, {
     providers: [
@@ -57,6 +59,7 @@ async function renderCard(role: Role = 'underwriter') {
       provideTestTranslations(),
       { provide: ToastService, useValue: { show } },
       { provide: RoleStore, useValue: { role: signal(role).asReadonly() } },
+      { provide: NetworkStatus, useValue: { online: online.asReadonly() } },
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: BASE_PATH_DEFAULT, useValue: '/api' },
@@ -69,6 +72,10 @@ async function renderCard(role: Role = 'underwriter') {
   return {
     ...view,
     show,
+    goOffline: () => {
+      online.set(false);
+      view.fixture.detectChanges();
+    },
     http: view.fixture.debugElement.injector.get(HttpTestingController),
     router: view.fixture.debugElement.injector.get(Router),
   };
@@ -458,6 +465,96 @@ describe('MyAccounts', () => {
       http.expectOne('/api/accounts/2').flush('boom', { status: 500, statusText: 'Server Error' });
 
       expect(await screen.findByText('Alliance Healthcare Systems')).toBeTruthy();
+    });
+  });
+
+  describe('offline', () => {
+    const TOOLTIP_TEXT = "You're offline. Reconnect to make changes.";
+
+    afterEach(() => {
+      document.body.querySelector('.cdk-overlay-container')?.replaceChildren();
+    });
+
+    async function renderOffline(role: Role = 'underwriter') {
+      const view = await renderCard(role, false);
+      view.http
+        .expectOne(ACCOUNTS_URL)
+        .flush([account(1, 'NAMEX Tech Solutions'), account(2, 'Alliance Healthcare Systems')]);
+      await screen.findByText('NAMEX Tech Solutions');
+      return { ...view, user: userEvent.setup() };
+    }
+
+    it('AC-PWA-11 offline "+ New" is aria-disabled, shows the tooltip and opens nothing', async () => {
+      const { user, router } = await renderOffline();
+      const newButton = screen.getByRole('button', { name: '+ New' });
+      expect(newButton.getAttribute('aria-disabled')).toBe('true');
+
+      await user.click(newButton);
+      expect(router.url).toBe('/');
+
+      newButton.focus();
+      const tooltip = await screen.findByRole('tooltip');
+      expect(tooltip.textContent.trim()).toBe(TOOLTIP_TEXT);
+      expect(newButton.getAttribute('aria-describedby')).toBe(tooltip.id);
+    });
+
+    it('AC-PWA-11 offline the row menu keeps "Open account" and disables "Edit" and "Delete"', async () => {
+      const { user, http, router } = await renderOffline();
+      await user.click(
+        await screen.findByRole('button', { name: 'Actions for Alliance Healthcare Systems' }),
+      );
+
+      const edit = await screen.findByRole('menuitem', { name: 'Edit' });
+      const remove = screen.getByRole('menuitem', { name: 'Delete' });
+      expect(edit.getAttribute('aria-disabled')).toBe('true');
+      expect(remove.getAttribute('aria-disabled')).toBe('true');
+      expect(
+        screen.getByRole('menuitem', { name: 'Open account' }).getAttribute('aria-disabled'),
+      ).toBeNull();
+
+      await user.click(edit);
+      await user.click(remove);
+      expect(router.url).toBe('/');
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      http.expectNone((request) => request.method !== 'GET');
+    });
+
+    it('AC-PWA-11 going offline disables "+ New" at once', async () => {
+      const { http, goOffline, router } = await renderCard();
+      const user = userEvent.setup();
+      http.expectOne(ACCOUNTS_URL).flush([account(1, 'NAMEX Tech Solutions')]);
+      const newButton = await screen.findByRole('button', { name: '+ New' });
+      expect(newButton.getAttribute('aria-disabled')).toBeNull();
+
+      goOffline();
+      expect(newButton.getAttribute('aria-disabled')).toBe('true');
+      await user.click(newButton);
+      expect(router.url).toBe('/');
+    });
+
+    it('AC-PWA-11 AC-PWA-09 a delete dialog that is open when the connection drops stays open with Delete disabled and sends nothing', async () => {
+      const view = await renderCard();
+      view.http
+        .expectOne(ACCOUNTS_URL)
+        .flush([account(2, 'Alliance Healthcare Systems', { version: 4 })]);
+      const user = userEvent.setup();
+      await user.click(
+        await screen.findByRole('button', { name: 'Actions for Alliance Healthcare Systems' }),
+      );
+      await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+      const dialog = await screen.findByRole('alertdialog');
+
+      view.goOffline();
+
+      const confirm = within(dialog).getByRole('button', { name: 'Delete' });
+      expect(confirm.getAttribute('aria-disabled')).toBe('true');
+      await user.click(confirm);
+      expect(screen.queryByRole('alertdialog')).not.toBeNull();
+      expect(screen.getByText('Alliance Healthcare Systems', { selector: 'a' })).toBeTruthy();
+      view.http.expectNone((request) => request.method !== 'GET');
+      expect(
+        within(dialog).getByRole('button', { name: 'Cancel' }).getAttribute('aria-disabled'),
+      ).toBeNull();
     });
   });
 
