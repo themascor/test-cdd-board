@@ -1,16 +1,23 @@
 import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { DestroyRef, Directive, ElementRef, computed, effect, inject, signal } from '@angular/core';
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  type WritableSignal,
+} from '@angular/core';
 
 import { NetworkStatus } from '@core/network/network-status';
 
 import { ACTIVATION_KEYS, TOOLTIP_POSITIONS } from './offline-disabled.constants';
-import { OfflineTooltipComponent } from './offline-tooltip.component';
-
-let nextTooltipId = 1;
+import { OfflineTooltipComponent } from './components/offline-tooltip/offline-tooltip.component';
 
 /**
- * Disables its host while the browser is offline (AC-PWA-11, AD-38). The host gets
+ * Disables its host while the browser is offline (AD-38). The host gets
  * `aria-disabled="true"`, not `disabled`, so it stays focusable; click, Enter and Space are
  * stopped in the capture phase, so its own handlers never run. On hover and focus a tooltip
  * (a CDK overlay with `role="tooltip"`) explains why, linked by `aria-describedby`. Online the
@@ -22,18 +29,21 @@ let nextTooltipId = 1;
     '[attr.aria-disabled]': 'offline() ? "true" : null',
     '[attr.aria-describedby]': 'describedBy()',
     '(mouseenter)': 'hovered.set(true)',
-    '(mouseleave)': 'hovered.set(false)',
+    '(mouseleave)': 'leave(hovered)',
     '(focus)': 'focused.set(true)',
-    '(blur)': 'focused.set(false)',
+    '(blur)': 'leave(focused)',
     '(keydown.escape)': 'dismiss()',
   },
 })
 export class OfflineDisabledDirective {
+  private static nextId = 1;
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly overlay = inject(Overlay);
   private readonly online = inject(NetworkStatus).online;
 
-  private readonly tooltipId = `app-offline-tooltip-${String(nextTooltipId++)}`;
+  private readonly ownDescribedBy = this.host.getAttribute('aria-describedby');
+  private readonly tooltipId = `app-offline-tooltip-${String(OfflineDisabledDirective.nextId++)}`;
   private overlayRef: OverlayRef | undefined;
   protected readonly hovered = signal(false);
   protected readonly focused = signal(false);
@@ -43,7 +53,10 @@ export class OfflineDisabledDirective {
   private readonly tooltipShown = computed(
     () => this.offline() && !this.dismissed() && (this.hovered() || this.focused()),
   );
-  protected readonly describedBy = computed(() => (this.tooltipShown() ? this.tooltipId : null));
+  protected readonly describedBy = computed(() => {
+    const ids = [this.ownDescribedBy, this.tooltipShown() ? this.tooltipId : null].filter(Boolean);
+    return ids.length > 0 ? ids.join(' ') : null;
+  });
 
   constructor() {
     const swallow = (event: Event): void => {
@@ -68,19 +81,20 @@ export class OfflineDisabledDirective {
         this.hideTooltip();
       }
     });
-    effect(() => {
-      // A new tooltip may show again after Escape once the pointer or focus has left.
-      if (!this.hovered() && !this.focused()) {
-        this.dismissed.set(false);
-      }
-    });
-
     inject(DestroyRef).onDestroy(() => {
       this.host.removeEventListener('click', swallow, { capture: true });
       this.host.removeEventListener('keydown', swallowActivationKey, { capture: true });
       this.host.removeEventListener('keyup', swallowActivationKey, { capture: true });
       this.overlayRef?.dispose();
     });
+  }
+
+  /** The pointer or focus left: the tooltip may show again after Escape once both have left. */
+  protected leave(source: WritableSignal<boolean>): void {
+    source.set(false);
+    if (!this.hovered() && !this.focused()) {
+      this.dismissed.set(false);
+    }
   }
 
   protected dismiss(): void {

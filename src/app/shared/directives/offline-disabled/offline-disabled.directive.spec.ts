@@ -19,6 +19,12 @@ const TOOLTIP_TEXT = "You're offline. Reconnect to make changes.";
       [textContent]="'Save'"
     ></button>
     <button type="button" [textContent]="'Other'"></button>
+    <button
+      type="button"
+      appOfflineDisabled
+      aria-describedby="hint"
+      [textContent]="'Hinted'"
+    ></button>
     <output data-testid="clicks">{{ clicks() }}</output>
   `,
 })
@@ -133,5 +139,30 @@ describe('OfflineDisabledDirective', () => {
     expect(button.getAttribute('aria-disabled')).toBe('true');
     await user.click(button);
     expect(clicks()).toBe('0');
+  });
+
+  it('AC-PWA-11 the tooltip shows again after Escape once focus has left and come back', async () => {
+    const { user } = await renderButton(false);
+
+    await user.tab();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    await user.tab();
+    await user.tab({ shift: true });
+    expect(screen.getByRole('tooltip')).toBeTruthy();
+  });
+
+  it('AC-PWA-11 keeps the aria-describedby the button already has, and adds the tooltip to it', async () => {
+    await renderButton(false);
+    const hinted = screen.getByRole('button', { name: 'Hinted' });
+    const user = userEvent.setup();
+    expect(hinted.getAttribute('aria-describedby')).toBe('hint');
+
+    await user.hover(hinted);
+    const tooltip = screen.getByRole('tooltip');
+    expect(hinted.getAttribute('aria-describedby')).toBe(`hint ${tooltip.id}`);
+
+    await user.unhover(hinted);
+    expect(hinted.getAttribute('aria-describedby')).toBe('hint');
   });
 });

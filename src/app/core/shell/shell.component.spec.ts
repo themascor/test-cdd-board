@@ -58,7 +58,7 @@ describe('ShellComponent', () => {
     expect(screen.getByRole('main').contains(region)).toBe(false);
   });
 
-  it('AC-PWA-10 shows the offline banner below the nav and above main while offline, and no banner online', async () => {
+  it('AC-PWA-10 shows the offline banner below the nav and above main while offline', async () => {
     await renderShell(false);
     const banner = screen.getByRole('status');
     const follows = (a: Node, b: Node): boolean =>

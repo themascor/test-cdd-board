@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 /**
- * The tooltip an offline-disabled control shows (AC-PWA-11): an element with `role="tooltip"`
- * that the control's `aria-describedby` points at.
+ * The tooltip an offline-disabled control shows: an element with `role="tooltip"` that the
+ * control's `aria-describedby` points at.
  */
 @Component({
   selector: 'app-offline-tooltip',
   imports: [TranslatePipe],
-  template: '{{ "common.offline.tooltip" | translate }}',
+  templateUrl: './offline-tooltip.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'tooltip',
