@@ -35,4 +35,11 @@
       }
     </div>
   </div>
+  @if (!motion.reduced()) {
+    <div
+      data-skeleton-shimmer
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 animate-shimmer bg-linear-to-r from-transparent via-text/10 to-transparent"
+    ></div>
+  }
 </div>

@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+
+import { ReducedMotion } from '@core/motion/reduced-motion';
 
 import {
   SKELETON_HEADING_GAP_PX,
@@ -23,6 +25,8 @@ import { skeletonItems } from './skeleton.utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SkeletonComponent {
+  protected readonly motion = inject(ReducedMotion);
+
   /** What the skeleton sketches under the heading bar. */
   readonly shape = input<SkeletonShape>('lines');
   /** The block's final height in pixels. */
