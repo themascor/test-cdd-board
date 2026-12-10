@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 
 import { BASE_PATH_DEFAULT } from '@api/index';
 import { MARINE_CARGO_POLICY, MARITIME_LOGISTICS } from '@features/account/data/account.fixture';
+import { skeletonShapeOf } from '@features/account/data/skeleton-shape.fixture';
 import { PoliciesTableStore } from '@features/account/policies-table/state/policies-table.store';
 import { AccountStore } from '@features/account/state/account.store';
 import { ROUTE_ACCOUNT } from '@features/account/state/account.tokens';
@@ -112,6 +113,36 @@ describe('AccountPage', () => {
       'policies-table': '553px',
     });
   });
+
+  it.each([
+    ['account-details', '1138px', 'lines'],
+    ['communication', '818px', 'rows'],
+    ['policies-table', '553px', 'rows'],
+  ])(
+    'AC-PERF-06 AC-UI-21 the %s placeholder shows the shared skeleton at its design height %s, as %s',
+    async (name, height, shape) => {
+      const { container } = await renderPage();
+
+      const placeholder = container.querySelector(`[data-placeholder="${name}"]`);
+      const skeleton = placeholder?.querySelector<HTMLElement>('app-skeleton [data-skeleton]');
+      expect(skeleton?.style.height).toBe(height);
+      expect(
+        skeleton?.querySelector(shape === 'rows' ? '[data-skeleton-row]' : '[data-skeleton-line]'),
+      ).not.toBeNull();
+      expect(
+        placeholder?.classList.contains(name === 'account-details' ? 'mt-[50px]' : 'mt-3'),
+      ).toBe(true);
+    },
+  );
+
+  it.each(['communication', 'policies-table'])(
+    'AC-PERF-06 AC-TEST-10 the %s placeholder carries its loading-section marker, so the skeleton check finds it',
+    async (name) => {
+      const { container } = await renderPage();
+
+      expect(skeletonShapeOf(container, name)).toBe('rows');
+    },
+  );
 
   it('AC-PERF-06 AC-UI-17 a deferred block that renders shows its slot with the placeholder height as its minimum, in place of its placeholder', async () => {
     const { container } = await renderPage({ deferred: DeferBlockState.Complete });
