@@ -102,6 +102,9 @@ export const ROW_ITEMS: readonly MenuItem[] = [
   { id: 'edit', labelKey: 'account.policiesTable.edit' },
 ];
 
+/** The row menu items that change data: offline they are disabled (DEC-68). */
+export const OFFLINE_DISABLED_IDS: readonly string[] = ROW_ITEMS.map((item) => item.id);
+
 /** The look of a row's actions button: the icon alone (the policy number is its hidden name). */
 export const ACTIONS_BUTTON_CLASS = 'inline-flex cursor-pointer rounded-full text-text';
 

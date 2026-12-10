@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { NetworkStatus } from '@core/network/network-status';
 import { provideTestTranslations } from '@testing/index';
 
 import { SelectComponent } from '../select/select.component';
@@ -242,5 +244,67 @@ describe('ListToolbar new button', () => {
     await renderWithMenus({});
 
     expect(screen.queryByRole('button', { name: '+ New' })).toBeNull();
+  });
+});
+
+describe('ListToolbar "+ New" offline', () => {
+  afterEach(() => {
+    document.body.querySelector('.cdk-overlay-container')?.replaceChildren();
+  });
+
+  async function renderNew(options: { online: boolean; needsNetwork: boolean }) {
+    const online = signal(options.online);
+    const created = vi.fn();
+    const view = await render(
+      `<app-list-toolbar [showNew]="true" [newNeedsNetwork]="needsNetwork" (newClicked)="created()" />`,
+      {
+        imports: [ListToolbar],
+        providers: [
+          provideTestTranslations(),
+          { provide: NetworkStatus, useValue: { online: online.asReadonly() } },
+        ],
+        componentProperties: { created, needsNetwork: options.needsNetwork },
+      },
+    );
+    return {
+      created,
+      button: screen.getByRole('button', { name: '+ New' }),
+      goOnline: () => {
+        online.set(true);
+        view.fixture.detectChanges();
+      },
+    };
+  }
+
+  it('AC-PWA-11 offline "+ New" is aria-disabled, focusable, shows the tooltip and sends nothing', async () => {
+    const { button, created } = await renderNew({ online: false, needsNetwork: true });
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+
+    await userEvent.click(button);
+    expect(created).not.toHaveBeenCalled();
+
+    button.focus();
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip.textContent.trim()).toBe("You're offline. Reconnect to make changes.");
+    expect(button.getAttribute('aria-describedby')).toBe(tooltip.id);
+  });
+
+  it('AC-PWA-11 online "+ New" works, and offline it works again once the connection returns', async () => {
+    const { button, created, goOnline } = await renderNew({ online: false, needsNetwork: true });
+
+    goOnline();
+    await userEvent.click(button);
+
+    expect(button.getAttribute('aria-disabled')).toBeNull();
+    expect(created).toHaveBeenCalledTimes(1);
+  });
+
+  it('AC-PWA-11 a toolbar that does not ask for it leaves "+ New" alone offline', async () => {
+    const { button, created } = await renderNew({ online: false, needsNetwork: false });
+
+    await userEvent.click(button);
+
+    expect(button.getAttribute('aria-disabled')).toBeNull();
+    expect(created).toHaveBeenCalledTimes(1);
   });
 });

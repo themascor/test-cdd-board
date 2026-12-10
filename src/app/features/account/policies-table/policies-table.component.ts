@@ -25,6 +25,7 @@ import {
   COLUMNS,
   GROUP_OPTIONS,
   NO_LABELS,
+  OFFLINE_DISABLED_IDS,
   ROW_ITEMS,
   STATUS_CHOICES,
   TABLE_AREA_HEIGHT_PX,
@@ -73,6 +74,7 @@ export class PoliciesTable {
   protected readonly groupOptions = GROUP_OPTIONS;
   protected readonly tableAreaHeight = TABLE_AREA_HEIGHT_PX;
   protected readonly rowItems = ROW_ITEMS;
+  protected readonly offlineDisabledIds = OFFLINE_DISABLED_IDS;
   protected readonly actionsButtonClass = ACTIONS_BUTTON_CLASS;
 
   /** The Status select's labels by translation key, which follow the active language. */

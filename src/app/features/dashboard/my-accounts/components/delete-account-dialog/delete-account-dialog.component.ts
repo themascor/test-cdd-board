@@ -5,6 +5,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs';
 
+import { OfflineDisabledDirective } from '@shared/directives/offline-disabled/offline-disabled.directive';
+
 import {
   DELETE_ACCOUNT_DESCRIPTION_ID,
   DELETE_ACCOUNT_TITLE_ID,
@@ -21,7 +23,7 @@ import type {
  */
 @Component({
   selector: 'app-delete-account-dialog',
-  imports: [TranslatePipe],
+  imports: [OfflineDisabledDirective, TranslatePipe],
   templateUrl: './delete-account-dialog.component.html',
   styleUrl: './delete-account-dialog.component.css',
   encapsulation: ViewEncapsulation.None,

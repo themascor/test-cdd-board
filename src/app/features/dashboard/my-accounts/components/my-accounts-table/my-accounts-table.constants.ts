@@ -90,3 +90,6 @@ export const GROUP_LABEL_KEYS: Readonly<Record<string, string | undefined>> = Ob
 
 /** The id of the one group that holds rows which are not grouped. */
 export const UNGROUPED_ID = 'all';
+
+/** The menu items that change data: offline they are disabled (DEC-68). */
+export const OFFLINE_DISABLED_IDS: readonly string[] = [EDIT_ACCOUNT_ID, DELETE_ACCOUNT_ID];

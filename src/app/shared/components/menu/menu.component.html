@@ -16,18 +16,35 @@
     class="flex min-w-44 flex-col rounded-toolbar border border-border bg-surface-raised p-1.5 shadow-lg"
   >
     @for (item of items(); track item.id) {
-      <button
-        type="button"
-        cdkMenuItem
-        [cdkMenuItemDisabled]="item.disabled ?? false"
-        (cdkMenuItemTriggered)="chosen.emit(item)"
-        class="cursor-pointer rounded-button px-3 py-2 text-left text-sm text-text hover:bg-row-active focus-visible:bg-row-active aria-disabled:cursor-not-allowed aria-disabled:text-text-subtle aria-disabled:hover:bg-transparent"
-      >
-        {{ item.labelKey | translate }}
-        @if (item.suffixKey) {
-          <span class="ml-1 text-text-muted">{{ item.suffixKey | translate }}</span>
-        }
-      </button>
+      @if (offlineDisabledIds().includes(item.id)) {
+        <button
+          type="button"
+          cdkMenuItem
+          appOfflineDisabled
+          [cdkMenuItemDisabled]="item.disabled ?? false"
+          (cdkMenuItemTriggered)="chosen.emit(item)"
+          [class]="itemClass"
+        >
+          <ng-container *ngTemplateOutlet="itemLabel; context: { $implicit: item }" />
+        </button>
+      } @else {
+        <button
+          type="button"
+          cdkMenuItem
+          [cdkMenuItemDisabled]="item.disabled ?? false"
+          (cdkMenuItemTriggered)="chosen.emit(item)"
+          [class]="itemClass"
+        >
+          <ng-container *ngTemplateOutlet="itemLabel; context: { $implicit: item }" />
+        </button>
+      }
     }
   </div>
+</ng-template>
+
+<ng-template #itemLabel let-item>
+  {{ item.labelKey | translate }}
+  @if (item.suffixKey) {
+    <span class="ml-1 text-text-muted">{{ item.suffixKey | translate }}</span>
+  }
 </ng-template>

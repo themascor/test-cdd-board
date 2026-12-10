@@ -18,7 +18,8 @@
     </button>
     <button
       type="button"
-      class="min-h-10 cursor-pointer rounded-button bg-danger px-5 font-semibold text-text-on-primary hover:opacity-90"
+      appOfflineDisabled
+      class="min-h-10 cursor-pointer rounded-button bg-danger aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:opacity-50 px-5 font-semibold text-text-on-primary hover:opacity-90"
       (click)="dialogRef.close(true)"
     >
       {{ 'dashboard.myAccounts.deleteDialog.confirm' | translate }}

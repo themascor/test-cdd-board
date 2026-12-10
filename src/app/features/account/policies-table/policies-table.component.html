@@ -11,6 +11,7 @@
       searchPlaceholderKey="common.listToolbar.search"
       [groupOptions]="groupOptions"
       [showNew]="canEdit()"
+      newNeedsNetwork
       (termChanged)="store.setSearch($event)"
       (groupChosen)="onGroupChosen($event)"
       (newClicked)="openNew()"
@@ -164,6 +165,7 @@
                     @if (canEdit()) {
                       <app-menu
                         [items]="rowItems"
+                        [offlineDisabledIds]="offlineDisabledIds"
                         [triggerClass]="actionsButtonClass"
                         (chosen)="onRowAction(view.row.id)"
                       >

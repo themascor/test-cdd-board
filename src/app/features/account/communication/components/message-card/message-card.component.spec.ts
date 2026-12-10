@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import type { Message, Reply } from '@api/index';
+import { NetworkStatus } from '@core/network/network-status';
 import { provideTestTranslations } from '@testing/index';
 
 import { MessagesStore } from '../../state/messages.store';
@@ -86,12 +87,24 @@ function fakeStore(outcome = true) {
   };
 }
 
-async function renderCard(message: Message, store = fakeStore()) {
+async function renderCard(message: Message, store = fakeStore(), startOnline = true) {
+  const online = signal(startOnline);
   const view = await render(MessageCard, {
     inputs: { message },
-    providers: [provideTestTranslations(), { provide: MessagesStore, useValue: store }],
+    providers: [
+      provideTestTranslations(),
+      { provide: MessagesStore, useValue: store },
+      { provide: NetworkStatus, useValue: { online: online.asReadonly() } },
+    ],
   });
-  return { ...view, store };
+  return {
+    ...view,
+    store,
+    goOffline: () => {
+      online.set(false);
+      view.fixture.detectChanges();
+    },
+  };
 }
 
 describe('MessageCard', () => {
@@ -340,5 +353,46 @@ describe('MessageCard reply', () => {
     await renderCard(NEW_MESSAGE);
 
     expect(screen.queryByRole('list', { name: 'Replies' })).toBeNull();
+  });
+});
+
+describe('MessageCard offline', () => {
+  const replyButton = () => screen.getByRole('button', { name: `Reply: ${NEW_MESSAGE.subject}` });
+
+  afterEach(() => {
+    document.body.querySelector('.cdk-overlay-container')?.replaceChildren();
+  });
+
+  it('AC-PWA-11 offline Reply is aria-disabled and focusable, shows the tooltip and opens no form', async () => {
+    const { store } = await renderCard(NEW_MESSAGE, fakeStore(), false);
+    const button = replyButton();
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+
+    await userEvent.click(button);
+    expect(store.openReply).not.toHaveBeenCalled();
+    expect(screen.queryByRole('textbox', { name: 'Your reply' })).toBeNull();
+
+    button.focus();
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip.textContent.trim()).toBe("You're offline. Reconnect to make changes.");
+    expect(button.getAttribute('aria-describedby')).toBe(tooltip.id);
+  });
+
+  it('AC-PWA-11 AC-PWA-09 a reply form that is open when the connection drops stays open with Send disabled and sends nothing', async () => {
+    const { store, goOffline } = await renderCard(NEW_MESSAGE);
+    await userEvent.click(replyButton());
+    await userEvent.type(screen.getByRole('textbox', { name: 'Your reply' }), 'Thanks');
+
+    goOffline();
+
+    const send = screen.getByRole('button', { name: 'Send' });
+    expect(send.getAttribute('aria-disabled')).toBe('true');
+    await userEvent.click(send);
+    expect(store.reply).not.toHaveBeenCalled();
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Your reply' }).value).toBe(
+      'Thanks',
+    );
+    expect(replyButton().getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Cancel' }).getAttribute('aria-disabled')).toBeNull();
   });
 });

@@ -12,6 +12,7 @@
       [sortOptions]="sortOptions"
       [groupOptions]="groupOptions"
       [showNew]="canAdd()"
+      newNeedsNetwork
       [term]="store.query().q"
       (termChanged)="store.setSearch($event)"
       (sortChosen)="onSort($event)"

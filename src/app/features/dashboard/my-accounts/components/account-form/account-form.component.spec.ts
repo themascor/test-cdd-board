@@ -1,11 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { of } from 'rxjs';
 
 import type { Account, AccountOptions } from '@api/index';
+import { NetworkStatus } from '@core/network/network-status';
 import { IconFiles } from '@shared/components/icon/icon-files.service';
 import { provideTestTranslations } from '@testing/index';
 
@@ -68,7 +70,8 @@ const SELECT_LABELS = [
 ];
 const FIELD_COUNT = TEXT_LABELS.length + SELECT_LABELS.length;
 
-async function renderForm(account: Account | null = null) {
+async function renderForm(account: Account | null = null, startOnline = true) {
+  const online = signal(startOnline);
   const saved: AccountFormValue[] = [];
   const cancelled: true[] = [];
   const view = await render(AccountFormComponent, {
@@ -79,6 +82,7 @@ async function renderForm(account: Account | null = null) {
     },
     providers: [
       provideTestTranslations(),
+      { provide: NetworkStatus, useValue: { online: online.asReadonly() } },
       provideHttpClient(),
       provideHttpClientTesting(),
       // The select's chevron is an icon; its file is not under test.
@@ -89,7 +93,12 @@ async function renderForm(account: Account | null = null) {
   const http = TestBed.inject(HttpTestingController);
   http.expectOne('/api/accountOptions').flush(OPTIONS);
   await view.fixture.whenStable();
-  return { ...view, user, http, saved, cancelled };
+  const setOnline = async (value: boolean): Promise<void> => {
+    online.set(value);
+    view.fixture.detectChanges();
+    await view.fixture.whenStable();
+  };
+  return { ...view, user, http, saved, cancelled, setOnline };
 }
 
 type View = Awaited<ReturnType<typeof renderForm>>;
@@ -618,6 +627,62 @@ describe('AccountFormComponent', () => {
       expect(screen.getByRole('alert').textContent.trim()).toBe(
         'This account was changed elsewhere. Reload to see the latest.',
       );
+    });
+  });
+
+  describe('offline', () => {
+    const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Sav/ });
+
+    afterEach(() => {
+      document.body.querySelector('.cdk-overlay-container')?.replaceChildren();
+    });
+
+    it('AC-PWA-11 offline Save of a valid form is aria-disabled and focusable, sends nothing and shows the tooltip', async () => {
+      const { user, saved } = await renderForm(EXISTING, false);
+
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+      expect(saveButton().disabled).toBe(false);
+      await user.click(saveButton());
+      expect(saved).toEqual([]);
+
+      saveButton().focus();
+      const tooltip = await screen.findByRole('tooltip');
+      expect(tooltip.textContent.trim()).toBe("You're offline. Reconnect to make changes.");
+      expect(saveButton().getAttribute('aria-describedby')).toBe(tooltip.id);
+    });
+
+    it('AC-PWA-11 offline Enter in a field submits nothing', async () => {
+      const { user, saved } = await renderForm(EXISTING, false);
+
+      await user.type(screen.getByLabelText('Account name'), '{Enter}');
+
+      expect(saved).toEqual([]);
+    });
+
+    it('AC-PWA-11 a form that is open when the connection drops stays open with Save disabled, and Save works again online', async () => {
+      const { user, saved, setOnline } = await renderForm(EXISTING);
+      expect(saveButton().getAttribute('aria-disabled')).toBeNull();
+
+      await setOnline(false);
+      expect(screen.getByLabelText('Account name')).toBeTruthy();
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+      await user.click(saveButton());
+      expect(saved).toEqual([]);
+
+      await setOnline(true);
+      expect(saveButton().getAttribute('aria-disabled')).toBeNull();
+      await user.click(saveButton());
+      expect(saved).toHaveLength(1);
+    });
+
+    it('AC-PWA-11 AC-MANAGE-09 back online, Save of an invalid form is still marked disabled', async () => {
+      const { setOnline } = await renderForm(null);
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+
+      await setOnline(false);
+      await setOnline(true);
+
+      expect(saveButton().getAttribute('aria-disabled')).toBe('true');
     });
   });
 });

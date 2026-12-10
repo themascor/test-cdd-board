@@ -1,13 +1,16 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -19,8 +22,10 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PoliciesService, type Policy } from '@api/index';
+import { NetworkStatus } from '@core/network/network-status';
 import { FieldErrorComponent } from '@shared/components/field-error/field-error.component';
 import { SelectComponent } from '@shared/components/select/select.component';
+import { OfflineDisabledDirective } from '@shared/directives/offline-disabled/offline-disabled.directive';
 
 import {
   POLICY_FIELD_MESSAGES,
@@ -45,7 +50,13 @@ import { policyNumberUniqueValidator } from './policy-number.validator';
  */
 @Component({
   selector: 'app-policy-form',
-  imports: [ReactiveFormsModule, TranslatePipe, SelectComponent, FieldErrorComponent],
+  imports: [
+    FieldErrorComponent,
+    OfflineDisabledDirective,
+    ReactiveFormsModule,
+    SelectComponent,
+    TranslatePipe,
+  ],
   templateUrl: './policy-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -53,6 +64,8 @@ export class PolicyFormComponent {
   private static nextId = 0;
 
   private readonly policies = inject(PoliciesService);
+  private readonly online = inject(NetworkStatus).online;
+  private readonly saveButton = viewChild.required<ElementRef<HTMLButtonElement>>('saveButton');
 
   /** The policy to edit; `null` for a new one. */
   readonly policy = input<Policy | null>(null);
@@ -107,6 +120,19 @@ export class PolicyFormComponent {
   });
 
   constructor() {
+    // Save is `aria-disabled` while the form is invalid and while offline. The offline directive
+    // owns that attribute on the button and clears it when the connection returns, so a template
+    // binding would be overwritten: the attribute is set here, after every render.
+    afterRenderEffect(() => {
+      const button = this.saveButton().nativeElement;
+      const valid = this.canSave();
+      const online = this.online();
+      if (valid && online) {
+        button.removeAttribute('aria-disabled');
+      } else {
+        button.setAttribute('aria-disabled', 'true');
+      }
+    });
     this.form.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof FormSubmittedEvent) this.submitted.set(true);
       if (event instanceof FormResetEvent) this.submitted.set(false);

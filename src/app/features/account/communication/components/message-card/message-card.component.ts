@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import type { Message } from '@api/index';
 import { IconComponent } from '@shared/components/icon/icon.component';
+import { OfflineDisabledDirective } from '@shared/directives/offline-disabled/offline-disabled.directive';
 import { ShortDate } from '@shared/pipes/short-date/short-date';
 
 import { MessagesStore } from '../../state/messages.store';
@@ -34,7 +35,7 @@ import {
  */
 @Component({
   selector: 'app-message-card',
-  imports: [IconComponent, ReplyForm, ShortDate, TranslatePipe],
+  imports: [IconComponent, OfflineDisabledDirective, ReplyForm, ShortDate, TranslatePipe],
   templateUrl: './message-card.component.html',
   styleUrl: './message-card.component.css',
   host: { class: 'block' },

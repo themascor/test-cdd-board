@@ -1,13 +1,16 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -20,8 +23,10 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { type Account, AccountsService } from '@api/index';
+import { NetworkStatus } from '@core/network/network-status';
 import { FieldErrorComponent } from '@shared/components/field-error/field-error.component';
 import { SelectComponent } from '@shared/components/select/select.component';
+import { OfflineDisabledDirective } from '@shared/directives/offline-disabled/offline-disabled.directive';
 
 import {
   ACCOUNT_ADDRESS_FIELDS,
@@ -48,7 +53,13 @@ import type { AccountFormControls, AccountFormValue } from './models/account-for
  */
 @Component({
   selector: 'app-account-form',
-  imports: [ReactiveFormsModule, TranslatePipe, SelectComponent, FieldErrorComponent],
+  imports: [
+    FieldErrorComponent,
+    OfflineDisabledDirective,
+    ReactiveFormsModule,
+    SelectComponent,
+    TranslatePipe,
+  ],
   templateUrl: './account-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -56,6 +67,7 @@ export class AccountFormComponent {
   private static nextId = 0;
 
   private readonly accounts = inject(AccountsService);
+  private readonly online = inject(NetworkStatus).online;
 
   /** The account to edit; `null` for a new one. */
   readonly account = input<Account | null>(null);
@@ -68,6 +80,7 @@ export class AccountFormComponent {
   /** Emits when Cancel is pressed. */
   readonly cancelled = output();
 
+  private readonly saveButton = viewChild.required<ElementRef<HTMLButtonElement>>('saveButton');
   private readonly accountOptions = rxResource({
     stream: () => this.accounts.getAccountOptions(),
   });
@@ -141,6 +154,19 @@ export class AccountFormComponent {
   });
 
   constructor() {
+    // Save is `aria-disabled` while the form is invalid and while offline. The offline directive
+    // owns that attribute on the button and clears it when the connection returns, so a template
+    // binding would be overwritten: the attribute is set here, after every render.
+    afterRenderEffect(() => {
+      const button = this.saveButton().nativeElement;
+      const valid = this.canSave();
+      const online = this.online();
+      if (valid && online) {
+        button.removeAttribute('aria-disabled');
+      } else {
+        button.setAttribute('aria-disabled', 'true');
+      }
+    });
     this.form.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof FormSubmittedEvent) this.submitted.set(true);
       if (event instanceof FormResetEvent) this.submitted.set(false);

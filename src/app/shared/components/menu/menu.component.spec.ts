@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { NetworkStatus } from '@core/network/network-status';
 import { provideTestTranslations } from '@testing/index';
 
 import { MenuComponent } from './menu.component';
@@ -133,5 +135,83 @@ describe('MenuComponent', () => {
     const menu = await screen.findByRole('menu');
     expect(container.contains(menu)).toBe(false);
     expect(menu.closest('.cdk-overlay-container')).not.toBeNull();
+  });
+});
+
+describe('MenuComponent offline items', () => {
+  afterEach(() => {
+    document.body.querySelector('.cdk-overlay-container')?.replaceChildren();
+  });
+
+  async function renderOfflineMenu(startOnline: boolean) {
+    const online = signal(startOnline);
+    const chosen = vi.fn();
+    const view = await render(
+      `<app-menu [items]="items" [offlineDisabledIds]="['edit']" triggerLabelKey="test.menu.trigger" (chosen)="chosen($event)">Actions</app-menu>`,
+      {
+        imports: [MenuComponent],
+        providers: [
+          provideTestTranslations(),
+          { provide: NetworkStatus, useValue: { online: online.asReadonly() } },
+        ],
+        componentProperties: { items: ITEMS.slice(0, 2), chosen },
+      },
+    );
+    const translate = view.fixture.debugElement.injector.get(TranslateService);
+    translate.set('test.menu.trigger', 'Actions for Acme');
+    translate.set('test.menu.open', 'Open account');
+    translate.set('test.menu.edit', 'Edit');
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for Acme' }));
+    return {
+      chosen,
+      goOnline: () => {
+        online.set(true);
+        view.fixture.detectChanges();
+      },
+    };
+  }
+
+  it('AC-PWA-11 offline a listed item is aria-disabled, can not be chosen and keeps the menu open', async () => {
+    const { chosen } = await renderOfflineMenu(false);
+
+    const edit = await screen.findByRole('menuitem', { name: 'Edit' });
+    expect(edit.getAttribute('aria-disabled')).toBe('true');
+    await userEvent.click(edit);
+
+    expect(chosen).not.toHaveBeenCalled();
+    expect(screen.queryByRole('menu')).not.toBeNull();
+  });
+
+  it('AC-PWA-11 offline an item that is not listed still works', async () => {
+    const { chosen } = await renderOfflineMenu(false);
+
+    const open = await screen.findByRole('menuitem', { name: 'Open account' });
+    expect(open.getAttribute('aria-disabled')).toBeNull();
+    await userEvent.click(open);
+
+    expect(chosen).toHaveBeenCalledExactlyOnceWith({ id: 'open', labelKey: 'test.menu.open' });
+  });
+
+  it('AC-PWA-11 offline a listed item is focusable and explains itself in a tooltip on focus', async () => {
+    await renderOfflineMenu(false);
+    const edit = await screen.findByRole('menuitem', { name: 'Edit' });
+
+    edit.focus();
+
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip.textContent.trim()).toBe("You're offline. Reconnect to make changes.");
+    expect(edit.getAttribute('aria-describedby')).toBe(tooltip.id);
+  });
+
+  it('AC-PWA-11 online a listed item works as before, and offline it comes back to life when the connection returns', async () => {
+    const { chosen, goOnline } = await renderOfflineMenu(false);
+    const edit = await screen.findByRole('menuitem', { name: 'Edit' });
+    expect(edit.getAttribute('aria-disabled')).toBe('true');
+
+    goOnline();
+    expect(edit.getAttribute('aria-disabled')).toBeNull();
+    await userEvent.click(edit);
+
+    expect(chosen).toHaveBeenCalledExactlyOnceWith({ id: 'edit', labelKey: 'test.menu.edit' });
   });
 });
