@@ -1,20 +1,36 @@
+import { signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { NetworkStatus } from '@core/network/network-status';
 import { provideTestTranslations } from '@testing/index';
 
 import { ReplyForm } from './reply-form.component';
 
-async function renderForm(draft = '') {
+async function renderForm(draft = '', startOnline = true) {
+  const online = signal(startOnline);
   const draftChange = vi.fn();
   const submitted = vi.fn();
   const cancelled = vi.fn();
   const view = await render(ReplyForm, {
     inputs: { draft, sending: false },
     on: { draftChange, submitted, cancelled },
-    providers: [provideTestTranslations()],
+    providers: [
+      provideTestTranslations(),
+      { provide: NetworkStatus, useValue: { online: online.asReadonly() } },
+    ],
   });
-  return { ...view, user: userEvent.setup(), draftChange, submitted, cancelled };
+  return {
+    ...view,
+    user: userEvent.setup(),
+    draftChange,
+    submitted,
+    cancelled,
+    goOffline: () => {
+      online.set(false);
+      view.fixture.detectChanges();
+    },
+  };
 }
 
 function textbox(): HTMLTextAreaElement {
@@ -110,5 +126,38 @@ describe('ReplyForm', () => {
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(cancelled).toHaveBeenCalledOnce();
+  });
+});
+
+describe('ReplyForm offline', () => {
+  afterEach(() => {
+    document.body.querySelector('.cdk-overlay-container')?.replaceChildren();
+  });
+
+  it('AC-PWA-11 offline Send of a typed reply is aria-disabled and focusable, shows the tooltip and sends nothing', async () => {
+    const { submitted, user } = await renderForm('Thanks', false);
+
+    expect(sendButton().getAttribute('aria-disabled')).toBe('true');
+    expect(sendButton().disabled).toBe(false);
+    await user.click(sendButton());
+    expect(submitted).not.toHaveBeenCalled();
+
+    sendButton().focus();
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip.textContent.trim()).toBe("You're offline. Reconnect to make changes.");
+    expect(sendButton().getAttribute('aria-describedby')).toBe(tooltip.id);
+  });
+
+  it('AC-PWA-11 online Send works, and going offline disables it at once', async () => {
+    const { submitted, user, goOffline } = await renderForm('Thanks');
+    expect(sendButton().getAttribute('aria-disabled')).toBeNull();
+    await user.click(sendButton());
+    expect(submitted).toHaveBeenCalledTimes(1);
+
+    goOffline();
+    await user.click(sendButton());
+
+    expect(sendButton().getAttribute('aria-disabled')).toBe('true');
+    expect(submitted).toHaveBeenCalledTimes(1);
   });
 });

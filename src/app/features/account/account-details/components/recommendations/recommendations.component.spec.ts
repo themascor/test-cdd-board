@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { defer, NEVER, of, throwError, type Observable } from 'rxjs';
 
 import { PoliciesService, RecommendationsService, type Recommendation } from '@api/index';
+import { NetworkStatus } from '@core/network/network-status';
 import { MARITIME_LOGISTICS } from '@features/account/data/account.fixture';
 import { AccountStore } from '@features/account/state/account.store';
 import { ROUTE_ACCOUNT } from '@features/account/state/account.tokens';
@@ -36,11 +38,13 @@ interface Answers {
   patch?: Observable<Recommendation>;
 }
 
-async function renderRecommendations(answers: Answers = {}) {
+async function renderRecommendations(answers: Answers = {}, startOnline = true) {
+  const online = signal(startOnline);
   const patchRecommendation = vi.fn(() => answers.patch ?? NEVER);
   const view = await render(Recommendations, {
     providers: [
       provideTestTranslations(),
+      { provide: NetworkStatus, useValue: { online: online.asReadonly() } },
       { provide: ROUTE_ACCOUNT, useValue: of(MARITIME_LOGISTICS) },
       { provide: PoliciesService, useValue: { listPolicies: () => of([]) } },
       {
@@ -53,7 +57,14 @@ async function renderRecommendations(answers: Answers = {}) {
       AccountStore,
     ],
   });
-  return { ...view, patchRecommendation };
+  return {
+    ...view,
+    patchRecommendation,
+    goOffline: () => {
+      online.set(false);
+      view.fixture.detectChanges();
+    },
+  };
 }
 
 describe('Recommendations', () => {
@@ -127,5 +138,40 @@ describe('Recommendations', () => {
 
     expect(await screen.findByText(DISCOUNT.title)).toBeTruthy();
     expect(calls).toBe(2);
+  });
+
+  describe('offline', () => {
+    const applyButton = () => screen.getByRole('button', { name: `Apply: ${DISCOUNT.title}` });
+
+    afterEach(() => {
+      document.body.querySelector('.cdk-overlay-container')?.replaceChildren();
+    });
+
+    it('AC-PWA-11 offline Apply is aria-disabled and focusable, shows the tooltip and changes nothing', async () => {
+      const { patchRecommendation } = await renderRecommendations({}, false);
+      await screen.findByText(DISCOUNT.title);
+      const button = applyButton();
+      expect(button.getAttribute('aria-disabled')).toBe('true');
+      expect(button.hasAttribute('disabled')).toBe(false);
+
+      await userEvent.click(button);
+      expect(patchRecommendation).not.toHaveBeenCalled();
+      expect(button.textContent.trim()).toBe('Apply');
+
+      button.focus();
+      const tooltip = await screen.findByRole('tooltip');
+      expect(tooltip.textContent.trim()).toBe("You're offline. Reconnect to make changes.");
+      expect(button.getAttribute('aria-describedby')).toBe(tooltip.id);
+    });
+
+    it('AC-PWA-11 going offline disables Apply at once', async () => {
+      const { goOffline } = await renderRecommendations();
+      const button = await screen.findByRole('button', { name: `Apply: ${DISCOUNT.title}` });
+      expect(button.getAttribute('aria-disabled')).toBeNull();
+
+      goOffline();
+
+      expect(button.getAttribute('aria-disabled')).toBe('true');
+    });
   });
 });
