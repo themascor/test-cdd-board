@@ -35,6 +35,65 @@ test.describe('the section check', () => {
     );
   });
 
+  // The sizes of AC-TEST-07, written out: plain widths at 1080 px high, then the iPad sizes.
+  const SIZES = [
+    [768, 1080],
+    [1024, 1080],
+    [1280, 1080],
+    [1920, 1080],
+    [2560, 1080],
+    [768, 1024],
+    [820, 1180],
+    [1024, 1366],
+    [1180, 820],
+    [1366, 1024],
+  ] as const;
+
+  for (const [width, height] of SIZES) {
+    test(`AC-TEST-07 fails for a spill that happens only at ${String(width)}×${String(height)}`, async ({
+      page,
+    }) => {
+      const size = `(width: ${String(width)}px) and (height: ${String(height)}px)`;
+      const card = `<style>.card { height: 150px } @media ${size} { .card { height: 400px } }</style>
+        <div class="card" style="background:#ddd">Details</div>`;
+      await page.setContent(
+        pageHtml(
+          section('account-details', 'height:200px', card) +
+            section('communication', 'height:200px', '<p>Messages</p>'),
+        ),
+      );
+
+      await expect(checkSections(page, '/fixture/size')).rejects.toThrow(
+        new RegExp(
+          `/fixture/size.*${String(width)}×${String(height)} px.*"account-details".*"communication"`,
+          's',
+        ),
+      );
+    });
+  }
+
+  test('AC-TEST-07 measures a section that renders only once it is scrolled into view', async ({
+    page,
+  }) => {
+    // A deferred section: its placeholder is swapped for the section when it enters the viewport.
+    const lazy = `<div style="height:2000px">spacer</div>
+      ${section('account-details', 'height:200px', '<div style="height:400px;background:#ddd">Details</div>')}
+      <div data-placeholder="communication" style="height:200px"></div>
+      <script>
+        const placeholder = document.querySelector('[data-placeholder]');
+        new IntersectionObserver((entries, observer) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          placeholder.outerHTML = ${JSON.stringify(section('communication', 'height:200px', '<p>Messages</p>'))};
+        }).observe(placeholder);
+      </script>`;
+    await page.setContent(pageHtml(lazy));
+
+    await expect(checkSections(page, '/fixture/deferred')).rejects.toThrow(
+      /\/fixture\/deferred.*"account-details".*"communication"/s,
+    );
+  });
+
   test('AC-TEST-07 passes for content clipped by a scroll container inside a section', async ({
     page,
   }) => {
