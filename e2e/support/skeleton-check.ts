@@ -30,10 +30,34 @@ export const SKELETON_TIMEOUT_MS = 10_000;
  * Waits for the skeleton of each named loading section and fails, naming the section, when it
  * never shows or when one of its blocks is coloured like its card.
  */
-export function checkSkeletons(
-  _page: Page,
-  _names: readonly string[],
-  _timeoutMs = SKELETON_TIMEOUT_MS,
+export async function checkSkeletons(
+  page: Page,
+  names: readonly string[],
+  timeoutMs = SKELETON_TIMEOUT_MS,
 ): Promise<void> {
-  return Promise.reject(new Error('not implemented'));
+  for (const name of names) {
+    const skeleton = page.locator(`[data-loading-section="${name}"] [data-skeleton]`).first();
+    try {
+      await skeleton.waitFor({ state: 'attached', timeout: timeoutMs });
+    } catch {
+      throw new Error(
+        `Loading section "${name}" never showed a skeleton within ${String(timeoutMs)} ms`,
+      );
+    }
+    const sameColour = await skeleton.evaluate(cardColourOfSameBlock);
+    if (sameColour !== null) {
+      throw new Error(
+        `Loading section "${name}": a skeleton block is coloured like its card (${sameColour})`,
+      );
+    }
+  }
+}
+
+/** Runs in the page: the card's background colour when a block has the same, else `null`. */
+function cardColourOfSameBlock(card: Element): string | null {
+  const cardColour = getComputedStyle(card).backgroundColor;
+  const same = [...card.querySelectorAll('[data-skeleton-block]')].some(
+    (block) => getComputedStyle(block).backgroundColor === cardColour,
+  );
+  return same ? cardColour : null;
 }
