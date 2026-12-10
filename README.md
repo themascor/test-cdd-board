@@ -119,7 +119,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | PDF §C · Signals or NgRx, explain in README | AC-STATE-01, AC-DOC-02 | [src/app/features/dashboard/my-accounts/state/my-accounts.store.ts:28](src/app/features/dashboard/my-accounts/state/my-accounts.store.ts#L28) |
 | PDF §C · Derived/computed state | AC-STATE-02, AC-ACCT-21 | [src/app/features/account/policies-table/state/policies-table.store.ts:55](src/app/features/account/policies-table/state/policies-table.store.ts#L55) |
 | PDF §C · State scoped per feature | AC-STATE-01 | [src/app/features/account/account.routes.ts:25](src/app/features/account/account.routes.ts#L25) |
-| PDF §D · Reactive Forms for editable blocks (add/edit Policy) | AC-POL-01, AC-POL-02, AC-POL-04 | [src/app/features/account/policies-table/components/policy-form/policy-form.component.ts:38](src/app/features/account/policies-table/components/policy-form/policy-form.component.ts#L38) |
+| PDF §D · Reactive Forms for editable blocks (add/edit Policy) | AC-POL-01, AC-POL-02, AC-POL-04 | [src/app/features/account/policies-table/components/policy-form/policy-form.utils.ts:31](src/app/features/account/policies-table/components/policy-form/policy-form.utils.ts#L31) |
 | PDF §D · Sync validators + one async validator with debounce | AC-POL-04, AC-POL-05 | [src/app/features/account/policies-table/components/policy-form/policy-number.validator.ts:11](src/app/features/account/policies-table/components/policy-form/policy-number.validator.ts#L11) |
 | PDF §D · Inline messages, disabled states, submit-loading, optimistic update + rollback | AC-POL-06, AC-POL-07, AC-ACCT-14, AC-ACCT-18 | [src/app/features/account/policies-table/state/policy-saves.ts:26](src/app/features/account/policies-table/state/policy-saves.ts#L26) |
 | PDF §E · Responsive (desktop/tablet) | AC-UI-05, AC-UI-03 | [e2e/dashboard-design.spec.ts:155](e2e/dashboard-design.spec.ts#L155) |
@@ -132,7 +132,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | PDF §G · Test scripts in package.json, passing | – | [package.json:13](package.json#L13) |
 | PDF §H · NPM scripts start, start:api, build, lint, test, e2e | – | [package.json:6](package.json#L6) |
 | PDF §H · GitHub Actions running lint, test, build on PR | – | [.github/workflows/ci.yml:52](.github/workflows/ci.yml#L52) |
-| PDF Mock API · json-server seed (accounts, policies, workQueue, news) | – | [mock-api/seed.json:462](mock-api/seed.json#L462) |
+| PDF Mock API · json-server seed (accounts, policies, workQueue, news) | Data contract | [mock-api/seed.json:462](mock-api/seed.json#L462) |
 | PDF Mock API · Endpoints for filters/sort/pagination | AC-DASH-13, AC-DASH-14, AC-DASH-16, AC-PERF-04 | [mock-api/server.mjs:24](mock-api/server.mjs#L24) |
 | PDF Mock API · GET /policies/check-unique for the async validator | AC-POL-05 | [mock-api/server.mjs:40](mock-api/server.mjs#L40) |
 | PDF Hosting · Host publicly, URL in README | AC-DOC-01 | [render.yaml:6](render.yaml#L6) |
@@ -157,13 +157,13 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | note §3 · Dedicated models & types | AC-CODE-05 | [src/app/features/dashboard/my-accounts/models/my-accounts.model.ts:5](src/app/features/dashboard/my-accounts/models/my-accounts.model.ts#L5) |
 | note §3 · SVG assets organization | AC-ARCH-05 | [src/app/shared/components/icon/icon.component.ts:27](src/app/shared/components/icon/icon.component.ts#L27) |
 | note §4 · OpenAPI single source of truth | AC-DATA-02 | [openapi.yaml:1](openapi.yaml#L1) |
-| note §4 · Client generation via ng-openapi | AC-DATA-02 | [ng-openapi.config.ts:19](ng-openapi.config.ts#L19) |
+| note §4 · Client generation via ng-openapi | AC-DATA-02 | [ng-openapi.config.ts:7](ng-openapi.config.ts#L7) |
 | note §4 · Generated output directory, read-only | AC-DATA-03 | [.github/workflows/ci.yml:99](.github/workflows/ci.yml#L99) |
 | note §4 · Correlation ID & concurrency headers | AC-DATA-06, AC-DATA-07, AC-POL-08 | [src/app/core/http/correlation-id/correlation-id.interceptor.ts:12](src/app/core/http/correlation-id/correlation-id.interceptor.ts#L12) |
 | note §4 · Retry with exponential backoff & jitter | AC-DATA-08 | [src/app/core/http/retry/retry.interceptor.ts:20](src/app/core/http/retry/retry.interceptor.ts#L20) |
 | note §5 · ControlValueAccessor compliance | AC-POL-09, AC-A11Y-04, AC-A11Y-05 | [src/app/shared/components/select/select.component.ts:16](src/app/shared/components/select/select.component.ts#L16) |
 | note §6 · ngx-translate enforcement | AC-I18N-01 | [eslint-rules/no-raw-template-strings.js:61](eslint-rules/no-raw-template-strings.js#L61) |
-| note §6 · Translation usage & keys | AC-I18N-02 | [src/app/app.config.ts:4](src/app/app.config.ts#L4) |
+| note §6 · Translation usage & keys | AC-I18N-02 | [src/app/app.config.ts:33](src/app/app.config.ts#L33) |
 | note §7 · Semantic HTML & landmarks | AC-A11Y-01 | [src/app/core/shell/shell.component.html:13](src/app/core/shell/shell.component.html#L13) |
 | note §7 · Accessible names & form associations | AC-A11Y-04, AC-POL-06 | [src/app/shared/components/field-error/field-error.component.ts:31](src/app/shared/components/field-error/field-error.component.ts#L31) |
 | note §7 · Custom dropdowns & widgets ARIA | AC-A11Y-05, AC-A11Y-06, AC-POL-02 | [src/app/shared/components/select/select.component.html:38](src/app/shared/components/select/select.component.html#L38) |
@@ -171,7 +171,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | note §7 · Decorative assets & visually hidden text | AC-A11Y-03 | [src/app/shared/components/icon/icon.component.ts:44](src/app/shared/components/icon/icon.component.ts#L44) |
 | note §8 · Route-level code splitting | AC-ARCH-06 | [src/app/app.routes.ts:7](src/app/app.routes.ts#L7) |
 | note §8 · Deferrable views | AC-PERF-06 | [src/app/features/account/page/account-page.component.html:69](src/app/features/account/page/account-page.component.html#L69) |
-| note §8 · Zoneless & signal-driven | AC-ARCH-07 | [src/app/app.config.ts:16](src/app/app.config.ts#L16) |
+| note §8 · Zoneless & signal-driven | AC-ARCH-07 | [src/app/app.ts:10](src/app/app.ts#L10) |
 | note §8 · Virtual scrolling | AC-PERF-02 | [src/app/features/dashboard/work-queue/components/work-queue-table/work-queue-table.component.html:29](src/app/features/dashboard/work-queue/components/work-queue-table/work-queue-table.component.html#L29) |
 | note §8 · Stable tracking & lightweight rows | AC-PERF-03 | [eslint-rules/track-by-id.js:13](eslint-rules/track-by-id.js#L13) |
 | note §8 · Off-main-thread processing & input debouncing | AC-PERF-04, AC-DASH-12 | [src/app/shared/components/list-toolbar/list-toolbar.component.ts:107](src/app/shared/components/list-toolbar/list-toolbar.component.ts#L107) |
@@ -189,7 +189,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | notes.md code organisation §3 · Path aliases in tsconfig, used across areas | AC-ARCH-15, AC-ARCH-16 | [tsconfig.json:18](tsconfig.json#L18) |
 | notes.md code organisation §3 rule 4 · Lint fails on `../../../` | AC-ARCH-17 | [eslint.config.js:13](eslint.config.js#L13) |
 | notes.md code organisation §4 · Move the merged code in one Ticket; README Ticket after it | – | [README.md:43](README.md#L43) |
-| notes.md account management · Intro | AC-MANAGE-01, AC-MANAGE-02 | [src/app/features/dashboard/my-accounts/components/account-dialog/account-dialog.component.ts:28](src/app/features/dashboard/my-accounts/components/account-dialog/account-dialog.component.ts#L28) |
+| notes.md account management · Intro (replaces AC-DASH-19 and part of DEC-05, extends DEC-20; style like the policy form) | AC-MANAGE-01, AC-MANAGE-02 | [src/app/features/dashboard/my-accounts/components/account-dialog/account-dialog.component.ts:28](src/app/features/dashboard/my-accounts/components/account-dialog/account-dialog.component.ts#L28) |
 | notes.md account management §1 · Who sees what; guarded routes | AC-MANAGE-01, AC-MANAGE-03, AC-TEST-04 | [src/app/core/auth/underwriter.guard.ts:13](src/app/core/auth/underwriter.guard.ts#L13) |
 | notes.md account management §2 · Account form dialog and routes | AC-MANAGE-02, AC-MANAGE-04 | [src/app/features/dashboard/my-accounts/components/account-dialog/account-dialog-routing.ts:39](src/app/features/dashboard/my-accounts/components/account-dialog/account-dialog-routing.ts#L39) |
 | notes.md account management §2 · Reactive Form, custom selects, options from the API | AC-MANAGE-05, AC-MANAGE-06 | [src/app/features/dashboard/my-accounts/components/account-form/account-form.component.ts:66](src/app/features/dashboard/my-accounts/components/account-form/account-form.component.ts#L66) |
@@ -214,7 +214,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | notes.md route transitions · Header and nav don't animate; routed dialogs keep their own animation | AC-UI-14 | [src/app/core/navigation/page-transition.ts:13](src/app/core/navigation/page-transition.ts#L13) |
 | notes.md route transitions · Reduced motion skips; no View Transitions support switches without error | AC-UI-15, AC-UI-09 | [src/app/core/navigation/page-transition.ts:5](src/app/core/navigation/page-transition.ts#L5) |
 | notes.md route transitions · Unit and e2e tests | AC-UI-13, AC-UI-15 | [e2e/page-transition.spec.ts:209](e2e/page-transition.spec.ts#L209) |
-| notes.md readable code · Lint limits | AC-CODE-01 | [eslint.config.js:141](eslint.config.js#L141) |
+| notes.md readable code · Lint limits (max-lines, max-lines-per-function, complexity, max-depth, max-params) | AC-CODE-01 | [eslint.config.js:141](eslint.config.js#L141) |
 | notes.md readable code · no-nested-ternary, explicit return types | AC-CODE-02 | [eslint.config.js:146](eslint.config.js#L146) |
 | notes.md readable code · member-ordering | AC-CODE-03 | [eslint.config.js:168](eslint.config.js#L168) |
 | notes.md readable code · naming-convention | AC-CODE-04 | [eslint.config.js:150](eslint.config.js#L150) |
