@@ -75,6 +75,15 @@ describe('DashboardPage', () => {
     });
   });
 
+  it("AC-UI-17 the work-queue slot's design height (551 px, D-DASH.work-queue) is its min-height, not its height", async () => {
+    const { container } = await renderPage();
+
+    const slot = container.querySelector<HTMLElement>('[data-slot="work-queue"]');
+    expect(slot?.style.minHeight).toBe('551px');
+    expect(slot?.style.height).toBe('');
+    expect(slot?.className).not.toMatch(/(^|\s)h-\[/);
+  });
+
   it('AC-DASH-10 the my-accounts slot holds the My accounts card, loading its accounts', async () => {
     const { container } = await renderPage();
 
