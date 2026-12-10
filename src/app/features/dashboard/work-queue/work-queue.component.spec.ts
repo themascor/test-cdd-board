@@ -76,7 +76,10 @@ async function renderCard(url = '/dashboard') {
 }
 
 /** Renders the card with a work queue that comes from `workQueue$`, without waiting for rows. */
-async function renderCardWith(workQueue$: Observable<readonly WorkQueueItem[]>) {
+async function renderCardWith(
+  workQueue$: Observable<readonly WorkQueueItem[]>,
+  url = '/dashboard',
+) {
   const view = await render(WorkQueue, {
     providers: [
       provideTestTranslations(),
@@ -87,7 +90,7 @@ async function renderCardWith(workQueue$: Observable<readonly WorkQueueItem[]>) 
     ],
     routes: [{ path: 'dashboard', children: [] }],
   });
-  await view.navigate('/dashboard');
+  await view.navigate(url);
   return view;
 }
 
@@ -249,7 +252,10 @@ describe('WorkQueue', () => {
   });
 
   it('AC-DATA-11 shows the empty state in a tab with no items, and the tabs keep their counts', async () => {
-    await renderCardWith(of(ITEMS.filter((workItem) => workItem.type !== 'Underwriter Referral')));
+    await renderCardWith(
+      of(ITEMS.filter((workItem) => workItem.type !== 'Underwriter Referral')),
+      '/dashboard?wq=referrals',
+    );
 
     expect(await screen.findByText('No items in this tab.')).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Assigned to me (1)' })).toBeTruthy();

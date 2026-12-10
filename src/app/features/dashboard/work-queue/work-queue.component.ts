@@ -3,10 +3,12 @@ import { ChangeDetectionStrategy, Component, inject, Injector, viewChildren } fr
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { DataStateComponent } from '@shared/components/data-state/data-state.component';
+
 import { WorkQueueTable } from './components/work-queue-table/work-queue-table.component';
 import { WorkQueueStore } from './state/work-queue.store';
 import { WorkQueueTabItem } from './work-queue-tab.directive';
-import { PANEL_ID, WORK_QUEUE_TABS } from './work-queue.constants';
+import { CARD_HEIGHT_PX, PANEL_ID, WORK_QUEUE_TABS } from './work-queue.constants';
 import { tabElementId } from './work-queue.utils';
 
 /**
@@ -17,7 +19,7 @@ import { tabElementId } from './work-queue.utils';
  */
 @Component({
   selector: 'app-work-queue',
-  imports: [TranslatePipe, WorkQueueTable, WorkQueueTabItem],
+  imports: [DataStateComponent, TranslatePipe, WorkQueueTable, WorkQueueTabItem],
   providers: [WorkQueueStore],
   templateUrl: './work-queue.component.html',
   host: { class: 'block' },
@@ -28,6 +30,7 @@ export class WorkQueue {
 
   protected readonly tabs = WORK_QUEUE_TABS;
   protected readonly panelId = PANEL_ID;
+  protected readonly cardHeight = CARD_HEIGHT_PX;
   protected readonly tabElementId = tabElementId;
 
   private readonly tabItems = viewChildren(WorkQueueTabItem);

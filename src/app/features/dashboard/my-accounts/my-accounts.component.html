@@ -47,6 +47,8 @@
   </div>
   <app-data-state
     class="mt-[22px]"
+    data-loading-section="my-accounts"
+    skeletonShape="rows"
     [loading]="firstLoad()"
     [error]="store.failed()"
     [empty]="noMatch()"
