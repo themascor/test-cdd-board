@@ -33,4 +33,61 @@ test.describe('the section check', () => {
       /\/fixture\/spill.*768×1080.*"account-details".*"communication"/s,
     );
   });
+
+  test('AC-TEST-07 passes for content clipped by a scroll container inside a section', async ({
+    page,
+  }) => {
+    const scroller =
+      '<div style="height:100px;overflow:auto"><div style="height:800px;background:#ddd">Rows</div></div>';
+    await page.setContent(
+      pageHtml(
+        section('account-details', 'height:200px', scroller) +
+          section('communication', 'height:200px', '<p>Messages</p>'),
+      ),
+    );
+
+    await checkSections(page, '/fixture/scroll');
+  });
+
+  test('AC-TEST-07 passes for an overlay outside every section', async ({ page }) => {
+    const overlay =
+      '<div class="cdk-overlay-container" style="position:fixed;left:0;top:0;width:100%;height:100%">Menu</div>';
+    await page.setContent(
+      pageHtml(
+        section('account-details', 'height:200px', '<p>Details</p>') +
+          section('communication', 'height:200px', '<p>Messages</p>') +
+          overlay,
+      ),
+    );
+
+    await checkSections(page, '/fixture/overlay');
+  });
+
+  test('AC-TEST-07 passes for sections that touch edge to edge, and for hidden content', async ({
+    page,
+  }) => {
+    const hidden =
+      '<div style="display:none;height:900px">gone</div><div style="visibility:hidden;height:900px">gone</div>';
+    await page.setContent(
+      pageHtml(
+        section('account-details', 'height:200px', hidden) +
+          section('communication', 'height:200px', '<p>Messages</p>') +
+          section('policies-table', 'height:200px', '<p>Policies</p>'),
+      ),
+    );
+
+    await checkSections(page, '/fixture/touching');
+  });
+
+  test('AC-TEST-07 fails for a page with fewer than two marked sections', async ({ page }) => {
+    await page.setContent(pageHtml(section('account-details', 'height:200px', '<p>Details</p>')));
+    await expect(checkSections(page, '/fixture/one')).rejects.toThrow(
+      /\/fixture\/one.*fewer than two/s,
+    );
+
+    await page.setContent(pageHtml('<p>No sections</p>'));
+    await expect(checkSections(page, '/fixture/none')).rejects.toThrow(
+      /\/fixture\/none.*fewer than two/s,
+    );
+  });
 });
