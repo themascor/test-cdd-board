@@ -1,4 +1,6 @@
 <app-data-state
+  data-loading-section="exposure-distribution"
+  skeletonShape="lines"
   [loading]="store.policiesLoading()"
   [error]="store.policiesFailed()"
   [empty]="bars().length === 0"
