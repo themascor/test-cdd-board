@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { render, screen, within } from '@testing-library/angular';
 import { of } from 'rxjs';
 
+import { NetworkStatus } from '@core/network/network-status';
 import { IconFiles } from '@shared/components/icon/icon-files.service';
 import { provideTestTranslations } from '@testing/index';
 
@@ -12,11 +13,12 @@ class PageStub {
   protected readonly title = 'Page title';
 }
 
-async function renderShell() {
+async function renderShell(online = true) {
   const view = await render(ShellComponent, {
     routes: [{ path: 'page', component: PageStub }],
     providers: [
       { provide: IconFiles, useValue: { load: () => of('<svg></svg>') } },
+      { provide: NetworkStatus, useValue: { online: signal(online) } },
       provideTestTranslations(),
     ],
   });
@@ -54,5 +56,19 @@ describe('ShellComponent', () => {
     await renderShell();
     const region = screen.getByRole('region', { name: 'Notifications' });
     expect(screen.getByRole('main').contains(region)).toBe(false);
+  });
+
+  it('AC-PWA-10 shows the offline banner below the nav and above main while offline, and no banner online', async () => {
+    await renderShell(false);
+    const banner = screen.getByRole('status');
+    const follows = (a: Node, b: Node): boolean =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(screen.getByRole('navigation'), banner)).toBe(true);
+    expect(follows(banner, screen.getByRole('main'))).toBe(true);
+  });
+
+  it('AC-PWA-10 renders no banner in the shell while online', async () => {
+    await renderShell(true);
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });
