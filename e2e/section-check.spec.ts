@@ -50,6 +50,27 @@ test.describe('the section check', () => {
     await checkSections(page, '/fixture/scroll');
   });
 
+  for (const overflow of ['hidden', 'auto']) {
+    test(`AC-TEST-07 fails for a section with overflow ${overflow} whose content runs past its height`, async ({
+      page,
+    }) => {
+      // DEC-62: a section grows to hold its content, so one that clips or scrolls it is a defect.
+      await page.setContent(
+        pageHtml(
+          section(
+            'account-details',
+            `height:200px;overflow:${overflow}`,
+            '<div style="height:400px;background:#ddd">Details</div>',
+          ) + section('communication', 'height:200px', '<p>Messages</p>'),
+        ),
+      );
+
+      await expect(checkSections(page, `/fixture/clipping-${overflow}`)).rejects.toThrow(
+        /"account-details".*"communication"/s,
+      );
+    });
+  }
+
   test('AC-TEST-07 passes for an overlay outside every section', async ({ page }) => {
     const overlay =
       '<div class="cdk-overlay-container" style="position:fixed;left:0;top:0;width:100%;height:100%">Menu</div>';
