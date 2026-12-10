@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
+import { SwUpdate, type VersionEvent } from '@angular/service-worker';
 import { render, screen, within } from '@testing-library/angular';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { NetworkStatus } from '@core/network/network-status';
 import { IconFiles } from '@shared/components/icon/icon-files.service';
@@ -8,17 +9,20 @@ import { provideTestTranslations } from '@testing/index';
 
 import { ShellComponent } from './shell.component';
 
+const BANNER_TEXT = "You're offline: showing the last loaded data";
+
 @Component({ template: '<h1 [textContent]="title"></h1>' })
 class PageStub {
   protected readonly title = 'Page title';
 }
 
-async function renderShell(online = true) {
+async function renderShell(online = true, versionUpdates = new Subject<VersionEvent>()) {
   const view = await render(ShellComponent, {
     routes: [{ path: 'page', component: PageStub }],
     providers: [
       { provide: IconFiles, useValue: { load: () => of('<svg></svg>') } },
       { provide: NetworkStatus, useValue: { online: signal(online) } },
+      { provide: SwUpdate, useValue: { isEnabled: true, versionUpdates } },
       provideTestTranslations(),
     ],
   });
@@ -60,7 +64,7 @@ describe('ShellComponent', () => {
 
   it('AC-PWA-10 shows the offline banner below the nav and above main while offline', async () => {
     await renderShell(false);
-    const banner = screen.getByRole('status');
+    const banner = screen.getByText(BANNER_TEXT);
     const follows = (a: Node, b: Node): boolean =>
       Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(follows(screen.getByRole('navigation'), banner)).toBe(true);
@@ -69,6 +73,24 @@ describe('ShellComponent', () => {
 
   it('AC-PWA-10 renders no banner in the shell while online', async () => {
     await renderShell(true);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(BANNER_TEXT)).toBeNull();
+  });
+
+  it('AC-PWA-12 shows the new-version prompt with the toasts, outside main, once a version is ready', async () => {
+    const versionUpdates = new Subject<VersionEvent>();
+    const view = await renderShell(true, versionUpdates);
+    expect(screen.queryByText('A new version is available')).toBeNull();
+
+    versionUpdates.next({
+      type: 'VERSION_READY',
+      currentVersion: { hash: 'old' },
+      latestVersion: { hash: 'new' },
+    });
+    view.fixture.detectChanges();
+
+    const prompt = screen.getByText('A new version is available');
+    const stack = screen.getByRole('region', { name: 'Notifications' }).parentElement;
+    expect(stack?.contains(prompt)).toBe(true);
+    expect(screen.getByRole('main').contains(prompt)).toBe(false);
   });
 });

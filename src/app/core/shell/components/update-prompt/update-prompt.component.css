@@ -1,0 +1,15 @@
+/* The prompt slides and fades in like a toast, over the motion values of AD-09. */
+.update-prompt-enter {
+  animation: update-prompt-in var(--duration-300) var(--ease-soft);
+}
+
+@keyframes update-prompt-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

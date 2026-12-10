@@ -18,7 +18,8 @@ import { ToastComponent } from '../../toast.component';
  * The toasts on screen, in the top-right corner and filling downward: info and success in one
  * `aria-live="polite"` region, errors below them as `role="alert"`. Toasts slide
  * and fade in and out (`animate.enter` and `animate.leave`); when one leaves, the toasts under it
- * glide up into the freed space.
+ * glide up into the freed space. Projected content, such as the new-version prompt, sits between
+ * the two regions.
  */
 @Component({
   selector: 'app-toast-host',

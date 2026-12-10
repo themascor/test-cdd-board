@@ -61,6 +61,11 @@
     },
     "offline": {
       "banner": "You're offline: showing the last loaded data"
+    },
+    "update": {
+      "message": "A new version is available",
+      "reload": "Reload",
+      "dismiss": "Dismiss"
     }
   },
   "comingSoon": {
