@@ -55,6 +55,9 @@ export class ListToolbar {
   /** Shows the "+ New" button. */
   readonly showNew = input(false, { transform: booleanAttribute });
 
+  /** Offline, "+ New" is `aria-disabled` and shows the offline tooltip (AD-38). */
+  readonly newNeedsNetwork = input(false, { transform: booleanAttribute });
+
   /** Emits the trimmed search term, 300 ms after the last keystroke. */
   readonly termChanged = output<string>();
   /** Emits the field and direction chosen in the Sort menu. */
