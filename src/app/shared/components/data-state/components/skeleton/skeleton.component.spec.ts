@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { render } from '@testing-library/angular';
+import { render, screen } from '@testing-library/angular';
 
 import { provideReducedMotion, provideTestTranslations } from '@testing/index';
 
@@ -89,6 +89,29 @@ describe('SkeletonComponent', () => {
     for (const block of all) {
       expect(block.classList).toContain('bg-border');
       expect(block.classList).toContain('rounded-pill');
+    }
+  });
+
+  it('AC-UI-20 keeps the given height', async () => {
+    const { card } = await renderSkeleton('rows', 240);
+
+    expect(card.style.height).toBe('240px');
+  });
+
+  it('AC-UI-20 is a busy status with the translated label', async () => {
+    await renderSkeleton('lines', 240);
+
+    const status = screen.getByRole('status', { name: 'Loading' });
+    expect(status.getAttribute('aria-busy')).toBe('true');
+    expect(status.hasAttribute('data-skeleton')).toBe(true);
+    expect(status.getAttribute('data-check')).toBe('card');
+  });
+
+  it('AC-UI-20 hides every block from assistive technology', async () => {
+    const { card } = await renderSkeleton('rows', 300);
+
+    for (const block of blocks(card)) {
+      expect(block.closest('[aria-hidden="true"]')).not.toBeNull();
     }
   });
 });
