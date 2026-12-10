@@ -70,4 +70,12 @@ describe('PortfolioGoals', () => {
     expect(await screen.findAllByRole('meter')).toHaveLength(4);
     expect(requests).toBe(2);
   });
+
+  it('AC-UI-21 AC-TEST-10 marks its loading section and sketches lines while the goals load', async () => {
+    const { container } = await renderCard(NEVER);
+
+    const section = container.querySelector('[data-loading-section="portfolio-goals"]');
+    expect(section?.querySelector('[data-skeleton-line]')).not.toBeNull();
+    expect(section?.querySelector('[data-skeleton-row]')).toBeNull();
+  });
 });

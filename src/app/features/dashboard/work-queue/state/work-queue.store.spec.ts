@@ -1,7 +1,7 @@
 import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { NEVER, of } from 'rxjs';
+import { defer, NEVER, of, throwError } from 'rxjs';
 
 import type { WorkQueueItem } from '@api/index';
 import { ReferenceDataService } from '@core/data/reference-data.service';
@@ -112,5 +112,60 @@ describe('WorkQueueStore', () => {
 
     expect(store.tab()).toBe('referrals');
     expect(store.rows().map((row) => row.id)).toEqual([1, 4]);
+  });
+
+  it('AC-DATA-11 is loading until the cached work queue arrives, then neither failed nor empty', async () => {
+    const { store } = createStore(NEVER);
+    await TestBed.inject(Router).navigateByUrl('/');
+
+    expect(store.loading()).toBe(true);
+    expect(store.failed()).toBe(false);
+    expect(store.empty()).toBe(false);
+  });
+
+  it('AC-DATA-11 stops loading once the cached work queue has arrived', async () => {
+    const { store } = createStore();
+    await TestBed.inject(Router).navigateByUrl('/');
+    await settle();
+
+    expect(store.loading()).toBe(false);
+    expect(store.failed()).toBe(false);
+    expect(store.empty()).toBe(false);
+  });
+
+  it('AC-DATA-11 fails when the cached work queue fails, and a retry asks it again', async () => {
+    let requests = 0;
+    const { store, router } = createStore(
+      defer(() => {
+        requests += 1;
+        return requests === 1 ? throwError(() => new Error('boom')) : of(ITEMS);
+      }),
+    );
+    await router.navigateByUrl('/');
+    await settle();
+    expect(store.failed()).toBe(true);
+    expect(store.loading()).toBe(false);
+    expect(store.rows()).toEqual([]);
+
+    store.retry();
+    await settle();
+
+    expect(requests).toBe(2);
+    expect(store.failed()).toBe(false);
+    expect(store.counts()).toEqual({ assigned: 2, pending: 2, referrals: 2 });
+  });
+
+  it('AC-DATA-11 is empty on a tab with no items while the other tabs still count theirs', async () => {
+    const { store, router } = createStore(
+      of(ITEMS.filter((workItem) => workItem.type !== 'Underwriter Referral')),
+    );
+    await router.navigateByUrl('/?wq=referrals');
+    await settle();
+
+    expect(store.empty()).toBe(true);
+    expect(store.counts()).toEqual({ assigned: 1, pending: 1, referrals: 0 });
+
+    await router.navigateByUrl('/?wq=assigned');
+    expect(store.empty()).toBe(false);
   });
 });

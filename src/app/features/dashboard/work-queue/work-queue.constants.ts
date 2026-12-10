@@ -14,3 +14,6 @@ export const WORK_QUEUE_TABS: readonly WorkQueueTab[] = WORK_QUEUE_TAB_IDS.map((
 
 /** The id of the tabpanel the tabs control. */
 export const PANEL_ID = 'work-queue-panel';
+
+/** The card's final height in pixels (D-DASH.work-queue), so loading doesn't shift the page. */
+export const CARD_HEIGHT_PX = 551;

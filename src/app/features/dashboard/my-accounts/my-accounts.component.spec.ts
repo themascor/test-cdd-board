@@ -594,4 +594,12 @@ describe('MyAccounts', () => {
     expect(await screen.findByText('NAMEX Tech Solutions')).toBeTruthy();
     expect(screen.queryByText('No accounts match your filters')).toBeNull();
   });
+
+  it('AC-UI-21 AC-TEST-10 marks its loading section and sketches rows while the first accounts load', async () => {
+    const { container } = await renderCard();
+
+    const section = container.querySelector('[data-loading-section="my-accounts"]');
+    expect(section?.querySelector('[data-skeleton-row]')).not.toBeNull();
+    expect(section?.querySelector('[data-skeleton-line]')).toBeNull();
+  });
 });
