@@ -12,6 +12,7 @@
     "lint": "prettier --check . && eslint . --max-warnings 0",
     "test": "ng test --watch=false",
     "e2e": "playwright test",
+    "e2e:pwa": "playwright test -c playwright.pwa.config.ts",
     "prepare": "husky"
   },
   "private": true,

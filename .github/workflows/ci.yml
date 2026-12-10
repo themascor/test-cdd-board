@@ -133,13 +133,18 @@ jobs:
           echo "@playwright/test $want matches the image"
       - run: npm run e2e
         if: github.event.action != 'edited'
+      # AC-TEST-09 (AD-33): the PWA tests run against the production build, after the dev-server run.
+      - run: npm run e2e:pwa
+        if: github.event.action != 'edited'
       - uses: actions/upload-artifact@v7
         if: ${{ github.event.action != 'edited' && failure() }}
         with:
           name: playwright-report
           path: |
             playwright-report/
+            playwright-report-pwa/
             test-results/
+            test-results-pwa/
           if-no-files-found: ignore
 
   ac-trace:

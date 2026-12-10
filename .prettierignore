@@ -11,3 +11,8 @@ init
 .vscode/settings.json
 # Generated.
 package-lock.json
+
+# The PWA e2e run's copy of the build and its reports (AD-33).
+tmp/
+playwright-report-pwa/
+test-results-pwa/
