@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { of } from 'rxjs';
+import { defer, NEVER, type Observable, of, throwError } from 'rxjs';
 
 import type { WorkQueueItem } from '@api/index';
 import { ReferenceDataService } from '@core/data/reference-data.service';
@@ -72,6 +72,22 @@ async function renderCard(url = '/dashboard') {
   await waitFor(() => {
     expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
   });
+  return view;
+}
+
+/** Renders the card with a work queue that comes from `workQueue$`, without waiting for rows. */
+async function renderCardWith(workQueue$: Observable<readonly WorkQueueItem[]>) {
+  const view = await render(WorkQueue, {
+    providers: [
+      provideTestTranslations(),
+      {
+        provide: ReferenceDataService,
+        useValue: { session$: of({ id: 1, name: 'Arthur', initials: 'AR' }), workQueue$ },
+      },
+    ],
+    routes: [{ path: 'dashboard', children: [] }],
+  });
+  await view.navigate('/dashboard');
   return view;
 }
 
@@ -201,5 +217,42 @@ describe('WorkQueue', () => {
     await renderCard();
 
     expect(() => TestBed.inject(WorkQueueStore)).toThrow();
+  });
+
+  it('AC-DATA-11 AC-UI-21 AC-TEST-10 shows the rows skeleton at the slot height, marked, while the work queue loads', async () => {
+    const { container } = await renderCardWith(NEVER);
+
+    const skeleton = await screen.findByRole('status', { name: 'Loading' });
+    expect(skeleton.getAttribute('aria-busy')).toBe('true');
+    expect(skeleton.style.height).toBe('551px');
+    const section = container.querySelector('[data-loading-section="work-queue"]');
+    expect(section?.contains(skeleton)).toBe(true);
+    expect(skeleton.querySelector('[data-skeleton-row]')).not.toBeNull();
+    expect(skeleton.querySelector('[data-skeleton-line]')).toBeNull();
+    expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
+  it('AC-DATA-11 shows an error with Retry when the work queue fails, and Retry asks the cached work queue again', async () => {
+    let requests = 0;
+    await renderCardWith(
+      defer(() => {
+        requests += 1;
+        return requests === 1 ? throwError(() => new Error('boom')) : of(ITEMS);
+      }),
+    );
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByRole('tab', { name: TAB_NAMES[0] })).toBeTruthy();
+    expect(requests).toBe(2);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('AC-DATA-11 shows the empty state in a tab with no items, and the tabs keep their counts', async () => {
+    await renderCardWith(of(ITEMS.filter((workItem) => workItem.type !== 'Underwriter Referral')));
+
+    expect(await screen.findByText('No items in this tab.')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Assigned to me (1)' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Referrals (0)' })).toBeTruthy();
   });
 });

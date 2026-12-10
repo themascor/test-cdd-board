@@ -131,7 +131,8 @@
       },
       "openAccount": "Open account",
       "actionsFor": "Actions for {{client}}",
-      "tableLabel": "Work Queue items"
+      "tableLabel": "Work Queue items",
+      "empty": "No items in this tab."
     },
     "myAccounts": {
       "title": "My accounts",

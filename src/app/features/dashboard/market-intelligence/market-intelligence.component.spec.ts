@@ -103,4 +103,12 @@ describe('MarketIntelligence', () => {
       expect(screen.queryByRole('listitem')).toBeNull();
     });
   });
+
+  it('AC-UI-21 AC-TEST-10 marks its loading section and sketches rows while the news loads', async () => {
+    const { container } = await renderCard(NEVER);
+
+    const section = container.querySelector('[data-loading-section="market-intelligence"]');
+    expect(section?.querySelector('[data-skeleton-row]')).not.toBeNull();
+    expect(section?.querySelector('[data-skeleton-line]')).toBeNull();
+  });
 });
