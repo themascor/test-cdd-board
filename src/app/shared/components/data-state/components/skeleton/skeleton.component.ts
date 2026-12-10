@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import {
   SKELETON_HEADING_GAP_PX,
@@ -16,6 +17,7 @@ import { skeletonItems } from './skeleton.utils';
  */
 @Component({
   selector: 'app-skeleton',
+  imports: [TranslatePipe],
   templateUrl: './skeleton.component.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
