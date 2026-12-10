@@ -194,10 +194,27 @@ test.describe('writes while offline in the production build', () => {
     await expect(table.getByRole('link', { name: NAME })).toBeVisible();
     const actions = page.getByRole('button', { name: `Actions for ${NAME}` });
     const dialog = page.getByRole('alertdialog', { name: `Delete ${NAME}?` });
+    const writes = recordWrites(context);
+
+    // The account form is open when the connection drops: it stays open with Save disabled.
+    await actions.click();
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
+    const accountDialog = page.getByRole('dialog', { name: 'Edit account' });
+    await expect(accountDialog).toBeVisible();
+    await expect(accountDialog.getByLabel('Account name')).toHaveValue(NAME);
+    await goOffline(context);
+    const saveAccount = accountDialog.getByRole('button', { name: 'Save' });
+    await expectOfflineDisabled(page, saveAccount);
+    await saveAccount.click({ force: true });
+    await expect(accountDialog).toBeVisible();
+    await accountDialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(accountDialog).toHaveCount(0);
+    expect(writes).toEqual([]);
+    await goOnline(context);
+
     await actions.click();
     await page.getByRole('menuitem', { name: 'Delete' }).click();
     await expect(dialog).toBeVisible();
-    const writes = recordWrites(context);
 
     await goOffline(context);
 

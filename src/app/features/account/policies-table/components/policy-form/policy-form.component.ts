@@ -24,8 +24,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PoliciesService, type Policy } from '@api/index';
 import { NetworkStatus } from '@core/network/network-status';
 import { FieldErrorComponent } from '@shared/components/field-error/field-error.component';
-import { OfflineDisabledDirective } from '@shared/directives/offline-disabled/offline-disabled.directive';
 import { SelectComponent } from '@shared/components/select/select.component';
+import { OfflineDisabledDirective } from '@shared/directives/offline-disabled/offline-disabled.directive';
 
 import {
   POLICY_FIELD_MESSAGES,

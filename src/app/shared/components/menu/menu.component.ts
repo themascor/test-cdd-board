@@ -40,6 +40,8 @@ export class MenuComponent {
   /**
    * The ids of the items that change data (AD-38): offline each is `aria-disabled`, shows the
    * offline tooltip and can't be chosen.
+   * Leave an item that is also `disabled` out of this list: both `cdkMenuItem` and the directive
+   * bind `aria-disabled` on the item, and the directive's binding clears it online.
    */
   readonly offlineDisabledIds = input<readonly string[]>([]);
   /** Emits the item the person chose. */
