@@ -92,18 +92,18 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | PDF Goal · Implement dashboard and account screen from screenshots | AC-DASH-21, AC-ACCT-23 | [e2e/dashboard-design.spec.ts:71](e2e/dashboard-design.spec.ts#L71) |
 | PDF Goal · All code, comments, commits, PR/README in English | – | [CLAUDE.md:12](CLAUDE.md#L12) |
 | PDF §1 · Navigation bar (active tab Dashboard) | AC-SHELL-04, AC-SHELL-05, AC-SHELL-06, AC-SHELL-07 | [src/app/core/shell/components/nav-bar/nav-bar.component.html:12](src/app/core/shell/components/nav-bar/nav-bar.component.html#L12) |
-| PDF §1 · Work Queue with tabs + table | AC-DASH-01, AC-DASH-02, AC-DASH-03, AC-DASH-04, AC-DASH-05 | [src/app/features/dashboard/work-queue/work-queue.component.html:10](src/app/features/dashboard/work-queue/work-queue.component.html#L10) |
+| PDF §1 · Work Queue with tabs + table | AC-DASH-01, AC-DASH-02, AC-DASH-03, AC-DASH-04, AC-DASH-05 | [src/app/features/dashboard/work-queue/work-queue.component.html:19](src/app/features/dashboard/work-queue/work-queue.component.html#L19) |
 | PDF §1 · Portfolio Goals with progress indicators | AC-DASH-06, AC-DASH-07 | [src/app/features/dashboard/portfolio-goals/components/goal-meter/goal-meter.component.html:3](src/app/features/dashboard/portfolio-goals/components/goal-meter/goal-meter.component.html#L3) |
 | PDF §1 · Quick Actions with buttons | AC-DASH-08 | [src/app/features/dashboard/quick-actions/quick-actions.component.ts:22](src/app/features/dashboard/quick-actions/quick-actions.component.ts#L22) |
 | PDF §1 · Market Intelligence with news items | AC-DASH-09 | [src/app/features/dashboard/market-intelligence/market-intelligence.component.ts:10](src/app/features/dashboard/market-intelligence/market-intelligence.component.ts#L10) |
 | PDF §1 · My Accounts table with filters, triage, statuses, and colors | AC-DASH-10 – AC-DASH-20 | [src/app/features/dashboard/my-accounts/my-accounts.component.html:10](src/app/features/dashboard/my-accounts/my-accounts.component.html#L10) |
 | PDF §2 · Header with account name + general info | AC-ACCT-01, AC-ACCT-02, AC-ACCT-03, AC-ACCT-04 | [src/app/features/account/account-header/account-header.component.html:40](src/app/features/account/account-header/account-header.component.html#L40) |
 | PDF §2 · Performance Metrics | AC-ACCT-05, AC-ACCT-06, AC-ACCT-07 | [src/app/features/account/performance-metrics/performance-metrics.component.html:42](src/app/features/account/performance-metrics/performance-metrics.component.html#L42) |
-| PDF §2 · Policies | AC-ACCT-08 | [src/app/features/account/policy-cards/policy-cards.component.html:17](src/app/features/account/policy-cards/policy-cards.component.html#L17) |
+| PDF §2 · Policies | AC-ACCT-08 | [src/app/features/account/policy-cards/policy-cards.component.html:19](src/app/features/account/policy-cards/policy-cards.component.html#L19) |
 | PDF §2 · Account Status & Compliance | AC-ACCT-09, AC-ACCT-10 | [src/app/features/account/account-status/account-status.component.html:11](src/app/features/account/account-status/account-status.component.html#L11) |
 | PDF §2 · Winnability (graphs + recommendations) | AC-ACCT-11, AC-ACCT-12, AC-ACCT-13, AC-ACCT-14 | [src/app/features/account/account-details/components/winnability-summary/winnability-summary.utils.ts:16](src/app/features/account/account-details/components/winnability-summary/winnability-summary.utils.ts#L16) |
 | PDF §2 · Communication (messages, attachments, replies) | AC-ACCT-15, AC-ACCT-16, AC-ACCT-17, AC-ACCT-18 | [src/app/features/account/communication/state/message-replies.ts:21](src/app/features/account/communication/state/message-replies.ts#L21) |
-| PDF §2 · Policies Table (bottom section) | AC-ACCT-19, AC-ACCT-20, AC-ACCT-21, AC-ACCT-22 | [src/app/features/account/policies-table/policies-table.component.html:55](src/app/features/account/policies-table/policies-table.component.html#L55) |
+| PDF §2 · Policies Table (bottom section) | AC-ACCT-19, AC-ACCT-20, AC-ACCT-21, AC-ACCT-22 | [src/app/features/account/policies-table/policies-table.component.html:57](src/app/features/account/policies-table/policies-table.component.html#L57) |
 | PDF §A · Angular 17+, standalone components, new control flow | AC-ARCH-01 | [src/app/app.ts:10](src/app/app.ts#L10) |
 | PDF §A · Strict TypeScript + ESLint | – | [tsconfig.json:7](tsconfig.json#L7) |
 | PDF §A · Folder structure core/, shared/, features/ | AC-ARCH-08 | [tsconfig.json:20](tsconfig.json#L20) |
@@ -115,7 +115,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | PDF §B · Interceptor for mock Authorization header | AC-DATA-04 | [src/app/core/http/authorization/authorization.interceptor.ts:8](src/app/core/http/authorization/authorization.interceptor.ts#L8) |
 | PDF §B · Centralized error handling mapped to toasts | AC-DATA-05 | [src/app/core/http/error-toast/error-toast.interceptor.ts:14](src/app/core/http/error-toast/error-toast.interceptor.ts#L14) |
 | PDF §B · switchMap "last request wins", shareReplay caching | AC-DATA-09, AC-DATA-10, AC-DASH-12 | [src/app/features/dashboard/my-accounts/state/my-accounts-page-loader.ts:71](src/app/features/dashboard/my-accounts/state/my-accounts-page-loader.ts#L71) |
-| PDF §B · Error, loading, empty UI states | AC-DATA-11, AC-DASH-20 | [src/app/shared/components/data-state/data-state.component.ts:16](src/app/shared/components/data-state/data-state.component.ts#L16) |
+| PDF §B · Error, loading, empty UI states | AC-DATA-11, AC-DASH-20 | [src/app/shared/components/data-state/data-state.component.ts:19](src/app/shared/components/data-state/data-state.component.ts#L19) |
 | PDF §B · takeUntilDestroyed() | AC-DATA-12 | [src/app/core/updates/update-prompt.service.ts:30](src/app/core/updates/update-prompt.service.ts#L30) |
 | PDF §C · Signals or NgRx, explain in README | AC-STATE-01, AC-DOC-02 | [src/app/features/dashboard/my-accounts/state/my-accounts.store.ts:28](src/app/features/dashboard/my-accounts/state/my-accounts.store.ts#L28) |
 | PDF §C · Derived/computed state | AC-STATE-02, AC-ACCT-21 | [src/app/features/account/policies-table/state/policies-table.store.ts:55](src/app/features/account/policies-table/state/policies-table.store.ts#L55) |
@@ -171,7 +171,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | note §7 · Live regions | AC-A11Y-08 | [src/app/shared/components/toast/components/toast-host/toast-host.component.html:6](src/app/shared/components/toast/components/toast-host/toast-host.component.html#L6) |
 | note §7 · Decorative assets & visually hidden text | AC-A11Y-03 | [src/app/shared/components/icon/icon.component.ts:44](src/app/shared/components/icon/icon.component.ts#L44) |
 | note §8 · Route-level code splitting | AC-ARCH-06 | [src/app/app.routes.ts:7](src/app/app.routes.ts#L7) |
-| note §8 · Deferrable views | AC-PERF-06 | [src/app/features/account/page/account-page.component.html:69](src/app/features/account/page/account-page.component.html#L69) |
+| note §8 · Deferrable views | AC-PERF-06 | [src/app/features/account/page/account-page.component.html:71](src/app/features/account/page/account-page.component.html#L71) |
 | note §8 · Zoneless & signal-driven | AC-ARCH-07 | [src/app/app.ts:10](src/app/app.ts#L10) |
 | note §8 · Virtual scrolling | AC-PERF-02 | [src/app/features/dashboard/work-queue/components/work-queue-table/work-queue-table.component.html:29](src/app/features/dashboard/work-queue/components/work-queue-table/work-queue-table.component.html#L29) |
 | note §8 · Stable tracking & lightweight rows | AC-PERF-03 | [eslint-rules/track-by-id.js:13](eslint-rules/track-by-id.js#L13) |
@@ -186,7 +186,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | notes.md code organisation §2 rule 4 · No imports across sections | AC-ARCH-11 | [eslint.config.js:86](eslint.config.js#L86) |
 | notes.md code organisation §2 rule 5 · One folder per component | AC-ARCH-12 | [src/app/features/account/communication/components/message-card/message-card.component.ts:44](src/app/features/account/communication/components/message-card/message-card.component.ts#L44) |
 | notes.md code organisation §2 rule 6 · Constants and helpers beside the component | AC-CODE-05 | [eslint.config.js:180](eslint.config.js#L180) |
-| notes.md code organisation §2 rule 7 · Reusable UI in shared, core keeps only the shell | AC-ARCH-14 | [src/app/shared/components/data-state/data-state.component.ts:16](src/app/shared/components/data-state/data-state.component.ts#L16) |
+| notes.md code organisation §2 rule 7 · Reusable UI in shared, core keeps only the shell | AC-ARCH-14 | [src/app/shared/components/data-state/data-state.component.ts:19](src/app/shared/components/data-state/data-state.component.ts#L19) |
 | notes.md code organisation §3 · Path aliases in tsconfig, used across areas | AC-ARCH-15, AC-ARCH-16 | [tsconfig.json:18](tsconfig.json#L18) |
 | notes.md code organisation §3 rule 4 · Lint fails on `../../../` | AC-ARCH-17 | [eslint.config.js:13](eslint.config.js#L13) |
 | notes.md code organisation §4 · Move the merged code in one Ticket; README Ticket after it | – | [README.md:44](README.md#L44) |
@@ -251,6 +251,17 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 | notes.md PWA How to test it · Manifest, registration, offline reload, blocked write, new-version prompt | AC-PWA-01, AC-PWA-06, AC-PWA-07, AC-PWA-08, AC-PWA-09, AC-PWA-10, AC-PWA-12 | [e2e/pwa/service-worker.spec.ts:73](e2e/pwa/service-worker.spec.ts#L73) |
 | notes.md PWA How to test it · Unit tests of the offline banner and update prompt | AC-PWA-10, AC-PWA-12 | [src/app/core/shell/components/offline-banner/offline-banner.component.spec.ts:20](src/app/core/shell/components/offline-banner/offline-banner.component.spec.ts#L20) |
 | notes.md PWA How to test it · CI runs these tests | AC-TEST-09 | [.github/workflows/ci.yml:137](.github/workflows/ci.yml#L137) |
+| notes.md loading skeletons · Clearly a placeholder, not an empty card | AC-UI-18 | [src/app/shared/components/data-state/components/skeleton/skeleton.component.html:7](src/app/shared/components/data-state/components/skeleton/skeleton.component.html#L7) |
+| notes.md loading skeletons · Tone from the design tokens that contrasts with card and page; no new raw colour | AC-UI-18 | [src/app/shared/components/data-state/components/skeleton/skeleton.component.html:14](src/app/shared/components/data-state/components/skeleton/skeleton.component.html#L14) |
+| notes.md loading skeletons · Rounded inner blocks following the section's layout: heading bar, text lines, rows | AC-UI-18 | [src/app/shared/components/data-state/components/skeleton/skeleton.utils.ts:13](src/app/shared/components/data-state/components/skeleton/skeleton.utils.ts#L13) |
+| notes.md loading skeletons · Shimmer left to right about every 1.5 s | AC-UI-19 | [src/styles/theme.css:89](src/styles/theme.css#L89) |
+| notes.md loading skeletons · Reduced motion: still, but clearly visible | AC-UI-19, AC-UI-09 | [src/app/shared/components/data-state/components/skeleton/skeleton.component.html:40](src/app/shared/components/data-state/components/skeleton/skeleton.component.html#L40) |
+| notes.md loading skeletons · Keeps the section's final height | AC-UI-20 | [src/app/shared/components/data-state/components/skeleton/skeleton.component.html:8](src/app/shared/components/data-state/components/skeleton/skeleton.component.html#L8) |
+| notes.md loading skeletons · Keeps `role="status"`, `aria-busy="true"` and its translated label | AC-UI-20, AC-A11Y-08 | [src/app/shared/components/data-state/components/skeleton/skeleton.component.html:2](src/app/shared/components/data-state/components/skeleton/skeleton.component.html#L2) |
+| notes.md loading skeletons · Error and empty states unchanged | AC-UI-20 | [src/app/shared/components/data-state/data-state.component.html:3](src/app/shared/components/data-state/data-state.component.html#L3) |
+| notes.md loading skeletons · One shared skeleton in `data-state` on the Dashboard and the Account page | AC-UI-21 | [src/app/shared/components/data-state/data-state.component.html:2](src/app/shared/components/data-state/data-state.component.html#L2) |
+| notes.md loading skeletons How to test it · Unit test: inner blocks, height, ARIA, shimmer class off under reduced motion | AC-UI-18, AC-UI-19, AC-UI-20 | [src/app/shared/components/data-state/components/skeleton/skeleton.component.spec.ts:22](src/app/shared/components/data-state/components/skeleton/skeleton.component.spec.ts#L22) |
+| notes.md loading skeletons How to test it · e2e with a slowed API: every loading section's skeleton differs from the card background | AC-TEST-10 | [e2e/support/skeleton-check.ts:33](e2e/support/skeleton-check.ts#L33) |
 | Designs · DASHBOARD.svg | AC-DASH-21 | [e2e/dashboard-design.spec.ts:71](e2e/dashboard-design.spec.ts#L71) |
 | Designs · ACCOUNT GENERAL.svg | AC-ACCT-23 | [e2e/account-design.spec.ts:99](e2e/account-design.spec.ts#L99) |
 <!-- prettier-ignore-end -->
@@ -271,7 +282,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 - **Retries:** at most 3, only for status 0, 408, 429 and 5xx, never for a `POST`, with exponential backoff and jitter.
 - **Errors:** one interceptor turns a failed request into one toast. Requests that handle their own errors opt out: an unknown account goes back to the Dashboard, and a form shows 409 and 412 inline.
 - **Optimistic updates:** policy saves, account edits and deletes, recommendations and replies show the change at once and roll back with an error on failure.
-- **States:** each data block shows a skeleton while loading, an error with Retry and an empty state, through `shared/components/data-state`.
+- **States:** each data block shows a shimmering skeleton of its final size while loading (still under reduced motion), an error with Retry and an empty state, through `shared/components/data-state`.
 
 ## 📖 Code kept readable
 
@@ -282,7 +293,8 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 - **Page checks** (`e2e/support/`) run on `/dashboard` and `/accounts/:id`:
   - **Cards and badges:** no text or icon outside its card, and every badge icon centred within 1 px, at 768, 1280 and 1920 px. They find elements by `data-check="card"` and `data-check="badge"`.
   - **Sections:** no two sections overlap at ten viewport sizes up to 2560 px, once every deferred section has rendered, with the seed and with stretched API data (long text, more rows). Sections carry `data-check="section"` and `data-section="<name>"`.
-  - A card, badge or section added later must carry its marker, or the page check can't see it.
+  - **Skeletons** (`skeleton-check.ts`, with `slow-api.ts` delaying every `/api` response by 3 s): every loading section shows a skeleton whose blocks are coloured differently from its card. Sections carry `data-loading-section="<name>"` and the skeleton `data-skeleton` and `data-skeleton-block`.
+  - A card, badge, section or loading section added later must carry its marker, or the page check can't see it.
 
 ## 📱 PWA
 
@@ -307,7 +319,7 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 - **A second Claude Code agent** reviewed every pull request against the Spec before a person looked at it.
 - **People** approved the Spec and the Plan (its architecture decisions included), reviewed and merged every pull request, and created the Render service. They also added architecture decisions of their own:
   - `specs/note.md`: styling, motion, folder structure, the API contract, forms, i18n, accessibility, performance and the README.
-  - `specs/notes.md`: code organisation, managing accounts, layout defects, wide screens, route transitions, readable code, sections overlapping on the Account page, and the PWA.
+  - `specs/notes.md`: code organisation, managing accounts, layout defects, wide screens, route transitions, readable code, sections overlapping on the Account page, the PWA and loading skeletons.
 - **Where to read it:** `specs/spec.md` (requirements and decisions), `specs/plan.md` (architecture decisions and Tickets), the pull request history, and `.claude/` (the agents and hooks).
 
 ## 📊 Status
