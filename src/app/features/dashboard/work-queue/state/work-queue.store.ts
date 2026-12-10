@@ -57,6 +57,26 @@ export class WorkQueueStore {
   /** The items of the selected tab. */
   readonly rows: Signal<readonly WorkQueueItem[]> = computed(() => this.itemsByTab()[this.tab()]);
 
+  /** The cached work queue is on its way (AC-DATA-11). */
+  readonly loading: Signal<boolean> = computed(() => {
+    throw new Error('not implemented');
+  });
+
+  /** The cached work queue failed to load (AC-DATA-11). */
+  readonly failed: Signal<boolean> = computed(() => {
+    throw new Error('not implemented');
+  });
+
+  /** The work queue loaded and the selected tab has no items (AC-DATA-11). */
+  readonly empty: Signal<boolean> = computed(() => {
+    throw new Error('not implemented');
+  });
+
+  /** Asks the cached work queue again after a failure (AC-DATA-11). */
+  retry(): void {
+    throw new Error('not implemented');
+  }
+
   /** Selects a tab, which writes it to query param `wq`. */
   select(tab: WorkQueueTabId): void {
     void this.router.navigate([], {
