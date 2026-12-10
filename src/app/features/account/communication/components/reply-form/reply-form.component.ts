@@ -16,6 +16,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { FieldErrorComponent } from '@shared/components/field-error/field-error.component';
+import { OfflineDisabledDirective } from '@shared/directives/offline-disabled/offline-disabled.directive';
 
 import { REPLY_FIELD_MESSAGES, REPLY_MAX_LENGTH } from './reply-form.constants';
 import { notBlank } from './reply-form.utils';
@@ -28,7 +29,7 @@ import { notBlank } from './reply-form.utils';
  */
 @Component({
   selector: 'app-reply-form',
-  imports: [ReactiveFormsModule, TranslatePipe, FieldErrorComponent],
+  imports: [FieldErrorComponent, OfflineDisabledDirective, ReactiveFormsModule, TranslatePipe],
   templateUrl: './reply-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

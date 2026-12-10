@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { DataStateComponent } from '@shared/components/data-state/data-state.component';
 import { IconComponent } from '@shared/components/icon/icon.component';
+import { OfflineDisabledDirective } from '@shared/directives/offline-disabled/offline-disabled.directive';
 
 import { RecommendationsStore } from '../../state/recommendations.store';
 import { RECOMMENDATIONS_HEIGHT_PX } from './recommendations.constants';
@@ -13,7 +14,7 @@ import { RECOMMENDATIONS_HEIGHT_PX } from './recommendations.constants';
  */
 @Component({
   selector: 'app-recommendations',
-  imports: [DataStateComponent, IconComponent, TranslatePipe],
+  imports: [DataStateComponent, IconComponent, OfflineDisabledDirective, TranslatePipe],
   templateUrl: './recommendations.component.html',
   providers: [RecommendationsStore],
   host: { class: 'block' },

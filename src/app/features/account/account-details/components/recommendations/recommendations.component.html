@@ -29,7 +29,8 @@
             </div>
             <button
               type="button"
-              class="h-[58px] w-[177px] shrink-0 cursor-pointer rounded-button-large bg-success text-lg text-text-on-success transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-60 disabled:hover:opacity-60"
+              appOfflineDisabled
+              class="h-[58px] w-[177px] shrink-0 cursor-pointer rounded-button-large bg-success text-lg text-text-on-success transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-60 disabled:hover:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:opacity-60"
               [disabled]="item.status === 'applied'"
               [attr.aria-label]="
                 item.status === 'applied'
