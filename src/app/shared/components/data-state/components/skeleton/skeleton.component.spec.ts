@@ -43,13 +43,16 @@ describe('SkeletonComponent', () => {
       }
     });
 
-    it('AC-UI-18 draws fewer rows in a shorter card and always at least one', async () => {
-      const short = await renderSkeleton('rows', 160);
-      expect(short.card.querySelectorAll('[data-skeleton-row]')).toHaveLength(2);
-      short.fixture.destroy();
+    it('AC-UI-18 draws fewer rows in a shorter card', async () => {
+      const { card } = await renderSkeleton('rows', 160);
 
-      const tiny = await renderSkeleton('rows', 40);
-      expect(tiny.card.querySelectorAll('[data-skeleton-row]')).toHaveLength(1);
+      expect(card.querySelectorAll('[data-skeleton-row]')).toHaveLength(2);
+    });
+
+    it('AC-UI-18 draws at least one row even in a card too short for the first', async () => {
+      const { card } = await renderSkeleton('rows', 40);
+
+      expect(card.querySelectorAll('[data-skeleton-row]')).toHaveLength(1);
     });
   });
 

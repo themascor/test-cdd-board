@@ -1,0 +1,35 @@
+<div
+  data-skeleton
+  data-check="card"
+  class="relative overflow-hidden rounded-card border border-border bg-surface"
+  [style.height.px]="height()"
+>
+  <div class="flex flex-col p-5" [style.gap.px]="headingGap">
+    <div
+      data-skeleton-heading
+      data-skeleton-block
+      class="rounded-pill bg-border"
+      [style.height.px]="headingHeight"
+      [style.width.%]="headingWidth"
+    ></div>
+    <div class="flex flex-col" [style.gap.px]="item().gap">
+      @for (entry of items(); track entry.id) {
+        @if (shape() === 'rows') {
+          <div data-skeleton-row class="flex items-center gap-4" [style.height.px]="item().height">
+            <div data-skeleton-block class="h-3 w-1/5 rounded-pill bg-border"></div>
+            <div data-skeleton-block class="h-3 flex-1 rounded-pill bg-border"></div>
+            <div data-skeleton-block class="h-3 w-12 rounded-pill bg-border"></div>
+          </div>
+        } @else {
+          <div
+            data-skeleton-line
+            data-skeleton-block
+            class="rounded-pill bg-border"
+            [style.height.px]="item().height"
+            [style.width.%]="entry.width"
+          ></div>
+        }
+      }
+    </div>
+  </div>
+</div>

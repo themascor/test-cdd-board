@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+import {
+  SKELETON_HEADING_GAP_PX,
+  SKELETON_HEADING_PX,
+  SKELETON_HEADING_WIDTH_PERCENT,
+  SKELETON_ITEM,
+} from '../../data-state.constants';
 import type { SkeletonItem, SkeletonShape } from '../../models/data-state.model';
+import { skeletonItems } from './skeleton.utils';
 
 /**
  * The placeholder a data block shows while its data loads (AD-42): a card of the block's final
@@ -19,5 +26,11 @@ export class SkeletonComponent {
   /** The block's final height in pixels. */
   readonly height = input.required<number>();
 
-  protected readonly items = computed<SkeletonItem[]>(() => []);
+  protected readonly headingHeight = SKELETON_HEADING_PX;
+  protected readonly headingWidth = SKELETON_HEADING_WIDTH_PERCENT;
+  protected readonly headingGap = SKELETON_HEADING_GAP_PX;
+  protected readonly item = computed(() => SKELETON_ITEM[this.shape()]);
+  protected readonly items = computed<SkeletonItem[]>(() =>
+    skeletonItems(this.shape(), this.height()),
+  );
 }
