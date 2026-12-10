@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import type { SkeletonShape } from './models/data-state.model';
+
 /**
  * The loading, error and empty states every data block shares. While `loading`,
  * a skeleton of the block's final height shows; on `error`, a message with a Retry button;
@@ -22,6 +24,8 @@ export class DataStateComponent {
   readonly empty = input(false);
   /** The block's final height in pixels, so the skeleton doesn't shift the page. */
   readonly skeletonHeight = input.required<number>();
+  /** What the skeleton sketches under its heading bar: `rows` for tables and lists, else `lines`. */
+  readonly skeletonShape = input<SkeletonShape>('lines');
   /** Emits when the person presses Retry. */
   readonly retry = output();
 }
