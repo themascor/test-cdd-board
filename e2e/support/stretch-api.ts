@@ -31,6 +31,11 @@ const BODY_HEADERS = ['content-length', 'content-encoding', 'transfer-encoding']
  * three times as long, each copy with a fresh unique `id`, its named text fields four times as
  * long, and `X-Total-Count` to match. Every request other than a `GET` with a JSON body passes
  * through unchanged.
+ *
+ * Limits: only the top-level lists of a response are tripled, not the lists inside each row of a
+ * list response (an account's `compliance`, a message's `attachments`), and a paged response keeps
+ * its original `Link` header while it returns three times `_limit` rows. A Ticket whose page shows
+ * such a nested list from a list endpoint extends this helper.
  */
 export async function stretchApi(page: Page): Promise<void> {
   await page.route(
