@@ -36,3 +36,22 @@ export async function waitForAppFrameCached(page: Page): Promise<void> {
     { timeout: INSTALL_TIMEOUT_MS },
   );
 }
+
+/**
+ * The paths (with query) of the `/api` responses the worker holds in its data-group caches
+ * (AC-PWA-08), which fill only from requests a controlled page made.
+ */
+export async function cachedApiPaths(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const paths: string[] = [];
+    for (const name of await caches.keys()) {
+      if (!/:data:.*:cache$/.test(name)) continue;
+      const cache = await caches.open(name);
+      for (const request of await cache.keys()) {
+        const url = new URL(request.url);
+        paths.push(url.pathname + url.search);
+      }
+    }
+    return paths;
+  });
+}

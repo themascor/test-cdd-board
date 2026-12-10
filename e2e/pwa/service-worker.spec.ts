@@ -1,6 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 import {
+  cachedApiPaths,
   deployNewVersion,
   goOffline,
   goOnline,
@@ -15,6 +16,7 @@ const ACCOUNT_PATH = '/accounts/3';
 const ACCOUNT_NAME = 'Maritime Logistics Corp';
 
 const accountsTable = (page: Page) => page.getByRole('table', { name: 'My accounts list' });
+const policiesTable = (page: Page) => page.getByRole('table', { name: 'Policies' });
 const accountHeading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
 
@@ -24,11 +26,17 @@ async function readManifest(page: Page): Promise<{ hashTable: Record<string, str
   return (await response.json()) as { hashTable: Record<string, string> };
 }
 
+/** What the two pages show online: the accounts listed and the policy rows of the account. */
+interface LoadedData {
+  accountNames: string[];
+  policyRows: string[];
+}
+
 /**
  * Installs the worker with a first load, then visits both pages online, so the worker has the
- * app frame and, because it now controls the pages, their data. Returns the accounts listed.
+ * app frame and, because it now controls the pages, their data. Returns what they showed.
  */
-async function visitBothPagesOnline(page: Page): Promise<string[]> {
+async function visitBothPagesOnline(page: Page): Promise<LoadedData> {
   await page.goto('/');
   await waitForAppFrameCached(page);
   await visitAndReveal(page, '/dashboard');
@@ -36,7 +44,9 @@ async function visitBothPagesOnline(page: Page): Promise<string[]> {
   const names = await accountsTable(page).getByRole('row').getByRole('link').allTextContents();
   await visitAndReveal(page, ACCOUNT_PATH);
   await expect(accountHeading(page, ACCOUNT_NAME)).toBeVisible();
-  return names;
+  await expect(policiesTable(page)).toBeVisible();
+  const policyRows = await policiesTable(page).getByRole('row').allTextContents();
+  return { accountNames: names, policyRows };
 }
 
 async function reloadOffline(page: Page, context: BrowserContext, path: string): Promise<void> {
@@ -64,18 +74,20 @@ test.describe('the production build', () => {
     page,
     context,
   }) => {
-    const names = await visitBothPagesOnline(page);
-    expect(names.length).toBeGreaterThan(0);
+    const { accountNames, policyRows } = await visitBothPagesOnline(page);
+    expect(accountNames.length).toBeGreaterThan(0);
+    expect(policyRows.length).toBeGreaterThan(1);
 
     await reloadOffline(page, context, '/dashboard');
     await revealDeferredSections(page);
-    await expect(accountsTable(page).getByRole('row').getByRole('link')).toHaveText(names);
+    await expect(accountsTable(page).getByRole('row').getByRole('link')).toHaveText(accountNames);
     // Every request was answered from the cache: none ended in an error toast.
     await expect(page.locator('app-toast')).toHaveCount(0);
 
     await reloadOffline(page, context, ACCOUNT_PATH);
     await revealDeferredSections(page);
     await expect(accountHeading(page, ACCOUNT_NAME)).toBeVisible();
+    await expect(policiesTable(page).getByRole('row')).toHaveText(policyRows);
     await expect(page.locator('app-toast')).toHaveCount(0);
     await goOnline(context);
   });
@@ -84,12 +96,18 @@ test.describe('the production build', () => {
     page,
     request,
   }) => {
-    await visitAndReveal(page, ACCOUNT_PATH);
+    await page.goto('/');
     await waitForAppFrameCached(page);
+    // The worker controls the page now: this visit puts the account in the `api` data group's cache.
+    await visitAndReveal(page, ACCOUNT_PATH);
+    await expect
+      .poll(async () => (await cachedApiPaths(page)).some((p) => p.startsWith('/api/accounts/3')))
+      .toBe(true);
     const renamed = `${ACCOUNT_NAME} (renamed)`;
 
     await request.patch('/api/accounts/3', { data: { name: renamed } });
     try {
+      // A cache-first strategy would answer from the cached copy and show the old name.
       await page.reload();
 
       await expect(accountHeading(page, renamed)).toBeVisible();
