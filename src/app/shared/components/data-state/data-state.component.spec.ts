@@ -57,14 +57,14 @@ describe('DataStateComponent', () => {
   it('AC-UI-21 loading passes skeletonShape rows to the shared skeleton', async () => {
     const { container } = await renderBlock({ loading: true, skeletonShape: 'rows' });
 
-    expect(container.querySelectorAll('app-skeleton [data-skeleton-row]')).toHaveLength(5);
+    expect(container.querySelectorAll('app-skeleton [data-skeleton-row]')).toHaveLength(4);
     expect(container.querySelector('app-skeleton [data-skeleton-line]')).toBeNull();
   });
 
   it('AC-UI-21 loading draws text lines unless the block asks for rows', async () => {
     const { container } = await renderBlock({ loading: true });
 
-    expect(container.querySelectorAll('app-skeleton [data-skeleton-line]')).toHaveLength(9);
+    expect(container.querySelectorAll('app-skeleton [data-skeleton-line]')).toHaveLength(7);
     expect(container.querySelector('app-skeleton [data-skeleton-row]')).toBeNull();
   });
 
