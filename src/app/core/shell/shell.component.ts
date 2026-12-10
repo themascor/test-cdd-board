@@ -5,15 +5,23 @@ import { ToastHostComponent } from '@shared/components/toast/components/toast-ho
 
 import { AppHeaderComponent } from './components/app-header/app-header.component';
 import { NavBarComponent } from './components/nav-bar/nav-bar.component';
+import { OfflineBannerComponent } from './components/offline-banner/offline-banner.component';
 
 /**
- * The frame of every page: the header, the navigation bar and the main landmark around the router
+ * The frame of every page: the header, the navigation bar, the offline banner (only while offline)
+ * and the main landmark around the router
  * outlet, then the toasts. The nav and the page sit in the design's content column:
  * 137 px from the left edge at 1920 px wide, at most 1657 px wide.
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, AppHeaderComponent, NavBarComponent, ToastHostComponent],
+  imports: [
+    RouterOutlet,
+    AppHeaderComponent,
+    NavBarComponent,
+    OfflineBannerComponent,
+    ToastHostComponent,
+  ],
   templateUrl: './shell.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
