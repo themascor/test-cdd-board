@@ -37,7 +37,7 @@ export class UpdatePrompt {
   /** Activates the ready version, then reloads the page onto it. */
   async reload(): Promise<void> {
     // A failed activation still lands the person on whatever version the worker serves.
-    await this.swUpdate?.activateUpdate().catch(() => false);
+    await this.swUpdate?.activateUpdate().catch(() => undefined);
     this.reloadPage();
   }
 
