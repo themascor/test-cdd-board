@@ -30,6 +30,7 @@ const contentTypes = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -64,8 +65,12 @@ async function fileFor(pathname) {
   return info?.isFile() ? file : undefined;
 }
 
+// The service worker scripts end like a hashed name ("-worker.js") but have none: a stale copy
+// would keep an old worker alive, so they are fetched again like index.html.
+const unhashedFile = /[\\/](ngsw|safety)-worker\.js$/;
+
 function send(res, file) {
-  const hashed = /-[A-Za-z0-9]{6,}\.(js|css|woff2?)$/.test(file);
+  const hashed = /-[A-Za-z0-9]{6,}\.(js|css|woff2?)$/.test(file) && !unhashedFile.test(file);
   res.writeHead(200, {
     'Content-Type': contentTypes[extname(file)] ?? 'application/octet-stream',
     // Built files carry a content hash in their name; index.html must always be fetched again.
