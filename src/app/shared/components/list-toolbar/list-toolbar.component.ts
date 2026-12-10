@@ -13,10 +13,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, map, Subject } from 'rxjs';
 
+import { OfflineDisabledDirective } from '@shared/directives/offline-disabled/offline-disabled.directive';
+
 import { MenuComponent } from '../menu/menu.component';
 import type { MenuItem } from '../menu/models/menu.model';
 import {
   BUTTON_CLASS,
+  NEW_BUTTON_CLASS,
   SEARCH_DEBOUNCE_MS,
   SEARCH_FIELD_CLASS,
   SORT_ORDERS,
@@ -33,7 +36,14 @@ import type { ToolbarOption, ToolbarSortChoice } from './models/list-toolbar.mod
  */
 @Component({
   selector: 'app-list-toolbar',
-  imports: [CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus, MenuComponent, TranslatePipe],
+  imports: [
+    CdkConnectedOverlay,
+    CdkOverlayOrigin,
+    CdkTrapFocus,
+    MenuComponent,
+    OfflineDisabledDirective,
+    TranslatePipe,
+  ],
   templateUrl: './list-toolbar.component.html',
   styleUrl: './list-toolbar.component.css',
   host: { class: 'flex items-center gap-2' },
@@ -69,6 +79,7 @@ export class ListToolbar {
 
   protected readonly searchFieldClass = SEARCH_FIELD_CLASS;
   protected readonly buttonClass = BUTTON_CLASS;
+  protected readonly newButtonClass = NEW_BUTTON_CLASS;
   protected readonly filtersOpen = signal(false);
   private readonly typed = new Subject<string>();
 
