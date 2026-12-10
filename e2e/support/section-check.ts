@@ -87,9 +87,16 @@ function findOverlaps(sections: SectionBox[]): string[] {
 
 /** The expression `page.evaluate` runs: the page-side functions, then `collectSectionBoxes()`. */
 function collectSectionBoxesSource(): string {
-  const declarations = [boxOf, intersect, merge, clipBox, clipsContent, ownBox, unionOf].map(
-    String,
-  );
+  const declarations = [
+    boxOf,
+    intersect,
+    merge,
+    clipBox,
+    clipsContent,
+    ownBox,
+    unionOf,
+    sectionBoxOf,
+  ].map(String);
   const constants = [`const SECTION_SELECTOR = ${JSON.stringify(SECTION_SELECTOR)};`];
   // Two animation frames let layout that follows a resize (breakpoint signals) settle first.
   const settle =
@@ -153,7 +160,12 @@ function ownBox(element: Element, style: CSSStyleDeclaration, clips: Box[]): Box
   return visible.right > visible.left && visible.bottom > visible.top ? visible : null;
 }
 
-/** The union of the boxes of `element` and its descendants that paint something. */
+/**
+ * The union of the boxes of `element` and its descendants that paint something, each cut to
+ * `clips`. A descendant is cut by every clipping ancestor below the section, whatever its
+ * position: a `position: fixed` descendant, or an absolutely positioned one whose containing
+ * block lies outside the clipping ancestor, is cut too, though CSS would not.
+ */
 function unionOf(element: Element, clips: Box[]): Box | null {
   const style = getComputedStyle(element);
   if (style.display === 'none') return null;
@@ -163,10 +175,17 @@ function unionOf(element: Element, clips: Box[]): Box | null {
   return union;
 }
 
+/** The box of a section: its own box and its descendants', which the section itself never cuts (DEC-62, DEC-63). */
+function sectionBoxOf(section: Element): Box | null {
+  let union = ownBox(section, getComputedStyle(section), []);
+  for (const child of section.children) union = merge(union, unionOf(child, []));
+  return union;
+}
+
 function collectSectionBoxes(): SectionBox[] {
   const sections: SectionBox[] = [];
   for (const element of document.querySelectorAll(SECTION_SELECTOR)) {
-    const box = unionOf(element, []);
+    const box = sectionBoxOf(element);
     if (box) sections.push({ name: element.getAttribute('data-section') ?? 'unnamed', box });
   }
   return sections;
