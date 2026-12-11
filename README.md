@@ -359,3 +359,22 @@ Each Brief item has one implementation example, as a `file:line` link. The ACs a
 - Designs and screens for the remaining navigation tabs and the other Account Details sections.
 - A contrast pass on the colour tokens, then turn the axe `color-contrast` rule back on.
 - Queue changes made offline, with a conflict check on replay.
+
+- 
+## 🔭 Ideas for later features
+
+Not built yet. Each one needs a Spec change and a Ticket first.
+
+- 🧵 **Web worker for parsing huge responses:** `ng generate web-worker <name>` adds the worker file and `tsconfig.worker.json`. A worker can call the API with `fetch('/api/…')`. JSON parsing must happen in the worker, so either:
+  - the worker calls `fetch` itself (this skips the `HttpClient` interceptors), or
+  - `HttpClient` fetches with `responseType: 'arraybuffer'` and transfers the buffer to the worker, which runs `JSON.parse`.
+
+  The worker sends back only the result (filtered rows, totals), and the app keeps it in a signal. Vitest's jsdom has no `Worker`, so put the worker behind a service the unit tests can fake, and check the real worker in Playwright.
+- 🛡️ **Error boundaries for safe rendering** (Angular 22.2+, developer preview): wrap a risky widget in `@boundary { … } @error { … }`. If it throws, the `@error` block shows the fallback and the rest of the page keeps working. `$error` holds the error and `$reset()` tries to render the widget again. For a whole page, `provideRouter(routes, withErrorBoundaries({ defaultErrorComponent }))` together with a route's `errorComponent` replaces just that page inside its `<router-outlet>`. Send caught errors to logging through `onViewError` on a custom `ErrorHandler`. Neither kind catches errors in event handlers or async callbacks: those still go to the global `ErrorHandler`.
+- 🧪 **Dev control panel for faults:** a panel that `isDevMode()` turns on, so it is left out of production builds. It is a floating button that opens a CDK overlay with switches for:
+  - **Errors:** an HTTP interceptor answers chosen `/api` calls with 4xx, 5xx or a network error, to check every error and retry state. For writes it fails the request before sending it, so nothing is saved behind a fake error.
+  - **Slow or huge loads:** the same interceptor adds a delay. A Mock API endpoint returns N generated rows, to stress-test the worker and the skeletons.
+  - **Offline:** the interceptor fails every request as if the network were gone. The real service worker runs only in production builds, so check it there with DevTools' "Offline".
+  - **Crashes:** a switch makes a chosen widget throw while rendering, to show its `@boundary` fallback and test `$reset()`.
+
+  Keep the switches in `localStorage`, so a reload keeps the same scenario. The e2e tests could set the same switches.
